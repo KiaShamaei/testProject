@@ -1,0 +1,21 @@
+spring:
+  jackson:
+    #    deserialization.fail-on-unknown-properties: false
+    default-property-inclusion: non_null
+  data:
+    mongodb:
+      auto-index-creation: false
+  lifecycle:
+    timeout-per-shutdown-phase: 1m
+  banner:
+    location: classpath:/banner/loan-bff.txt
+
+server:
+  shutdown: graceful
+
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

@@ -1,0 +1,27 @@
+#!/bin/bash
+export APPLICATION_OBJECT_STORAGE_USERNAME="minioadmin"
+export APPLICATION_OBJECT_STORAGE_PASSWORD="minioadmin"
+export APPLICATION_OBJECT_STORAGE_URI="http://localhost:9000"
+export APPLICATION_IAM_SERVER_URI="http://uat-api.sdb247.com"
+export APPLICATION_KYC_CHANNEL_URI="http://uat-api.sdb247.com/kyc/api/v2/kyc/customer"
+export APPLICATION_KYC_CHANNEL_PROJECT_ID="WyigPCWR2gD1oxeJy2o5sY"
+export APPLICATION_KYC_CHANNEL_CLIENT_ID="bhVxQSbv4iaY7Vf3jNHs4vLOt8Ea"
+export APPLICATION_KYC_CHANNEL_CLIENT_SECRET="3PUOsWx0kxH6dkblLc0o7CPloTga"
+export APPLICATION_API_CHANNEL_URI="http://uat-api.sdb247.com/"
+export APPLICATION_DMS_CHANNEL_URI="http://172.17.3.112:8080/services/rest/document"
+export APPLICATION_DMS_CHANNEL_PROJECT_ID="3PUOsWx0kxH6dkblLc0o7CPloTga"
+export APPLICATION_DMS_CHANNEL_USERNAME="mibmobillet"
+export APPLICATION_DMS_CHANNEL_PASSWORD="123456789"
+export APPLICATION_TIPO_CHANNEL_URI="http://uat-api.sdb247.com/tibo/api/v1"
+export APPLICATION_TIBO_CHANNEL_URI="http://uat-api.sdb247.com/tipo/api/v1/inquiries"
+export APPLICATION_ORCHIDE_CHANNEL="http://uat-api.sdb247.com/orchide/api/v1"
+export APPLICATION_PAYMENT_CHANNEL="http://uat-api.sdb247.com/payment/api/v2/payments"
+export APPLICATION_OAUTH_CREDENTIAL_CLIENT_ID="bhVxQSbv4iaY7Vf3jNHs4vLOt8Ea"
+export APPLICATION_OAUTH_CREDENTIAL_CLIENT_SECRET="3PUOsWx0kxH6dkblLc0o7CPloTga"
+export APPLICATION_ACCOUNT_CHANNEL_URI="http://account:8080/api"
+export SPRING_CLOUD_CONFIG_URI= "http://admin:admin@localhost:8761/config"
+export SPRING_REDIS_HOST="localhost"
+export SPRING_REDIS_PORT=6379
+export SPRING_REDIS_PASSWORD="bluPass97"
+export SPRING_PROFILES_ACTIVE= prod
+
