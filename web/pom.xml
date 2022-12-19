@@ -3,7 +3,7 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <parent>
-        <groupId>ir.rahgozin</groupId>
+        <groupId>ir.rahgozin.loan</groupId>
         <artifactId>loan-bff</artifactId>
         <version>1.0-SNAPSHOT</version>
     </parent>
@@ -164,7 +164,7 @@
             <version>2.15.0</version>
         </dependency>
         <dependency>
-            <groupId>ir.rahgozin</groupId>
+            <groupId>ir.rahgozin.loan</groupId>
             <artifactId>loan-bff-service</artifactId>
             <version>1.0-SNAPSHOT</version>
         </dependency>
@@ -193,11 +193,6 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-mongodb</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>ir.rahgozin</groupId>
-            <artifactId>common</artifactId>
-            <version>1.0-SNAPSHOT</version>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -369,7 +364,7 @@
             <version>1.0.1</version>
         </dependency>
         <dependency>
-            <groupId>ir.rahgozin</groupId>
+            <groupId>ir.rahgozin.loan</groupId>
             <artifactId>loan-interface</artifactId>
         </dependency>
     </dependencies>
