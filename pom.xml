@@ -32,7 +32,7 @@
     </properties>
     <modules>
         <module>web</module>
-        <module>loan-bff-service</module>
+        <module>loan-mobile-bff-service</module>
     </modules>
     <dependencies>
         <dependency>
