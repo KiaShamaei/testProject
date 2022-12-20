@@ -35,12 +35,12 @@ public class ContractController {
 
             @Override
             public String getErrorName() {
-                return "test";
+                return "error.filter.chain.invalid.final.result";
             }
 
             @Override
             public String getErrorCode() {
-                return "test";
+                return "error.filter.chain.invalid.final.result";
             }
         });
     }
