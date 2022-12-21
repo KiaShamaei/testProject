@@ -2,7 +2,6 @@ package ir.rahgozin.loan.mobilebff.service.mapper;
 
 
 import com.blubank.commons.types.types.BAmount;
-import com.blubank.commons.types.types.util.ResourceUtil;
 import ir.rahgozin.loan.loaninterface.config.model.command.GetHierarchicalConfigCommand;
 import ir.rahgozin.loan.loaninterface.config.model.enumuration.LoanLayoutType;
 import ir.rahgozin.loan.loaninterface.creditmanagement.model.dto.GetAvailableProductDto;
@@ -14,6 +13,7 @@ import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.GetLoanApplicati
 import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.GetWhatifDto;
 
 import ir.rahgozin.loan.mobilebff.utils.ImageAssetFactory;
+import ir.rahgozin.loan.mobilebff.utils.MessageUtil;
 import ir.rahgozin.loan.mobilebff.utils.mapping.ProtoMapperUtil;
 import ir.rahgozin.loan.mobilebff.config.MapstructConfig;
 import org.mapstruct.*;
@@ -105,17 +105,17 @@ public abstract class SelfFacadeServiceMapper {
     }
 
     public List<LoanApplicationCustomizationInstallmentRepayment> mapInstallmentRepayments(GetWhatifDto.WhatifRepaymentOptions repaymentOption) {
-        String word = ResourceUtil.getMessage("loan.whatif.product.word", LocaleContextHolder.getLocale());
+        String word = MessageUtil.getMessage(MessageUtil.MessageKey.LOAN_WHATIF_PRODUCT_WORD);
         if (repaymentOption.hasLastRepaymentAmount()) {
             return List.of(LoanApplicationCustomizationInstallmentRepayment.newBuilder()
                             .setTitle(protoMapperUtil.generateNumbersSeperatedByWord(1, repaymentOption.getNumberOfRepayments() - 1, word))
                             .setAmount(new BAmount(repaymentOption.getRepaymentAmount().toString(), LocaleContextHolder.getLocale()).toProto()).build(),
                     LoanApplicationCustomizationInstallmentRepayment.newBuilder()
-                            .setTitle(ResourceUtil.getMessage("loan.whatif.product.last.repayment", LocaleContextHolder.getLocale()))
+                            .setTitle(MessageUtil.getMessage(MessageUtil.MessageKey.LOAN_WHATIF_PRODUCT_LAST_REPAYMENT))
                             .setAmount(new BAmount(repaymentOption.getLastRepaymentAmount().toString(), LocaleContextHolder.getLocale()).toProto()).build());
         }
         return List.of(LoanApplicationCustomizationInstallmentRepayment.newBuilder()
-                .setTitle(ResourceUtil.getMessage("loan.whatif.product.repayment", LocaleContextHolder.getLocale()))
+                .setTitle(MessageUtil.getMessage(MessageUtil.MessageKey.LOAN_WHATIF_PRODUCT_REPAYMENT))
                 .setAmount(new BAmount(repaymentOption.getRepaymentAmount().toString(), LocaleContextHolder.getLocale()).toProto()).build());
     }
 
