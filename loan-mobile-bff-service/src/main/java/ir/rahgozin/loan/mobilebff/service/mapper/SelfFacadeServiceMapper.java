@@ -2,6 +2,7 @@ package ir.rahgozin.loan.mobilebff.service.mapper;
 
 
 import com.blubank.commons.types.types.BAmount;
+import ir.rahgozin.loan.common.utils.BigDecimalUtils;
 import ir.rahgozin.loan.loaninterface.config.model.command.GetHierarchicalConfigCommand;
 import ir.rahgozin.loan.loaninterface.config.model.enumuration.LoanLayoutType;
 import ir.rahgozin.loan.loaninterface.creditmanagement.model.dto.GetAvailableProductDto;
@@ -10,6 +11,7 @@ import ir.rahgozin.loan.loaninterface.loanorigination.model.command.CreateContra
 import ir.rahgozin.loan.loaninterface.loanorigination.model.command.CreateLoanApplicationCommand;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.command.SignLoanApplicationCommand;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.GetLoanApplicationDto;
+import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.GetRepaymentDetailDto;
 import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.GetWhatifDto;
 
 import ir.rahgozin.loan.mobilebff.utils.ImageAssetFactory;
@@ -25,6 +27,7 @@ import solutions.saman.bluebank.services.LoanRegisterApplicationRequest;
 import solutions.saman.bluebank.services.LoanSignContractRequest;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 
@@ -79,19 +82,30 @@ public abstract class SelfFacadeServiceMapper {
     public abstract GetHierarchicalConfigCommand mapGetHierarchicalConfigCommand(GetLoanApplicationDto loanApplicationDto);
 
     @Mapping(target = "accountId", source = "loanDto.loanAccountNumber", qualifiedByName = "mapAccountNumber")
-    @Mapping(target = "amounts", source = "loanDto")
-    @Mapping(target = "dates", source = "loanDto")
+    @Mapping(target = "amounts", expression = "java(mapLoanAmounts(loanDto, repaymentDetailDto))")
+    @Mapping(target = "dates", expression = "java(mapLoanDates(loanDto, loanApplicationDto.getLoanApplicationDate().toLocalDate()))")
     @Mapping(target = "product", expression = "java(toLoanProduct(loanApplicationDto, layoutType, loanDto.getExtraPenaltyRate()))")
-    public abstract Loan mapLoan(GetLoanApplicationDto loanApplicationDto, GetLoanDto loanDto, LoanLayoutType layoutType);
+    public abstract Loan mapLoan(GetLoanApplicationDto loanApplicationDto, GetLoanDto loanDto, LoanLayoutType layoutType, GetRepaymentDetailDto repaymentDetailDto);
 
-    @Mapping(target = "outstandingBalance", source = "outStandingAmount")
-    @Mapping(target = "principalAmount", source = "loanPrincipalAmount")
-    public abstract LoanAmounts mapLoanAmounts(GetLoanDto loanDto);
+    @Mapping(target = "nextInstallmentDate", source = "loanDto.nextRepaymentDate")
+    @Mapping(target = "originationDate", source = "loanApplicationDate")
+    @Mapping(target = "disbursalDate", source = "loanDto.disburseDate")
+    public abstract LoanDates mapLoanDates(GetLoanDto loanDto, LocalDate loanApplicationDate);
 
-    @Mapping(target = "closeDate", source = "disburseDate")
-    @Mapping(target = "nextInstallmentDate", source = "nextRepaymentDate")
-    public abstract LoanDates mapLoanDates(GetLoanDto loanDto);
 
+    public LoanAmounts mapLoanAmounts(GetLoanDto loanDto, GetRepaymentDetailDto repaymentDetailDto) {
+        BigDecimal remainedPercentage = BigDecimalUtils.isZero(repaymentDetailDto.getSumRepaymentAmount()) ? BigDecimal.ZERO :
+                BigDecimalUtils.divide(repaymentDetailDto.getSumPaidRepaymentAmount(), repaymentDetailDto.getSumRepaymentAmount()).multiply(BigDecimal.valueOf(100));
+        BigDecimal maturityAmount = repaymentDetailDto.getSumRepaymentAmount().subtract(repaymentDetailDto.getSumPenaltyAmount());
+        BigDecimal outstandingBalance = repaymentDetailDto.getSumRepaymentAmount().subtract(repaymentDetailDto.getSumPaidRepaymentAmount());
+        return LoanAmounts.newBuilder()
+                .setOutstandingBalance(protoMapperUtil.mapAmount(outstandingBalance))
+                .setPrincipalAmount(protoMapperUtil.mapAmount(loanDto.getLoanPrincipalAmount()))
+                .setMaturityAmount(protoMapperUtil.mapAmount(maturityAmount))
+                .setRepaidAmount(protoMapperUtil.mapAmount(repaymentDetailDto.getSumPaidRepaymentAmount()))
+                .setRepaidPercentage(protoMapperUtil.mapPercent(remainedPercentage))
+                .build();
+    }
 
     public LoanApplicationCustomizationCase toLoanApplicationCustomizationCase(GetWhatifDto.WhatifRepaymentOptions repaymentOptions) {
         LoanApplicationCustomizationCase.Builder builder = LoanApplicationCustomizationCase.newBuilder()

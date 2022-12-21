@@ -51,7 +51,7 @@ public abstract class ProtoMapperUtil {
                 .format(bigDecimal.doubleValue()).toString();
 
         return Percent.newBuilder()
-                .setRawValue(bigDecimal.doubleValue() / 100)
+                .setRawValue(bigDecimal.doubleValue())
                 .setLocalizedDescription(percent)
                 .build();
     }

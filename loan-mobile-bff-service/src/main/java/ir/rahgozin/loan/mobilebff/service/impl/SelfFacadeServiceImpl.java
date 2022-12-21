@@ -26,6 +26,7 @@ import ir.rahgozin.loan.loaninterface.loanorigination.model.command.SignLoanAppl
 import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.DraftContractDto;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.loaninterface.loanorigination.port.LoanOriginationService;
+import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.GetRepaymentDetailDto;
 import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.GetRepaymentDto;
 import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.GetWhatifDto;
 import ir.rahgozin.loan.loaninterface.loanschedulerepayment.port.LoanScheduleRepaymentService;
@@ -53,7 +54,6 @@ import solutions.saman.bluebank.services.*;
 
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
-import java.time.LocalDate;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
@@ -526,7 +526,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                         .setDisbursement(LoanApplicationStepDisbursement.newBuilder()
                                 .setGreetingMessage(generateGreetingMessage(loanApplicationDto.getCif()))
                                 .setLoan(buildLoan(loanApplicationDto, loanDto))
-                                .setAutoPaymentIntervalText(StringUtil.formatToOrdinalDate(LocalDate.parse(loanApplicationDto.getLoanApplicationDate())))
+                                .setAutoPaymentIntervalText(StringUtil.formatToOrdinalDate(loanApplicationDto.getLoanApplicationDate().toLocalDate()))
                                 .build())
                         .build())
                 .build();
@@ -578,14 +578,16 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     }
 
     private Loan buildSettledLoan(GetLoanApplicationDto loanApplicationDto, GetLoanDto loanDto) {
-        return mapper.mapLoan(loanApplicationDto, loanDto, getLayoutType(loanApplicationDto)).toBuilder()
+        GetRepaymentDetailDto repaymentDetailDto = loanScheduleRepaymentService.getRepaymentDetailDto(loanDto.getLoanAccountNumber());
+        return mapper.mapLoan(loanApplicationDto, loanDto, getLayoutType(loanApplicationDto), repaymentDetailDto).toBuilder()
                 .setStatus(LocalizedLoanStatus.newBuilder().setRawValue(LoanStatus.LOAN_STATUS_MATURED)
                         .setLocalizedDescription(MessageUtil.getMessage(MessageUtil.MessageKey.LONA_APPLICATION_SETTLED_STATUS)).build())
                 .build();
     }
 
     private Loan buildEstablishedLoan(GetLoanApplicationDto loanApplicationDto, GetLoanDto loanDto) {
-        Loan.Builder loanBuilder = mapper.mapLoan(loanApplicationDto, loanDto, getLayoutType(loanApplicationDto)).toBuilder();
+        GetRepaymentDetailDto repaymentDetailDto = loanScheduleRepaymentService.getRepaymentDetailDto(loanDto.getLoanAccountNumber());
+        Loan.Builder loanBuilder = mapper.mapLoan(loanApplicationDto, loanDto, getLayoutType(loanApplicationDto), repaymentDetailDto).toBuilder();
         int partialId = loanDto.getHasPartialPaid() ? 1 : 0;
         List<LoanAggregatedInstallment> loanAggregatedInstallments;
         if(loanDto.getHasPartialPaid()) {

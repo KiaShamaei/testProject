@@ -25,25 +25,4 @@ public class ContractController {
         return selfFacadeService.getContractTerms(requestId, request);
     }
 
-    @PostMapping("test")
-    public void test() {
-        throw new LoanGeneralException(new ErrorCodeEnumInterface() {
-            @Override
-            public HttpStatus getHttpStatus() {
-                return HttpStatus.FORBIDDEN;
-            }
-
-            @Override
-            public String getErrorName() {
-                return "error.filter.chain.invalid.final.result";
-            }
-
-            @Override
-            public String getErrorCode() {
-                return "error.filter.chain.invalid.final.result";
-            }
-        });
-    }
-
-
 }
