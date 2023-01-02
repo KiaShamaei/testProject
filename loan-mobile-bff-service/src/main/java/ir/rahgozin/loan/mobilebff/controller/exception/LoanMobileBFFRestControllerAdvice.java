@@ -3,6 +3,7 @@ package ir.rahgozin.loan.mobilebff.controller.exception;
 import ir.rahgozin.loan.common.exception.BluErrorResponse;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
 import ir.rahgozin.loan.common.exception.LogUtils;
+import ir.rahgozin.loan.mobilebff.model.enumuration.ErrorMessageKey;
 import ir.rahgozin.loan.mobilebff.utils.MessageUtil;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.core.Ordered;
@@ -30,7 +31,7 @@ public class LoanMobileBFFRestControllerAdvice {
         response.setCode(e.getCode());
         response.addInternalErrorName(e.getErrorName());
         Optional<String> errorMessage = MessageUtil.getErrorMessage(e.getErrorMessage());
-        response.setMessage(errorMessage.orElseGet(() -> MessageUtil.getErrorMessage(MessageUtil.ErrorMessageKey.UNHANDLED_ERROR)));
+        response.setMessage(errorMessage.orElseGet(() -> MessageUtil.getErrorMessage(ErrorMessageKey.UNHANDLED_ERROR)));
         if(errorMessage.isPresent()) {
             response.addDetail("args", Arrays.toString(e.getArgs()));
         } else {
@@ -47,7 +48,7 @@ public class LoanMobileBFFRestControllerAdvice {
         response.setStatus(HttpStatus.INTERNAL_SERVER_ERROR.value());
         response.setCode(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR.value()));
         response.addInternalErrorName(HttpStatus.INTERNAL_SERVER_ERROR.getReasonPhrase());
-        response.setMessage(MessageUtil.getErrorMessage(MessageUtil.ErrorMessageKey.UNHANDLED_ERROR));
+        response.setMessage(MessageUtil.getErrorMessage(ErrorMessageKey.UNHANDLED_ERROR));
         return new ResponseEntity<>(response, HttpStatus.UNPROCESSABLE_ENTITY);
     }
 

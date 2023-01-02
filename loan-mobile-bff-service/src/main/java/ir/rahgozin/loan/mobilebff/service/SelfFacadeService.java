@@ -4,11 +4,18 @@ import solutions.saman.bluebank.services.*;
 
 public interface SelfFacadeService {
     LoanListAllResponse getCustomerLoans(LoanListAllRequest request);
+
+    LoanListAllResponse getCustomerLoans();
+
+    LoanListAllResponse getCustomerLoanByLoanAccountNumber(String loanAccountNumber);
+
+    LoanListAllResponse getCustomerLoanByLoanApplicationReference(String loanApplicationReference);
+
     LoanListProductsResponse getCustomerProducts(LoanListProductsRequest request);
 
     LoanCancelApplicationResponse cancelLoanApplication(String requestId, LoanCancelApplicationRequest request);
 
-    LoanInitiateApplicationResponse getLoanScheduleDataList(LoanInitiateApplicationRequest request);
+    LoanInitiateApplicationResponse getWhatIfDataList(LoanInitiateApplicationRequest request);
 
     LoanInquiryApplicationResponse reInquiryLoanApplication(String requestId, LoanInquiryApplicationRequest request);
 
