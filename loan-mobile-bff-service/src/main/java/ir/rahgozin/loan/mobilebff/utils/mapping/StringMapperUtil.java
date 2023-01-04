@@ -1,0 +1,39 @@
+package ir.rahgozin.loan.mobilebff.utils.mapping;
+
+import com.blubank.commons.types.types.BDateTime;
+import com.ibm.icu.text.RuleBasedNumberFormat;
+import ir.rahgozin.common.dateutils.ZoneUtils;
+import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
+import ir.rahgozin.loan.mobilebff.utils.MessageUtil;
+import org.mapstruct.Mapper;
+import org.springframework.context.i18n.LocaleContextHolder;
+
+import java.time.LocalDate;
+
+@Mapper(componentModel = "spring")
+public class StringMapperUtil {
+
+
+    public static String formatToOrdinalDate(LocalDate date) {
+        String day = new BDateTime(date.atStartOfDay(ZoneUtils.getTehranZoneId()).toInstant(), LocaleContextHolder.getLocale()).getDateFormatted().getShortFormatted().split("/")[2];
+        return day.concat(MessageUtil.getMessage(MessageKey.LOAN_SIGN_DATE_WORD)).concat(" هر ماه");
+    }
+
+    public static String formatToLongFormattedDate(LocalDate localDate) {
+        return DateTimeUtil.map(localDate.atStartOfDay()).getFormattedDate().getLongFormatted();
+    }
+
+    public String generateCardinalInterval(int minNumber, int maxNumber, String word) {
+        if (minNumber == maxNumber) {
+            return formatToCardinalNumber(minNumber);
+        } else {
+            String min = formatToCardinalNumber(minNumber);
+            String max = formatToCardinalNumber(maxNumber);
+            return min.concat(" ").concat(word).concat(" ").concat(max);
+        }
+    }
+    public String formatToCardinalNumber(int number) {
+        RuleBasedNumberFormat numberFormat = new RuleBasedNumberFormat(LocaleContextHolder.getLocale(), RuleBasedNumberFormat.SPELLOUT);
+        return numberFormat.format(number, "%spellout-cardinal");
+    }
+}

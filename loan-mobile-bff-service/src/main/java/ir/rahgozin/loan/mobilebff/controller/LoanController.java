@@ -23,7 +23,7 @@ public class LoanController {
 
     @PostMapping("application/initiate")
     public LoanInitiateApplicationResponse getWhatIf(@RequestBody LoanInitiateApplicationRequest request) {
-        return loanService.getLoanScheduleDataList(request);
+        return loanService.getWhatIfDataList(request);
     }
 
     @PostMapping("application/inquiry")

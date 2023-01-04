@@ -14,10 +14,13 @@ import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.GetLoanApplicati
 import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.GetRepaymentDetailDto;
 import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.GetWhatifDto;
 
+import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
+import ir.rahgozin.loan.mobilebff.model.BannerAlert;
 import ir.rahgozin.loan.mobilebff.utils.ImageAssetFactory;
 import ir.rahgozin.loan.mobilebff.utils.MessageUtil;
 import ir.rahgozin.loan.mobilebff.utils.mapping.ProtoMapperUtil;
 import ir.rahgozin.loan.mobilebff.config.MapstructConfig;
+import ir.rahgozin.loan.mobilebff.utils.mapping.StringMapperUtil;
 import org.mapstruct.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.i18n.LocaleContextHolder;
@@ -29,6 +32,7 @@ import solutions.saman.bluebank.services.LoanSignContractRequest;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.stream.IntStream;
 
 
 @Mapper(config = MapstructConfig.class)
@@ -38,6 +42,8 @@ public abstract class SelfFacadeServiceMapper {
     protected ProtoMapperUtil protoMapperUtil;
     @Autowired
     protected ImageAssetFactory imageAssetFactory;
+    @Autowired
+    protected StringMapperUtil stringMapperUtil;
 
     @Mapping(target = "id", source = "getLoanApplicationDto.loanApplicationReference")
     @Mapping(target = "product", expression = "java(toLoanProduct(getLoanApplicationDto, loanLayoutType, null))")
@@ -66,9 +72,26 @@ public abstract class SelfFacadeServiceMapper {
     @ValueMapping(source = MappingConstants.ANY_UNMAPPED, target = "LOAN_PRODUCT_TYPE_UNSPECIFIED")
     public abstract LoanProductType mapLoanProductType(LoanLayoutType layoutType);
 
-    @Mapping(target = "principalAmount", source = "loanAmount")
-    @Mapping(target = "casesList", source = "repaymentOptions")
-    public abstract LoanApplicationCustomizationPrincipal toLoanApplicationCustomizationPrincipal(GetWhatifDto.WhatifItem whatifItem);
+    @Mapping(target = "principalAmount", source = "whatifItem.loanAmount")
+    @Mapping(target = "casesList", source = "whatifItem.repaymentOptions")
+    public abstract LoanApplicationCustomizationPrincipal toLoanApplicationCustomizationPrincipal(GetWhatifDto.WhatifItem whatifItem, Integer settlementFullyGrantMonth, BigDecimal disburseFee);
+
+    @AfterMapping
+    public void fillDiscountAmounts(GetWhatifDto.WhatifItem whatifItem, Integer settlementFullyGrantMonth, BigDecimal disburseFee, @MappingTarget LoanApplicationCustomizationPrincipal.Builder builder) {
+        IntStream.range(0, builder.getCasesList().size()).forEach(i -> {
+            LoanApplicationCustomizationCase.Builder caseBuilder = builder.getCases(i).toBuilder();
+            GetWhatifDto.WhatifRepaymentOptions option = whatifItem.getRepaymentOptions().get(i);
+            BigDecimal feeAmount = whatifItem.getLoanAmount().multiply(disburseFee);
+            if (!BigDecimalUtils.isZero(feeAmount)) {
+                caseBuilder.setFeeAmount(protoMapperUtil.mapAmount(feeAmount));
+            }
+            if (option.getNumberOfRepayments() <= settlementFullyGrantMonth) {
+                caseBuilder.setDiscountAmount(protoMapperUtil.mapAmount(option.getLoanInterestAmount()));
+            }
+            builder.setCases(i, caseBuilder.build());
+        });
+
+    }
 
     @Mapping(target = "loanApplicationReference", source = "request.loanApplicationId")
     @Mapping(target = "deviceId", source = "request.context.app.deviceId")
@@ -92,6 +115,7 @@ public abstract class SelfFacadeServiceMapper {
     @Mapping(target = "disbursalDate", source = "loanDto.disburseDate")
     public abstract LoanDates mapLoanDates(GetLoanDto loanDto, LocalDate loanApplicationDate);
 
+    public abstract LoanAlert toLoanAlert(BannerAlert bannerAlert);
 
     public LoanAmounts mapLoanAmounts(GetLoanDto loanDto, GetRepaymentDetailDto repaymentDetailDto) {
         BigDecimal remainedPercentage = BigDecimalUtils.isZero(repaymentDetailDto.getSumRepaymentAmount()) ? BigDecimal.ZERO :
@@ -113,23 +137,22 @@ public abstract class SelfFacadeServiceMapper {
                 .setInstallments(repaymentOptions.getNumberOfRepayments())
                 .setOutstandingAmount(protoMapperUtil.mapAmount(repaymentOptions.getLoanAmountPlusInterest()))
                 .addAllInstallmentRepayments(mapInstallmentRepayments(repaymentOptions));
-        builder.setDiscountAmount(protoMapperUtil.mapAmount(BigDecimal.ZERO));
         builder.setFeeAmount(protoMapperUtil.mapAmount(BigDecimal.ZERO));
         return builder.build();
     }
 
     public List<LoanApplicationCustomizationInstallmentRepayment> mapInstallmentRepayments(GetWhatifDto.WhatifRepaymentOptions repaymentOption) {
-        String word = MessageUtil.getMessage(MessageUtil.MessageKey.LOAN_WHATIF_PRODUCT_WORD);
+        String word = MessageUtil.getMessage(MessageKey.LOAN_WHATIF_PRODUCT_WORD);
         if (repaymentOption.hasLastRepaymentAmount()) {
             return List.of(LoanApplicationCustomizationInstallmentRepayment.newBuilder()
-                            .setTitle(protoMapperUtil.generateNumbersSeperatedByWord(1, repaymentOption.getNumberOfRepayments() - 1, word))
+                            .setTitle(stringMapperUtil.generateCardinalInterval(1, repaymentOption.getNumberOfRepayments() - 1, word))
                             .setAmount(new BAmount(repaymentOption.getRepaymentAmount().toString(), LocaleContextHolder.getLocale()).toProto()).build(),
                     LoanApplicationCustomizationInstallmentRepayment.newBuilder()
-                            .setTitle(MessageUtil.getMessage(MessageUtil.MessageKey.LOAN_WHATIF_PRODUCT_LAST_REPAYMENT))
+                            .setTitle(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_PRODUCT_LAST_REPAYMENT))
                             .setAmount(new BAmount(repaymentOption.getLastRepaymentAmount().toString(), LocaleContextHolder.getLocale()).toProto()).build());
         }
         return List.of(LoanApplicationCustomizationInstallmentRepayment.newBuilder()
-                .setTitle(MessageUtil.getMessage(MessageUtil.MessageKey.LOAN_WHATIF_PRODUCT_REPAYMENT))
+                .setTitle(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_PRODUCT_REPAYMENT))
                 .setAmount(new BAmount(repaymentOption.getRepaymentAmount().toString(), LocaleContextHolder.getLocale()).toProto()).build());
     }
 

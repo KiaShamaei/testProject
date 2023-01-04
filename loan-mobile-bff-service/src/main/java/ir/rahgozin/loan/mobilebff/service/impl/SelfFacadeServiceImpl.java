@@ -3,12 +3,12 @@ package ir.rahgozin.loan.mobilebff.service.impl;
 import com.google.protobuf.ByteString;
 import com.google.protobuf.Duration;
 import com.google.rpc.Status;
+import com.ibm.icu.number.NumberFormatter;
 import com.ibm.icu.text.ListFormatter;
 import ir.rahgozin.common.dateutils.CurrentDateUtils;
 import ir.rahgozin.common.tokenmanager.SecurityUtils;
 import ir.rahgozin.loan.common.dto.TenorCode;
 import ir.rahgozin.loan.common.dto.TenorDto;
-import ir.rahgozin.loan.common.enums.LoanStatusEnum;
 import ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
 import ir.rahgozin.loan.common.utils.BigDecimalUtils;
@@ -27,18 +27,20 @@ import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.DraftContractDto
 import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.loaninterface.loanorigination.port.LoanOriginationService;
 import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.GetRepaymentDetailDto;
-import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.GetRepaymentDto;
+import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.GetInstallmentsDto;
 import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.GetWhatifDto;
+import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.InstallmentDto;
 import ir.rahgozin.loan.loaninterface.loanschedulerepayment.port.LoanScheduleRepaymentService;
 import com.blubank.commons.types.util.*;
 import com.blubank.commons.types.types.*;
+import ir.rahgozin.loan.mobilebff.model.enumuration.ContractReportType;
+import ir.rahgozin.loan.mobilebff.model.enumuration.ErrorMessageKey;
+import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
+import ir.rahgozin.loan.mobilebff.model.BannerAlert;
 import ir.rahgozin.loan.mobilebff.utils.MessageUtil;
 import ir.rahgozin.loan.mobilebff.service.SelfFacadeService;
 import ir.rahgozin.loan.mobilebff.service.mapper.SelfFacadeServiceMapper;
-import ir.rahgozin.loan.mobilebff.utils.mapping.ByteStringUtil;
-import ir.rahgozin.loan.mobilebff.utils.mapping.GeneralTypeUtils;
-import ir.rahgozin.loan.mobilebff.utils.mapping.ProtoMapperUtil;
-import ir.rahgozin.loan.mobilebff.utils.mapping.StringUtil;
+import ir.rahgozin.loan.mobilebff.utils.mapping.*;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -52,8 +54,10 @@ import solutions.saman.bluebank.LoanInstallment;
 import solutions.saman.bluebank.*;
 import solutions.saman.bluebank.services.*;
 
+import javax.annotation.Nullable;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
@@ -72,48 +76,33 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     ExternalService externalService;
     SelfFacadeServiceMapper mapper;
     ProtoMapperUtil protoMapperUtil;
+    StringMapperUtil stringMapperUtil;
 
+    @Override
     public LoanListAllResponse getCustomerLoans(LoanListAllRequest request) {
+        if (!request.getLoanQuery().getApplicationIdsList().isEmpty()) {
+            String loanApplicationReference = request.getLoanQuery().getApplicationIds(0);
+            return getCustomerLoanByLoanApplicationReference(loanApplicationReference);
+        } else if (!request.getLoanQuery().getIdsList().isEmpty()) {
+            String loanAccountNumber = request.getLoanQuery().getIds(0).getRawValue();
+            return getCustomerLoanByLoanAccountNumber(loanAccountNumber);
+        } else {
+            return getCustomerLoans();
+        }
+    }
+
+    @Override
+    public LoanListAllResponse getCustomerLoans() {
         String cif = SecurityUtils.getCif();
         String clientId = SecurityUtils.getContextAppUser().getUserName();
         List<String> visibleProductCodes = configService.getVisibleLoanApplicationsProductCodes(clientId).getValue();
         List<GetLoanApplicationDto> loanApplicationDtoList;
         Map<String, GetLoanDto> loanDtoMap;
 
-        if (!request.getLoanQuery().getApplicationIdsList().isEmpty()) {
-            String loanApplicationReference = request.getLoanQuery().getApplicationIds(0);
-            GetLoanApplicationDto loanApplicationDto = loanOriginationService.getLoanApplicationByReference(loanApplicationReference);
-            if (!visibleProductCodes.contains(loanApplicationDto.getCreditProductCode())) {
-                throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
-            }
-            Optional<GetLoanDto> loanDto = loanEstablishmentService.getByLoanApplicationReference(loanApplicationReference)
-                    .filter(getLoanDto -> getLoanDto.getLoanStatus().equals(LoanStatusEnum.ESTABLISHED.name())
-                            || getLoanDto.getLoanStatus().equals(LoanStatusEnum.SETTLED.name())
-                    );
-
-            loanApplicationDtoList = List.of(loanApplicationDto);
-            loanDtoMap = loanDto.map(getLoanDto -> Map.of(loanApplicationReference, getLoanDto)).orElse(Collections.emptyMap());
-        } else if (!request.getLoanQuery().getIdsList().isEmpty()) {
-            String loanAccountNumber = request.getLoanQuery().getIds(0).getRawValue();
-
-            GetLoanDto loanDto = Optional.ofNullable(loanEstablishmentService.getByLoanAccountNumber(loanAccountNumber))
-                    .filter(getLoanDto -> getLoanDto.getLoanStatus().equals(LoanStatusEnum.ESTABLISHED.name())
-                            || getLoanDto.getLoanStatus().equals(LoanStatusEnum.SETTLED.name())
-                    ).orElseThrow(() -> new RuntimeException(MessageUtil.getMessage(MessageUtil.MessageKey.LONA_ACCOUNT_NUMBER_NOT_FOUND)));   // todo change runtime exception
-
-            GetLoanApplicationDto loanApplicationDto = loanOriginationService.getLoanApplicationByReference(loanDto.getLoanApplicationReference());
-            if (!visibleProductCodes.contains(loanApplicationDto.getCreditProductCode())) {
-                throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
-            }
-            loanApplicationDtoList = List.of(loanApplicationDto);
-            loanDtoMap = Map.of(loanDto.getLoanApplicationReference(), loanDto);
-        } else {
-            loanApplicationDtoList = loanOriginationService.getLoanApplicationsByCifAndProductCodes(cif, visibleProductCodes);
-            loanDtoMap = loanEstablishmentService.getLoansByCifAndProductCodes(cif, visibleProductCodes).stream()
-                    .filter(getLoanDto -> getLoanDto.getLoanStatus().equals(LoanStatusEnum.ESTABLISHED.name())
-                                || getLoanDto.getLoanStatus().equals(LoanStatusEnum.SETTLED.name()))
-                    .collect(Collectors.toMap(GetLoanDto::getLoanApplicationReference, getLoanDto -> getLoanDto));
-        }
+        loanApplicationDtoList = loanOriginationService.getLoanApplicationsByCifAndProductCodes(cif, visibleProductCodes);
+        loanDtoMap = loanEstablishmentService.getLoansByCifAndProductCodes(cif, visibleProductCodes).stream()
+                .filter(getLoanDto -> getLoanDto.getLoanStatus() == GetLoanDto.Status.ESTABLISHED || getLoanDto.getLoanStatus() == GetLoanDto.Status.SETTLED)
+                .collect(Collectors.toMap(GetLoanDto::getLoanApplicationReference, getLoanDto -> getLoanDto));
 
         LoanListAllResponse.Builder responseBuilder = LoanListAllResponse.newBuilder();
         loanApplicationDtoList.forEach(loanApplicationDto -> {
@@ -123,9 +112,51 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 responseBuilder.addLoanApplications(buildLoanApplication(loanApplicationDto));
             }
         });
-        return responseBuilder.setContext(buildResponseContext(request.getContext().getRequestId())).build();
+        return responseBuilder.setContext(buildResponseContext(null)).build();
     }
 
+    @Override
+    public LoanListAllResponse getCustomerLoanByLoanAccountNumber(String loanAccountNumber) {
+        String clientId = SecurityUtils.getContextAppUser().getUserName();
+        List<String> visibleProductCodes = configService.getVisibleLoanApplicationsProductCodes(clientId).getValue();
+
+        GetLoanDto loanDto = Optional.ofNullable(loanEstablishmentService.getByLoanAccountNumber(loanAccountNumber))
+                .filter(getLoanDto -> getLoanDto.getLoanStatus() == GetLoanDto.Status.ESTABLISHED || getLoanDto.getLoanStatus() == GetLoanDto.Status.SETTLED)
+                .orElseThrow(() -> new RuntimeException(MessageUtil.getMessage(MessageKey.LONA_ACCOUNT_NUMBER_NOT_FOUND)));   // todo change runtime exception
+
+        GetLoanApplicationDto loanApplicationDto = loanOriginationService.getLoanApplicationByReference(loanDto.getLoanApplicationReference());
+        if (!visibleProductCodes.contains(loanApplicationDto.getCreditProductCode())) {
+            throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
+        }
+
+        LoanListAllResponse.Builder responseBuilder = LoanListAllResponse.newBuilder();
+        responseBuilder.addLoans(buildLoan(loanApplicationDto, loanDto));
+        return responseBuilder.setContext(buildResponseContext(null)).build();
+    }
+
+    @Override
+    public LoanListAllResponse getCustomerLoanByLoanApplicationReference(String loanApplicationReference) {
+        GetLoanApplicationDto loanApplicationDto = loanOriginationService.getLoanApplicationByReference(loanApplicationReference);
+        String clientId = SecurityUtils.getContextAppUser().getUserName();
+        List<String> visibleProductCodes = configService.getVisibleLoanApplicationsProductCodes(clientId).getValue();
+
+        if (!visibleProductCodes.contains(loanApplicationDto.getCreditProductCode())) {
+            throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
+        }
+
+        Optional<GetLoanDto> loanDto = loanEstablishmentService.getByLoanApplicationReference(loanApplicationReference)
+                .filter(getLoanDto -> getLoanDto.getLoanStatus() == GetLoanDto.Status.ESTABLISHED || getLoanDto.getLoanStatus() == GetLoanDto.Status.SETTLED);
+
+        LoanListAllResponse.Builder responseBuilder = LoanListAllResponse.newBuilder();
+        if (loanDto.isPresent()) {
+            responseBuilder.addLoans(buildLoan(loanApplicationDto, loanDto.get()));
+        } else {
+            responseBuilder.addLoanApplications(buildLoanApplication(loanApplicationDto));
+        }
+        return responseBuilder.setContext(buildResponseContext(null)).build();
+    }
+
+    @Override
     public LoanListProductsResponse getCustomerProducts(LoanListProductsRequest request) {
         List<String> visibleProducts = configService.getVisibleProductCodes(SecurityUtils.getContextAppUser().getUserName()).getValue();
         List<GetAvailableProductDto> availableProducts = creditManagementService.getAllActiveAvailableProducts(SecurityUtils.getCif());
@@ -139,6 +170,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 .build();
     }
 
+    @Override
     @Transactional
     public LoanCancelApplicationResponse cancelLoanApplication(String requestId, LoanCancelApplicationRequest request) {
         GetLoanApplicationDto getLoanApplicationDto = loanOriginationService.getLoanApplicationByReference(request.getLoanApplicationId());
@@ -151,7 +183,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         loanApplication.setStatus(LocalizedLoanApplicationStatus.newBuilder().setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_WITHDRAWN));
         loanApplication.setCurrentStep(LoanApplicationStep.newBuilder().setAlert(LoanApplicationStepAlert.newBuilder()
                 .setDuration(Duration.newBuilder().setSeconds(5).build())
-                .setMessage(MessageUtil.getMessage(MessageUtil.MessageKey.LOAN_APPLICATION_CANCEL_ALERT))
+                .setMessage(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_CANCEL_ALERT))
                 .build()).build());
 
         return LoanCancelApplicationResponse.newBuilder().setLoanApplication(loanApplication.build())
@@ -159,7 +191,8 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 .build();
     }
 
-    public LoanInitiateApplicationResponse getLoanScheduleDataList(LoanInitiateApplicationRequest request) {
+    @Override
+    public LoanInitiateApplicationResponse getWhatIfDataList(LoanInitiateApplicationRequest request) {
         String cif = SecurityUtils.getCif();
         String productId = protoMapperUtil.extractId(request.getLoanProductId());
         GetAvailableProductDto availableProduct = creditManagementService.getActiveAvailableProduct(cif, productId);
@@ -169,27 +202,34 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
             throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
         }
         if (BigDecimalUtils.areEqual(availableProduct.getMaxAmount(), BigDecimal.ZERO)) {
-            // todo prepare an alert message
-            return buildAlertResponse("productRequestStatusReply.getStatus().getMessage()", request.getContext().getRequestId());
+            return buildAlertResponse(ErrorMessageKey.LOAN_APPLICATION_HAS_NOT_REMINDED_CREDIT.getKey(), request.getContext().getRequestId());
         }
         GetWhatifDto whatifDto = loanScheduleRepaymentService.getWhatif(productId, cif);
         LoanApplication loanApplication = LoanApplication.newBuilder()
                 .setProduct(mapper.toLoanProduct(availableProduct))
-                .setCurrentStep(LoanApplicationStep.newBuilder().setCustomizeProduct(LoanApplicationStepCustomizeProduct.newBuilder()
-                        .setProductDescription(buildProductDescription(availableProduct))
-                        .addAllPrincipalCustomizations(whatifDto.getLoanSchedules().stream()
-                                .map(whatifItem -> mapper.toLoanApplicationCustomizationPrincipal(whatifItem)).
-                                collect(Collectors.toList()))
-                        .build()))
+                .setCurrentStep(LoanApplicationStep.newBuilder()
+                        .setCustomizeProduct(LoanApplicationStepCustomizeProduct.newBuilder()
+                                .setProductDescription(buildProductDescription(availableProduct))
+                                .addAllPrincipalCustomizations(whatifDto.getLoanSchedules().stream()
+                                        .map(whatifItem -> mapper.toLoanApplicationCustomizationPrincipal(whatifItem, whatifDto.getSettlementFullyGrantMonth(), whatifDto.getDisburseFee())).
+                                        collect(Collectors.toList()))
+                                .build()))
                 .build();
-        LoanApplication built = loanApplication.toBuilder().setProduct(loanApplication.getProduct().toBuilder().setPenaltyRate(protoMapperUtil.mapPercent(BigDecimal.ZERO))).build();
+
+        if (whatifDto.getSettlementFullyGrantMonth() != 0
+                && whatifDto.getLoanSchedules().get(0).getRepaymentOptions().get(0).getNumberOfRepayments() <= whatifDto.getSettlementFullyGrantMonth()) {
+            loanApplication.toBuilder().getCurrentStep().toBuilder().getCustomizeProduct().toBuilder()
+                    .setHint(buildProductHint(whatifDto))
+                    .build();
+        }
 
         return LoanInitiateApplicationResponse.newBuilder()
                 .setContext(buildResponseContext(request.getContext().getRequestId()))
-                .setLoanApplication(built)
+                .setLoanApplication(loanApplication)
                 .build();
     }
 
+    @Override
     @Transactional
     public LoanInquiryApplicationResponse reInquiryLoanApplication(String requestId, LoanInquiryApplicationRequest request) {
 
@@ -200,33 +240,54 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         LoanApplication.Builder loanApplication = mapper.toLoanApplication(reInquiryDto, getLayoutType(loanApplicationDto)).toBuilder();
         loanApplication.setStatus(LocalizedLoanApplicationStatus.newBuilder()
                 .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_SETUP_IN_PROCESS)
-                .setLocalizedDescription(MessageUtil.getMessage(MessageUtil.MessageKey.LOAN_APPLICATION_STATUS_WAITING_FOR_INQUIRY)));
+                .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_STATUS_WAITING_FOR_INQUIRY)));
 
         LoanApplicationStepInquiryWaiting.Builder loanApplicationStepInquiryWaiting = LoanApplicationStepInquiryWaiting.newBuilder();
-        String reInquiryMessage = String.format(MessageUtil.getMessage(MessageUtil.MessageKey.LOAN_APPLICATION_INQUIRY_WAITING),
+        String reInquiryMessage = String.format(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_WAITING),
                 ListFormatter.getInstance(new Locale("fa")).format(reInquiryDto.getLoanApplicationStatusDescList()));
         loanApplicationStepInquiryWaiting.setMessage(reInquiryMessage);
         loanApplication.setCurrentStep(LoanApplicationStep.newBuilder().setInquiryWaiting(loanApplicationStepInquiryWaiting).build());
 
-        return LoanInquiryApplicationResponse.newBuilder().setLoanApplication(loanApplication.build())
+        return LoanInquiryApplicationResponse.newBuilder()
+                .setLoanApplication(loanApplication.build())
                 .setContext(buildResponseContext(ByteStringUtil.map(requestId)))
                 .build();
     }
 
+    @Override
     public LoanListInstallmentsResponse getListInstallments(LoanListInstallmentsRequest request) {
         String loanAccountNumber = request.getLoanInstallmentQuery().getAccountIdsList().get(0).getRawValue();
-        GetRepaymentDto repaymentDto = loanScheduleRepaymentService.getRepayments(loanAccountNumber);
+        GetInstallmentsDto repaymentDto = loanScheduleRepaymentService.getInstallments(loanAccountNumber);
         LoanListInstallmentsResponse.Builder response = LoanListInstallmentsResponse.newBuilder();
 
         AtomicReference<BigDecimal> aggregatedUnpaidRepaymentAmount = new AtomicReference<>(BigDecimal.ZERO);
         AtomicReference<BigDecimal> aggregatedUnpaidPenaltyAmount = new AtomicReference<>(BigDecimal.ZERO);
+        AtomicReference<BigDecimal> aggregatedUnpaidExtraPenaltyAmount = new AtomicReference<>(BigDecimal.ZERO);
+        AtomicReference<BigDecimal> aggregatedUnpaidPenaltyAmountForClientShow = new AtomicReference<>(BigDecimal.ZERO);
+        AtomicReference<BigDecimal> aggregatedUnpaidExtraPenaltyAmountForClientShow = new AtomicReference<>(BigDecimal.ZERO);
+
         response.addAllLoanInstallments(repaymentDto.getRepayments().stream().map(installment -> {
             aggregatedUnpaidRepaymentAmount.updateAndGet(previousAmount -> previousAmount.add(installment.getUnpaidRepaymentAmount()));
             aggregatedUnpaidPenaltyAmount.updateAndGet(previousAmount -> previousAmount.add(installment.getUnpaidPenaltyAmount()));
+            aggregatedUnpaidExtraPenaltyAmount.updateAndGet(previousAmount -> previousAmount.add(installment.getUnpaidExtraPenaltyAmount()));
+
+            if (BigDecimalUtils.isGreaterThan(installment.getGracedPenaltyAmount(), BigDecimal.ZERO)) {
+                aggregatedUnpaidPenaltyAmountForClientShow.getAndUpdate(previousAmount -> previousAmount.add(installment.getPenaltyAmount()));
+            } else {
+                aggregatedUnpaidPenaltyAmountForClientShow.getAndUpdate(previousAmount -> previousAmount.add(installment.getUnpaidPenaltyAmount()));
+            }
+
+            if (BigDecimalUtils.isGreaterThan(installment.getGracedExtraPenaltyAmount(), BigDecimal.ZERO)) {
+                aggregatedUnpaidExtraPenaltyAmountForClientShow.getAndUpdate(previousAmount -> previousAmount.add(installment.getExtraPenaltyAmount()));
+            } else {
+                aggregatedUnpaidExtraPenaltyAmountForClientShow.getAndUpdate(previousAmount -> previousAmount.add(installment.getUnpaidExtraPenaltyAmount()));
+            }
 
             LoanInstallmentAmounts.Builder loanInstallmentAmounts = LoanInstallmentAmounts.newBuilder();
-            if (BigDecimalUtils.isGreaterThan(aggregatedUnpaidPenaltyAmount.get(), BigDecimal.ZERO)) {
-                loanInstallmentAmounts.setCumulativeOverallPenaltyAmount(new BAmount(aggregatedUnpaidPenaltyAmount.get().toString(), LocaleContextHolder.getLocale()).toProto());
+            if (BigDecimalUtils.isGreaterThan(aggregatedUnpaidPenaltyAmountForClientShow.get(), BigDecimal.ZERO)
+                    || BigDecimalUtils.isGreaterThan(aggregatedUnpaidExtraPenaltyAmountForClientShow.get(), BigDecimal.ZERO)) {
+                loanInstallmentAmounts.setCumulativeOverallPenaltyAmount(protoMapperUtil.mapAmount(
+                        aggregatedUnpaidPenaltyAmountForClientShow.get().add(aggregatedUnpaidExtraPenaltyAmountForClientShow.get())));
             } else {
                 loanInstallmentAmounts.clearCumulativeOverallPenaltyAmount();
             }
@@ -236,7 +297,8 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                     .setStatus(resolveInstallmentStatus(installment))
                     .setAmounts(loanInstallmentAmounts
                             .setAmount(protoMapperUtil.mapAmount(installment.getRepaymentAmount().subtract(installment.getUnpaidPenaltyAmount())))
-                            .setRepaymentAmount(protoMapperUtil.mapAmount(aggregatedUnpaidRepaymentAmount.get().subtract(aggregatedUnpaidPenaltyAmount.get())))
+                            .setRemainingAmount(protoMapperUtil.mapAmount(installment.getUnpaidRepaymentAmount()))
+                            .setRepaymentAmount(protoMapperUtil.mapAmount(aggregatedUnpaidRepaymentAmount.get().subtract(aggregatedUnpaidPenaltyAmount.get()).subtract(aggregatedUnpaidExtraPenaltyAmount.get())))
                             .setActualRepaymentAmount(protoMapperUtil.mapAmount(aggregatedUnpaidRepaymentAmount.get()))
                             .build())
                     .setDates(LoanInstallmentDates.newBuilder()
@@ -253,15 +315,19 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
             } else {
                 lastInstallmentAmounts.setDiscountAmount(protoMapperUtil.mapAmount(repaymentDto.getCustomerSavedInterest()));
             }
-            lastInstallmentAmounts.setActualRepaymentAmount(protoMapperUtil.mapAmount(repaymentDto.getSettlementAmount()))
-                    .build();
-            lastInstallment.setAmounts(lastInstallmentAmounts)
-                    .build();
+            lastInstallmentAmounts.setActualRepaymentAmount(protoMapperUtil.mapAmount(repaymentDto.getSettlementAmount())).build();
+            lastInstallment.setAmounts(lastInstallmentAmounts).build();
             response.setLoanInstallments(response.getLoanInstallmentsCount() - 1, lastInstallment);
         }
+
+        Optional.of(repaymentDto.getRepayments().stream().filter(installment ->
+                        !installment.getStatus().equals(InstallmentDto.Status.PAID)).findFirst())
+                .ifPresent(nextUnpaidInstallment -> response.setAlert(generateAlertBanner(repaymentDto, nextUnpaidInstallment.get())));
+
         return response.setContext(buildResponseContext(request.getContext().getRequestId())).build();
     }
 
+    @Override
     @Transactional
     public LoanRegisterApplicationResponse registerLoanApplication(String requestId, LoanRegisterApplicationRequest request) {
         String cif = SecurityUtils.getCif();
@@ -275,6 +341,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 .build();
     }
 
+    @Override
     @Transactional
     public LoanSignContractResponse signContract(String requestId, LoanSignContractRequest request) {
         GetLoanApplicationDto getLoanApplicationDto = loanOriginationService.getLoanApplicationByReference(request.getLoanApplicationId());
@@ -290,26 +357,20 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 .build();
     }
 
+    @Override
     public ContractGetTermsResponse getContractTerms(String requestId, ContractGetTermsRequest request) {
-        if (!request.getContractNumber().contains("/"))
-            throw new RuntimeException(MessageUtil.getMessage(MessageUtil.MessageKey.LOAN_AUTO_REPAYMENT_CONTRACT_NUMBER_ALERT));
-        if (!request.getContentType(0).contains("/"))
-            throw new RuntimeException(MessageUtil.getMessage(MessageUtil.MessageKey.LOAN_CONTRACT_CONTENT_TYPE_ALERT));
-        String reportType;
-        switch (request.getContentType(0)) {
-            case "text/html; charset=utf-8":
-                reportType = "HTML";
-                break;
-            case "application/pdf":
-                reportType = "PDF";
-                break;
-            default:
-                throw new RuntimeException(MessageUtil.getMessage(MessageUtil.MessageKey.LOAN_CONTRACT_NO_SUCH_CONTENT_TYPE));
+        if (!request.getContractNumber().contains("/")) {
+            throw new RuntimeException(MessageUtil.getMessage(MessageKey.LOAN_AUTO_REPAYMENT_CONTRACT_NUMBER_ALERT));
         }
+        if (!request.getContentType(0).contains("/")) {
+            throw new RuntimeException(MessageUtil.getMessage(MessageKey.LOAN_CONTRACT_CONTENT_TYPE_ALERT));
+        }
+        ContractReportType reportType = ContractReportType.ofContractType(request.getContentType(0))
+                .orElseThrow(() -> new RuntimeException(MessageUtil.getMessage(MessageKey.LOAN_CONTRACT_NO_SUCH_CONTENT_TYPE)));
 
         String loanApplicationRef = request.getContractNumber().split("/")[0];
         CreateContractDownloadLinkCommand command
-                = new CreateContractDownloadLinkCommand(loanApplicationRef, CreateContractDownloadLinkCommand.ReportType.valueOf(reportType));
+                = new CreateContractDownloadLinkCommand(loanApplicationRef, CreateContractDownloadLinkCommand.ReportType.valueOf(reportType.name()));
         String downloadLink = loanOriginationService.createCustomerContractDownloadLink(command);
 
         return ContractGetTermsResponse.newBuilder()
@@ -318,33 +379,34 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 .build();
     }
 
+    @Override
     public LoanGetSignatureDataResponse getPdfContractHash(String requestId, LoanGetSignatureDataRequest request) {
         CreateContractDraftCommand createContractDraftCommand = mapper.toCreateContractDraftCommand(requestId, request);
         DraftContractDto draftContractDto = loanOriginationService.createContractDraft(createContractDraftCommand);
         return LoanGetSignatureDataResponse.newBuilder()
                 .setMessageDigest(GeneralTypeUtils.base64StringToByteArray(draftContractDto.getHash()))
-                .setContext(buildResponseContext(ByteString.copyFrom(requestId, StandardCharsets.UTF_8)))
+                .setContext(buildResponseContext(ByteString.copyFromUtf8(requestId)))
                 .build();
     }
 
-    private LoanInstallmentStatus resolveInstallmentStatus(GetRepaymentDto.GetRepaymentItemDto installment) {
-        switch (installment.getRepaymentStatus()) {
-            case "UNPAID":
+    private LoanInstallmentStatus resolveInstallmentStatus(InstallmentDto installment) {
+        switch (installment.getStatus()) {
+            case UNPAID:
                 if (installment.getDueDate().isBefore(CurrentDateUtils.getCurrentLocalDate())) {
                     return LoanInstallmentStatus.LOAN_INSTALLMENT_STATUS_DUE;
                 } else {
                     return LoanInstallmentStatus.LOAN_INSTALLMENT_STATUS_UN_MATURED;
                 }
-            case "PARTIAL_PAID":
+            case PARTIAL_PAID:
                 if (installment.getDueDate().isBefore(CurrentDateUtils.getCurrentLocalDate())) {
                     return LoanInstallmentStatus.LOAN_INSTALLMENT_STATUS_DUE_PARTIALLY_REPAID;
                 } else {
                     return LoanInstallmentStatus.LOAN_INSTALLMENT_STATUS_PARTIALLY_REPAID;
                 }
-            case "PAID":
+            case PAID:
                 return LoanInstallmentStatus.LOAN_INSTALLMENT_STATUS_REPAID;
             default:
-                throw new IllegalStateException("Unexpected value: " + installment.getRepaymentStatus());
+                throw new IllegalStateException("Unexpected value: " + installment.getStatus());
         }
     }
 
@@ -353,15 +415,17 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     }
 
     private String generateGreetingMessage(String cif) {
-        return getCustomerFullName(cif) + " " + MessageUtil.getMessage(MessageUtil.MessageKey.LOAN_GREETING_WORD);
+        return getCustomerFullName(cif) + " " + MessageUtil.getMessage(MessageKey.LOAN_GREETING_WORD);
     }
 
-    private ResponseContext buildResponseContext(ByteString requestId) {
-        return ResponseContext.newBuilder()
-                .setCorrelationId(ByteString.copyFrom(UUID.randomUUID().toString(), StandardCharsets.UTF_8))
-                .setRequestId(requestId)
-                .setStatus(Status.newBuilder().setCode(0).build())
-                .build();
+    private ResponseContext buildResponseContext(@Nullable ByteString requestId) {
+        ResponseContext.Builder builder = ResponseContext.newBuilder()
+                .setCorrelationId(ByteString.copyFrom(UUID.randomUUID().toString(), StandardCharsets.UTF_8));
+        if (Optional.ofNullable(requestId).isPresent()) {
+            builder.setRequestId(requestId);
+        }
+        builder.setStatus(Status.newBuilder().setCode(0).build());
+        return builder.build();
     }
 
     private LoanInitiateApplicationResponse buildAlertResponse(String alertMessage, ByteString requestId) {
@@ -379,29 +443,34 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     }
 
     private String buildProductDescription(GetAvailableProductDto availableProduct) {
-        return String.format(MessageUtil.getMessage(MessageUtil.MessageKey.LOAN_WHATIF_PRODUCT_DESCRIPTION),
+        return String.format(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_PRODUCT_DESCRIPTION),
                 availableProduct.getName(),
                 NumberUtil.convert(availableProduct.getMaxAmount(), LocaleContextHolder.getLocale()),
                 new BDecimalValue(availableProduct.getMaxInstallmentCount().toString(), LocaleContextHolder.getLocale()).getLocalizedDescription());
     }
 
+    private String buildProductHint(GetWhatifDto whatifDto) {
+        return String.format(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_PRODUCT_HINT),
+                NumberFormatter.withLocale(LocaleContextHolder.getLocale()).format(whatifDto.getSettlementFullyGrantMonth()).toString());
+    }
+
     private LoanApplication buildLoanApplication(GetLoanApplicationDto loanApplicationDto) {
         switch (loanApplicationDto.getLoanApplicationStatus()) {
-            case "WAITING_FOR_INQUIRY":
+            case WAITING_FOR_INQUIRY:
                 return buildWaitingForInquiryLoanApplication(loanApplicationDto);
-            case "WAITING_FOR_SIGN":
+            case WAITING_FOR_SIGN:
                 return buildWaitingForSignLoanApplication(loanApplicationDto);
-            case "INQUIRY_REJECTED":
+            case INQUIRY_REJECTED:
                 return buildInquiryRejectedLoanApplication(loanApplicationDto);
-            case "INQUIRY_EXPIRED":
+            case INQUIRY_EXPIRED:
                 return buildInquiryExpiredLoanApplication(loanApplicationDto);
-            case "APPLICATION_EXPIRED":
+            case APPLICATION_EXPIRED:
                 return buildExpiredLoanApplication(loanApplicationDto);
-            case "APPLICATION_CANCELED":
+            case APPLICATION_CANCELED:
                 return buildCanceledLoanApplication(loanApplicationDto);
-            case "WAITING_FOR_ESTABLISH":
+            case WAITING_FOR_ESTABLISH:
                 return buildWaitingForEstablishedLoanApplication(loanApplicationDto);
-            case "ESTABLISHED":
+            case ESTABLISHED:
                 Optional<GetLoanDto> loanDto = loanEstablishmentService.getByLoanApplicationReference(loanApplicationDto.getLoanApplicationReference());
                 return buildEstablishedLoanApplication(loanApplicationDto, loanDto.orElseThrow());
             default:
@@ -410,7 +479,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     }
 
     private LoanApplication buildWaitingForSignLoanApplication(GetLoanApplicationDto loanApplicationDto) {
-        String signMessage = MessageUtil.getMessage(MessageUtil.MessageKey.LOAN_APPLICATION_STATUS_WAITING_FOR_SIGN);
+        String signMessage = MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_STATUS_WAITING_FOR_SIGN);
         LoanApplicationStep.Builder loanApplicationStep = LoanApplicationStep.newBuilder();
         if (configService.isDigitalSignatureRequired(loanApplicationDto.getCreditProductCode()).getValue()) {
             loanApplicationStep.setAgreementWithSign(LoanApplicationStepAgreementWithSign.newBuilder()
@@ -436,22 +505,22 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
     private LoanApplication buildInquiryRejectedLoanApplication(GetLoanApplicationDto loanApplicationDto) {
         LoanApplicationStepInquiryResult.Builder stepBuilder = LoanApplicationStepInquiryResult.newBuilder();
-        String inquiryRejectedMessage = MessageUtil.getMessage(MessageUtil.MessageKey.LOAN_APPLICATION_STATUS_INQUIRY_REJECTED);
+        String inquiryRejectedMessage = MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_STATUS_INQUIRY_REJECTED);
         stepBuilder.setGreetingMessage(generateGreetingMessage(loanApplicationDto.getCif()));
         stepBuilder.setLastInquiryTime(protoMapperUtil.mapDateTime(loanApplicationDto.getLastInquiryDate()));
         stepBuilder.setPrincipalAmount(protoMapperUtil.mapAmount(loanApplicationDto.getLoanPrincipalAmount()));
         stepBuilder.setStatus(LocalizedLoanApplicationStatus.newBuilder()
                 .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_DENIED)
                 .setLocalizedDescription(inquiryRejectedMessage));
-        if (loanApplicationDto.getLastInquiryDate().plusMinutes(loanApplicationDto.getInquiryCoolDownDuration()).isAfter(CurrentDateUtils.getCurrentZonedDateTime())) {
+        if (loanApplicationDto.getLastInquiryDate().plusMinutes(configService.getInquiryCoolDownCuration().getValue()).isAfter(CurrentDateUtils.getCurrentZonedDateTime())) {
             String message = String.format(
-                    MessageUtil.getMessage(MessageUtil.MessageKey.LOAN_APPLICATION_INQUIRY_REJECTED_NO_RETRY),
+                    MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_REJECTED_NO_RETRY),
                     ListFormatter.getInstance(new Locale("fa")).format(loanApplicationDto.getLoanApplicationStatusDescList()));
             stepBuilder.setMessage(message);
             stepBuilder.setInquiryAvailable(false);
         } else {
             String message = String.format(
-                    MessageUtil.getMessage(MessageUtil.MessageKey.LOAN_APPLICATION_INQUIRY_REJECTED_RETRY),
+                    MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_REJECTED_RETRY),
                     ListFormatter.getInstance(new Locale("fa")).format(loanApplicationDto.getLoanApplicationStatusDescList()));
             stepBuilder.setMessage(message);
             stepBuilder.setInquiryAvailable(true);
@@ -468,14 +537,14 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
     private LoanApplication buildInquiryExpiredLoanApplication(GetLoanApplicationDto loanApplicationDto) {
         LoanApplicationStepInquiryResult.Builder stepBuilder = LoanApplicationStepInquiryResult.newBuilder();
-        String inquiryExpiredMessage = MessageUtil.getMessage(MessageUtil.MessageKey.LOAN_APPLICATION_INQUIRY_EXPIRED);
+        String inquiryExpiredMessage = MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_EXPIRED);
         stepBuilder.setGreetingMessage(generateGreetingMessage(loanApplicationDto.getCif()));
         stepBuilder.setLastInquiryTime(protoMapperUtil.mapDateTime(loanApplicationDto.getLastInquiryDate()));
         stepBuilder.setPrincipalAmount(protoMapperUtil.mapAmount(loanApplicationDto.getLoanPrincipalAmount()));
         stepBuilder.setStatus(LocalizedLoanApplicationStatus.newBuilder()
                 .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_SETUP_IN_PROCESS)
                 .setLocalizedDescription(inquiryExpiredMessage));
-        String message = MessageUtil.getMessage(MessageUtil.MessageKey.LOAN_APPLICATION_INQUIRY_EXPIRED_MESSAGE);
+        String message = MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_EXPIRED_MESSAGE);
         stepBuilder.setMessage(message);
         stepBuilder.setInquiryAvailable(true);
         return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto)).toBuilder()
@@ -492,22 +561,22 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto)).toBuilder()
                 .setCurrentStep(LoanApplicationStep.newBuilder()
                         .setAlert(LoanApplicationStepAlert.newBuilder()
-                                .setMessage(MessageUtil.getMessage(MessageUtil.MessageKey.LOAN_APPLICATION_EXPIRED_ALERT))
+                                .setMessage(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_EXPIRED_ALERT))
                                 .build()).build())
                 .setStatus(LocalizedLoanApplicationStatus
                         .newBuilder()
                         .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_EXPIRED)
-                        .setLocalizedDescription(MessageUtil.getMessage(MessageUtil.MessageKey.LOAN_APPLICATION_STATUS_APPLICATION_EXPIRED))
+                        .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_STATUS_APPLICATION_EXPIRED))
                         .build())
                 .build();
     }
 
     private LoanApplication buildCanceledLoanApplication(GetLoanApplicationDto loanApplicationDto) {
-        String appCancelMessage = MessageUtil.getMessage(MessageUtil.MessageKey.LOAN_APPLICATION_STATUS_APPLICATION_CANCELED);
+        String appCancelMessage = MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_STATUS_APPLICATION_CANCELED);
         return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto)).toBuilder()
                 .setCurrentStep(LoanApplicationStep.newBuilder()
                         .setAlert(LoanApplicationStepAlert.newBuilder()
-                                .setMessage(MessageUtil.getMessage(MessageUtil.MessageKey.LOAN_APPLICATION_CANCEL_ALERT))
+                                .setMessage(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_CANCEL_ALERT))
                                 .build()).build())
                 .setStatus(LocalizedLoanApplicationStatus
                         .newBuilder()
@@ -521,12 +590,12 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto)).toBuilder()
                 .setStatus(LocalizedLoanApplicationStatus.newBuilder()
                         .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_ACTIVE)
-                        .setLocalizedDescription(MessageUtil.getMessage(MessageUtil.MessageKey.LOAN_APPLICATION_ESTABLISHED)))
+                        .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_ESTABLISHED)))
                 .setCurrentStep(LoanApplicationStep.newBuilder()
                         .setDisbursement(LoanApplicationStepDisbursement.newBuilder()
                                 .setGreetingMessage(generateGreetingMessage(loanApplicationDto.getCif()))
                                 .setLoan(buildLoan(loanApplicationDto, loanDto))
-                                .setAutoPaymentIntervalText(StringUtil.formatToOrdinalDate(loanApplicationDto.getLoanApplicationDate().toLocalDate()))
+                                .setAutoPaymentIntervalText(StringMapperUtil.formatToOrdinalDate(loanApplicationDto.getLoanApplicationDate().toLocalDate()))
                                 .build())
                         .build())
                 .build();
@@ -536,12 +605,12 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto)).toBuilder()
                 .setCurrentStep(LoanApplicationStep.newBuilder()
                         .setInquiryWaiting(LoanApplicationStepInquiryWaiting.newBuilder()
-                                .setMessage(MessageUtil.getMessage(MessageUtil.MessageKey.LOAN_APPLICATION_INQUIRY_WAITING))
+                                .setMessage(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_WAITING))
                                 .build())
                         .build())
                 .setStatus(LocalizedLoanApplicationStatus.newBuilder()
                         .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_SETUP_IN_PROCESS)
-                        .setLocalizedDescription(MessageUtil.getMessage(MessageUtil.MessageKey.LOAN_APPLICATION_STATUS_WAITING_FOR_INQUIRY))
+                        .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_STATUS_WAITING_FOR_INQUIRY))
                         .build())
                 .build();
     }
@@ -551,7 +620,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 .setCurrentStep(LoanApplicationStep.newBuilder()
                         .setDisbursementWaiting(LoanApplicationStepDisbursementWaiting.newBuilder()
                                 .setGreetingMessage(generateGreetingMessage(loanApplicationDto.getCif()))
-                                .setMessage(MessageUtil.getMessage(MessageUtil.MessageKey.LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH_MESSAGE))
+                                .setMessage(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH_MESSAGE))
                                 .setPrincipalAmount(protoMapperUtil.mapAmount(loanApplicationDto.getLoanPrincipalAmount()))
                                 .setAutoPaymentEnabled(true)
                                 .setContractNumber(loanApplicationDto.getLoanApplicationReference().concat("/"))
@@ -560,20 +629,19 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 .setStatus(LocalizedLoanApplicationStatus
                         .newBuilder()
                         .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_SETUP_IN_PROCESS)
-                        .setLocalizedDescription(MessageUtil.getMessage(MessageUtil.MessageKey.LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH))
+                        .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH))
                         .build())
                 .build();
     }
 
     private Loan buildLoan(GetLoanApplicationDto loanApplicationDto, GetLoanDto loanDto) {
         switch (loanDto.getLoanStatus()) {
-            case ("SETTLED") -> {
+            case SETTLED:
                 return buildSettledLoan(loanApplicationDto, loanDto);
-            }
-            case ("ESTABLISHED") -> {
+            case ESTABLISHED:
                 return buildEstablishedLoan(loanApplicationDto, loanDto);
-            }
-            default -> throw new IllegalStateException("Unexpected value: " + loanApplicationDto.getLoanApplicationStatus());
+            default:
+                throw new IllegalStateException("Unexpected value: " + loanDto.getLoanStatus());
         }
     }
 
@@ -581,7 +649,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         GetRepaymentDetailDto repaymentDetailDto = loanScheduleRepaymentService.getRepaymentDetailDto(loanDto.getLoanAccountNumber());
         return mapper.mapLoan(loanApplicationDto, loanDto, getLayoutType(loanApplicationDto), repaymentDetailDto).toBuilder()
                 .setStatus(LocalizedLoanStatus.newBuilder().setRawValue(LoanStatus.LOAN_STATUS_MATURED)
-                        .setLocalizedDescription(MessageUtil.getMessage(MessageUtil.MessageKey.LONA_APPLICATION_SETTLED_STATUS)).build())
+                        .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LONA_APPLICATION_SETTLED_STATUS)).build())
                 .build();
     }
 
@@ -590,7 +658,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         Loan.Builder loanBuilder = mapper.mapLoan(loanApplicationDto, loanDto, getLayoutType(loanApplicationDto), repaymentDetailDto).toBuilder();
         int partialId = loanDto.getHasPartialPaid() ? 1 : 0;
         List<LoanAggregatedInstallment> loanAggregatedInstallments;
-        if(loanDto.getHasPartialPaid()) {
+        if (loanDto.getHasPartialPaid()) {
             loanAggregatedInstallments = Arrays.asList(
                     LoanAggregatedInstallment.newBuilder()
                             .setCount(1)
@@ -626,7 +694,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                         .build())
                 .addAllLoanInstallmentAggregations(loanAggregatedInstallments)
                 .setContractNumber(loanApplicationDto.getLoanApplicationReference().concat("/").concat(loanDto.getLoanAccountNumber()))
-                .setAutoPaymentIntervalText(StringUtil.formatToOrdinalDate(loanDto.getDisburseDate()))
+                .setAutoPaymentIntervalText(StringMapperUtil.formatToOrdinalDate(loanDto.getDisburseDate()))
                 .build();
 
         return loanBuilder.build();
@@ -634,17 +702,17 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
     private String buildLoanDescription(GetLoanDto loanDto) {
         if (loanDto.getNextRepaymentDate().isBefore(CurrentDateUtils.getCurrentLocalDate())) { //Loan repayment due date has passed
-            return MessageUtil.getMessage(MessageUtil.MessageKey.LOAN_STATUS_ARREARS_STAGE);
+            return MessageUtil.getMessage(MessageKey.LOAN_STATUS_ARREARS_STAGE);
 
         } else if (loanDto.getNextRepaymentDate().isEqual(CurrentDateUtils.getCurrentLocalDate())) { //Loan repayment due date is today
-            return MessageUtil.getMessage(MessageUtil.MessageKey.LOAN_STATUS_DUE_DATE_HAS_ARRIVED);
+            return MessageUtil.getMessage(MessageKey.LOAN_STATUS_DUE_DATE_HAS_ARRIVED);
 
         } else { //Loan repayment due date has not arrived
             if (loanDto.getAutomaticRepaymentStatus().equals("A")) {
-                return MessageUtil.getMessage(MessageUtil.MessageKey.LOAN_STATUS_AUTOMATIC_REPAYMENT)
+                return MessageUtil.getMessage(MessageKey.LOAN_STATUS_AUTOMATIC_REPAYMENT)
                         + " " + protoMapperUtil.mapDateTime(loanDto.getNextRepaymentDate()).getFormattedDate().getRelativeDayDistance();
             } else {
-                return MessageUtil.getMessage(MessageUtil.MessageKey.LOAN_STATUS_MANUAL_REPAYMENT)
+                return MessageUtil.getMessage(MessageKey.LOAN_STATUS_MANUAL_REPAYMENT)
                         + " " + protoMapperUtil.mapDateTime(loanDto.getNextRepaymentDate()).getFormattedDate().getRelativeDayDistance();
             }
         }
@@ -664,5 +732,53 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         if (!loanApplication.getCif().equals(cif)) {
             throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
         }
+    }
+
+    private LoanAlert generateAlertBanner(GetInstallmentsDto repayments, InstallmentDto nextUnpaidInstallment) {
+        BannerAlert.BannerAlertBuilder bannerAlertBuilder = BannerAlert.builder();
+        if (showSuccessBanner(nextUnpaidInstallment.getDueDate(), repayments)) {
+            var ordinalPersianNumber = "";
+            if (repayments.getSettlementFullyGrantMonth() == 1) {
+                ordinalPersianNumber = MessageUtil.getMessage(MessageKey.LOAN_ALERT_SUCCESS_BEFORE_FIRST_REPAYMENT_WORD);
+            } else {
+                ordinalPersianNumber = stringMapperUtil.formatToCardinalNumber(repayments.getSettlementFullyGrantMonth())
+                        .concat(MessageUtil.getMessage(MessageKey.LOAN_ALERT_SUCCESS_BEFORE_OTHER_REPAYMENT_WORD));
+            }
+            return mapper.toLoanAlert(bannerAlertBuilder.message(MessageKey.LOAN_ALERT_SUCCESS).addParams(ordinalPersianNumber).success());
+        } else if (showInfoBanner(nextUnpaidInstallment.getDueDate())) {
+            return mapper.toLoanAlert(bannerAlertBuilder.message(MessageKey.LOAN_ALERT_INFO)
+                    .addParams(new BDecimalValue(String.valueOf(nextUnpaidInstallment.getRepaymentNumber()), LocaleContextHolder.getLocale()).getLocalizedDescription())
+                    .addParams(StringMapperUtil.formatToLongFormattedDate(nextUnpaidInstallment.getDueDate()))
+                    .info());
+        } else if (showWarningBanner(nextUnpaidInstallment.getDueDate(), nextUnpaidInstallment)) {
+            return mapper.toLoanAlert(bannerAlertBuilder.message(MessageKey.LOAN_ALERT_WARNING)
+                    .addParams(StringMapperUtil.formatToLongFormattedDate(nextUnpaidInstallment.getDueDate().plusDays(nextUnpaidInstallment.getGracePeriod())))
+                    .warning());
+        } else if (showDangerBanner(nextUnpaidInstallment.getDueDate(), nextUnpaidInstallment)) {
+            return mapper.toLoanAlert(bannerAlertBuilder.message(MessageKey.LOAN_ALERT_DANGER).danger());
+        }
+        return mapper.toLoanAlert(bannerAlertBuilder.build(LoanAlertLevel.LOAN_ALERT_LEVEL_DANGER));
+    }
+
+    private boolean showSuccessBanner(LocalDate nextRepaymentDueDate, GetInstallmentsDto repaymentDto) {
+        return CurrentDateUtils.getCurrentLocalDate().isBefore(nextRepaymentDueDate.minusDays(3)) &&
+                (repaymentDto.getRepayments().size() != 1 && repaymentDto.getSettlementFullyGrantMonth() != 0
+                        && !repaymentDto.getRepayments().get(repaymentDto.getSettlementFullyGrantMonth() - 1).getStatus().equals(InstallmentDto.Status.PAID));
+    }
+
+    private boolean showInfoBanner(LocalDate nextRepaymentDueDate) {
+        return CurrentDateUtils.getCurrentLocalDate().isAfter(nextRepaymentDueDate.minusDays(4)) &&
+                (CurrentDateUtils.getCurrentLocalDate().isBefore(nextRepaymentDueDate)
+                        || CurrentDateUtils.getCurrentLocalDate().isEqual(nextRepaymentDueDate));
+    }
+
+    private boolean showWarningBanner(LocalDate nextRepaymentDueDate, InstallmentDto nextUnpaidInstallment) {
+        return CurrentDateUtils.getCurrentLocalDate().isEqual(nextRepaymentDueDate) ||
+                (!CurrentDateUtils.getCurrentLocalDate().isAfter(nextRepaymentDueDate.plusDays(nextUnpaidInstallment.getGracePeriod()))
+                        && CurrentDateUtils.getCurrentLocalDate().isAfter(nextRepaymentDueDate));
+    }
+
+    private boolean showDangerBanner(LocalDate nextRepaymentDueDate, InstallmentDto nextUnpaidInstallment) {
+        return CurrentDateUtils.getCurrentLocalDate().isAfter(nextRepaymentDueDate.plusDays(nextUnpaidInstallment.getGracePeriod()));
     }
 }

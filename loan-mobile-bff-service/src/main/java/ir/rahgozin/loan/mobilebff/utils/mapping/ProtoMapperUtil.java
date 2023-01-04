@@ -24,17 +24,6 @@ import java.time.ZonedDateTime;
 @Mapper(componentModel = "spring")
 public abstract class ProtoMapperUtil {
 
-    public String generateNumbersSeperatedByWord(int minNumber, int maxNumber, String word) {
-        RuleBasedNumberFormat numberFormat = new RuleBasedNumberFormat(LocaleContextHolder.getLocale(), RuleBasedNumberFormat.SPELLOUT);
-        if (minNumber == maxNumber) {
-            return numberFormat.format(minNumber, "%spellout-cardinal");
-        } else {
-            String min = numberFormat.format(minNumber, "%spellout-cardinal");
-            String max = numberFormat.format(maxNumber, "%spellout-cardinal");
-            return min.concat(" ").concat(word).concat(" ").concat(max);
-        }
-    }
-
     @Named("mapId")
     public String mapId(String id) {
         return "/".concat(id);
