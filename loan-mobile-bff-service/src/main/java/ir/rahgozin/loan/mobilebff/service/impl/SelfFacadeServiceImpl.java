@@ -736,6 +736,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
     private LoanAlert generateAlertBanner(GetInstallmentsDto repayments, InstallmentDto nextUnpaidInstallment) {
         BannerAlert.BannerAlertBuilder bannerAlertBuilder = BannerAlert.builder();
+        BannerAlert  bannerAlert = null;
         if (showSuccessBanner(nextUnpaidInstallment.getDueDate(), repayments)) {
             var ordinalPersianNumber = "";
             if (repayments.getSettlementFullyGrantMonth() == 1) {
@@ -744,20 +745,21 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 ordinalPersianNumber = stringMapperUtil.formatToCardinalNumber(repayments.getSettlementFullyGrantMonth())
                         .concat(MessageUtil.getMessage(MessageKey.LOAN_ALERT_SUCCESS_BEFORE_OTHER_REPAYMENT_WORD));
             }
-            return mapper.toLoanAlert(bannerAlertBuilder.message(MessageKey.LOAN_ALERT_SUCCESS).addParams(ordinalPersianNumber).success());
+            bannerAlert = bannerAlertBuilder.message(MessageKey.LOAN_ALERT_SUCCESS).addParams(ordinalPersianNumber).success();
         } else if (showInfoBanner(nextUnpaidInstallment.getDueDate())) {
-            return mapper.toLoanAlert(bannerAlertBuilder.message(MessageKey.LOAN_ALERT_INFO)
+            bannerAlert = bannerAlertBuilder.message(MessageKey.LOAN_ALERT_INFO)
                     .addParams(new BDecimalValue(String.valueOf(nextUnpaidInstallment.getRepaymentNumber()), LocaleContextHolder.getLocale()).getLocalizedDescription())
                     .addParams(StringMapperUtil.formatToLongFormattedDate(nextUnpaidInstallment.getDueDate()))
-                    .info());
+                    .info();
         } else if (showWarningBanner(nextUnpaidInstallment.getDueDate(), nextUnpaidInstallment)) {
-            return mapper.toLoanAlert(bannerAlertBuilder.message(MessageKey.LOAN_ALERT_WARNING)
+            bannerAlert = bannerAlertBuilder.message(MessageKey.LOAN_ALERT_WARNING)
                     .addParams(StringMapperUtil.formatToLongFormattedDate(nextUnpaidInstallment.getDueDate().plusDays(nextUnpaidInstallment.getGracePeriod())))
-                    .warning());
+                    .warning();
         } else if (showDangerBanner(nextUnpaidInstallment.getDueDate(), nextUnpaidInstallment)) {
-            return mapper.toLoanAlert(bannerAlertBuilder.message(MessageKey.LOAN_ALERT_DANGER).danger());
+            bannerAlert = bannerAlertBuilder.message(MessageKey.LOAN_ALERT_DANGER).danger();
         }
-        return mapper.toLoanAlert(bannerAlertBuilder.build(LoanAlertLevel.LOAN_ALERT_LEVEL_DANGER));
+
+        return Optional.ofNullable(bannerAlert).map(alert -> mapper.toLoanAlert(alert)).orElse(LoanAlert.getDefaultInstance());
     }
 
     private boolean showSuccessBanner(LocalDate nextRepaymentDueDate, GetInstallmentsDto repaymentDto) {
