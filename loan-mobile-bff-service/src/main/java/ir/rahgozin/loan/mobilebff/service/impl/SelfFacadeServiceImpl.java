@@ -320,9 +320,9 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
             response.setLoanInstallments(response.getLoanInstallmentsCount() - 1, lastInstallment);
         }
 
-        Optional.of(repaymentDto.getRepayments().stream().filter(installment ->
-                        !installment.getStatus().equals(InstallmentDto.Status.PAID)).findFirst())
-                .ifPresent(nextUnpaidInstallment -> response.setAlert(generateAlertBanner(repaymentDto, nextUnpaidInstallment.get())));
+        repaymentDto.getRepayments().stream().filter(installment ->
+                        !installment.getStatus().equals(InstallmentDto.Status.PAID)).findFirst()
+                .ifPresent(nextUnpaidInstallment -> response.setAlert(generateAlertBanner(repaymentDto, nextUnpaidInstallment)));
 
         return response.setContext(buildResponseContext(request.getContext().getRequestId())).build();
     }
@@ -334,6 +334,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         CreateLoanApplicationCommand createLoanApplicationCommand = mapper.toCreateLoanApplicationCommand(cif, request);
         createLoanApplicationCommand.setFundingAccount(externalService.getAccountInfo(cif).getFindingAccountNumber());
         createLoanApplicationCommand.setRepaymentTenor(new TenorDto(TenorCode.MONTH, 1));
+        createLoanApplicationCommand.setLoanTermTenor(new TenorDto(TenorCode.MONTH, createLoanApplicationCommand.numberOfRepayments));
         GetLoanApplicationDto loanApplicationDto = loanOriginationService.createLoanApplication(requestId, createLoanApplicationCommand);
         return LoanRegisterApplicationResponse.newBuilder()
                 .setContext(buildResponseContext(ByteString.copyFrom(requestId, StandardCharsets.UTF_8)))
@@ -736,7 +737,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
     private LoanAlert generateAlertBanner(GetInstallmentsDto repayments, InstallmentDto nextUnpaidInstallment) {
         BannerAlert.BannerAlertBuilder bannerAlertBuilder = BannerAlert.builder();
-        BannerAlert  bannerAlert = null;
+        BannerAlert bannerAlert = null;
         if (showSuccessBanner(nextUnpaidInstallment.getDueDate(), repayments)) {
             var ordinalPersianNumber = "";
             if (repayments.getSettlementFullyGrantMonth() == 1) {
