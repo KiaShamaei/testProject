@@ -6,12 +6,11 @@ import ir.rahgozin.loan.common.utils.BigDecimalUtils;
 import ir.rahgozin.loan.loaninterface.config.model.command.GetHierarchicalConfigCommand;
 import ir.rahgozin.loan.loaninterface.config.model.enumuration.LoanLayoutType;
 import ir.rahgozin.loan.loaninterface.creditmanagement.model.dto.GetAvailableProductDto;
-import ir.rahgozin.loan.loaninterface.establishment.model.dto.GetLoanDto;
+import ir.rahgozin.loan.loaninterface.establishment.model.dto.LoanSummaryDto;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.command.CreateContractDraftCommand;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.command.CreateLoanApplicationCommand;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.command.SignLoanApplicationCommand;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.GetLoanApplicationDto;
-import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.GetRepaymentDetailDto;
 import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.GetWhatifDto;
 
 import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
@@ -104,29 +103,29 @@ public abstract class SelfFacadeServiceMapper {
     @Mapping(target = "loanPlanId", source = "planId")
     public abstract GetHierarchicalConfigCommand mapGetHierarchicalConfigCommand(GetLoanApplicationDto loanApplicationDto);
 
-    @Mapping(target = "accountId", source = "loanDto.loanAccountNumber", qualifiedByName = "mapAccountNumber")
-    @Mapping(target = "amounts", expression = "java(mapLoanAmounts(loanDto, repaymentDetailDto))")
-    @Mapping(target = "dates", expression = "java(mapLoanDates(loanDto, loanApplicationDto.getLoanApplicationDate().toLocalDate()))")
-    @Mapping(target = "product", expression = "java(toLoanProduct(loanApplicationDto, layoutType, loanDto.getExtraPenaltyRate()))")
-    public abstract Loan mapLoan(GetLoanApplicationDto loanApplicationDto, GetLoanDto loanDto, LoanLayoutType layoutType, GetRepaymentDetailDto repaymentDetailDto);
+    @Mapping(target = "accountId", source = "loanSummaryDto.loanAccountNumber", qualifiedByName = "mapAccountNumber")
+    @Mapping(target = "amounts", expression = "java(mapLoanAmounts(loanSummaryDto))")
+    @Mapping(target = "dates", expression = "java(mapLoanDates(loanSummaryDto, loanApplicationDto.getLoanApplicationDate().toLocalDate()))")
+    @Mapping(target = "product", expression = "java(toLoanProduct(loanApplicationDto, layoutType, loanSummaryDto.getPenaltyRate()))")
+    public abstract Loan mapLoan(GetLoanApplicationDto loanApplicationDto, LoanSummaryDto loanSummaryDto, LoanLayoutType layoutType);
 
-    @Mapping(target = "nextInstallmentDate", source = "loanDto.nextRepaymentDate")
+    @Mapping(target = "nextInstallmentDate", source = "loanSummaryDto.nextRepaymentDate")
     @Mapping(target = "originationDate", source = "loanApplicationDate")
-    @Mapping(target = "disbursalDate", source = "loanDto.disburseDate")
-    public abstract LoanDates mapLoanDates(GetLoanDto loanDto, LocalDate loanApplicationDate);
+    @Mapping(target = "disbursalDate", source = "loanSummaryDto.disburseDate")
+    public abstract LoanDates mapLoanDates(LoanSummaryDto loanSummaryDto, LocalDate loanApplicationDate);
 
     public abstract LoanAlert toLoanAlert(BannerAlert bannerAlert);
 
-    public LoanAmounts mapLoanAmounts(GetLoanDto loanDto, GetRepaymentDetailDto repaymentDetailDto) {
-        BigDecimal remainedPercentage = BigDecimalUtils.isZero(repaymentDetailDto.getSumRepaymentAmount()) ? BigDecimal.ZERO :
-                BigDecimalUtils.divide(repaymentDetailDto.getSumPaidRepaymentAmount(), repaymentDetailDto.getSumRepaymentAmount()).multiply(BigDecimal.valueOf(100));
-        BigDecimal maturityAmount = repaymentDetailDto.getSumRepaymentAmount().subtract(repaymentDetailDto.getSumPenaltyAmount());
-        BigDecimal outstandingBalance = repaymentDetailDto.getSumRepaymentAmount().subtract(repaymentDetailDto.getSumPaidRepaymentAmount());
+    public LoanAmounts mapLoanAmounts(LoanSummaryDto loanSummaryDto) {
+        BigDecimal remainedPercentage = BigDecimalUtils.isZero(loanSummaryDto.getTotalAmount()) ? BigDecimal.ZERO :
+                BigDecimalUtils.divide(loanSummaryDto.getTotalPaidAmount(), loanSummaryDto.getTotalAmount()).multiply(BigDecimal.valueOf(100));
+        BigDecimal maturityAmount = loanSummaryDto.getTotalAmount().subtract(loanSummaryDto.getTotalPenaltyAmount());
+        BigDecimal outstandingBalance = loanSummaryDto.getTotalAmount().subtract(loanSummaryDto.getTotalPaidAmount());
         return LoanAmounts.newBuilder()
                 .setOutstandingBalance(protoMapperUtil.mapAmount(outstandingBalance))
-                .setPrincipalAmount(protoMapperUtil.mapAmount(loanDto.getLoanPrincipalAmount()))
+                .setPrincipalAmount(protoMapperUtil.mapAmount(loanSummaryDto.getTotalPrincipalAmount()))
                 .setMaturityAmount(protoMapperUtil.mapAmount(maturityAmount))
-                .setRepaidAmount(protoMapperUtil.mapAmount(repaymentDetailDto.getSumPaidRepaymentAmount()))
+                .setRepaidAmount(protoMapperUtil.mapAmount(loanSummaryDto.getTotalPaidAmount()))
                 .setRepaidPercentage(protoMapperUtil.mapPercent(remainedPercentage))
                 .build();
     }
