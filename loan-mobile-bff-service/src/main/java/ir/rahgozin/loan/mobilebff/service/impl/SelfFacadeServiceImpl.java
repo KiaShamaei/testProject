@@ -101,17 +101,13 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
         loanApplicationDtoList = loanOriginationService.getLoanApplicationsByCifAndProductCodes(cif, visibleProductCodes);
         loanDtoMap = loanEstablishmentService.getLoansByCifAndProductCodes(cif, visibleProductCodes).stream()
-                .filter(getLoanDto -> getLoanDto.getLoanStatus() == GetLoanDto.Status.ESTABLISHED || getLoanDto.getLoanStatus() == GetLoanDto.Status.SETTLED)
+                .filter(this::filterActiveLoan)
                 .collect(Collectors.toMap(GetLoanDto::getLoanApplicationReference, getLoanDto -> getLoanDto));
 
         LoanListAllResponse.Builder responseBuilder = LoanListAllResponse.newBuilder();
-        loanApplicationDtoList.forEach(loanApplicationDto -> {
-            if (Optional.ofNullable(loanDtoMap.get(loanApplicationDto.getLoanApplicationReference())).isPresent()) {
-                responseBuilder.addLoans(buildLoan(loanApplicationDto, loanDtoMap.get(loanApplicationDto.getLoanApplicationReference())));
-            } else {
-                responseBuilder.addLoanApplications(buildLoanApplication(loanApplicationDto));
-            }
-        });
+        loanApplicationDtoList.forEach(loanApplicationDto ->
+           addLoanOrLoanApplication(responseBuilder, loanApplicationDto, loanDtoMap.get(loanApplicationDto.getLoanApplicationReference()))
+        );
         return responseBuilder.setContext(buildResponseContext(null)).build();
     }
 
@@ -121,7 +117,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         List<String> visibleProductCodes = configService.getVisibleLoanApplicationsProductCodes(clientId).getValue();
 
         GetLoanDto loanDto = Optional.ofNullable(loanEstablishmentService.getByLoanAccountNumber(loanAccountNumber))
-                .filter(getLoanDto -> getLoanDto.getLoanStatus() == GetLoanDto.Status.ESTABLISHED || getLoanDto.getLoanStatus() == GetLoanDto.Status.SETTLED)
+                .filter(this::filterActiveLoan)
                 .orElseThrow(() -> new RuntimeException(MessageUtil.getMessage(MessageKey.LONA_ACCOUNT_NUMBER_NOT_FOUND)));   // todo change runtime exception
 
         GetLoanApplicationDto loanApplicationDto = loanOriginationService.getLoanApplicationByReference(loanDto.getLoanApplicationReference());
@@ -130,7 +126,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         }
 
         LoanListAllResponse.Builder responseBuilder = LoanListAllResponse.newBuilder();
-        responseBuilder.addLoans(buildLoan(loanApplicationDto, loanDto));
+        addLoanOrLoanApplication(responseBuilder, loanApplicationDto, loanDto);
         return responseBuilder.setContext(buildResponseContext(null)).build();
     }
 
@@ -145,15 +141,23 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         }
 
         Optional<GetLoanDto> loanDto = loanEstablishmentService.getByLoanApplicationReference(loanApplicationReference)
-                .filter(getLoanDto -> getLoanDto.getLoanStatus() == GetLoanDto.Status.ESTABLISHED || getLoanDto.getLoanStatus() == GetLoanDto.Status.SETTLED);
+                .filter(this::filterActiveLoan);
 
         LoanListAllResponse.Builder responseBuilder = LoanListAllResponse.newBuilder();
-        if (loanDto.isPresent()) {
-            responseBuilder.addLoans(buildLoan(loanApplicationDto, loanDto.get()));
-        } else {
-            responseBuilder.addLoanApplications(buildLoanApplication(loanApplicationDto));
-        }
+        addLoanOrLoanApplication(responseBuilder, loanApplicationDto, loanDto.orElse(null));
         return responseBuilder.setContext(buildResponseContext(null)).build();
+    }
+
+    private void addLoanOrLoanApplication(LoanListAllResponse.Builder builder,
+                                                                 GetLoanApplicationDto loanApplicationDto,
+                                                                 @Nullable GetLoanDto getLoanDto) {
+        if(Optional.ofNullable(getLoanDto).isEmpty()) {
+            builder.addLoanApplications(buildLoanApplication(loanApplicationDto));
+        } else if(getLoanDto.getLoanStatus() == GetLoanDto.Status.CANCELED) {
+            builder.addLoanApplications(buildCanceledLoanApplication(loanApplicationDto));
+        } else {
+            builder.addLoans(buildLoan(loanApplicationDto, getLoanDto));
+        }
     }
 
     @Override
@@ -390,6 +394,12 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 .build();
     }
 
+    private boolean filterActiveLoan(GetLoanDto getLoanDto) {
+        return getLoanDto.getLoanStatus() == GetLoanDto.Status.ESTABLISHED ||
+                getLoanDto.getLoanStatus() == GetLoanDto.Status.SETTLED ||
+                getLoanDto.getLoanStatus() == GetLoanDto.Status.CANCELED;
+    }
+
     private LoanInstallmentStatus resolveInstallmentStatus(InstallmentDto installment) {
         switch (installment.getStatus()) {
             case UNPAID:
@@ -473,6 +483,9 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 return buildWaitingForEstablishedLoanApplication(loanApplicationDto);
             case ESTABLISHED:
                 Optional<GetLoanDto> loanDto = loanEstablishmentService.getByLoanApplicationReference(loanApplicationDto.getLoanApplicationReference());
+                if(loanDto.orElseThrow().getLoanStatus() == GetLoanDto.Status.CANCELED) {
+                    return buildCanceledLoanApplication(loanApplicationDto);
+                }
                 return buildEstablishedLoanApplication(loanApplicationDto, loanDto.orElseThrow());
             default:
                 throw new IllegalStateException("Unexpected value: " + loanApplicationDto.getLoanApplicationStatus());
