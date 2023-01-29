@@ -24,9 +24,9 @@ public class RequestUtil {
     URI mainURI;
 
     public RequestUtil(SystemConfig systemConfig) {
-        downloadURI = URI.create(systemConfig.getMobileBffConfig().getBaseDownloadUrl());
-        uploadURI = URI.create(systemConfig.getMobileBffConfig().getBaseUploadUrl());
-        mainURI = URI.create(systemConfig.getMobileBffConfig().getMainBaseUrl());
+        downloadURI = URI.create(systemConfig.getMinioConfig().getDownloadAddress());
+        uploadURI = URI.create(systemConfig.getMinioConfig().getDownloadAddress());
+        mainURI = URI.create(systemConfig.getMinioConfig().getDownloadAddress());
     }
 
     public URI getAbsoluteDownloadURI(final String... pathSegments) {
