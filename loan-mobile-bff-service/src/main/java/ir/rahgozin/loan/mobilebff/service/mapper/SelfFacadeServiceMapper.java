@@ -136,7 +136,6 @@ public abstract class SelfFacadeServiceMapper {
                 .setInstallments(repaymentOptions.getNumberOfRepayments())
                 .setOutstandingAmount(protoMapperUtil.mapAmount(repaymentOptions.getLoanAmountPlusInterest()))
                 .addAllInstallmentRepayments(mapInstallmentRepayments(repaymentOptions));
-        builder.setFeeAmount(protoMapperUtil.mapAmount(BigDecimal.ZERO));
         return builder.build();
     }
 

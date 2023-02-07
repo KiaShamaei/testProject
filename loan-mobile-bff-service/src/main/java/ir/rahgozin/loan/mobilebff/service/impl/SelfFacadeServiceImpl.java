@@ -101,6 +101,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
         loanApplicationDtoList = loanOriginationService.getLoanApplicationsByCifAndProductCodes(cif, visibleProductCodes);
         loanDtoMap = loanEstablishmentService.getLoanSummaryByCifAndProductCodes(cif, visibleProductCodes).stream()
+                .filter(this::filterActiveLoan)
                 .collect(Collectors.toMap(LoanSummaryDto::getLoanApplicationReference, getLoanDto -> getLoanDto));
 
         LoanListAllResponse.Builder responseBuilder = LoanListAllResponse.newBuilder();
@@ -116,6 +117,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         List<String> visibleProductCodes = configService.getVisibleLoanApplicationsProductCodes(clientId).getValue();
 
         LoanSummaryDto loanDto = loanEstablishmentService.getLoanSummary(loanAccountNumber)
+                .filter(this::filterActiveLoan).stream().findFirst()
                 .orElseThrow(() -> new RuntimeException(MessageUtil.getMessage(MessageKey.LONA_ACCOUNT_NUMBER_NOT_FOUND)));   // todo change runtime exception
 
         GetLoanApplicationDto loanApplicationDto = loanOriginationService.getLoanApplicationByReference(loanDto.getLoanApplicationReference());
@@ -138,7 +140,9 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
             throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
         }
 
-        Optional<LoanSummaryDto> loanDto = loanEstablishmentService.getLoanSummaryByReferenceNumber(loanApplicationReference);
+        Optional<LoanSummaryDto> loanDto = loanEstablishmentService.getLoanSummaryByReferenceNumber(loanApplicationReference)
+                .filter(this::filterActiveLoan);
+
         LoanListAllResponse.Builder responseBuilder = LoanListAllResponse.newBuilder();
         addLoanOrLoanApplication(responseBuilder, loanApplicationDto, loanDto.orElse(null));
         return responseBuilder.setContext(buildResponseContext(null)).build();
@@ -390,6 +394,12 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 .build();
     }
 
+    private boolean filterActiveLoan(LoanSummaryDto loanSummaryDto) {
+        return loanSummaryDto.getStatus() == LoanSummaryDto.Status.ESTABLISHED ||
+                loanSummaryDto.getStatus() == LoanSummaryDto.Status.SETTLED ||
+                loanSummaryDto.getStatus() == LoanSummaryDto.Status.CANCELED;
+    }
+
     private LoanInstallmentStatus resolveInstallmentStatus(InstallmentDto installment) {
         switch (installment.getStatus()) {
             case UNPAID:
@@ -473,6 +483,9 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 return buildWaitingForEstablishedLoanApplication(loanApplicationDto);
             case ESTABLISHED:
                 Optional<LoanSummaryDto> loanSummaryDto = loanEstablishmentService.getLoanSummaryByReferenceNumber(loanApplicationDto.getLoanApplicationReference());
+                if(loanSummaryDto.orElseThrow().getStatus() == LoanSummaryDto.Status.CANCELED) {
+                    return buildCanceledLoanApplication(loanApplicationDto);
+                }
                 if(loanSummaryDto.orElseThrow().getStatus() == LoanSummaryDto.Status.CANCELED) {
                     return buildCanceledLoanApplication(loanApplicationDto);
                 }
