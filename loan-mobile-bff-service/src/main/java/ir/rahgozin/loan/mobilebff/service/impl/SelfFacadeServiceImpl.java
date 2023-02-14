@@ -705,7 +705,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                         .setLocalizedDescription(buildLoanDescription(loanSummaryDto))
                         .build())
                 .setRepresentations(AccountExternalRepresentation.newBuilder()
-//                        .setIban(new BIban(loanDto.getLoanAccountNumber()).toProto()) // todo iban?
+                        .setIban(new BIban(loanSummaryDto.getLoanIban()).toProto())
                         .build())
                 .addAllLoanInstallmentAggregations(loanAggregatedInstallments)
                 .setContractNumber(loanApplicationDto.getLoanApplicationReference().concat("/").concat(loanSummaryDto.getLoanAccountNumber()))
