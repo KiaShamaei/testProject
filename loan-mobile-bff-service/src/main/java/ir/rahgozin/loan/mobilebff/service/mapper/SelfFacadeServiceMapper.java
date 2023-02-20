@@ -12,13 +12,13 @@ import ir.rahgozin.loan.loaninterface.loanorigination.model.command.CreateLoanAp
 import ir.rahgozin.loan.loaninterface.loanorigination.model.command.SignLoanApplicationCommand;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.GetWhatifDto;
-
-import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
+import ir.rahgozin.loan.mobilebff.config.MapstructConfig;
 import ir.rahgozin.loan.mobilebff.model.BannerAlert;
+import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
 import ir.rahgozin.loan.mobilebff.utils.ImageAssetFactory;
 import ir.rahgozin.loan.mobilebff.utils.MessageUtil;
+import ir.rahgozin.loan.mobilebff.utils.ProtoMathUtil;
 import ir.rahgozin.loan.mobilebff.utils.mapping.ProtoMapperUtil;
-import ir.rahgozin.loan.mobilebff.config.MapstructConfig;
 import ir.rahgozin.loan.mobilebff.utils.mapping.StringMapperUtil;
 import org.mapstruct.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,6 +39,8 @@ public abstract class SelfFacadeServiceMapper {
 
     @Autowired
     protected ProtoMapperUtil protoMapperUtil;
+    @Autowired
+    ProtoMathUtil protoMathUtil;
     @Autowired
     protected ImageAssetFactory imageAssetFactory;
     @Autowired
@@ -73,10 +75,13 @@ public abstract class SelfFacadeServiceMapper {
 
     @Mapping(target = "principalAmount", source = "whatifItem.loanAmount")
     @Mapping(target = "casesList", source = "whatifItem.repaymentOptions")
-    public abstract LoanApplicationCustomizationPrincipal toLoanApplicationCustomizationPrincipal(GetWhatifDto.WhatifItem whatifItem, Integer settlementFullyGrantMonth, BigDecimal disburseFee);
+    public abstract LoanApplicationCustomizationPrincipal toLoanApplicationCustomizationPrincipal(GetWhatifDto.WhatifItem whatifItem,
+                                                                                                  Integer settlementFullyGrantMonth,
+                                                                                                  BigDecimal disburseFee);
 
     @AfterMapping
-    public void fillDiscountAmounts(GetWhatifDto.WhatifItem whatifItem, Integer settlementFullyGrantMonth, BigDecimal disburseFee, @MappingTarget LoanApplicationCustomizationPrincipal.Builder builder) {
+    public void fillDiscountAmounts(GetWhatifDto.WhatifItem whatifItem, Integer settlementFullyGrantMonth, BigDecimal disburseFee,
+                                    @MappingTarget LoanApplicationCustomizationPrincipal.Builder builder) {
         IntStream.range(0, builder.getCasesList().size()).forEach(i -> {
             LoanApplicationCustomizationCase.Builder caseBuilder = builder.getCases(i).toBuilder();
             GetWhatifDto.WhatifRepaymentOptions option = whatifItem.getRepaymentOptions().get(i);
@@ -86,6 +91,7 @@ public abstract class SelfFacadeServiceMapper {
             }
             if (option.getNumberOfRepayments() <= settlementFullyGrantMonth) {
                 caseBuilder.setDiscountAmount(protoMapperUtil.mapAmount(option.getLoanInterestAmount()));
+                caseBuilder.setOutstandingAmount(protoMathUtil.subtract(caseBuilder.getOutstandingAmount(), caseBuilder.getDiscountAmount()));
             }
             builder.setCases(i, caseBuilder.build());
         });
@@ -107,6 +113,7 @@ public abstract class SelfFacadeServiceMapper {
     @Mapping(target = "amounts", expression = "java(mapLoanAmounts(loanSummaryDto))")
     @Mapping(target = "dates", expression = "java(mapLoanDates(loanSummaryDto, loanApplicationDto.getLoanApplicationDate().toLocalDate()))")
     @Mapping(target = "product", expression = "java(toLoanProduct(loanApplicationDto, layoutType, loanSummaryDto.getPenaltyRate()))")
+    @Mapping(target = "downloadableContract", constant = "true") // todo will be mapped by a config.
     public abstract Loan mapLoan(GetLoanApplicationDto loanApplicationDto, LoanSummaryDto loanSummaryDto, LoanLayoutType layoutType);
 
     @Mapping(target = "nextInstallmentDate", source = "loanSummaryDto.nextRepaymentDate")

@@ -1,5 +1,9 @@
 package ir.rahgozin.loan.mobilebff.service.impl;
 
+import com.blubank.commons.types.types.BDecimalValue;
+import com.blubank.commons.types.types.BIban;
+import com.blubank.commons.types.types.BluAccountNumber;
+import com.blubank.commons.types.util.NumberUtil;
 import com.google.protobuf.ByteString;
 import com.google.protobuf.Duration;
 import com.google.rpc.Status;
@@ -31,26 +35,27 @@ import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.GetInstall
 import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.GetWhatifDto;
 import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.InstallmentDto;
 import ir.rahgozin.loan.loaninterface.loanschedulerepayment.port.LoanScheduleRepaymentService;
-import com.blubank.commons.types.util.*;
-import com.blubank.commons.types.types.*;
+import ir.rahgozin.loan.mobilebff.model.BannerAlert;
 import ir.rahgozin.loan.mobilebff.model.enumuration.ContractReportType;
 import ir.rahgozin.loan.mobilebff.model.enumuration.ErrorMessageKey;
 import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
-import ir.rahgozin.loan.mobilebff.model.BannerAlert;
-import ir.rahgozin.loan.mobilebff.utils.MessageUtil;
 import ir.rahgozin.loan.mobilebff.service.SelfFacadeService;
 import ir.rahgozin.loan.mobilebff.service.mapper.SelfFacadeServiceMapper;
-import ir.rahgozin.loan.mobilebff.utils.mapping.*;
+import ir.rahgozin.loan.mobilebff.utils.MessageUtil;
+import ir.rahgozin.loan.mobilebff.utils.mapping.ByteStringUtil;
+import ir.rahgozin.loan.mobilebff.utils.mapping.GeneralTypeUtils;
+import ir.rahgozin.loan.mobilebff.utils.mapping.ProtoMapperUtil;
+import ir.rahgozin.loan.mobilebff.utils.mapping.StringMapperUtil;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import solutions.saman.base.ResponseContext;
 import solutions.saman.base.URI;
-import solutions.saman.bluebank.LoanInstallment;
 import solutions.saman.bluebank.*;
 import solutions.saman.bluebank.services.*;
 
@@ -324,8 +329,9 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
             response.setLoanInstallments(response.getLoanInstallmentsCount() - 1, lastInstallment);
         }
 
-        repaymentDto.getRepayments().stream().filter(installment ->
-                        !installment.getStatus().equals(InstallmentDto.Status.PAID)).findFirst()
+        repaymentDto.getRepayments().stream()
+                .filter(installment -> installment.getStatus() != InstallmentDto.Status.PAID)
+                .findFirst()
                 .ifPresent(nextUnpaidInstallment -> response.setAlert(generateAlertBanner(repaymentDto, nextUnpaidInstallment)));
 
         return response.setContext(buildResponseContext(request.getContext().getRequestId())).build();
@@ -486,9 +492,6 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 if(loanSummaryDto.orElseThrow().getStatus() == LoanSummaryDto.Status.CANCELED) {
                     return buildCanceledLoanApplication(loanApplicationDto);
                 }
-                if(loanSummaryDto.orElseThrow().getStatus() == LoanSummaryDto.Status.CANCELED) {
-                    return buildCanceledLoanApplication(loanApplicationDto);
-                }
                 return buildEstablishedLoanApplication(loanApplicationDto, loanSummaryDto.orElseThrow());
             default:
                 throw new IllegalStateException("Unexpected value: " + loanApplicationDto.getLoanApplicationStatus());
@@ -530,14 +533,20 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_DENIED)
                 .setLocalizedDescription(inquiryRejectedMessage));
         if (loanApplicationDto.getLastInquiryDate().plusMinutes(configService.getInquiryCoolDownCuration().getValue()).isAfter(CurrentDateUtils.getCurrentZonedDateTime())) {
-            String message = String.format(
-                    MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_REJECTED_NO_RETRY),
-                    ListFormatter.getInstance(new Locale("fa")).format(loanApplicationDto.getLoanApplicationStatusDescList()));
+            String message;
+            String descriptionLink = configService.getDescriptionLink().getValue();
+            if (StringUtils.isNotBlank(descriptionLink)) {
+                message = String.format(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_REJECTED_SCORE_NO_RETRY),
+                        ListFormatter.getInstance(new Locale("fa")).format(loanApplicationDto.getLoanApplicationStatusDescList()));
+                stepBuilder.setCreditScoreHelpLink(URI.newBuilder().setAbsoluteString(descriptionLink).build());
+            } else {
+                message = String.format(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_REJECTED_NO_RETRY),
+                        ListFormatter.getInstance(new Locale("fa")).format(loanApplicationDto.getLoanApplicationStatusDescList()));
+            }
             stepBuilder.setMessage(message);
             stepBuilder.setInquiryAvailable(false);
         } else {
-            String message = String.format(
-                    MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_REJECTED_RETRY),
+            String message = String.format(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_REJECTED_RETRY),
                     ListFormatter.getInstance(new Locale("fa")).format(loanApplicationDto.getLoanApplicationStatusDescList()));
             stepBuilder.setMessage(message);
             stepBuilder.setInquiryAvailable(true);
@@ -752,7 +761,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     private LoanAlert generateAlertBanner(GetInstallmentsDto repayments, InstallmentDto nextUnpaidInstallment) {
         BannerAlert.BannerAlertBuilder bannerAlertBuilder = BannerAlert.builder();
         BannerAlert bannerAlert = null;
-        if (showSuccessBanner(nextUnpaidInstallment.getDueDate(), repayments)) {
+        if (showSuccessBanner(nextUnpaidInstallment, repayments)) {
             var ordinalPersianNumber = "";
             if (repayments.getSettlementFullyGrantMonth() == 1) {
                 ordinalPersianNumber = MessageUtil.getMessage(MessageKey.LOAN_ALERT_SUCCESS_BEFORE_FIRST_REPAYMENT_WORD);
@@ -777,10 +786,10 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         return Optional.ofNullable(bannerAlert).map(alert -> mapper.toLoanAlert(alert)).orElse(LoanAlert.getDefaultInstance());
     }
 
-    private boolean showSuccessBanner(LocalDate nextRepaymentDueDate, GetInstallmentsDto repaymentDto) {
-        return CurrentDateUtils.getCurrentLocalDate().isBefore(nextRepaymentDueDate.minusDays(3)) &&
-                (repaymentDto.getRepayments().size() != 1 && repaymentDto.getSettlementFullyGrantMonth() != 0
-                        && !repaymentDto.getRepayments().get(repaymentDto.getSettlementFullyGrantMonth() - 1).getStatus().equals(InstallmentDto.Status.PAID));
+    private boolean showSuccessBanner(InstallmentDto installmentDto, GetInstallmentsDto repaymentDto) {
+        return CurrentDateUtils.getCurrentLocalDate().isBefore(installmentDto.getDueDate().minusDays(3))
+                && repaymentDto.getSettlementFullyGrantMonth() != 0
+                && repaymentDto.getSettlementFullyGrantMonth() <= installmentDto.getRepaymentNumber();
     }
 
     private boolean showInfoBanner(LocalDate nextRepaymentDueDate) {
