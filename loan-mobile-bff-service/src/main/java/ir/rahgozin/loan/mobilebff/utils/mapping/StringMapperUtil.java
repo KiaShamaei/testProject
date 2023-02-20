@@ -15,7 +15,7 @@ public class StringMapperUtil {
 
 
     public static String formatToOrdinalDate(LocalDate date) {
-        String day = new BDateTime(date.atStartOfDay(ZoneUtils.getTehranZoneId()).toInstant(), LocaleContextHolder.getLocale()).getDateFormatted().getShortFormatted().split("/")[2];
+        String day = new BDateTime(date.atStartOfDay(ZoneUtils.getUTCZoneId()).toInstant(), LocaleContextHolder.getLocale()).getDateFormatted().getShortFormatted().split("/")[2];
         return day.concat(MessageUtil.getMessage(MessageKey.LOAN_SIGN_DATE_WORD)).concat(" هر ماه");
     }
 

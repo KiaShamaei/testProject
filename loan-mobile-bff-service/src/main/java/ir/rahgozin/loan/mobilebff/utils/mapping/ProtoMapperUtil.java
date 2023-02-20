@@ -58,7 +58,7 @@ public abstract class ProtoMapperUtil {
     }
 
     public DateTime mapDateTime(LocalDate localDate) {
-        ZonedDateTime zonedDateTime = localDate.atStartOfDay(ZoneUtils.getTehranZoneId());
+        ZonedDateTime zonedDateTime = localDate.atStartOfDay(ZoneUtils.getUTCZoneId());
         return mapDateTime(zonedDateTime);
     }
 
