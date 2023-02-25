@@ -99,11 +99,11 @@ public abstract class SelfFacadeServiceMapper {
     }
 
     @Mapping(target = "loanApplicationReference", source = "request.loanApplicationId")
-    @Mapping(target = "deviceId", source = "request.context.app.deviceId")
+    @Mapping(target = "deviceId", expression = "java(org.springframework.util.Base64Utils.encodeToString(request.getContext().getApp().getDeviceId().toByteArray()))")
     public abstract SignLoanApplicationCommand mapSignLoanApplicationCommand(String requestId, LoanSignContractRequest request);
 
     @Mapping(target = "loanApplicationRef", source = "request.loanApplicationId")
-    @Mapping(target = "deviceId", source = "request.context.app.deviceId")
+    @Mapping(target = "deviceId", expression = "java(org.springframework.util.Base64Utils.encodeToString(request.getContext().getApp().getDeviceId().toByteArray()))")
     public abstract CreateContractDraftCommand toCreateContractDraftCommand(String requestId, LoanGetSignatureDataRequest request);
 
     @Mapping(target = "loanPlanId", source = "planId")

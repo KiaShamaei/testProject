@@ -30,7 +30,7 @@ public class LoanMobileBFFRestControllerAdvice {
         // todo error codes ?
         response.setCode(e.getCode());
         response.addInternalErrorName(e.getErrorName());
-        Optional<String> errorMessage = MessageUtil.getErrorMessage(e.getErrorMessage());
+        Optional<String> errorMessage = MessageUtil.getErrorMessage(e.getErrorName());
         response.setMessage(errorMessage.orElseGet(() -> MessageUtil.getErrorMessage(ErrorMessageKey.UNHANDLED_ERROR)));
         if(errorMessage.isPresent()) {
             response.addDetail("args", Arrays.toString(e.getArgs()));
