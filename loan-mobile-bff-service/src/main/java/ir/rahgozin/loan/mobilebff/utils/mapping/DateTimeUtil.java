@@ -1,6 +1,7 @@
 package ir.rahgozin.loan.mobilebff.utils.mapping;
 
 import com.blubank.commons.types.types.BDateTime;
+import ir.rahgozin.common.dateutils.ZoneUtils;
 import org.springframework.context.i18n.LocaleContextHolder;
 import solutions.saman.base.DateTime;
 
@@ -18,7 +19,7 @@ public class DateTimeUtil {
     }
 
     public static DateTime map(LocalDateTime localDateTime) {
-        return new BDateTime(localDateTime.atZone(ZoneId.of("Asia/Tehran")).toInstant(), LocaleContextHolder.getLocale()).toProto();
+        return new BDateTime(localDateTime.atZone(ZoneUtils.getUTCZoneId()).toInstant(), LocaleContextHolder.getLocale()).toProto();
     }
 
 }

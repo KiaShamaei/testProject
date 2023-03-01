@@ -150,7 +150,8 @@ public abstract class SelfFacadeServiceMapper {
         String word = MessageUtil.getMessage(MessageKey.LOAN_WHATIF_PRODUCT_WORD);
         if (repaymentOption.hasLastRepaymentAmount()) {
             return List.of(LoanApplicationCustomizationInstallmentRepayment.newBuilder()
-                            .setTitle(stringMapperUtil.generateCardinalInterval(1, repaymentOption.getNumberOfRepayments() - 1, word))
+                            .setTitle(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_PRODUCT_REPAYMENT) + " " +
+                                    stringMapperUtil.generateCardinalInterval(1, repaymentOption.getNumberOfRepayments() - 1, word))
                             .setAmount(new BAmount(repaymentOption.getRepaymentAmount().toString(), LocaleContextHolder.getLocale()).toProto()).build(),
                     LoanApplicationCustomizationInstallmentRepayment.newBuilder()
                             .setTitle(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_PRODUCT_LAST_REPAYMENT))

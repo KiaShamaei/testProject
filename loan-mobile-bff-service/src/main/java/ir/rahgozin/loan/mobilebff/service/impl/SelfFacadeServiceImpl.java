@@ -211,7 +211,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
             throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
         }
         if (BigDecimalUtils.areEqual(availableProduct.getMaxAmount(), BigDecimal.ZERO)) {
-            return buildAlertResponse(ErrorMessageKey.LOAN_APPLICATION_HAS_NOT_REMINDED_CREDIT.getKey(), request.getContext().getRequestId());
+            return buildAlertResponse(ErrorMessageKey.LOAN_APPLICATION_HAS_NOT_REMINDED_CREDIT, request.getContext().getRequestId());
         }
         GetWhatifDto whatifDto = loanScheduleRepaymentService.getWhatif(productId, cif);
         LoanApplication loanApplication = LoanApplication.newBuilder()
@@ -445,13 +445,13 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         return builder.build();
     }
 
-    private LoanInitiateApplicationResponse buildAlertResponse(String alertMessage, ByteString requestId) {
+    private LoanInitiateApplicationResponse buildAlertResponse(ErrorMessageKey alertMessage, ByteString requestId) {
         return LoanInitiateApplicationResponse.newBuilder()
                 .setContext(buildResponseContext(requestId))
                 .setLoanApplication(LoanApplication.newBuilder()
                         .setCurrentStep(LoanApplicationStep.newBuilder()
                                 .setAlert(LoanApplicationStepAlert.newBuilder()
-                                        .setMessage(alertMessage)
+                                        .setMessage(MessageUtil.getErrorMessage(alertMessage))
                                         .setDuration(Duration.newBuilder().setSeconds(5).build())
                                         .build())
                                 .build())
@@ -759,6 +759,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     }
 
     private LoanAlert generateAlertBanner(GetInstallmentsDto repayments, InstallmentDto nextUnpaidInstallment) {
+        StringMapperUtil.formatToLongFormattedDate(nextUnpaidInstallment.getDueDate());
         BannerAlert.BannerAlertBuilder bannerAlertBuilder = BannerAlert.builder();
         BannerAlert bannerAlert = null;
         if (showSuccessBanner(nextUnpaidInstallment, repayments)) {
