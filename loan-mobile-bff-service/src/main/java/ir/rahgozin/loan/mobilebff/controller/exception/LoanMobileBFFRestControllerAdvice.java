@@ -40,16 +40,4 @@ public class LoanMobileBFFRestControllerAdvice {
         return new ResponseEntity<>(response, HttpStatus.UNPROCESSABLE_ENTITY);
     }
 
-
-    @ExceptionHandler(Exception.class)
-    public ResponseEntity<BluErrorResponse> handleLoanGeneralException(Exception e, HttpServletRequest request) {
-        log.info(LogUtils.getErrorPattern(e), e);
-        BluErrorResponse response = new BluErrorResponse(request.getRequestURI());
-        response.setStatus(HttpStatus.INTERNAL_SERVER_ERROR.value());
-        response.setCode(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR.value()));
-        response.addInternalErrorName(HttpStatus.INTERNAL_SERVER_ERROR.getReasonPhrase());
-        response.setMessage(MessageUtil.getErrorMessage(ErrorMessageKey.UNHANDLED_ERROR));
-        return new ResponseEntity<>(response, HttpStatus.UNPROCESSABLE_ENTITY);
-    }
-
 }
