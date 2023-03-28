@@ -790,7 +790,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     private boolean showSuccessBanner(InstallmentDto installmentDto, GetInstallmentsDto repaymentDto) {
         return CurrentDateUtils.getCurrentLocalDate().isBefore(installmentDto.getDueDate().minusDays(3))
                 && repaymentDto.getSettlementFullyGrantMonth() != 0
-                && repaymentDto.getSettlementFullyGrantMonth() <= installmentDto.getRepaymentNumber();
+                && installmentDto.getRepaymentNumber() <= repaymentDto.getSettlementFullyGrantMonth();
     }
 
     private boolean showInfoBanner(LocalDate nextRepaymentDueDate) {
