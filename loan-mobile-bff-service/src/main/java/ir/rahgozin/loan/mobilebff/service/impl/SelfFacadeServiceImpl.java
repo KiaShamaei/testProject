@@ -502,12 +502,14 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         String signMessage = MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_STATUS_WAITING_FOR_SIGN);
         LoanApplicationStep.Builder loanApplicationStep = LoanApplicationStep.newBuilder();
         if (configService.isDigitalSignatureRequired(loanApplicationDto.getCreditProductCode()).getValue()) {
+            log.info("loanApplication={}, digitalSignRequired", loanApplicationDto.getLoanApplicationReference());
             loanApplicationStep.setAgreementWithSign(LoanApplicationStepAgreementWithSign.newBuilder()
                             .setContractNumber(loanApplicationDto.getLoanApplicationReference().concat("/"))
                             .build())
                     .build();
 
         } else {
+            log.info("loanApplication={}, digitalSignNotRequired", loanApplicationDto.getLoanApplicationReference());
             loanApplicationStep.setAgreement(LoanApplicationStepAgreement.newBuilder()
                             .setContractNumber(loanApplicationDto.getLoanApplicationReference().concat("/"))
                             .build())
