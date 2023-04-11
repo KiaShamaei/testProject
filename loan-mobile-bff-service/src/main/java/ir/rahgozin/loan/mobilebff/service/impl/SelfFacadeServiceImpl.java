@@ -18,8 +18,6 @@ import ir.rahgozin.loan.common.exception.LoanGeneralException;
 import ir.rahgozin.loan.common.utils.BigDecimalUtils;
 import ir.rahgozin.loan.loaninterface.config.model.enumuration.LoanLayoutType;
 import ir.rahgozin.loan.loaninterface.config.port.ConfigService;
-import ir.rahgozin.loan.loaninterface.creditmanagement.model.dto.GetAvailableProductDto;
-import ir.rahgozin.loan.loaninterface.creditmanagement.port.CreditManagementService;
 import ir.rahgozin.loan.loaninterface.establishment.model.dto.LoanSummaryDto;
 import ir.rahgozin.loan.loaninterface.establishment.model.enumuration.AutomaticRepaymentStatus;
 import ir.rahgozin.loan.loaninterface.establishment.port.LoanEstablishmentService;
@@ -35,6 +33,8 @@ import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.GetInstall
 import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.GetWhatifDto;
 import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.InstallmentDto;
 import ir.rahgozin.loan.loaninterface.loanschedulerepayment.port.LoanScheduleRepaymentService;
+import ir.rahgozin.loan.loaninterface.onboarding.dto.AvailableProductDto;
+import ir.rahgozin.loan.loaninterface.onboarding.port.ProductOnboardingPort;
 import ir.rahgozin.loan.mobilebff.model.BannerAlert;
 import ir.rahgozin.loan.mobilebff.model.enumuration.ContractReportType;
 import ir.rahgozin.loan.mobilebff.model.enumuration.ErrorMessageKey;
@@ -73,7 +73,7 @@ import java.util.stream.Collectors;
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class SelfFacadeServiceImpl implements SelfFacadeService {
-    CreditManagementService creditManagementService;
+    ProductOnboardingPort onboardingPort;
     ConfigService configService;
     LoanScheduleRepaymentService loanScheduleRepaymentService;
     LoanOriginationService loanOriginationService;
@@ -111,7 +111,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
         LoanListAllResponse.Builder responseBuilder = LoanListAllResponse.newBuilder();
         loanApplicationDtoList.forEach(loanApplicationDto ->
-           addLoanOrLoanApplication(responseBuilder, loanApplicationDto, loanDtoMap.get(loanApplicationDto.getLoanApplicationReference()))
+                addLoanOrLoanApplication(responseBuilder, loanApplicationDto, loanDtoMap.get(loanApplicationDto.getLoanApplicationReference()))
         );
         return responseBuilder.setContext(buildResponseContext(null)).build();
     }
@@ -154,11 +154,11 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     }
 
     private void addLoanOrLoanApplication(LoanListAllResponse.Builder builder,
-                                                                 GetLoanApplicationDto loanApplicationDto,
-                                                                 @Nullable LoanSummaryDto loanSummaryDto) {
-        if(Optional.ofNullable(loanSummaryDto).isEmpty()) {
+                                          GetLoanApplicationDto loanApplicationDto,
+                                          @Nullable LoanSummaryDto loanSummaryDto) {
+        if (Optional.ofNullable(loanSummaryDto).isEmpty()) {
             builder.addLoanApplications(buildLoanApplication(loanApplicationDto));
-        } else if(loanSummaryDto.getStatus() == LoanSummaryDto.Status.CANCELED) {
+        } else if (loanSummaryDto.getStatus() == LoanSummaryDto.Status.CANCELED) {
             builder.addLoanApplications(buildCanceledLoanApplication(loanApplicationDto));
         } else {
             builder.addLoans(buildLoan(loanApplicationDto, loanSummaryDto));
@@ -168,7 +168,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     @Override
     public LoanListProductsResponse getCustomerProducts(LoanListProductsRequest request) {
         List<String> visibleProducts = configService.getVisibleProductCodes(SecurityUtils.getContextAppUser().getUserName()).getValue();
-        List<GetAvailableProductDto> availableProducts = creditManagementService.getAllActiveAvailableProducts(SecurityUtils.getCif());
+        List<AvailableProductDto> availableProducts = onboardingPort.getAvailableProducts(SecurityUtils.getCif());
         List<LoanProduct> products = availableProducts.stream()
                 .filter(availableProductDto -> visibleProducts.contains(availableProductDto.getCode()))
                 .map(availableProduct -> mapper.toLoanProduct(availableProduct)).toList();
@@ -204,7 +204,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     public LoanInitiateApplicationResponse getWhatIfDataList(LoanInitiateApplicationRequest request) {
         String cif = SecurityUtils.getCif();
         String productId = protoMapperUtil.extractId(request.getLoanProductId());
-        GetAvailableProductDto availableProduct = creditManagementService.getActiveAvailableProduct(cif, productId);
+        AvailableProductDto availableProduct = onboardingPort.getAvailableProduct(cif, productId);
         List<String> visibleProductCodes = configService.getVisibleProductCodes(SecurityUtils.getContextAppUser().getUserName()).getValue();
 
         if (!visibleProductCodes.contains(availableProduct.getCode())) {
@@ -213,7 +213,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         if (BigDecimalUtils.areEqual(availableProduct.getMaxAmount(), BigDecimal.ZERO)) {
             return buildAlertResponse(ErrorMessageKey.LOAN_APPLICATION_HAS_NOT_REMINDED_CREDIT, request.getContext().getRequestId());
         }
-        GetWhatifDto whatifDto = loanScheduleRepaymentService.getWhatif(productId, cif);
+        GetWhatifDto whatifDto = onboardingPort.getWhatif(availableProduct, cif);
         LoanApplication loanApplication = LoanApplication.newBuilder()
                 .setProduct(mapper.toLoanProduct(availableProduct))
                 .setCurrentStep(LoanApplicationStep.newBuilder()
@@ -459,7 +459,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 .build();
     }
 
-    private String buildProductDescription(GetAvailableProductDto availableProduct) {
+    private String buildProductDescription(AvailableProductDto availableProduct) {
         return String.format(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_PRODUCT_DESCRIPTION),
                 availableProduct.getName(),
                 NumberUtil.convert(availableProduct.getMaxAmount(), LocaleContextHolder.getLocale()),
@@ -489,7 +489,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 return buildWaitingForEstablishedLoanApplication(loanApplicationDto);
             case ESTABLISHED:
                 Optional<LoanSummaryDto> loanSummaryDto = loanEstablishmentService.getLoanSummaryByReferenceNumber(loanApplicationDto.getLoanApplicationReference());
-                if(loanSummaryDto.orElseThrow().getStatus() == LoanSummaryDto.Status.CANCELED) {
+                if (loanSummaryDto.orElseThrow().getStatus() == LoanSummaryDto.Status.CANCELED) {
                     return buildCanceledLoanApplication(loanApplicationDto);
                 }
                 return buildEstablishedLoanApplication(loanApplicationDto, loanSummaryDto.orElseThrow());

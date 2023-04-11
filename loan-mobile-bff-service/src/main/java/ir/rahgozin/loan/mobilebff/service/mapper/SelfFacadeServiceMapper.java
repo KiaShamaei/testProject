@@ -5,13 +5,13 @@ import com.blubank.commons.types.types.BAmount;
 import ir.rahgozin.loan.common.utils.BigDecimalUtils;
 import ir.rahgozin.loan.loaninterface.config.model.command.GetHierarchicalConfigCommand;
 import ir.rahgozin.loan.loaninterface.config.model.enumuration.LoanLayoutType;
-import ir.rahgozin.loan.loaninterface.creditmanagement.model.dto.GetAvailableProductDto;
 import ir.rahgozin.loan.loaninterface.establishment.model.dto.LoanSummaryDto;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.command.CreateContractDraftCommand;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.command.CreateLoanApplicationCommand;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.command.SignLoanApplicationCommand;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.GetWhatifDto;
+import ir.rahgozin.loan.loaninterface.onboarding.dto.AvailableProductDto;
 import ir.rahgozin.loan.mobilebff.config.MapstructConfig;
 import ir.rahgozin.loan.mobilebff.model.BannerAlert;
 import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
@@ -59,7 +59,7 @@ public abstract class SelfFacadeServiceMapper {
     @Mapping(target = "maximumAmount", source = "maxAmount")
     @Mapping(target = "maximumInstallments", source = "maxInstallmentCount")
     @Mapping(target = "image", expression = "java(imageAssetFactory.loanProductBanner(availableProduct.getCode(), \"blue\"))")
-    public abstract LoanProduct toLoanProduct(GetAvailableProductDto availableProduct);
+    public abstract LoanProduct toLoanProduct(AvailableProductDto availableProduct);
 
     @Named("toLoanProduct")
     @Mapping(target = "id", source = "loanApplicationDto.creditProductCode", qualifiedByName = "mapId")
