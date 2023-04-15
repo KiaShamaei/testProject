@@ -106,7 +106,6 @@ public abstract class SelfFacadeServiceMapper {
     @Mapping(target = "deviceId", expression = "java(org.springframework.util.Base64Utils.encodeToString(request.getContext().getApp().getDeviceId().toByteArray()))")
     public abstract CreateContractDraftCommand toCreateContractDraftCommand(String requestId, LoanGetSignatureDataRequest request);
 
-    @Mapping(target = "loanPlanId", source = "planId")
     public abstract GetHierarchicalConfigCommand mapGetHierarchicalConfigCommand(GetLoanApplicationDto loanApplicationDto);
 
     @Mapping(target = "accountId", source = "loanSummaryDto.loanAccountNumber", qualifiedByName = "mapAccountNumber")
