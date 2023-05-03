@@ -761,10 +761,9 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     }
 
     private LoanAlert generateAlertBanner(GetInstallmentsDto repayments, InstallmentDto nextUnpaidInstallment) {
-        StringMapperUtil.formatToLongFormattedDate(nextUnpaidInstallment.getDueDate());
         BannerAlert.BannerAlertBuilder bannerAlertBuilder = BannerAlert.builder();
         BannerAlert bannerAlert = null;
-        if (showSuccessBanner(nextUnpaidInstallment, repayments)) {
+        if (showSuccessBanner(repayments)) {
             var ordinalPersianNumber = "";
             if (repayments.getSettlementFullyGrantMonth() == 1) {
                 ordinalPersianNumber = MessageUtil.getMessage(MessageKey.LOAN_ALERT_SUCCESS_BEFORE_FIRST_REPAYMENT_WORD);
@@ -789,10 +788,13 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         return Optional.ofNullable(bannerAlert).map(alert -> mapper.toLoanAlert(alert)).orElse(LoanAlert.getDefaultInstance());
     }
 
-    private boolean showSuccessBanner(InstallmentDto installmentDto, GetInstallmentsDto repaymentDto) {
-        return CurrentDateUtils.getCurrentLocalDate().isBefore(installmentDto.getDueDate().minusDays(3))
-                && repaymentDto.getSettlementFullyGrantMonth() != 0
-                && installmentDto.getRepaymentNumber() <= repaymentDto.getSettlementFullyGrantMonth();
+    private boolean showSuccessBanner(GetInstallmentsDto repaymentDto) {
+        return repaymentDto.getRepayments().stream()
+                .filter(installment -> CurrentDateUtils.getCurrentLocalDate().isBefore(installment.getDueDate().minusDays(3)))
+                .findFirst()
+                .filter(installment -> repaymentDto.getSettlementFullyGrantMonth() != 0
+                        && installment.getRepaymentNumber() <= repaymentDto.getSettlementFullyGrantMonth())
+                .isPresent();
     }
 
     private boolean showInfoBanner(LocalDate nextRepaymentDueDate) {
