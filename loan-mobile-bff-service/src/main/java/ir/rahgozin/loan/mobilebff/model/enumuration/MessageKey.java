@@ -45,6 +45,8 @@ public enum MessageKey {
     LOAN_STATUS_ARREARS_STAGE("loan.status.arrears.stage"),
     LOAN_WHATIF_PRODUCT_WORD("loan.whatif.product.word"),
     LOAN_SIGN_DATE_WORD("loan.sign.date.word"),
+    LOAN_CARD_IS_DISABLE("loan.card.is.disable"),
+
 
     //loan alert banner
     LOAN_ALERT_SUCCESS_BEFORE_FIRST_REPAYMENT_WORD("loan.alert.success.before.first.repayment.word"),
