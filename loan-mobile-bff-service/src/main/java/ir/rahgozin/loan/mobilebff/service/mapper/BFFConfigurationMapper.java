@@ -1,11 +1,12 @@
 package ir.rahgozin.loan.mobilebff.service.mapper;
 
+import ir.rahgozin.loan.mobilebff.config.MapstructConfig;
 import ir.rahgozin.loan.mobilebff.model.BFFConfiguration;
 import ir.rahgozin.loan.mobilebff.model.dto.BFFConfigurationDto;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
-@Mapper
+@Mapper(config = MapstructConfig.class)
 public interface BFFConfigurationMapper {
     @Mapping(target = "id", source = "id")
     @Mapping(target = "groupType", source = "groupType")
