@@ -5,6 +5,6 @@ import org.springframework.data.repository.CrudRepository;
 
 public interface LoyaltyCardBlackListRepository extends CrudRepository<LoyaltyCardBlackList, Long> {
 
-    boolean existsByCifAndActiveIsTrue(String cif);
+    boolean existsByCifAndIsActiveIsTrue(String cif);
 
 }

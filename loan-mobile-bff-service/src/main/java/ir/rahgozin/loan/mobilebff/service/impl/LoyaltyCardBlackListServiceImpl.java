@@ -17,7 +17,7 @@ public class LoyaltyCardBlackListServiceImpl implements LoyaltyCardBlackListServ
     final LoyaltyCardBlackListRepository loyaltyCardBlackListRepository;
 
     public boolean checkBlackList(String cif) {
-        boolean isExistInBlackList = loyaltyCardBlackListRepository.existsByCifAndActiveIsTrue(cif);
+        boolean isExistInBlackList = loyaltyCardBlackListRepository.existsByCifAndIsActiveIsTrue(cif);
         if (isExistInBlackList) {
             log.info("User With Cif:{} Is In Loyalty Card BlackList!!!!!", cif);
         }
