@@ -14,6 +14,7 @@ import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.GetWhatifD
 import ir.rahgozin.loan.loaninterface.onboarding.dto.AvailableProductDto;
 import ir.rahgozin.loan.mobilebff.config.MapstructConfig;
 import ir.rahgozin.loan.mobilebff.model.BannerAlert;
+import ir.rahgozin.loan.mobilebff.model.enumuration.BannerColorEnum;
 import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
 import ir.rahgozin.loan.mobilebff.utils.ImageAssetFactory;
 import ir.rahgozin.loan.mobilebff.utils.MessageUtil;
@@ -56,16 +57,29 @@ public abstract class SelfFacadeServiceMapper {
     public abstract CreateLoanApplicationCommand toCreateLoanApplicationCommand(String cif, LoanRegisterApplicationRequest request);
 
     @Mapping(target = "id", source = "availableProduct.code", qualifiedByName = "mapId")
-    @Mapping(target = "maximumAmount", source = "maxAmount")
-    @Mapping(target = "maximumInstallments", source = "maxInstallmentCount")
-    @Mapping(target = "image", expression = "java(imageAssetFactory.loanProductBanner(availableProduct.getCode(), \"blue\"))")
-    public abstract LoanProduct toLoanProduct(AvailableProductDto availableProduct);
+    @Mapping(target = "maximumAmount", source = "availableProduct.maxAmount")
+    @Mapping(target = "maximumInstallments", source = "availableProduct.maxInstallmentCount")
+    @Mapping(target = "image", expression = "java(imageAssetFactory.loanProductBanner(availableProduct.getCode(), BannerColorEnum.BLUE))")
+    @Mapping(target = "action", source = "loanProductAction")
+    public abstract LoanProduct toLoanProduct(LoanProductAction loanProductAction,AvailableProductDto availableProduct,BannerColorEnum bannerColorEnum);
 
+    @Mapping(target = "id", source = "availableProduct.code", qualifiedByName = "mapId")
+    @Mapping(target = "maximumAmount", source = "availableProduct.maxAmount")
+    @Mapping(target = "maximumInstallments", source = "availableProduct.maxInstallmentCount")
+    @Mapping(target = "image", expression = "java(imageAssetFactory.loanProductBanner(availableProduct.getCode(), BannerColorEnum.BLUE))")
+    public abstract LoanProduct toLoanProduct(AvailableProductDto availableProduct,BannerColorEnum bannerColorEnum);
+
+    @Mapping(target = "maximumAmount", source = "maximumAmount")
+    @Mapping(target = "interestRate", source = "interestRate")
+    @Mapping(target = "maximumInstallments", source = "maximumInstallments")
+    @Mapping(target = "image", expression = "java(imageAssetFactory.loanProductBanner(bannerColorEnum))")
+    @Mapping(target = "action", source = "loanProductAction")
+    public abstract LoanProduct toLoanProduct(LoanProductAction loanProductAction,BigDecimal interestRate,BigDecimal maximumAmount, Integer maximumInstallments, BannerColorEnum bannerColorEnum);
     @Named("toLoanProduct")
     @Mapping(target = "id", source = "loanApplicationDto.creditProductCode", qualifiedByName = "mapId")
     @Mapping(target = "name", source = "loanApplicationDto.creditProductName")
     @Mapping(target = "type", source = "loanLayoutType")
-    @Mapping(target = "image", expression = "java(imageAssetFactory.loanProductBanner(loanApplicationDto.getCreditProductCode(), \"blue\"))")
+    @Mapping(target = "image", expression = "java(imageAssetFactory.loanProductBanner(loanApplicationDto.getCreditProductCode(), BannerColorEnum.BLUE))")
     public abstract LoanProduct toLoanProduct(GetLoanApplicationDto loanApplicationDto, LoanLayoutType loanLayoutType, BigDecimal penaltyRate);
 
     @ValueMapping(target = "LOAN_PRODUCT_TYPE_REGULAR", source = "REGULAR")
