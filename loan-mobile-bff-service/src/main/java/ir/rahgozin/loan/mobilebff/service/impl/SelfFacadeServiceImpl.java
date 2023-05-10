@@ -183,11 +183,14 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         addLoyaltyBannerToLoanProducts(availableProducts, commaSeparatedLoyaltyCardProductCodes, loanProducts, isLoyaltyCardActive, cif);
 
         loanProducts.addAll(availableProducts.stream()
-            .filter(availableProductDto -> visibleProducts.contains(availableProductDto.getCode()))
-            .sorted(Comparator.comparing(availableProduct -> commaSeparatedLoyaltyCardProductCodes.contains(availableProduct.getCode()) ? -1 : 1))
-            .map(availableProduct -> mapper.toLoanProduct(buildLoanProductAction(availableProduct.getMaxAmount().toString(),
-                    productBannerTitle, MessageUtil.getMessage(MessageKey.LOAN_CARD_IS_DISABLE)),
-                availableProduct, BannerColorEnum.BLUE))
+                .filter(availableProductDto -> visibleProducts.contains(availableProductDto.getCode()))
+                .sorted(Comparator.comparing(availableProduct -> commaSeparatedLoyaltyCardProductCodes.contains(availableProduct.getCode()) ? -1 : 1))
+                .map(availableProduct -> {
+                    LoanProductAction loanProductAction = buildLoanProductAction(availableProduct.getMaxAmount().toString(),
+                            productBannerTitle, MessageUtil.getMessage(MessageKey.LOAN_CARD_IS_DISABLE));
+                    LoanProduct.Builder loanProductBuilder = mapper.toLoanProduct(availableProduct, BannerColorEnum.BLUE).toBuilder();
+                    return loanProductBuilder.setAction(loanProductAction).build();
+                })
             .toList());
 
         return LoanListProductsResponse.newBuilder()
@@ -204,6 +207,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         if (isLoyaltyCardActive && !isExistInBlackList) {
             String bannerDeepLink = BFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_DEEP_LINK).getStringValue();
             String bannerTitle = BFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_TITLE).getStringValue();
+            String bannerActionTitle = BFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_ACTION_TITLE).getStringValue();
             String maximumAmount = BFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_MAXIMUM_AMOUNT).getStringValue();
             String maximumInstallments = BFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_MAXIMUM_INSTALLMENTS).getStringValue();
             String interestRate = BFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_INTEREST_RATE).getStringValue();
@@ -213,9 +217,10 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
             if (isObservable) {
                 log.info("Cif:{} Is Eligible To Have Loyalty Banner Card With Red Color.", cif);
-                LoanProductAction loanProductAction = buildLoanProductActionForLoyaltyBanner(bannerTitle, bannerDeepLink);
-                loanProducts.add(mapper.toLoanProduct(loanProductAction, new BigDecimal(interestRate), new BigDecimal(maximumAmount),
-                    Integer.valueOf(maximumInstallments), BannerColorEnum.RED));
+                LoanProductAction loanProductAction = buildLoanProductActionForLoyaltyBanner(bannerActionTitle, bannerDeepLink);
+                LoanProduct loanProduct = mapper.toLoanProduct(bannerTitle, new BigDecimal(interestRate), new BigDecimal(maximumAmount),
+                        Integer.valueOf(maximumInstallments), BannerColorEnum.RED);
+                loanProducts.add(loanProduct.toBuilder().setAction(loanProductAction).build());
             }
         }
     }
@@ -228,11 +233,13 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
             isEnabled = true;
             errorMessage = null;
         }
-        return LoanProductAction.newBuilder()
-            .setTitle(bannerTitle)
-            .setEnabled(isEnabled)
-            .setErrorMessage(errorMessage)
-            .build();
+        LoanProductAction.Builder productActionBuilder = LoanProductAction.newBuilder()
+                .setTitle(bannerTitle)
+                .setEnabled(isEnabled);
+        if (Optional.ofNullable(errorMessage).isPresent()) {
+            productActionBuilder.setErrorMessage(errorMessage);
+        }
+        return productActionBuilder.build();
     }
 
     private LoanProductAction buildLoanProductActionForLoyaltyBanner(String bannerTitle, String bannerDeepLink) {

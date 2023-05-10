@@ -11,7 +11,8 @@ public enum BFFConfigurationEnum {
     LOYALTY_CARD_MAXIMUM_AMOUNT(Set.of(ConfigGroupType.GENERAL)),
     LOYALTY_CARD_MAXIMUM_INSTALLMENTS(Set.of(ConfigGroupType.GENERAL)),
     LOYALTY_CARD_INTEREST_RATE(Set.of(ConfigGroupType.GENERAL)),
-    LOYALTY_CARD_ACTIVATION_STATUS(Set.of(ConfigGroupType.GENERAL));
+    LOYALTY_CARD_ACTIVATION_STATUS(Set.of(ConfigGroupType.GENERAL)),
+    LOYALTY_CARD_ACTION_TITLE(Set.of(ConfigGroupType.GENERAL));
 
     private final Set<ConfigGroupType> eligibleGroupTypes;
 
