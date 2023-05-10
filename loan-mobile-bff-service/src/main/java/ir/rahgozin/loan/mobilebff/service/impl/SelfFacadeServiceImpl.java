@@ -4,6 +4,7 @@ import com.blubank.commons.types.types.BDecimalValue;
 import com.blubank.commons.types.types.BIban;
 import com.blubank.commons.types.types.BluAccountNumber;
 import com.blubank.commons.types.util.NumberUtil;
+import com.google.common.base.Splitter;
 import com.google.protobuf.ByteString;
 import com.google.protobuf.Duration;
 import com.google.rpc.Status;
@@ -36,9 +37,9 @@ import ir.rahgozin.loan.loaninterface.loanschedulerepayment.port.LoanScheduleRep
 import ir.rahgozin.loan.loaninterface.onboarding.dto.AvailableProductDto;
 import ir.rahgozin.loan.loaninterface.onboarding.port.ProductOnboardingPort;
 import ir.rahgozin.loan.mobilebff.model.BannerAlert;
-import ir.rahgozin.loan.mobilebff.model.enumuration.ContractReportType;
-import ir.rahgozin.loan.mobilebff.model.enumuration.ErrorMessageKey;
-import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
+import ir.rahgozin.loan.mobilebff.model.enumuration.*;
+import ir.rahgozin.loan.mobilebff.service.BFFConfigurationService;
+import ir.rahgozin.loan.mobilebff.service.LoyaltyCardBlackListService;
 import ir.rahgozin.loan.mobilebff.service.SelfFacadeService;
 import ir.rahgozin.loan.mobilebff.service.mapper.SelfFacadeServiceMapper;
 import ir.rahgozin.loan.mobilebff.utils.MessageUtil;
@@ -82,6 +83,8 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     SelfFacadeServiceMapper mapper;
     ProtoMapperUtil protoMapperUtil;
     StringMapperUtil stringMapperUtil;
+    final BFFConfigurationService BFFConfigurationService;
+    final LoyaltyCardBlackListService loyaltyCardBlackListService;
 
     @Override
     public LoanListAllResponse getCustomerLoans(LoanListAllRequest request) {
@@ -111,7 +114,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
         LoanListAllResponse.Builder responseBuilder = LoanListAllResponse.newBuilder();
         loanApplicationDtoList.forEach(loanApplicationDto ->
-                addLoanOrLoanApplication(responseBuilder, loanApplicationDto, loanDtoMap.get(loanApplicationDto.getLoanApplicationReference()))
+               addLoanOrLoanApplication(responseBuilder, loanApplicationDto, loanDtoMap.get(loanApplicationDto.getLoanApplicationReference()))
         );
         return responseBuilder.setContext(buildResponseContext(null)).build();
     }
@@ -167,16 +170,76 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
     @Override
     public LoanListProductsResponse getCustomerProducts(LoanListProductsRequest request) {
+        String cif = SecurityUtils.getCif();
         List<String> visibleProducts = configService.getVisibleProductCodes(SecurityUtils.getContextAppUser().getUserName()).getValue();
-        List<AvailableProductDto> availableProducts = onboardingPort.getAvailableProducts(SecurityUtils.getCif());
-        List<LoanProduct> products = availableProducts.stream()
-                .filter(availableProductDto -> visibleProducts.contains(availableProductDto.getCode()))
-                .map(availableProduct -> mapper.toLoanProduct(availableProduct)).toList();
+        List<AvailableProductDto> availableProducts = onboardingPort.getAvailableProducts(cif);
+        boolean isLoyaltyCardActive = BFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_ACTIVATION_STATUS).getBooleanValue();
+        String loyaltyCardProductCodes = BFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_PRODUCT_CODES).getStringValue();
+        String productBannerTitle = BFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.PRODUCT_BANNER_TITLE).getStringValue();
+        List<String> commaSeparatedLoyaltyCardProductCodes = Splitter.on(",").trimResults().splitToList(loyaltyCardProductCodes);
+        List<LoanProduct> loanProducts = new ArrayList<>();
+
+        addLoyaltyBannerToLoanProducts(availableProducts, commaSeparatedLoyaltyCardProductCodes, loanProducts, isLoyaltyCardActive, cif);
+
+        loanProducts.addAll(availableProducts.stream()
+            .filter(availableProductDto -> visibleProducts.contains(availableProductDto.getCode()))
+            .sorted(Comparator.comparing(availableProduct -> commaSeparatedLoyaltyCardProductCodes.contains(availableProduct.getCode()) ? -1 : 1))
+            .map(availableProduct -> mapper.toLoanProduct(buildLoanProductAction(availableProduct.getMaxAmount().toString(),
+                    productBannerTitle, MessageUtil.getMessage(MessageKey.LOAN_CARD_IS_DISABLE)),
+                availableProduct, BannerColorEnum.BLUE))
+            .toList());
 
         return LoanListProductsResponse.newBuilder()
                 .setContext(buildResponseContext(request.getContext().getRequestId()))
-                .addAllLoanProducts(products)
+                .addAllLoanProducts(loanProducts)
                 .build();
+    }
+
+    private void addLoyaltyBannerToLoanProducts(List<AvailableProductDto> availableProducts, List<String> productCodes,
+                                                List<LoanProduct> loanProducts, boolean isLoyaltyCardActive, String cif) {
+        log.info("Try To Add Loyalty Banner Card To Loan Products For Cif:{}", cif);
+
+        boolean isExistInBlackList = loyaltyCardBlackListService.checkBlackList(cif);
+        if (isLoyaltyCardActive && !isExistInBlackList) {
+            String bannerDeepLink = BFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_DEEP_LINK).getStringValue();
+            String bannerTitle = BFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_TITLE).getStringValue();
+            String maximumAmount = BFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_MAXIMUM_AMOUNT).getStringValue();
+            String maximumInstallments = BFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_MAXIMUM_INSTALLMENTS).getStringValue();
+            String interestRate = BFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_INTEREST_RATE).getStringValue();
+
+            boolean isObservable = availableProducts.stream().map(AvailableProductDto::getCode)
+                .allMatch(availableProductCode -> !productCodes.contains(availableProductCode));
+
+            if (isObservable) {
+                log.info("Cif:{} Is Eligible To Have Loyalty Banner Card With Red Color.", cif);
+                LoanProductAction loanProductAction = buildLoanProductActionForLoyaltyBanner(bannerTitle, bannerDeepLink);
+                loanProducts.add(mapper.toLoanProduct(loanProductAction, new BigDecimal(interestRate), new BigDecimal(maximumAmount),
+                    Integer.valueOf(maximumInstallments), BannerColorEnum.RED));
+            }
+        }
+    }
+
+    private LoanProductAction buildLoanProductAction(String maximumAmount, String bannerTitle, String errorMessage) {
+        boolean isEnabled;
+        if (BigDecimalUtils.isLessThanOrEqual(new BigDecimal(maximumAmount), BigDecimal.ZERO)) {
+            isEnabled = false;
+        } else {
+            isEnabled = true;
+            errorMessage = null;
+        }
+        return LoanProductAction.newBuilder()
+            .setTitle(bannerTitle)
+            .setEnabled(isEnabled)
+            .setErrorMessage(errorMessage)
+            .build();
+    }
+
+    private LoanProductAction buildLoanProductActionForLoyaltyBanner(String bannerTitle, String bannerDeepLink) {
+        return LoanProductAction.newBuilder()
+            .setTitle(bannerTitle)
+            .setEnabled(true)
+            .setActionUri(URI.newBuilder().setAbsoluteString(bannerDeepLink).build())
+            .build();
     }
 
     @Override
@@ -191,13 +254,13 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         LoanApplication.Builder loanApplication = mapper.toLoanApplication(cancelDto, getLayoutType(getLoanApplicationDto)).toBuilder();
         loanApplication.setStatus(LocalizedLoanApplicationStatus.newBuilder().setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_WITHDRAWN));
         loanApplication.setCurrentStep(LoanApplicationStep.newBuilder().setAlert(LoanApplicationStepAlert.newBuilder()
-                .setDuration(Duration.newBuilder().setSeconds(5).build())
-                .setMessage(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_CANCEL_ALERT))
-                .build()).build());
+            .setDuration(Duration.newBuilder().setSeconds(5).build())
+            .setMessage(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_CANCEL_ALERT))
+            .build()).build());
 
         return LoanCancelApplicationResponse.newBuilder().setLoanApplication(loanApplication.build())
-                .setContext(buildResponseContext(ByteStringUtil.map(requestId)))
-                .build();
+            .setContext(buildResponseContext(ByteStringUtil.map(requestId)))
+            .build();
     }
 
     @Override
@@ -215,15 +278,15 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         }
         GetWhatifDto whatifDto = onboardingPort.getWhatif(availableProduct, cif);
         LoanApplication loanApplication = LoanApplication.newBuilder()
-                .setProduct(mapper.toLoanProduct(availableProduct))
-                .setCurrentStep(LoanApplicationStep.newBuilder()
-                        .setCustomizeProduct(LoanApplicationStepCustomizeProduct.newBuilder()
-                                .setProductDescription(buildProductDescription(availableProduct))
-                                .addAllPrincipalCustomizations(whatifDto.getLoanSchedules().stream()
-                                        .map(whatifItem -> mapper.toLoanApplicationCustomizationPrincipal(whatifItem, whatifDto.getSettlementFullyGrantMonth(), whatifDto.getDisburseFee())).
-                                        collect(Collectors.toList()))
-                                .build()))
-                .build();
+            .setProduct(mapper.toLoanProduct(availableProduct, BannerColorEnum.BLUE))
+            .setCurrentStep(LoanApplicationStep.newBuilder()
+                .setCustomizeProduct(LoanApplicationStepCustomizeProduct.newBuilder()
+                    .setProductDescription(buildProductDescription(availableProduct))
+                    .addAllPrincipalCustomizations(whatifDto.getLoanSchedules().stream()
+                        .map(whatifItem -> mapper.toLoanApplicationCustomizationPrincipal(whatifItem, whatifDto.getSettlementFullyGrantMonth(), whatifDto.getDisburseFee())).
+                        collect(Collectors.toList()))
+                    .build()))
+            .build();
 
         if (whatifDto.getSettlementFullyGrantMonth() != 0
                 && whatifDto.getLoanSchedules().get(0).getRepaymentOptions().get(0).getNumberOfRepayments() <= whatifDto.getSettlementFullyGrantMonth()) {
@@ -450,13 +513,13 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 .setContext(buildResponseContext(requestId))
                 .setLoanApplication(LoanApplication.newBuilder()
                         .setCurrentStep(LoanApplicationStep.newBuilder()
-                                .setAlert(LoanApplicationStepAlert.newBuilder()
-                                        .setMessage(MessageUtil.getErrorMessage(alertMessage))
-                                        .setDuration(Duration.newBuilder().setSeconds(5).build())
-                                        .build())
-                                .build())
-                        .build())
-                .build();
+                                 .setAlert(LoanApplicationStepAlert.newBuilder()
+                                            .setMessage(MessageUtil.getErrorMessage(alertMessage))
+                                            .setDuration(Duration.newBuilder().setSeconds(5).build())
+                                            .build())
+                                   .build())
+                           .build())
+                   .build();
     }
 
     private String buildProductDescription(AvailableProductDto availableProduct) {
@@ -511,9 +574,9 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         } else {
             log.info("loanApplication={}, digitalSignNotRequired", loanApplicationDto.getLoanApplicationReference());
             loanApplicationStep.setAgreement(LoanApplicationStepAgreement.newBuilder()
-                            .setContractNumber(loanApplicationDto.getLoanApplicationReference().concat("/"))
-                            .build())
-                    .build();
+                    .setContractNumber(loanApplicationDto.getLoanApplicationReference().concat("/"))
+                    .build())
+                .build();
         }
         return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto)).toBuilder()
                 .setCurrentStep(loanApplicationStep)
@@ -592,10 +655,10 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                                 .setMessage(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_EXPIRED_ALERT))
                                 .build()).build())
                 .setStatus(LocalizedLoanApplicationStatus
-                        .newBuilder()
-                        .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_EXPIRED)
-                        .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_STATUS_APPLICATION_EXPIRED))
-                        .build())
+                    .newBuilder()
+                    .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_EXPIRED)
+                    .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_STATUS_APPLICATION_EXPIRED))
+                    .build())
                 .build();
     }
 
@@ -620,12 +683,12 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                         .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_ACTIVE)
                         .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_ESTABLISHED)))
                 .setCurrentStep(LoanApplicationStep.newBuilder()
-                        .setDisbursement(LoanApplicationStepDisbursement.newBuilder()
-                                .setGreetingMessage(generateGreetingMessage(loanApplicationDto.getCif()))
-                                .setLoan(buildLoan(loanApplicationDto, loanSummaryDto))
-                                .setAutoPaymentIntervalText(StringMapperUtil.formatToOrdinalDate(loanApplicationDto.getLoanApplicationDate().toLocalDate()))
-                                .build())
-                        .build())
+                    .setDisbursement(LoanApplicationStepDisbursement.newBuilder()
+                            .setGreetingMessage(generateGreetingMessage(loanApplicationDto.getCif()))
+                            .setLoan(buildLoan(loanApplicationDto, loanSummaryDto))
+                            .setAutoPaymentIntervalText(StringMapperUtil.formatToOrdinalDate(loanApplicationDto.getLoanApplicationDate().toLocalDate()))
+                            .build())
+                    .build())
                 .build();
     }
 
@@ -713,11 +776,11 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                     .build());
         }
         loanBuilder.setStatus(LocalizedLoanStatus.newBuilder().setRawValue(LoanStatus.LOAN_STATUS_ACTIVE)
-                        .setLocalizedDescription(buildLoanDescription(loanSummaryDto))
-                        .build())
-                .setRepresentations(AccountExternalRepresentation.newBuilder()
-                        .setIban(new BIban(loanSummaryDto.getLoanIban()).toProto())
-                        .build())
+                    .setLocalizedDescription(buildLoanDescription(loanSummaryDto))
+                    .build())
+            .setRepresentations(AccountExternalRepresentation.newBuilder()
+                    .setIban(new BIban(loanSummaryDto.getLoanIban()).toProto())
+                    .build())
                 .addAllLoanInstallmentAggregations(loanAggregatedInstallments)
                 .setContractNumber(loanApplicationDto.getLoanApplicationReference().concat("/").concat(loanSummaryDto.getLoanAccountNumber()))
                 .setAutoPaymentIntervalText(StringMapperUtil.formatToOrdinalDate(loanSummaryDto.getDisburseDate()))
@@ -798,7 +861,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     private boolean showInfoBanner(LocalDate nextRepaymentDueDate) {
         return CurrentDateUtils.getCurrentLocalDate().isAfter(nextRepaymentDueDate.minusDays(4)) &&
                 (CurrentDateUtils.getCurrentLocalDate().isBefore(nextRepaymentDueDate)
-                        || CurrentDateUtils.getCurrentLocalDate().isEqual(nextRepaymentDueDate));
+                       || CurrentDateUtils.getCurrentLocalDate().isEqual(nextRepaymentDueDate));
     }
 
     private boolean showWarningBanner(LocalDate nextRepaymentDueDate, InstallmentDto nextUnpaidInstallment) {
