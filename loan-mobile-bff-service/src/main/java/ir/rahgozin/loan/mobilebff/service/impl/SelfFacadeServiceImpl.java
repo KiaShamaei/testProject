@@ -20,6 +20,7 @@ import ir.rahgozin.loan.common.utils.BigDecimalUtils;
 import ir.rahgozin.loan.loaninterface.config.model.enumuration.LoanLayoutType;
 import ir.rahgozin.loan.loaninterface.config.port.ConfigService;
 import ir.rahgozin.loan.loaninterface.establishment.model.dto.LoanSummaryDto;
+import ir.rahgozin.loan.loaninterface.establishment.model.enumuration.AutoRepaymentChangeLevel;
 import ir.rahgozin.loan.loaninterface.establishment.model.enumuration.AutomaticRepaymentStatus;
 import ir.rahgozin.loan.loaninterface.establishment.port.LoanEstablishmentService;
 import ir.rahgozin.loan.loaninterface.externalservice.port.ExternalService;
@@ -774,6 +775,9 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
             loanBuilder.setAutoPayment(ContractLoanAutoPayment.newBuilder()
                     .setToAccount(new BluAccountNumber(loanSummaryDto.getLoanAccountNumber()).toProto())
                     .build());
+        }
+        if (!loanSummaryDto.getAutoRepaymentChangeLevel().equals(AutoRepaymentChangeLevel.SELF)) {
+            loanBuilder.setAutoPaymentEditable(true);
         }
         loanBuilder.setStatus(LocalizedLoanStatus.newBuilder().setRawValue(LoanStatus.LOAN_STATUS_ACTIVE)
                     .setLocalizedDescription(buildLoanDescription(loanSummaryDto))
