@@ -783,15 +783,13 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                     .setToAccount(new BluAccountNumber(loanSummaryDto.getLoanAccountNumber()).toProto())
                     .build());
         }
-        if (!loanSummaryDto.getAutoRepaymentChangeLevel().equals(AutoRepaymentChangeLevel.SELF)) {
-            loanBuilder.setAutoPaymentEditable(true);
-        }
-        loanBuilder.setStatus(LocalizedLoanStatus.newBuilder().setRawValue(LoanStatus.LOAN_STATUS_ACTIVE)
-                    .setLocalizedDescription(buildLoanDescription(loanSummaryDto))
-                    .build())
-            .setRepresentations(AccountExternalRepresentation.newBuilder()
-                    .setIban(new BIban(loanSummaryDto.getLoanIban()).toProto())
-                    .build())
+        loanBuilder.setAutoPaymentEditable(isAutoRepaymentEditable(loanSummaryDto))
+                .setStatus(LocalizedLoanStatus.newBuilder().setRawValue(LoanStatus.LOAN_STATUS_ACTIVE)
+                        .setLocalizedDescription(buildLoanDescription(loanSummaryDto))
+                        .build())
+                .setRepresentations(AccountExternalRepresentation.newBuilder()
+                        .setIban(new BIban(loanSummaryDto.getLoanIban()).toProto())
+                        .build())
                 .addAllLoanInstallmentAggregations(loanAggregatedInstallments)
                 .setContractNumber(loanApplicationDto.getLoanApplicationReference().concat("/").concat(loanSummaryDto.getLoanAccountNumber()))
                 .setAutoPaymentIntervalText(StringMapperUtil.formatToOrdinalDate(loanSummaryDto.getDisburseDate()))
@@ -886,4 +884,9 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     private boolean showDangerBanner(LocalDate nextRepaymentDueDate, InstallmentDto nextUnpaidInstallment) {
         return CurrentDateUtils.getCurrentLocalDate().isAfter(nextRepaymentDueDate.plusDays(nextUnpaidInstallment.getGracePeriod()));
     }
+
+    private boolean isAutoRepaymentEditable(LoanSummaryDto loanSummaryDto) {
+        return loanSummaryDto.getAutoRepaymentChangeLevel().equals(AutoRepaymentChangeLevel.SELF);
+    }
+
 }
