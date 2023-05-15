@@ -60,21 +60,15 @@ public abstract class SelfFacadeServiceMapper {
     @Mapping(target = "maximumAmount", source = "availableProduct.maxAmount")
     @Mapping(target = "maximumInstallments", source = "availableProduct.maxInstallmentCount")
     @Mapping(target = "image", expression = "java(imageAssetFactory.loanProductBanner(availableProduct.getCode(), BannerColorEnum.BLUE))")
-    @Mapping(target = "action", source = "loanProductAction")
-    public abstract LoanProduct toLoanProduct(LoanProductAction loanProductAction,AvailableProductDto availableProduct,BannerColorEnum bannerColorEnum);
+    public abstract LoanProduct toLoanProduct(AvailableProductDto availableProduct, BannerColorEnum bannerColorEnum);
 
-    @Mapping(target = "id", source = "availableProduct.code", qualifiedByName = "mapId")
-    @Mapping(target = "maximumAmount", source = "availableProduct.maxAmount")
-    @Mapping(target = "maximumInstallments", source = "availableProduct.maxInstallmentCount")
-    @Mapping(target = "image", expression = "java(imageAssetFactory.loanProductBanner(availableProduct.getCode(), BannerColorEnum.BLUE))")
-    public abstract LoanProduct toLoanProduct(AvailableProductDto availableProduct,BannerColorEnum bannerColorEnum);
-
+    @Mapping(target = "name", source = "title")
     @Mapping(target = "maximumAmount", source = "maximumAmount")
     @Mapping(target = "interestRate", source = "interestRate")
     @Mapping(target = "maximumInstallments", source = "maximumInstallments")
     @Mapping(target = "image", expression = "java(imageAssetFactory.loanProductBanner(bannerColorEnum))")
-    @Mapping(target = "action", source = "loanProductAction")
-    public abstract LoanProduct toLoanProduct(LoanProductAction loanProductAction,BigDecimal interestRate,BigDecimal maximumAmount, Integer maximumInstallments, BannerColorEnum bannerColorEnum);
+    public abstract LoanProduct toLoanProduct(String title, BigDecimal interestRate, BigDecimal maximumAmount, Integer maximumInstallments, BannerColorEnum bannerColorEnum);
+
     @Named("toLoanProduct")
     @Mapping(target = "id", source = "loanApplicationDto.creditProductCode", qualifiedByName = "mapId")
     @Mapping(target = "name", source = "loanApplicationDto.creditProductName")
