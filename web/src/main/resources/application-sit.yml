@@ -1,250 +1,62 @@
-# Spring Cloud Config bootstrap configuration for the "prod" profile
-# ===================================================================
+async.enabled: true
+spring:
+  liquibase.enabled: true
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
+  jackson:
+    serialization: on
+  jpa:
+    show-sql: false
+    hibernate:
+      jdbc.batch_size: 5000
+      order_inserts: true
+      ddl-auto: none
+  liquibase:
+    contexts: default
+
+    #########
+
+address:
+  loanOrigination: ${LOAN_ORIGINATION_ADDRESS}
+  loanOnboarding: ${LOAN_ORIGINATION_ADDRESS}
+  account: ${ACCOUNT_ADDRESS}
+  loanConfig: ${LOAN_ORIGINATION_ADDRESS}
+  loanSummary: ${LOAN_ORIGINATION_ADDRESS}
+  loanSchedule: ${LOAN_ORIGINATION_ADDRESS}
+
+debug: true
 logging:
   level:
-    ROOT: info
-    solutions.saman.blu.atoms: info
-    solutions.saman.blu.atoms.config: trace
-    solutions.saman.blu.kyc.api.kyc.services: trace
-    solutions.saman.blu.orchestrator: trace
-server:
-  port: 8000
-
+    org:
+      hibernate:
+        type:
+          descriptor:
+            sql:
+              BasicBinder: TRACE
+        SQL: DEBUG
+  ir.rahgozin.*: info
+  org:
+    springframework:
+      security: debug
+management:
+  endpoint:
+    health:
+      show-details: always
+  info:
+    git:
+      enabled: true
+      mode: full
 application:
-  object-storage:
-    username: "user"
-    password: "12345678"
-    uri: "http://172.17.5.20:9000"
-  iam-server:
-    uri: ${BASEURL:https://apim-sit.sdb247.com/openapi}
-    request-timeout: 15
-    authentication-info:
-      username: admin
-      password: admin
-  kyc-channel:
-    uri: ${BASEURL:https://apim-sit.sdb247.com/openapi}
-    project-id: "WyigPCWR2gD1oxeJy2o5sY"
-    request-timeout: 60
-  api-channel:
-    uri: http://sit.sdb247.com:31211/
-  dms-channel:
-    uri: http://logicaldoc:8080/services/rest/document
-    project-id: "WyigPCWR2gD1oxeJy2o5sY"
-    username: 'mibmobillet'
-    password: '123456789'
-    id-card-front-folder: 101
-    id-card-back-folder: 102
-    id-card-personal-folder: 103
-    liveness-video-folder: 105
-    notarization-video-folder: 106
-    notarization-password-recovery-folder: 109
-    sejelli-first-page-folder: 110
-    sejelli-description-page-folder: 111
-    sejelli-personal-folder: 112
-  tibo-channel:
-    uri: ${BASEURL:https://apim-sit.sdb247.com/openapi}
-    request-timeout: 15
-  directDebitChannel:
-    uri: ${BASEURL:https://apim-sit.sdb247.com/openapi}
-    request-timeout: 15
-  tipo-channel:
-    uri: ${BASEURL:https://apim-sit.sdb247.com/openapi}
-    request-timeout: 15
-  orchide-channel:
-    uri: ${BASEURL:https://apim-sit.sdb247.com/openapi}
-    request-timeout: 15
-  payment-channel:
-    uri: ${BASEURL:https://apim-sit.sdb247.com/openapi}
-    request-timeout: 15
-  oauth-credential:
-    client-id: riC3LRZ_KjDNohNz9ulq_wC0_zIa
-    client-secret: qFU3QTvq0f4R5cMUstdv2f0EPj8a
-  dataTeam:
-    uri: ${BASEURL:https://apim-sit.sdb247.com/openapi}
-    request-timeout: 15
-  account-channel:
-    uri: ${BASEURL:https://apim-sit.sdb247.com/openapi}
-    request-timeout: 15
-  cms-channel:
-    uri: ${BASEURL:https://apim-sit.sdb247.com/openapi}
-    request-timeout: 15
-  party-channel:
-    uri: ${BASEURL:https://apim-sit.sdb247.com/openapi}
-    request-timeout: 15
-  channel-manager-channel:
-    uri: ${BASEURL:https://apim-sit.sdb247.com/openapi}
-    request-timeout: 15
-  push-channel:
-    uri: ${BASEURL:https://apim-sit.sdb247.com/openapi}
-    request-timeout: 15
-  crm-channel:
-    uri: ${BASEURL:https://apim-sit.sdb247.com/openapi}
-    request-timeout: 15
-  banner-channel:
-    uri: ${BASEURL:https://apim-sit.sdb247.com/openapi}
-    request-timeout: 15
-  bill-tracker-channel:
-    uri: ${BASEURL:https://apim-sit.sdb247.com/openapi}
-    request-timeout: 15
-  notification-settings-channel:
-    uri: ${BASEURL:https://apim-sit.sdb247.com/openapi}
-    request-timeout: 60
-  pfm-channel:
-    uri: ${BASEURL:https://apim-sit.sdb247.com/openapi}
-    request-timeout: 60
-  cashback-channel:
-    uri: ${BASEURL:https://apim-sit.sdb247.com/openapi}
-    request-timeout: 60
-  loan-channel:
-    uri: ${BASEURL:https://apim-sit.sdb247.com/openapi}
-    request-timeout: 60
-  countly-channel:
-    uri: https://analytics.blubank.com
-    request-timeout: 60
-    api-key: 8880a5f4b8cc1e1c89461aa1067503d4
-    app-id: 607bc3b21c8bae01b284af66
-  server-address:
-    main-base-url: "https://rpc-sit.sdb247.com"
-    download-base-url: "https://dl-sit.sdb247.com"
-    upload-base-url: "https://rpc-sit.sdb247.com"
-  transaction-reporter:
-    uri: ${BASEURL:https://apim-sit.sdb247.com/openapi}
-    request-timeout: 15
-  admin-channel:
-    option: /v1/option
-    config: /v1/config
-    uri: ${BASEURL:https://apim-sit.sdb247.com/openapi}
-    request-timeout: 60
-    authorization: "eyJ4NXQiOiJOVEF4Wm1NeE5ETXlaRGczTVRVMVpHTTBNekV6T0RKaFpXSTRORE5sWkRVMU9HRmtOakZpTVEiLCJraWQiOiJOVEF4Wm1NeE5ETXlaRGczTVRVMVpHTTBNekV6T0RKaFpXSTRORE5sWkRVMU9HRmtOakZpTVEiLCJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJhbWlya2VuYXJhbmdAY2FyYm9uLnN1cGVyIiwiYXVkIjoiV2todkFRRTdkeFBCS0pCbkF3VFdfSXNWdWNrYSIsImF6cCI6IldraHZBUUU3ZHhQQktKQm5Bd1RXX0lzVnVja2EiLCJzY29wZSI6Im9wZW5pZCIsImlzcyI6Imh0dHBzOlwvXC9sb2NhbGhvc3Q6MTQyNTdcL29hdXRoMlwvdG9rZW4iLCJleHAiOjE2MjczNzE0ODIsImlhdCI6MTYyNzM2Nzg4MiwianRpIjoiOTI0NGI3ZjctMzhjOC00ZWE5LTliY2UtYTZiOGUwYzQ3YjM3In0.kYZUWX1gItBDzc0__9e99rIThFjEogYLEohR6YQ_-7gJfjLDQc1vD_5Jym7MQNCxIr6CwYjzL5Tgmkp3unwihfWImHlF1ssQ0RZHqYYFQ7ohWo2bZgfsNsANiP3WJT5553Rr_Z1tIDuRgWbxDJY61UJUNi86NKo36XD_GV_ySMt7NL9z-lxSSJkSX-JN7XYlfV0uvO5RknTsAoHWF3-LLtmxh_ix1AIDEVnpP0vZJb68MXe_EfLcSFIfl0RE9NpoGvfyM8RjLzcndVTfqLSI47Z4yiy_-dman03AUlu8KVq3YurVRRonJAeFOv4wJbmlgbgwppzFRo2jw4igS6Aoqw"
-  mobile-payment:
-    url: ${MOBILE_PAYMENT_URL:http://sit.sdb247.com:31211/mobile-payment}
-  billhost:
-    url: ${BILLHOST_URL:http://sit.sdb247.com:31211/billhost}
-  kafka-events:
-    itemUsedEvent: contacts.item_used_sit
-
-spring:
-  kafka:
-    consumer:
-      bootstrap-servers: kafka-broker1.sdb247.com:9092,kafka-broker2.sdb247.com:9092,kafka-broker3.sdb247.com:9092,kafka-broker4.sdb247.com:9092,kafka-broker5.sdb247.com:9092
-      group-id: ${random.uuid}
-      auto-offset-reset: earliest
-      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-    producer:
-      bootstrap-servers: kafka-broker1.sdb247.com:9092,kafka-broker2.sdb247.com:9092,kafka-broker3.sdb247.com:9092,kafka-broker4.sdb247.com:9092,kafka-broker5.sdb247.com:9092
-      key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
-
-  cache:
-    type: redis
-    redis:
-      time-to-live: ${spring.redis.ttl}
-  redis:
-    database: 0
-    ttl: 15
-    cluster:
-      nodes: 172.17.5.91:6000,172.17.5.91:6001,172.17.5.91:6002,172.17.5.91:6003,172.17.5.91:6004,172.17.5.91:6005
-
-    #port: 26379
-    #sentinel:
-    #  nodes:
-    #    - 172.17.5.91:26379
-    #  master: mymaster
-    max-redirects: 6
-    timeout: 60000
-
-
-  data:
-    mongodb:
-      # uri: mongodb://172.17.5.21:27017/mib
-      uri: mongodb://mib:mibNYC7XoiQ@172.17.5.92:27017,172.17.5.93:27017,172.17.5.94:27017/mib?replicaSet=rs0
-
-rate-limit:
-  enabled: true
-  filterOrder: 0
-  repository: "REDIS"
-  key-prefix: "FRONT_"
-  policies:
-    - duration: 1m
-      count: 1000000
-      keyGenerator: BY_UID
-      block:
-        duration: 1h
-      routes:
-        - uri: "/general/lookup/address"
-          method: POST
-    - duration: 24h
-      count: 10
-      keyGenerator: BY_UID
-      block:
-        duration: 1h
-      routes:
-        - uri: "/general/lookup/address"
-          method: POST
-    - duration: 2m
-      count: 1000000
-      keyGenerator: BY_UID
-      block:
-        duration: 1h
-      routes:
-        - uri: "/bill/inquiry"
-          method: POST
-    - duration: 1m
-      count: 1000000
-      keyGenerator: BY_UID
-      block:
-        duration: 1h
-      routes:
-        - uri: "/bill/inquiry"
-          method: POST
-    - duration: 1m
-      count: 1000000
-      keyGenerator: BY_UID
-      block:
-        duration: 1h
-      routes:
-        - uri: "/user/phone/register"
-          method: POST
-    - duration: 24h
-      count: 30
-      keyGenerator: BY_DID
-      block:
-        duration: 1h
-      routes:
-        - uri: "/user/phone/register"
-          method: POST
-    - duration: 1m
-      count: 1000000
-      keyGenerator: BY_DID
-      block:
-        duration: 1h
-      routes:
-        - uri: "/account/card/otp/generate"
-          method: POST
-    - duration: 1m
-      count: 1000000
-      keyGenerator: BY_UID
-      block:
-        duration: 1h
-      routes:
-        - uri: "/account/owner/get"
-          method: POST
-    - duration: 1h
-      count: 20
-      keyGenerator: BY_UID
-      block:
-        duration: 1h
-      routes:
-        - uri: "/account/owner/get"
-          method: POST
-  keyGenerators:
-    - name: BY_UID
-      generator: solutions.saman.blu.web.filter.UserIdBasedKeyGenerator
-    - name: BY_DID
-      generator: solutions.saman.blu.web.filter.DeviceBasedKeyGenerator
-opentracing:
-  jaeger:
-    enable-w3c-propagation: true
-    http-sender:
-      url: ${JAEGER_ENDPOINT:http://172.16.52.10:31270/api/traces}
+  config:
+    swaggerBasePath: ""
+    client-id: ${LOAN_MOBILE_IAM_CLEINT_ID}
+    client-secret: ${LOAN_MOBILE_IAM_CLEINT_SECRET}
+    minioConfig:
+      address: ${MINIO_ADDRESS}
+      username: ${MINIO_USER}
+      password: ${MINIO_PASSWORD}
+      downloadAddress: ${MINIO_PROXY_ADDRESS}
+      downloadPort: ${MINIO_PROXY_PORT}
+      downloadExpiration: ${MINIO_URL_EXPIRY}
