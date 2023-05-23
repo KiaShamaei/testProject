@@ -38,10 +38,10 @@ import ir.rahgozin.loan.loaninterface.loanschedulerepayment.port.LoanScheduleRep
 import ir.rahgozin.loan.loaninterface.onboarding.dto.AvailableProductDto;
 import ir.rahgozin.loan.loaninterface.onboarding.port.ProductOnboardingPort;
 import ir.rahgozin.loan.mobilebff.model.BannerAlert;
+import ir.rahgozin.loan.mobilebff.model.ProductHint;
+import ir.rahgozin.loan.mobilebff.model.entity.Hint;
 import ir.rahgozin.loan.mobilebff.model.enumuration.*;
-import ir.rahgozin.loan.mobilebff.service.BFFConfigurationService;
-import ir.rahgozin.loan.mobilebff.service.LoyaltyCardBlackListService;
-import ir.rahgozin.loan.mobilebff.service.SelfFacadeService;
+import ir.rahgozin.loan.mobilebff.service.*;
 import ir.rahgozin.loan.mobilebff.service.mapper.SelfFacadeServiceMapper;
 import ir.rahgozin.loan.mobilebff.utils.MessageUtil;
 import ir.rahgozin.loan.mobilebff.utils.mapping.ByteStringUtil;
@@ -86,6 +86,8 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     StringMapperUtil stringMapperUtil;
     final BFFConfigurationService BFFConfigurationService;
     final LoyaltyCardBlackListService loyaltyCardBlackListService;
+    ProductConfigService productConfigService;
+    HintProfileService hintProfileService;
 
     @Override
     public LoanListAllResponse getCustomerLoans(LoanListAllRequest request) {
@@ -289,11 +291,11 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
             .setProduct(mapper.toLoanProduct(availableProduct, BannerColorEnum.BLUE))
             .setCurrentStep(LoanApplicationStep.newBuilder()
                 .setCustomizeProduct(LoanApplicationStepCustomizeProduct.newBuilder()
-                    .setProductDescription(buildProductDescription(availableProduct))
-                    .addAllPrincipalCustomizations(whatifDto.getLoanSchedules().stream()
-                        .map(whatifItem -> mapper.toLoanApplicationCustomizationPrincipal(whatifItem, whatifDto.getSettlementFullyGrantMonth(), whatifDto.getDisburseFee())).
-                        collect(Collectors.toList()))
-                    .build()))
+                        .addAllHints(buildAllHints(availableProduct, whatifDto))
+                        .addAllPrincipalCustomizations(whatifDto.getLoanSchedules().stream()
+                            .map(whatifItem -> mapper.toLoanApplicationCustomizationPrincipal(whatifItem, whatifDto.getSettlementFullyGrantMonth(), whatifDto.getDisburseFee())).
+                                collect(Collectors.toList()))
+                        .build()))
             .build();
 
         if (whatifDto.getSettlementFullyGrantMonth() != 0
@@ -528,6 +530,40 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                                    .build())
                            .build())
                    .build();
+    }
+
+    private List<LoanApplicationStepCustomizeProductHint> buildAllHints(AvailableProductDto availableProduct, GetWhatifDto whatifDto) {
+        Set<Hint> hints = productConfigService.getProductHints(availableProduct.getCode());
+        return hints.stream().map(hint -> generateHint(hint, availableProduct, whatifDto)).collect(Collectors.toList());
+    }
+
+    private LoanApplicationStepCustomizeProductHint generateHint(Hint hintEntity, AvailableProductDto availableProduct, GetWhatifDto whatifDto) {
+        ProductHint.ProductHintBuilder productHintBuilder = ProductHint.builder();
+        ProductHint productHint;
+        List<HintPlaceHoldersEnum> placeHolders = hintProfileService.getHintParameters(hintEntity);
+        productHintBuilder.message(hintEntity.getMessage());
+        placeHolders.forEach(placeHolder -> {
+            switch (placeHolder) {
+                case PRODUCT_NAME -> productHintBuilder.addPlaceHolders(availableProduct.getName());
+                case PRODUCT_MAX_AMOUNT -> productHintBuilder.addPlaceHolders(NumberUtil.convert(availableProduct.getMaxAmount(), LocaleContextHolder.getLocale()));
+                case PRODUCT_MAX_INSTALLMENT -> productHintBuilder.addPlaceHolders(new BDecimalValue(availableProduct.getMaxInstallmentCount().toString(), LocaleContextHolder.getLocale()).getLocalizedDescription());
+                case SETTLEMENT_FULLY_GRANT_MONTH -> productHintBuilder.addPlaceHolders(NumberFormatter.withLocale(LocaleContextHolder.getLocale()).format(whatifDto.getSettlementFullyGrantMonth()).toString());
+                default -> throw new IllegalArgumentException("Unexpected enum constant: " + placeHolder);
+            };
+        });
+
+        productHint = switch (hintEntity.getType()) {
+            case PRODUCT_DESC -> productHintBuilder.generalPosition().unspecified();
+            case LESS_FEE -> productHintBuilder.generalPosition().addPlaceHolders(hintEntity.getMessage()).info();
+            case FEE_NOTE -> productHintBuilder.feeNotePosition().info();
+            case CONFIRMATION -> productHintBuilder.confirmationPosition().warning();
+            default -> throw new IllegalArgumentException("Unexpected enum constant: " + hintEntity.getType());
+        };
+
+
+        return Optional.ofNullable(productHint)
+                .map(mapper::toLoanApplicationStepCustomizeProductHint)
+                .orElse(LoanApplicationStepCustomizeProductHint.getDefaultInstance());
     }
 
     private String buildProductDescription(AvailableProductDto availableProduct) {
