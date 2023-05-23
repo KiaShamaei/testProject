@@ -10,6 +10,7 @@ public enum MessageKey {
     LOAN_WHATIF_PRODUCT_LAST_REPAYMENT("loan.whatif.product.last.repayment"),
     LOAN_WHATIF_PRODUCT_REPAYMENT("loan.whatif.product.repayment"),
     LOAN_WHATIF_PRODUCT_DESCRIPTION("loan.whatif.product.description"),
+    LOAN_WHATIF_LESS_FEE_HINT("loan.whatif.less.fee.hint"),
     LOAN_WHATIF_PRODUCT_HINT("loan.whatif.product.hint"),
 
     // contract

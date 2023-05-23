@@ -1,4 +1,4 @@
-package ir.rahgozin.loan.mobilebff.entity;
+package ir.rahgozin.loan.mobilebff.model.entity;
 
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -19,8 +19,11 @@ public class ProductConfig {
     @Column(updatable = false, nullable = false)
     Long id;
 
-    @Column(name = "PRODUCT_CODE", nullable = false, unique = true)
-    String productCode;
+    @Column(name = "CODE", nullable = false, unique = true)
+    String code;
+
+    @Column(name = "HINT_PROFILE_ID", nullable = false)
+    Long hintProfileId;
 
     @Column(name = "VISIBLE_IN_LOAN_LIST", nullable = false)
     String visibleInLoanList;
