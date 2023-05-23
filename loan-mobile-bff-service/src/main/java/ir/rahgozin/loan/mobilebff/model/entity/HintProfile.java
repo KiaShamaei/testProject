@@ -25,10 +25,6 @@ public class HintProfile {
     @Column(name = "NAME")
     String name;
 
-    @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(name = "LN_HINT_PROFILE_HINTS",
-    joinColumns = @JoinColumn(name = "HINT_PROFILE_ID", referencedColumnName = "id"),
-    inverseJoinColumns = @JoinColumn(name = "HINT_ID" ,referencedColumnName = "id")
-    )
+    @OneToMany(fetch = FetchType.EAGER)
     Set<Hint> hints;
 }

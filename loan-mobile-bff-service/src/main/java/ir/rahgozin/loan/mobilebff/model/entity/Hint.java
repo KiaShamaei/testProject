@@ -33,9 +33,6 @@ public class Hint {
     @Column(name = "MESSAGE")
     String message;
 
-//    @Column(name = "PLACEHOLDER")
-//    String placeHolder;
-
     @Column(name = "PLACEHOLDERS")
     String placeHolders;
 
