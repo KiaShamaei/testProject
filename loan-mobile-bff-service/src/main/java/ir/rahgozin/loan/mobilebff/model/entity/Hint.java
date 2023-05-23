@@ -45,7 +45,7 @@ public class Hint {
     HintPositionEnum position;
 
     @JsonIgnore
-    public List<String> getListParameter() {
+    public List<String> getListPlaceHolders() {
         if (StringUtils.isBlank(placeHolders)) {
             log.error("parameters of hint is blank! id={}", this.getId());
             return Collections.emptyList();

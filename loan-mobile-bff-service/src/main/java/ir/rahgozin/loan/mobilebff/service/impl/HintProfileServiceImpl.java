@@ -4,7 +4,7 @@ import ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
 import ir.rahgozin.loan.mobilebff.model.entity.Hint;
 import ir.rahgozin.loan.mobilebff.model.entity.HintProfile;
-import ir.rahgozin.loan.mobilebff.model.enumuration.HintParamEnum;
+import ir.rahgozin.loan.mobilebff.model.enumuration.HintPlaceHoldersEnum;
 import ir.rahgozin.loan.mobilebff.repository.HintProfileRepository;
 import ir.rahgozin.loan.mobilebff.service.HintProfileService;
 import lombok.RequiredArgsConstructor;
@@ -23,8 +23,8 @@ public class HintProfileServiceImpl implements HintProfileService {
     HintProfileRepository repository;
 
     @Override
-    public List<HintParamEnum> getHintParameters(Hint hint) {
-        return hint.getListParameter().stream().map(HintParamEnum::convertToHintProfileEnum).collect(Collectors.toList());
+    public List<HintPlaceHoldersEnum> getHintParameters(Hint hint) {
+        return hint.getListPlaceHolders().stream().map(HintPlaceHoldersEnum::convertToHintProfileEnum).collect(Collectors.toList());
     }
 
     @Override

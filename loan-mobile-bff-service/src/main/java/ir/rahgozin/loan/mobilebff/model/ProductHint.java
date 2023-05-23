@@ -1,7 +1,5 @@
 package ir.rahgozin.loan.mobilebff.model;
 
-import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
-import ir.rahgozin.loan.mobilebff.utils.MessageUtil;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import solutions.saman.bluebank.LoanAlertLevel;
@@ -23,22 +21,17 @@ public class ProductHint {
 
     public static class ProductHintBuilder {
 
-        private MessageKey messageKey;
-        private ArrayList<String> messageParams = new ArrayList<>();
+        private String message;
+        private ArrayList<String> messagePlaceHolders = new ArrayList<>();
         private LoanApplicationStepCustomizeProductHintPosition position;
 
-        public ProductHintBuilder addParams(String param) {
-            messageParams.add(param);
+        public ProductHintBuilder message(String message) {
+            this.message = message;
             return this;
         }
 
-        public ProductHintBuilder message(MessageKey messageKey) {
-            this.messageKey = messageKey;
-            return this;
-        }
-
-        public ProductHintBuilder position(LoanApplicationStepCustomizeProductHintPosition position) {
-            this.position = position;
+        public ProductHintBuilder addPlaceHolders(String param) {
+            messagePlaceHolders.add(param);
             return this;
         }
 
@@ -77,9 +70,12 @@ public class ProductHint {
             return build(LoanAlertLevel.LOAN_ALERT_LEVEL_DANGER);
         }
 
+        public String createMessage() {
+            return String.format(this.message, messagePlaceHolders.toArray());
+        }
+
         public ProductHint build(LoanAlertLevel level) {
-            String message = MessageUtil.getMessage(this.messageKey, messageParams);
-            return new ProductHint(level, message, this.position);
+            return new ProductHint(level, createMessage(), this.position);
         }
 
     }

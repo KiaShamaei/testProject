@@ -1,6 +1,6 @@
 package ir.rahgozin.loan.mobilebff.model.enumuration;
 
-public enum HintParamEnum {
+public enum HintPlaceHoldersEnum {
 
     PRODUCT_NAME,
     PRODUCT_MAX_AMOUNT,
@@ -8,7 +8,7 @@ public enum HintParamEnum {
     SETTLEMENT_FULLY_GRANT_MONTH
     ;
 
-    public static HintParamEnum convertToHintProfileEnum(String hintProfileStringEnum) {
+    public static HintPlaceHoldersEnum convertToHintProfileEnum(String hintProfileStringEnum) {
        return switch (hintProfileStringEnum) {
             case "PRODUCT_NAME" : yield PRODUCT_NAME;
             case "PRODUCT_MAX_AMOUNT" : yield PRODUCT_MAX_AMOUNT;

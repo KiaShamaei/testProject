@@ -290,11 +290,11 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
             .setProduct(mapper.toLoanProduct(availableProduct, BannerColorEnum.BLUE))
             .setCurrentStep(LoanApplicationStep.newBuilder()
                 .setCustomizeProduct(LoanApplicationStepCustomizeProduct.newBuilder()
-                    .setProductDescription(buildProductDescription(availableProduct))
-                    .addAllPrincipalCustomizations(whatifDto.getLoanSchedules().stream()
-                        .map(whatifItem -> mapper.toLoanApplicationCustomizationPrincipal(whatifItem, whatifDto.getSettlementFullyGrantMonth(), whatifDto.getDisburseFee())).
-                        collect(Collectors.toList()))
-                    .build()))
+                        .addAllHints(buildAllHints(availableProduct, whatifDto))
+                        .addAllPrincipalCustomizations(whatifDto.getLoanSchedules().stream()
+                            .map(whatifItem -> mapper.toLoanApplicationCustomizationPrincipal(whatifItem, whatifDto.getSettlementFullyGrantMonth(), whatifDto.getDisburseFee())).
+                                collect(Collectors.toList()))
+                        .build()))
             .build();
 
         if (whatifDto.getSettlementFullyGrantMonth() != 0
@@ -538,28 +538,30 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
     private LoanApplicationStepCustomizeProductHint generateHint(Hint hintEntity, AvailableProductDto availableProduct, GetWhatifDto whatifDto) {
         ProductHint.ProductHintBuilder productHintBuilder = ProductHint.builder();
-        ProductHint productHint = null;
-        List<HintParamEnum> params = hintProfileService.getHintParameters(hintEntity);
-        for (HintParamEnum param : params) {
-            if (param.equals(HintParamEnum.PRODUCT_NAME)) {
-                productHintBuilder.addParams(availableProduct.getName());
-            } else if (param.equals(HintParamEnum.PRODUCT_MAX_AMOUNT)) {
-                productHintBuilder.addParams(NumberUtil.convert(availableProduct.getMaxAmount(), LocaleContextHolder.getLocale()));
-            } else if (param.equals(HintParamEnum.PRODUCT_MAX_INSTALLMENT)) {
-                productHintBuilder.addParams(new BDecimalValue(availableProduct.getMaxInstallmentCount().toString(), LocaleContextHolder.getLocale()).getLocalizedDescription());
-            } else if (param.equals(HintParamEnum.SETTLEMENT_FULLY_GRANT_MONTH)) {
-                productHintBuilder.addParams(NumberFormatter.withLocale(LocaleContextHolder.getLocale()).format(whatifDto.getSettlementFullyGrantMonth()).toString());
-            }
-        }
+        ProductHint productHint;
+        List<HintPlaceHoldersEnum> placeHolders = hintProfileService.getHintParameters(hintEntity);
+        productHintBuilder.message(hintEntity.getMessage());
+        placeHolders.forEach(placeHolder -> {
+            switch (placeHolder) {
+                case PRODUCT_NAME -> productHintBuilder.addPlaceHolders(availableProduct.getName());
+                case PRODUCT_MAX_AMOUNT -> productHintBuilder.addPlaceHolders(NumberUtil.convert(availableProduct.getMaxAmount(), LocaleContextHolder.getLocale()));
+                case PRODUCT_MAX_INSTALLMENT -> productHintBuilder.addPlaceHolders(new BDecimalValue(availableProduct.getMaxInstallmentCount().toString(), LocaleContextHolder.getLocale()).getLocalizedDescription());
+                case SETTLEMENT_FULLY_GRANT_MONTH -> productHintBuilder.addPlaceHolders(NumberFormatter.withLocale(LocaleContextHolder.getLocale()).format(whatifDto.getSettlementFullyGrantMonth()).toString());
+                default -> throw new IllegalArgumentException("Unexpected enum constant: " + placeHolder);
+            };
+        });
+
         productHint = switch (hintEntity.getType()) {
-            case PRODUCT_DESC -> productHintBuilder.message(MessageKey.LOAN_WHATIF_PRODUCT_DESCRIPTION).unspecified();
-            case LESS_FEE -> productHintBuilder.message(MessageKey.LOAN_WITHOUT_PLACEHOLDERS_HINTS).addParams(hintEntity.getMessage()).info();
-            case FEE_NOTE -> productHintBuilder.message(MessageKey.LOAN_WHATIF_FEE_HINT).info();
-            case CONFIRMATION -> productHintBuilder.message(MessageKey.LOAN_WITHOUT_PLACEHOLDERS_HINTS).warning();
+            case PRODUCT_DESC -> productHintBuilder.generalPosition().unspecified();
+            case LESS_FEE -> productHintBuilder.generalPosition().addPlaceHolders(hintEntity.getMessage()).info();
+            case FEE_NOTE -> productHintBuilder.feeNotePosition().info();
+            case CONFIRMATION -> productHintBuilder.confirmationPosition().warning();
+            default -> throw new IllegalArgumentException("Unexpected enum constant: " + hintEntity.getType());
         };
 
+
         return Optional.ofNullable(productHint)
-                .map(hint -> mapper.toLoanApplicationStepCustomizeProductHint(hint))
+                .map(mapper::toLoanApplicationStepCustomizeProductHint)
                 .orElse(LoanApplicationStepCustomizeProductHint.getDefaultInstance());
     }
 
