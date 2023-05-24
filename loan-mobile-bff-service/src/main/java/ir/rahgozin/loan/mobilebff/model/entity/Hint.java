@@ -47,7 +47,7 @@ public class Hint {
     @JsonIgnore
     public List<String> getListPlaceHolders() {
         if (StringUtils.isBlank(placeHolders)) {
-            log.error("parameters of hint is blank! id={}", this.getId());
+            log.info("parameters of hint is blank! id={}", this.getId());
             return Collections.emptyList();
         }
         return Arrays.stream(placeHolders.split(",")).map(String::trim).collect(Collectors.toList());

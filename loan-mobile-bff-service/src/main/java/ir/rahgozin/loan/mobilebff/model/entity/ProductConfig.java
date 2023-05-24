@@ -10,6 +10,7 @@ import javax.persistence.*;
 @Getter
 @Setter
 @Entity
+@Table(name = "LN_MOBILE_PRODUCT_CONFIG")
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class ProductConfig {
 

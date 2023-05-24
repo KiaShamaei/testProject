@@ -22,8 +22,8 @@ import java.util.Set;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class ProductConfigServiceImpl implements ProductConfigService {
 
-    ProductConfigRepository repository;
-    HintProfileService hintProfileService;
+    final ProductConfigRepository repository;
+    final HintProfileService hintProfileService;
 
     @Override
     public Set<Hint> getProductHints(String code) {

@@ -20,7 +20,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class HintProfileServiceImpl implements HintProfileService {
 
-    HintProfileRepository repository;
+    final HintProfileRepository repository;
 
     @Override
     public List<HintPlaceHoldersEnum> getHintParameters(Hint hint) {
