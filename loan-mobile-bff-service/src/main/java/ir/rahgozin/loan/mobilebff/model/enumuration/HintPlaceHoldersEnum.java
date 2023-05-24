@@ -14,7 +14,7 @@ public enum HintPlaceHoldersEnum {
             case "PRODUCT_MAX_AMOUNT" : yield PRODUCT_MAX_AMOUNT;
             case "PRODUCT_MAX_INSTALLMENT" :yield PRODUCT_MAX_INSTALLMENT;
             case "SETTLEMENT_FULLY_GRANT_MONTH" : yield SETTLEMENT_FULLY_GRANT_MONTH;
-           default: throw new IllegalArgumentException("invalid hint profile status " + hintProfileStringEnum);
+            default: throw new IllegalArgumentException("invalid hint profile status " + hintProfileStringEnum);
         };
     }
 
