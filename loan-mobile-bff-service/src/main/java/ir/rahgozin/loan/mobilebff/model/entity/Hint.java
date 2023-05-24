@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
 @Getter
 @Setter
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class Hint {
+public class Hint implements Comparable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "id_Sequence")
@@ -53,4 +53,11 @@ public class Hint {
         return Arrays.stream(placeHolders.split(",")).map(String::trim).collect(Collectors.toList());
     }
 
+    @Override
+    public int compareTo(Object o) {
+        if(o instanceof Hint hint) {
+            return this.id.compareTo(hint.id);
+        }
+        throw new IllegalStateException("Input object is not comparable with Hint");
+    }
 }

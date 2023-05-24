@@ -534,7 +534,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
     private List<LoanApplicationStepCustomizeProductHint> buildAllHints(AvailableProductDto availableProduct, GetWhatifDto whatifDto) {
         Set<Hint> hints = productConfigService.getProductHints(availableProduct.getCode());
-        return hints.stream().map(hint -> generateHint(hint, availableProduct, whatifDto)).collect(Collectors.toList());
+        return hints.stream().sorted().map(hint -> generateHint(hint, availableProduct, whatifDto)).collect(Collectors.toList());
     }
 
     private LoanApplicationStepCustomizeProductHint generateHint(Hint hintEntity, AvailableProductDto availableProduct, GetWhatifDto whatifDto) {
