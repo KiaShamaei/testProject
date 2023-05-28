@@ -7,8 +7,7 @@
     <groupId>ir.rahgozin.loan</groupId>
     <artifactId>loan-mobile-bff</artifactId>
     <packaging>pom</packaging>
-    <version>1.0.20</version>
-
+    <version>1.0.28-sit</version>
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
@@ -102,7 +101,7 @@
         <dependency>
             <groupId>com.samanpr.blu</groupId>
             <artifactId>protobuf-lib</artifactId>
-            <version>1.118</version>
+            <version>1.128</version>
         </dependency>
         <dependency>
             <groupId>org.springframework.cloud</groupId>

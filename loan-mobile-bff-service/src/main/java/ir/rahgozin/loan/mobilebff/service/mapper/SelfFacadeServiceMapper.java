@@ -14,6 +14,7 @@ import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.GetWhatifD
 import ir.rahgozin.loan.loaninterface.onboarding.dto.AvailableProductDto;
 import ir.rahgozin.loan.mobilebff.config.MapstructConfig;
 import ir.rahgozin.loan.mobilebff.model.BannerAlert;
+import ir.rahgozin.loan.mobilebff.model.ProductHint;
 import ir.rahgozin.loan.mobilebff.model.enumuration.BannerColorEnum;
 import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
 import ir.rahgozin.loan.mobilebff.utils.ImageAssetFactory;
@@ -129,6 +130,8 @@ public abstract class SelfFacadeServiceMapper {
     public abstract LoanDates mapLoanDates(LoanSummaryDto loanSummaryDto, LocalDate loanApplicationDate);
 
     public abstract LoanAlert toLoanAlert(BannerAlert bannerAlert);
+
+    public abstract LoanApplicationStepCustomizeProductHint toLoanApplicationStepCustomizeProductHint(ProductHint productHint);
 
     public LoanAmounts mapLoanAmounts(LoanSummaryDto loanSummaryDto) {
         BigDecimal remainedPercentage = BigDecimalUtils.isZero(loanSummaryDto.getTotalAmount()) ? BigDecimal.ZERO :
