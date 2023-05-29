@@ -40,6 +40,7 @@ import ir.rahgozin.loan.loaninterface.onboarding.port.ProductOnboardingPort;
 import ir.rahgozin.loan.mobilebff.model.BannerAlert;
 import ir.rahgozin.loan.mobilebff.model.ProductHint;
 import ir.rahgozin.loan.mobilebff.model.entity.Hint;
+import ir.rahgozin.loan.mobilebff.model.entity.ProductConfig;
 import ir.rahgozin.loan.mobilebff.model.enumuration.*;
 import ir.rahgozin.loan.mobilebff.service.*;
 import ir.rahgozin.loan.mobilebff.service.mapper.SelfFacadeServiceMapper;
@@ -105,7 +106,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     @Override
     public LoanListAllResponse getCustomerLoans() {
         String cif = SecurityUtils.getCif();
-        List<String> visibleProductCodes = Arrays.stream(bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.VISIBLE_LOAN_APPLICATION_PRODUCT_CODES).getValue().split(",")).toList();
+        List<String> visibleProductCodes = productConfigService.getVisibleInListProductCodes().stream().map(ProductConfig::getCode).toList();
         List<GetLoanApplicationDto> loanApplicationDtoList;
         Map<String, LoanSummaryDto> loanDtoMap;
 
@@ -123,7 +124,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
     @Override
     public LoanListAllResponse getCustomerLoanByLoanAccountNumber(String loanAccountNumber) {
-        List<String> visibleProductCodes = Arrays.stream(bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.VISIBLE_LOAN_APPLICATION_PRODUCT_CODES).getValue().split(",")).toList();
+        List<String> visibleProductCodes = productConfigService.getVisibleInListProductCodes().stream().map(ProductConfig::getCode).toList();
 
         LoanSummaryDto loanDto = loanEstablishmentService.getLoanSummary(loanAccountNumber)
                 .filter(this::filterActiveLoan).stream().findFirst()
@@ -142,7 +143,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     @Override
     public LoanListAllResponse getCustomerLoanByLoanApplicationReference(String loanApplicationReference) {
         GetLoanApplicationDto loanApplicationDto = loanOriginationService.getLoanApplicationByReference(loanApplicationReference);
-        List<String> visibleProductCodes = Arrays.stream(bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.VISIBLE_LOAN_APPLICATION_PRODUCT_CODES).getValue().split(",")).toList();
+        List<String> visibleProductCodes = productConfigService.getVisibleInListProductCodes().stream().map(ProductConfig::getCode).toList();
 
         if (!visibleProductCodes.contains(loanApplicationDto.getCreditProductCode())) {
             throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
@@ -171,7 +172,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     @Override
     public LoanListProductsResponse getCustomerProducts(LoanListProductsRequest request) {
         String cif = SecurityUtils.getCif();
-        List<String> visibleProducts = Arrays.stream(bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.VISIBLE_PRODUCT_CODES).getValue().split(",")).toList();
+        List<String> visibleProducts = productConfigService.getVisibleBannerProductCodes().stream().map(ProductConfig::getCode).toList();
         List<AvailableProductDto> availableProducts = onboardingPort.getAvailableProducts(cif);
         boolean isLoyaltyCardActive = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_ACTIVATION_STATUS).getBooleanValue();
         String loyaltyCardProductCodes = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_PRODUCT_CODES).getStringValue();
@@ -275,7 +276,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         String cif = SecurityUtils.getCif();
         String productId = protoMapperUtil.extractId(request.getLoanProductId());
         AvailableProductDto availableProduct = onboardingPort.getAvailableProduct(cif, productId);
-        List<String> visibleProductCodes = Arrays.stream(bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.VISIBLE_PRODUCT_CODES).getValue().split(",")).toList();
+        List<String> visibleProductCodes = productConfigService.getVisibleBannerProductCodes().stream().map(ProductConfig::getCode).toList();
 
         if (!visibleProductCodes.contains(availableProduct.getCode())) {
             throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
@@ -850,11 +851,11 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     }
 
     private LoanLayoutType getLayoutType(GetLoanApplicationDto getLoanApplicationDto) {
-        return configService.getLoanLayoutType(mapper.mapGetHierarchicalConfigCommand(getLoanApplicationDto)).getValue();
+        return productConfigService.getByCode(getLoanApplicationDto.getCreditProductCode()).getInstallmentLayoutType();
     }
 
     private void validateCustomerCanCancel(GetLoanApplicationDto loanApplicationDto) {
-        if (!configService.canCustomerCancel(mapper.mapGetHierarchicalConfigCommand(loanApplicationDto)).getValue()) {
+        if (!productConfigService.getByCode(loanApplicationDto.getCreditProductCode()).getCancelable()) {
             throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED, loanApplicationDto.getLoanApplicationReference()); // todo exception handling
         }
     }

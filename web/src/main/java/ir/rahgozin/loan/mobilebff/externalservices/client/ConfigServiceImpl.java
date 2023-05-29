@@ -16,7 +16,7 @@ public class ConfigServiceImpl implements ConfigService {
 
     @Override
     public GetConfigDto<Boolean> canCustomerCancel(GetHierarchicalConfigCommand hierarchicalConfigCommand) {
-        return configFeign.canCustomerCancel(hierarchicalConfigCommand.getCreditProductCode());
+        throw new IllegalStateException("not used in project");
     }
 
     @Override
@@ -36,7 +36,7 @@ public class ConfigServiceImpl implements ConfigService {
 
     @Override
     public GetConfigDto<LoanLayoutType> getLoanLayoutType(GetHierarchicalConfigCommand hierarchicalConfigCommand) {
-        return configFeign.getLoanLayoutType(hierarchicalConfigCommand.getCreditProductCode());
+        throw new IllegalStateException("not used in project");
     }
 
     @Override

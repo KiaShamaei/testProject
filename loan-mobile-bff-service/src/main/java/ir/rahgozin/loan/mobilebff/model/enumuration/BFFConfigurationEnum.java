@@ -3,8 +3,6 @@ package ir.rahgozin.loan.mobilebff.model.enumuration;
 import java.util.Set;
 
 public enum BFFConfigurationEnum {
-    VISIBLE_PRODUCT_CODES(Set.of(ConfigGroupType.GENERAL)),
-    VISIBLE_LOAN_APPLICATION_PRODUCT_CODES(Set.of(ConfigGroupType.GENERAL)),
     LOYALTY_CARD_PRODUCT_CODES(Set.of(ConfigGroupType.GENERAL)),
     LOYALTY_CARD_IMAGE(Set.of(ConfigGroupType.GENERAL)),
     LOYALTY_CARD_TITLE(Set.of(ConfigGroupType.GENERAL)),
