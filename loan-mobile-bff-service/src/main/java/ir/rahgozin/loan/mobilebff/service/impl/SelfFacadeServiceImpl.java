@@ -40,6 +40,7 @@ import ir.rahgozin.loan.loaninterface.onboarding.port.ProductOnboardingPort;
 import ir.rahgozin.loan.mobilebff.model.BannerAlert;
 import ir.rahgozin.loan.mobilebff.model.ProductHint;
 import ir.rahgozin.loan.mobilebff.model.entity.Hint;
+import ir.rahgozin.loan.mobilebff.model.entity.ProductConfig;
 import ir.rahgozin.loan.mobilebff.model.enumuration.*;
 import ir.rahgozin.loan.mobilebff.service.*;
 import ir.rahgozin.loan.mobilebff.service.mapper.SelfFacadeServiceMapper;
@@ -84,7 +85,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     SelfFacadeServiceMapper mapper;
     ProtoMapperUtil protoMapperUtil;
     StringMapperUtil stringMapperUtil;
-    final BFFConfigurationService BFFConfigurationService;
+    final BFFConfigurationService bFFConfigurationService;
     final LoyaltyCardBlackListService loyaltyCardBlackListService;
     ProductConfigService productConfigService;
     HintProfileService hintProfileService;
@@ -105,8 +106,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     @Override
     public LoanListAllResponse getCustomerLoans() {
         String cif = SecurityUtils.getCif();
-        String clientId = SecurityUtils.getContextAppUser().getUserName();
-        List<String> visibleProductCodes = configService.getVisibleLoanApplicationsProductCodes(clientId).getValue();
+        List<String> visibleProductCodes = productConfigService.getVisibleInListProductCodes().stream().map(ProductConfig::getCode).toList();
         List<GetLoanApplicationDto> loanApplicationDtoList;
         Map<String, LoanSummaryDto> loanDtoMap;
 
@@ -124,8 +124,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
     @Override
     public LoanListAllResponse getCustomerLoanByLoanAccountNumber(String loanAccountNumber) {
-        String clientId = SecurityUtils.getContextAppUser().getUserName();
-        List<String> visibleProductCodes = configService.getVisibleLoanApplicationsProductCodes(clientId).getValue();
+        List<String> visibleProductCodes = productConfigService.getVisibleInListProductCodes().stream().map(ProductConfig::getCode).toList();
 
         LoanSummaryDto loanDto = loanEstablishmentService.getLoanSummary(loanAccountNumber)
                 .filter(this::filterActiveLoan).stream().findFirst()
@@ -144,8 +143,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     @Override
     public LoanListAllResponse getCustomerLoanByLoanApplicationReference(String loanApplicationReference) {
         GetLoanApplicationDto loanApplicationDto = loanOriginationService.getLoanApplicationByReference(loanApplicationReference);
-        String clientId = SecurityUtils.getContextAppUser().getUserName();
-        List<String> visibleProductCodes = configService.getVisibleLoanApplicationsProductCodes(clientId).getValue();
+        List<String> visibleProductCodes = productConfigService.getVisibleInListProductCodes().stream().map(ProductConfig::getCode).toList();
 
         if (!visibleProductCodes.contains(loanApplicationDto.getCreditProductCode())) {
             throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
@@ -174,11 +172,11 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     @Override
     public LoanListProductsResponse getCustomerProducts(LoanListProductsRequest request) {
         String cif = SecurityUtils.getCif();
-        List<String> visibleProducts = configService.getVisibleProductCodes(SecurityUtils.getContextAppUser().getUserName()).getValue();
+        List<String> visibleProducts = productConfigService.getVisibleBannerProductCodes().stream().map(ProductConfig::getCode).toList();
         List<AvailableProductDto> availableProducts = onboardingPort.getAvailableProducts(cif);
-        boolean isLoyaltyCardActive = BFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_ACTIVATION_STATUS).getBooleanValue();
-        String loyaltyCardProductCodes = BFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_PRODUCT_CODES).getStringValue();
-        String productBannerTitle = BFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.PRODUCT_BANNER_TITLE).getStringValue();
+        boolean isLoyaltyCardActive = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_ACTIVATION_STATUS).getBooleanValue();
+        String loyaltyCardProductCodes = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_PRODUCT_CODES).getStringValue();
+        String productBannerTitle = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.PRODUCT_BANNER_TITLE).getStringValue();
         List<String> commaSeparatedLoyaltyCardProductCodes = Splitter.on(",").trimResults().splitToList(loyaltyCardProductCodes);
         List<LoanProduct> loanProducts = new ArrayList<>();
 
@@ -207,12 +205,12 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
         boolean isExistInBlackList = loyaltyCardBlackListService.checkBlackList(cif);
         if (isLoyaltyCardActive && !isExistInBlackList) {
-            String bannerDeepLink = BFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_DEEP_LINK).getStringValue();
-            String bannerTitle = BFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_TITLE).getStringValue();
-            String bannerActionTitle = BFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_ACTION_TITLE).getStringValue();
-            String maximumAmount = BFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_MAXIMUM_AMOUNT).getStringValue();
-            String maximumInstallments = BFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_MAXIMUM_INSTALLMENTS).getStringValue();
-            String interestRate = BFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_INTEREST_RATE).getStringValue();
+            String bannerDeepLink = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_DEEP_LINK).getStringValue();
+            String bannerTitle = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_TITLE).getStringValue();
+            String bannerActionTitle = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_ACTION_TITLE).getStringValue();
+            String maximumAmount = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_MAXIMUM_AMOUNT).getStringValue();
+            String maximumInstallments = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_MAXIMUM_INSTALLMENTS).getStringValue();
+            String interestRate = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_INTEREST_RATE).getStringValue();
 
             boolean isObservable = availableProducts.stream().map(AvailableProductDto::getCode)
                 .allMatch(availableProductCode -> !productCodes.contains(availableProductCode));
@@ -278,7 +276,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         String cif = SecurityUtils.getCif();
         String productId = protoMapperUtil.extractId(request.getLoanProductId());
         AvailableProductDto availableProduct = onboardingPort.getAvailableProduct(cif, productId);
-        List<String> visibleProductCodes = configService.getVisibleProductCodes(SecurityUtils.getContextAppUser().getUserName()).getValue();
+        List<String> visibleProductCodes = productConfigService.getVisibleBannerProductCodes().stream().map(ProductConfig::getCode).toList();
 
         if (!visibleProductCodes.contains(availableProduct.getCode())) {
             throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
@@ -643,7 +641,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 .setLocalizedDescription(inquiryRejectedMessage));
         if (loanApplicationDto.getLastInquiryDate().plusMinutes(configService.getInquiryCoolDownCuration().getValue()).isAfter(CurrentDateUtils.getCurrentZonedDateTime())) {
             String message;
-            String descriptionLink = configService.getDescriptionLink().getValue();
+            String descriptionLink = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.SCORING_DESCRIPTION_LINK).getValue();
             if (StringUtils.isNotBlank(descriptionLink)) {
                 message = String.format(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_REJECTED_SCORE_NO_RETRY),
                         ListFormatter.getInstance(new Locale("fa")).format(loanApplicationDto.getLoanApplicationStatusDescList()));
@@ -853,11 +851,11 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     }
 
     private LoanLayoutType getLayoutType(GetLoanApplicationDto getLoanApplicationDto) {
-        return configService.getLoanLayoutType(mapper.mapGetHierarchicalConfigCommand(getLoanApplicationDto)).getValue();
+        return productConfigService.getByCode(getLoanApplicationDto.getCreditProductCode()).getInstallmentLayoutType();
     }
 
     private void validateCustomerCanCancel(GetLoanApplicationDto loanApplicationDto) {
-        if (!configService.canCustomerCancel(mapper.mapGetHierarchicalConfigCommand(loanApplicationDto)).getValue()) {
+        if (!productConfigService.getByCode(loanApplicationDto.getCreditProductCode()).getCancelable()) {
             throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED, loanApplicationDto.getLoanApplicationReference()); // todo exception handling
         }
     }

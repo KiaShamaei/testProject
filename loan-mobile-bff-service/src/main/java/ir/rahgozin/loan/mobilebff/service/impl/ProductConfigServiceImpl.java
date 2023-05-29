@@ -13,6 +13,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -27,8 +28,24 @@ public class ProductConfigServiceImpl implements ProductConfigService {
 
     @Override
     public Set<Hint> getProductHints(String code) {
-        ProductConfig productConfig = Optional.ofNullable(repository.findByCode(code)).orElseThrow(() ->
-                new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND)).get();
+        ProductConfig productConfig = repository.findByCode(code).orElseThrow(() ->
+                new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));
         return hintProfileService.getHints(productConfig.getHintProfileId());
+    }
+
+    @Override
+    public List<ProductConfig> getVisibleInListProductCodes() {
+        return repository.findAllByVisibleInLoanListIsTrue();
+    }
+
+    @Override
+    public List<ProductConfig> getVisibleBannerProductCodes() {
+        return repository.findAllByVisibleBannerIsTrue();
+    }
+
+    @Override
+    public ProductConfig getByCode(String creditProductCode) {
+        return repository.findByCode(creditProductCode).orElseThrow(() ->
+                new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));
     }
 }

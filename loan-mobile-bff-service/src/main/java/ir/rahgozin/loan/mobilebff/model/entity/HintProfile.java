@@ -11,7 +11,7 @@ import java.util.Set;
 
 
 @Entity
-@Table(name = TableConstant.LN_HINT_PROFILE)
+@Table(name = "LN_HINT")
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @Getter
 @Setter

@@ -1,5 +1,6 @@
 package ir.rahgozin.loan.mobilebff.model.entity;
 
+import ir.rahgozin.loan.loaninterface.config.model.enumuration.LoanLayoutType;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
@@ -27,14 +28,15 @@ public class ProductConfig {
     Long hintProfileId;
 
     @Column(name = "VISIBLE_IN_LOAN_LIST", nullable = false)
-    String visibleInLoanList;
+    Boolean visibleInLoanList;
 
     @Column(name = "VISIBLE_BANNER", nullable = false)
-    String visibleBanner;
+    Boolean visibleBanner;
 
     @Column(name = "INSTALLMENT_LAYOUT_TYPE", nullable = false)
-    String installmentLayoutType;
+    @Enumerated(EnumType.STRING)
+    LoanLayoutType installmentLayoutType;
 
     @Column(name = "CANCELABLE", nullable = false)
-    String cancelable;
+    Boolean cancelable;
 }
