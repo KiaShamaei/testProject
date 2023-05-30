@@ -817,7 +817,8 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                     .setToAccount(new BluAccountNumber(loanSummaryDto.getLoanAccountNumber()).toProto())
                     .build());
         }
-        loanBuilder.setAutoPaymentEditable(isAutoRepaymentEditable(loanSummaryDto))
+        loanBuilder
+                .setAutoPaymentProfile(fillAutoRepaymentProfile(loanSummaryDto))
                 .setStatus(LocalizedLoanStatus.newBuilder().setRawValue(LoanStatus.LOAN_STATUS_ACTIVE)
                         .setLocalizedDescription(buildLoanDescription(loanSummaryDto))
                         .build())
@@ -919,8 +920,16 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         return CurrentDateUtils.getCurrentLocalDate().isAfter(nextRepaymentDueDate.plusDays(nextUnpaidInstallment.getGracePeriod()));
     }
 
-    private boolean isAutoRepaymentEditable(LoanSummaryDto loanSummaryDto) {
-        return loanSummaryDto.getAutoRepaymentChangeLevel().equals(AutoRepaymentChangeLevel.SELF);
+    private LoanAutoPaymentProfile fillAutoRepaymentProfile(LoanSummaryDto loanSummaryDto) {
+        LoanAutoPaymentProfile.Builder autoRepaymentProfile = LoanAutoPaymentProfile.newBuilder();
+        autoRepaymentProfile.setIntervalText(StringMapperUtil.formatToOrdinalDate(loanSummaryDto.getDisburseDate()));
+        autoRepaymentProfile.setChangeable(loanSummaryDto.getAutoRepaymentChangeLevel().equals(AutoRepaymentChangeLevel.SELF));
+        if (loanSummaryDto.getAutomaticRepaymentStatus() == AutomaticRepaymentStatus.AUTOMATIC) {
+            autoRepaymentProfile.setContract(ContractLoanAutoPayment.newBuilder()
+                    .setToAccount(new BluAccountNumber(loanSummaryDto.getLoanAccountNumber()).toProto())
+                    .build());
+        }
+        return autoRepaymentProfile.build();
     }
 
 }
