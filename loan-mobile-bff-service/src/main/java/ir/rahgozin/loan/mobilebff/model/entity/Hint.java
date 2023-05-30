@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
 
 @Log4j2
 @Entity
-@Table(name = "LN_HINT_PROFILE")
+@Table(name = "LN_HINT")
 @Getter
 @Setter
 @FieldDefaults(level = AccessLevel.PRIVATE)
