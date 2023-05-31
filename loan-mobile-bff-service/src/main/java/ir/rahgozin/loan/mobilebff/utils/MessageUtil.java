@@ -4,7 +4,9 @@ import com.blubank.commons.types.types.util.ResourceUtil;
 import ir.rahgozin.loan.mobilebff.model.enumuration.ErrorMessageKey;
 import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
 import org.springframework.context.i18n.LocaleContextHolder;
+
 import java.util.Collection;
+import java.util.Locale;
 import java.util.Optional;
 
 
@@ -24,6 +26,14 @@ public class MessageUtil {
     public static Optional<String> getErrorMessage(String errorMessageKey) {
         try {
             return Optional.ofNullable(ResourceUtil.get(ERROR_MESSAGES_BASE_NAME, errorMessageKey, LocaleContextHolder.getLocale()));
+        } catch (RuntimeException unused) {
+            return Optional.empty();
+        }
+    }
+
+    public static Optional<String> getErrorMessage(String errorMessageKey, Locale locale) {
+        try {
+            return Optional.ofNullable(ResourceUtil.get(ERROR_MESSAGES_BASE_NAME, errorMessageKey, locale));
         } catch (RuntimeException unused) {
             return Optional.empty();
         }
