@@ -11,7 +11,8 @@ public enum MessageKey {
     LOAN_WHATIF_PRODUCT_REPAYMENT("loan.whatif.product.repayment"),
     LOAN_WHATIF_PRODUCT_DESCRIPTION("loan.whatif.product.description"),
     LOAN_WITHOUT_PLACEHOLDERS_HINTS("loan.without.placeholders.hints"),
-    LOAN_WHATIF_PRODUCT_HINT("loan.whatif.product.hint"),
+    LOAN_WHATIF_HINT_BEFORE_INTEREST_GRANT_MONTH("loan.whatif.hint.before.interest.grant.month"),
+    LOAN_WHATIF_HINT_AFTER_INTEREST_GRANT_MONTH("loan.whatif.hint.after.interest.grant.month"),
     LOAN_WHATIF_FEE_HINT("loan.whatif.fee.hint"),
 
     // contract

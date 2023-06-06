@@ -2,6 +2,7 @@ package ir.rahgozin.loan.mobilebff.service.mapper;
 
 
 import com.blubank.commons.types.types.BAmount;
+import com.ibm.icu.number.NumberFormatter;
 import ir.rahgozin.loan.common.utils.BigDecimalUtils;
 import ir.rahgozin.loan.loaninterface.config.model.command.GetHierarchicalConfigCommand;
 import ir.rahgozin.loan.loaninterface.config.model.enumuration.LoanLayoutType;
@@ -87,25 +88,6 @@ public abstract class SelfFacadeServiceMapper {
     public abstract LoanApplicationCustomizationPrincipal toLoanApplicationCustomizationPrincipal(GetWhatifDto.WhatifItem whatifItem,
                                                                                                   Integer settlementFullyGrantMonth,
                                                                                                   BigDecimal disburseFee);
-
-    @AfterMapping
-    public void fillDiscountAmounts(GetWhatifDto.WhatifItem whatifItem, Integer settlementFullyGrantMonth, BigDecimal disburseFee,
-                                    @MappingTarget LoanApplicationCustomizationPrincipal.Builder builder) {
-        IntStream.range(0, builder.getCasesList().size()).forEach(i -> {
-            LoanApplicationCustomizationCase.Builder caseBuilder = builder.getCases(i).toBuilder();
-            GetWhatifDto.WhatifRepaymentOptions option = whatifItem.getRepaymentOptions().get(i);
-            BigDecimal feeAmount = whatifItem.getLoanAmount().multiply(disburseFee);
-            if (!BigDecimalUtils.isZero(feeAmount)) {
-                caseBuilder.setFeeAmount(protoMapperUtil.mapAmount(feeAmount));
-            }
-            if (option.getNumberOfRepayments() <= settlementFullyGrantMonth) {
-                caseBuilder.setDiscountAmount(protoMapperUtil.mapAmount(option.getLoanInterestAmount()));
-                caseBuilder.setOutstandingAmount(protoMathUtil.subtract(caseBuilder.getOutstandingAmount(), caseBuilder.getDiscountAmount()));
-            }
-            builder.setCases(i, caseBuilder.build());
-        });
-
-    }
 
     @Mapping(target = "loanApplicationReference", source = "request.loanApplicationId")
     @Mapping(target = "deviceId", expression = "java(org.springframework.util.Base64Utils.encodeToString(request.getContext().getApp().getDeviceId().toByteArray()))")
