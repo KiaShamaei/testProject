@@ -12,7 +12,6 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -28,7 +27,7 @@ public class HintProfileServiceImpl implements HintProfileService {
     }
 
     @Override
-    public Set<Hint> getHints(Long id) {
+    public List<Hint> getHints(Long id) {
        HintProfile hintProfile = repository.findById(id).orElseThrow(() ->
                new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));
        return hintProfile.getHints();

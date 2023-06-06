@@ -45,6 +45,7 @@ import ir.rahgozin.loan.mobilebff.model.enumuration.*;
 import ir.rahgozin.loan.mobilebff.service.*;
 import ir.rahgozin.loan.mobilebff.service.mapper.SelfFacadeServiceMapper;
 import ir.rahgozin.loan.mobilebff.utils.MessageUtil;
+import ir.rahgozin.loan.mobilebff.utils.ProtoMathUtil;
 import ir.rahgozin.loan.mobilebff.utils.mapping.ByteStringUtil;
 import ir.rahgozin.loan.mobilebff.utils.mapping.GeneralTypeUtils;
 import ir.rahgozin.loan.mobilebff.utils.mapping.ProtoMapperUtil;
@@ -69,6 +70,7 @@ import java.time.LocalDate;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 
 @Service
@@ -84,6 +86,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     ExternalService externalService;
     SelfFacadeServiceMapper mapper;
     ProtoMapperUtil protoMapperUtil;
+    ProtoMathUtil protoMathUtil;
     StringMapperUtil stringMapperUtil;
     final BFFConfigurationService bFFConfigurationService;
     final LoyaltyCardBlackListService loyaltyCardBlackListService;
@@ -286,15 +289,19 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         }
         GetWhatifDto whatifDto = onboardingPort.getWhatif(availableProduct, cif);
         LoanApplication loanApplication = LoanApplication.newBuilder()
-            .setProduct(mapper.toLoanProduct(availableProduct, BannerColorEnum.BLUE))
-            .setCurrentStep(LoanApplicationStep.newBuilder()
-                .setCustomizeProduct(LoanApplicationStepCustomizeProduct.newBuilder()
-                        .addAllHints(buildAllHints(availableProduct, whatifDto))
-                        .addAllPrincipalCustomizations(whatifDto.getLoanSchedules().stream()
-                            .map(whatifItem -> mapper.toLoanApplicationCustomizationPrincipal(whatifItem, whatifDto.getSettlementFullyGrantMonth(), whatifDto.getDisburseFee())).
-                                collect(Collectors.toList()))
-                        .build()))
-            .build();
+                .setProduct(mapper.toLoanProduct(availableProduct, BannerColorEnum.BLUE))
+                .setCurrentStep(LoanApplicationStep.newBuilder()
+                        .setCustomizeProduct(LoanApplicationStepCustomizeProduct.newBuilder()
+                                .setProductDescription(buildProductDescription(availableProduct))
+                                .addAllHints(buildAllHints(availableProduct, whatifDto))
+                                .addAllPrincipalCustomizations(whatifDto.getLoanSchedules().stream()
+                                        .map(whatifItem -> {
+                                            var customizationPrincipal = mapper.toLoanApplicationCustomizationPrincipal(whatifItem, whatifDto.getSettlementFullyGrantMonth(), whatifDto.getDisburseFee());
+                                            customizationPrincipal = fillDiscountAmountsAndHints(whatifItem, whatifDto.getSettlementFullyGrantMonth(), whatifDto.getDisburseFee(), customizationPrincipal.toBuilder());
+                                            return customizationPrincipal;
+                                        }).collect(Collectors.toList()))
+                                .build()))
+                .build();
 
         if (whatifDto.getSettlementFullyGrantMonth() != 0
                 && whatifDto.getLoanSchedules().get(0).getRepaymentOptions().get(0).getNumberOfRepayments() <= whatifDto.getSettlementFullyGrantMonth()) {
@@ -531,8 +538,8 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     }
 
     private List<LoanApplicationStepCustomizeProductHint> buildAllHints(AvailableProductDto availableProduct, GetWhatifDto whatifDto) {
-        Set<Hint> hints = productConfigService.getProductHints(availableProduct.getCode());
-        return hints.stream().sorted().map(hint -> generateHint(hint, availableProduct, whatifDto)).collect(Collectors.toList());
+        List<Hint> hints = productConfigService.getProductHints(availableProduct.getCode());
+        return hints.stream().map(hint -> generateHint(hint, availableProduct, whatifDto)).collect(Collectors.toList());
     }
 
     private LoanApplicationStepCustomizeProductHint generateHint(Hint hintEntity, AvailableProductDto availableProduct, GetWhatifDto whatifDto) {
@@ -542,19 +549,30 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         productHintBuilder.message(hintEntity.getMessage());
         placeHolders.forEach(placeHolder -> {
             switch (placeHolder) {
-                case PRODUCT_NAME -> productHintBuilder.addPlaceHolders(availableProduct.getName());
-                case PRODUCT_MAX_AMOUNT -> productHintBuilder.addPlaceHolders(NumberUtil.convert(availableProduct.getMaxAmount(), LocaleContextHolder.getLocale()));
-                case PRODUCT_MAX_INSTALLMENT -> productHintBuilder.addPlaceHolders(new BDecimalValue(availableProduct.getMaxInstallmentCount().toString(), LocaleContextHolder.getLocale()).getLocalizedDescription());
-                case SETTLEMENT_FULLY_GRANT_MONTH -> productHintBuilder.addPlaceHolders(NumberFormatter.withLocale(LocaleContextHolder.getLocale()).format(whatifDto.getSettlementFullyGrantMonth()).toString());
+                case PRODUCT_NAME ->
+                        productHintBuilder.addPlaceHolders(availableProduct.getName());
+                case PRODUCT_MAX_AMOUNT ->
+                        productHintBuilder.addPlaceHolders(NumberUtil.convert(availableProduct.getMaxAmount(), LocaleContextHolder.getLocale()));
+                case PRODUCT_MAX_INSTALLMENT ->
+                        productHintBuilder.addPlaceHolders(new BDecimalValue(availableProduct.getMaxInstallmentCount().toString(), LocaleContextHolder.getLocale()).getLocalizedDescription());
                 default -> throw new IllegalArgumentException("Unexpected enum constant: " + placeHolder);
-            };
+            }
         });
 
-        productHint = switch (hintEntity.getType()) {
-            case PRODUCT_DESC -> productHintBuilder.generalPosition().unspecified();
-            case LESS_FEE -> productHintBuilder.generalPosition().addPlaceHolders(hintEntity.getMessage()).info();
-            case FEE_NOTE -> productHintBuilder.feeNotePosition().info();
-            case CONFIRMATION -> productHintBuilder.confirmationPosition().warning();
+        switch (hintEntity.getType()) {
+            case PRODUCT_DESC -> productHintBuilder.generalPosition();
+            case LESS_FEE -> productHintBuilder.generalPosition().addPlaceHolders(hintEntity.getMessage());
+            case FEE_NOTE -> productHintBuilder.feeNotePosition();
+            case CONFIRMATION -> productHintBuilder.confirmationPosition();
+            default -> throw new IllegalArgumentException("Unexpected enum constant: " + hintEntity.getType());
+        };
+
+        productHint = switch (hintEntity.getAlertLevel()) {
+            case UNSPECIFIED -> productHintBuilder.unspecified();
+            case SUCCESS -> productHintBuilder.success();
+            case INFO -> productHintBuilder.info();
+            case WARNING -> productHintBuilder.warning();
+            case DANGER -> productHintBuilder.danger();
             default -> throw new IllegalArgumentException("Unexpected enum constant: " + hintEntity.getType());
         };
 
@@ -572,7 +590,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     }
 
     private String buildProductHint(GetWhatifDto whatifDto) {
-        return String.format(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_PRODUCT_HINT),
+        return String.format(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_HINT_AFTER_INTEREST_GRANT_MONTH),
                 NumberFormatter.withLocale(LocaleContextHolder.getLocale()).format(whatifDto.getSettlementFullyGrantMonth()).toString());
     }
 
@@ -918,6 +936,28 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
     private boolean showDangerBanner(LocalDate nextRepaymentDueDate, InstallmentDto nextUnpaidInstallment) {
         return CurrentDateUtils.getCurrentLocalDate().isAfter(nextRepaymentDueDate.plusDays(nextUnpaidInstallment.getGracePeriod()));
+    }
+
+    private LoanApplicationCustomizationPrincipal fillDiscountAmountsAndHints(GetWhatifDto.WhatifItem whatifItem, Integer settlementFullyGrantMonth, BigDecimal disburseFee,
+                                                                              LoanApplicationCustomizationPrincipal.Builder builder) {
+        IntStream.range(0, builder.getCasesList().size()).forEach(i -> {
+            LoanApplicationCustomizationCase.Builder caseBuilder = builder.getCases(i).toBuilder();
+            GetWhatifDto.WhatifRepaymentOptions option = whatifItem.getRepaymentOptions().get(i);
+            BigDecimal feeAmount = whatifItem.getLoanAmount().multiply(disburseFee);
+            if (!BigDecimalUtils.isZero(feeAmount)) {
+                caseBuilder.setFeeAmount(protoMapperUtil.mapAmount(feeAmount));
+            }
+            if (option.getNumberOfRepayments() <= settlementFullyGrantMonth) {
+                caseBuilder.setDiscountAmount(protoMapperUtil.mapAmount(option.getLoanInterestAmount()));
+                caseBuilder.setOutstandingAmount(protoMathUtil.subtract(caseBuilder.getOutstandingAmount(), caseBuilder.getDiscountAmount()));
+                caseBuilder.setDiscountHint(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_HINT_BEFORE_INTEREST_GRANT_MONTH));
+            } else {
+                caseBuilder.setDiscountHint(String.format(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_HINT_AFTER_INTEREST_GRANT_MONTH),
+                        NumberFormatter.withLocale(LocaleContextHolder.getLocale()).format(settlementFullyGrantMonth).toString()));
+            }
+            builder.setCases(i, caseBuilder.build());
+        });
+        return builder.build();
     }
 
     private LoanAutoPaymentProfile fillAutoRepaymentProfile(LoanSummaryDto loanSummaryDto) {

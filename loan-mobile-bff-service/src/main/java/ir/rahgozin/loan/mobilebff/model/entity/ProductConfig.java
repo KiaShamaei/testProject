@@ -1,6 +1,7 @@
 package ir.rahgozin.loan.mobilebff.model.entity;
 
 import ir.rahgozin.loan.loaninterface.config.model.enumuration.LoanLayoutType;
+import ir.rahgozin.loan.mobilebff.constants.TableConstant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
@@ -11,13 +12,13 @@ import javax.persistence.*;
 @Getter
 @Setter
 @Entity
-@Table(name = "LN_MOBILE_PRODUCT_CONFIG")
+@Table(name = TableConstant.BFF_PRODUCT)
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class ProductConfig {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "id_Sequence")
-    @SequenceGenerator(name = "id_Sequence", sequenceName = "LN_MOBILE_PRODUCT_CONFIG_SEQUENCE", allocationSize = 1)
+    @SequenceGenerator(name = "id_Sequence", sequenceName = "PRODUCT_SEQUENCE", allocationSize = 1)
     @Column(updatable = false, nullable = false)
     Long id;
 
