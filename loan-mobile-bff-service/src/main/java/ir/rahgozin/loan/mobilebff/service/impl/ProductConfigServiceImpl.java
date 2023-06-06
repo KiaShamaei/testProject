@@ -27,7 +27,7 @@ public class ProductConfigServiceImpl implements ProductConfigService {
     final HintProfileService hintProfileService;
 
     @Override
-    public Set<Hint> getProductHints(String code) {
+    public List<Hint> getProductHints(String code) {
         ProductConfig productConfig = repository.findByCode(code).orElseThrow(() ->
                 new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));
         return hintProfileService.getHints(productConfig.getHintProfileId());

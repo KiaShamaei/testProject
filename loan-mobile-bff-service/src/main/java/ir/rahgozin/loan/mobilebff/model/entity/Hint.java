@@ -1,7 +1,8 @@
 package ir.rahgozin.loan.mobilebff.model.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import ir.rahgozin.loan.common.constants.TableConstant;
+import ir.rahgozin.loan.mobilebff.constants.TableConstant;
+import ir.rahgozin.loan.mobilebff.model.enumuration.AlertLevelEnum;
 import ir.rahgozin.loan.mobilebff.model.enumuration.HintPositionEnum;
 import ir.rahgozin.loan.mobilebff.model.enumuration.HintTypeEnum;
 import lombok.AccessLevel;
@@ -19,7 +20,7 @@ import java.util.stream.Collectors;
 
 @Log4j2
 @Entity
-@Table(name = "LN_HINT")
+@Table(name = TableConstant.BFF_HINT)
 @Getter
 @Setter
 @FieldDefaults(level = AccessLevel.PRIVATE)
@@ -27,7 +28,7 @@ public class Hint implements Comparable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "id_Sequence")
-    @SequenceGenerator(name = "id_Sequence", sequenceName = "LN_HINT_SEQUENCE", allocationSize = 1)
+    @SequenceGenerator(name = "id_Sequence", sequenceName = "HINT_SEQUENCE", allocationSize = 1)
     Long id;
 
     @Column(name = "MESSAGE")
@@ -43,6 +44,10 @@ public class Hint implements Comparable {
     @Enumerated(EnumType.STRING)
     @Column(name = "POSITION")
     HintPositionEnum position;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "ALERT_LEVEL")
+    AlertLevelEnum alertLevel;
 
     @JsonIgnore
     public List<String> getListPlaceHolders() {
