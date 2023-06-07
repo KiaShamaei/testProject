@@ -33,7 +33,7 @@ import static ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum.ERROR_IN
 @RequiredArgsConstructor
 @Log4j2
 public class LoanRestControllerAdvice {
-    private static final String INTERNAL_SERVER_ERROR_MSG = MessageUtil.getErrorMessage("unhandled_error", new Locale("fa_IR")).orElseThrow();
+    private static final String INTERNAL_SERVER_ERROR_MSG = MessageUtil.getErrorMessage("unhandled_error", new Locale("fa_IR")).orElse("error");
 
 
     private final ObjectMapper mapper;
