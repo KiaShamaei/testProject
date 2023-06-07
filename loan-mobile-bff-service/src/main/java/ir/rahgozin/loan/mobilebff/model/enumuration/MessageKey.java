@@ -38,6 +38,11 @@ public enum MessageKey {
     LOAN_APPLICATION_ESTABLISHED("loan.application.status.established"),
     LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH_MESSAGE("loan.application.disbursement.waiting"),
     LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH("loan.application.status.waiting.for.established"),
+    LOAN_APPLICATION_SAMAT_INQUIRY_FAILED("loan.application.samat.inquiry.failed.message"),
+    LOAN_APPLICATION_BOUNCED_CHEQUE_INQUIRY_FAILED("loan.application.bounced.cheque.inquiry.failed.message"),
+    LOAN_APPLICATION_SCORING_FAILED("loan.application.scoring.inquiry.failed.message"),
+    LOAN_APPLICATION_MAIN_INQUIRY_FAILED("loan.application.main.inquiry.failed.message"),
+
 
     // loan
     LONA_ACCOUNT_NUMBER_NOT_FOUND("loan.accountnumber.notfound"),
