@@ -29,17 +29,7 @@ address:
 debug: true
 logging:
   level:
-    org:
-      hibernate:
-        type:
-          descriptor:
-            sql:
-              BasicBinder: TRACE
-        SQL: DEBUG
-  ir.rahgozin.*: info
-  org:
-    springframework:
-      security: debug
+    root: trace
 management:
   endpoint:
     health:
