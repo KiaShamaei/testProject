@@ -2,9 +2,12 @@ async.enabled: true
 spring:
   liquibase.enabled: true
   datasource:
-    url: jdbc:oracle:thin:@172.17.5.52:1521/cbstest
-    username: loan
-    password: SPrDDSAmAn0003031
+    url: jdbc:h2:~/loan-mobile-develop;AUTO_SERVER=TRUE
+    username: test
+    password: test
+    initialization-mode: always
+    platform: h2
+    driver-class-name: org.h2.Driver
   jackson:
     serialization: on
   jpa:
@@ -19,13 +22,17 @@ spring:
     #########
 
 address:
-#  loanOrigination: http://sit.sdb247.com:30080/loan
-  loanOrigination: http://localhost:8083
-  loanOnboarding: http://localhost:8083
   account: http://sit.sdb247.com:30080/account
-  loanConfig: http://localhost:8083
-  loanSummary: http://localhost:8083
-  loanSchedule: http://localhost:8083
+#  loanOrigination: http://localhost:8083
+#  loanOnboarding: http://localhost:8083
+#  loanConfig: http://localhost:8083
+#  loanSummary: http://localhost:8083
+#  loanSchedule: http://localhost:8083
+  loanOrigination: http://sit.sdb247.com:30080/loan
+  loanOnboarding: http://sit.sdb247.com:30080/loan
+  loanConfig: http://sit.sdb247.com:30080/loan
+  loanSummary: http://sit.sdb247.com:30080/loan
+  loanSchedule: http://sit.sdb247.com:30080/loan
 
 debug: true
 logging:
