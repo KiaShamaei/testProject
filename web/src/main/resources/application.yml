@@ -27,7 +27,6 @@ spring:
           region:
             factory_class: org.hibernate.cache.ehcache.EhCacheRegionFactory
   liquibase:
-    enabled: ${LIQUIBASE_ENABLED:true}
     contexts: default
   #    change-log: classpath:db/changelog/liquibase.xml
   datasource:
