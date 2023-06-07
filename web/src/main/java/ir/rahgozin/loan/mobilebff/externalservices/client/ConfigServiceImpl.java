@@ -43,9 +43,4 @@ public class ConfigServiceImpl implements ConfigService {
     public GetConfigDto<Long> getInquiryCoolDownCuration() {
         return configFeign.getInquiryCoolDownCuration();
     }
-
-    @Override
-    public GetConfigDto<String> getDescriptionLink() {
-        throw new IllegalStateException("not used in project");
-    }
 }

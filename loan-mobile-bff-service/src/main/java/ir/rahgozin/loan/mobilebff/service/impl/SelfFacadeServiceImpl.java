@@ -655,35 +655,51 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         stepBuilder.setLastInquiryTime(protoMapperUtil.mapDateTime(loanApplicationDto.getLastInquiryDate()));
         stepBuilder.setPrincipalAmount(protoMapperUtil.mapAmount(loanApplicationDto.getLoanPrincipalAmount()));
         stepBuilder.setStatus(LocalizedLoanApplicationStatus.newBuilder()
-                .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_DENIED)
-                .setLocalizedDescription(inquiryRejectedMessage));
-        if (loanApplicationDto.getLastInquiryDate().plusMinutes(configService.getInquiryCoolDownCuration().getValue()).isAfter(CurrentDateUtils.getCurrentZonedDateTime())) {
-            String message;
-            String descriptionLink = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.SCORING_DESCRIPTION_LINK).getValue();
-            if (StringUtils.isNotBlank(descriptionLink)) {
-                message = String.format(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_REJECTED_SCORE_NO_RETRY),
-                        ListFormatter.getInstance(new Locale("fa")).format(loanApplicationDto.getLoanApplicationStatusDescList()));
-                stepBuilder.setCreditScoreHelpLink(URI.newBuilder().setAbsoluteString(descriptionLink).build());
+            .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_DENIED)
+            .setLocalizedDescription(inquiryRejectedMessage));
+            String message = null;
+            List<String> inquiryResultKeys = loanApplicationDto.getLoanApplicationStatusDescList();
+
+            Optional<String> scoringInquiryKey = inquiryResultKeys
+                .stream().filter(inquiryResultKey -> inquiryResultKey.equals(InquiryResultErrorKeysEnum.SCORING_FAILED.name())).findFirst();
+
+            if (scoringInquiryKey.isPresent()) {
+                String descriptionLink = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.SCORING_DESCRIPTION_LINK).getValue();
+                if (StringUtils.isNotBlank(descriptionLink)) {
+                    stepBuilder.setCreditScoreHelpLink(URI.newBuilder().setAbsoluteString(descriptionLink).build());
+                }
+                message = MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_SCORING_FAILED);
             } else {
-                message = String.format(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_REJECTED_NO_RETRY),
-                        ListFormatter.getInstance(new Locale("fa")).format(loanApplicationDto.getLoanApplicationStatusDescList()));
+                List<String> parameters = new ArrayList<>();
+                if (!inquiryResultKeys.isEmpty()) {
+                    inquiryResultKeys.forEach(inquiryResultKey -> {
+                        if (inquiryResultKey.equals(InquiryResultErrorKeysEnum.SAMAT_FAILED.name())) {
+                            parameters.add(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_SAMAT_INQUIRY_FAILED));
+                        }
+                        if (inquiryResultKey.equals(InquiryResultErrorKeysEnum.BOUNCED_CHEQUE_FAILED.name())) {
+                            parameters.add(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_BOUNCED_CHEQUE_INQUIRY_FAILED));
+                        }
+                    });
+                    message = String.format(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_MAIN_INQUIRY_FAILED), StringUtils.join(parameters, " و "));
+                }
             }
+
             stepBuilder.setMessage(message);
-            stepBuilder.setInquiryAvailable(false);
-        } else {
-            String message = String.format(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_REJECTED_RETRY),
-                    ListFormatter.getInstance(new Locale("fa")).format(loanApplicationDto.getLoanApplicationStatusDescList()));
-            stepBuilder.setMessage(message);
-            stepBuilder.setInquiryAvailable(true);
-        }
+
+            if (loanApplicationDto.getLastInquiryDate().plusMinutes(configService.getInquiryCoolDownCuration().getValue()).isAfter(CurrentDateUtils.getCurrentZonedDateTime())) {
+                stepBuilder.setInquiryAvailable(false);
+            } else {
+                stepBuilder.setInquiryAvailable(true);
+            }
+
         return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto)).toBuilder()
-                .setCurrentStep(LoanApplicationStep.newBuilder().setInquiryResult(stepBuilder))
-                .setStatus(LocalizedLoanApplicationStatus
-                        .newBuilder()
-                        .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_SETUP_IN_PROCESS)
-                        .setLocalizedDescription(inquiryRejectedMessage)
-                        .build())
-                .build();
+            .setCurrentStep(LoanApplicationStep.newBuilder().setInquiryResult(stepBuilder))
+            .setStatus(LocalizedLoanApplicationStatus
+                .newBuilder()
+                .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_SETUP_IN_PROCESS)
+                .setLocalizedDescription(inquiryRejectedMessage)
+                .build())
+            .build();
     }
 
     private LoanApplication buildInquiryExpiredLoanApplication(GetLoanApplicationDto loanApplicationDto) {
