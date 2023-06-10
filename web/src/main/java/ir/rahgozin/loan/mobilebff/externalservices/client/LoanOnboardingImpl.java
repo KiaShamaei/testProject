@@ -27,4 +27,9 @@ public class LoanOnboardingImpl implements ProductOnboardingPort {
     public GetWhatifDto getWhatif(AvailableProductDto availableProductDto, String cif) {
         return loanOnboardingFeign.getWhatif(availableProductDto, cif);
     }
+
+    @Override
+    public void validateProduct(String productCode, String cif) {
+        loanOnboardingFeign.validateProduct(productCode, cif);
+    }
 }
