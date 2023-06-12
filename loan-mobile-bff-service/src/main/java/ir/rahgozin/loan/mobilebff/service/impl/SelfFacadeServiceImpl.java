@@ -44,6 +44,7 @@ import ir.rahgozin.loan.mobilebff.model.entity.ProductConfig;
 import ir.rahgozin.loan.mobilebff.model.enumuration.*;
 import ir.rahgozin.loan.mobilebff.service.*;
 import ir.rahgozin.loan.mobilebff.service.mapper.SelfFacadeServiceMapper;
+import ir.rahgozin.loan.mobilebff.utils.ImageAssetFactory;
 import ir.rahgozin.loan.mobilebff.utils.MessageUtil;
 import ir.rahgozin.loan.mobilebff.utils.ProtoMathUtil;
 import ir.rahgozin.loan.mobilebff.utils.mapping.ByteStringUtil;
@@ -92,6 +93,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     final LoyaltyCardBlackListService loyaltyCardBlackListService;
     ProductConfigService productConfigService;
     HintProfileService hintProfileService;
+    ImageAssetFactory imageAssetFactory;
 
     @Override
     public LoanListAllResponse getCustomerLoans(LoanListAllRequest request) {
@@ -862,6 +864,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 .addAllLoanInstallmentAggregations(loanAggregatedInstallments)
                 .setContractNumber(loanApplicationDto.getLoanApplicationReference().concat("/").concat(loanSummaryDto.getLoanAccountNumber()))
                 .setAutoPaymentIntervalText(StringMapperUtil.formatToOrdinalDate(loanSummaryDto.getDisburseDate()))
+                .setDisbursementInfo(buildDisburseInfo(loanSummaryDto))
                 .build();
 
         return loanBuilder.build();
@@ -986,6 +989,17 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                     .build());
         }
         return autoRepaymentProfile.build();
+    }
+
+    private LoanDisbursementInfo buildDisburseInfo(LoanSummaryDto loanSummaryDto) {
+        String boxActionTitle = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.BOX_INFO_TITLE).getStringValue();
+        String boxDeepLink = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.BOX_INFO_DEEP_LINK).getStringValue();
+        String boxLogoPath = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.BOX_LOGO_PATH).getStringValue();
+        return LoanDisbursementInfo.newBuilder()
+                .setTitle(boxActionTitle)
+                .setImage(imageAssetFactory.createIconPath(boxLogoPath))
+                .setActionUri(URI.newBuilder().setAbsoluteString(String.format(boxDeepLink, loanSummaryDto.getDisburseAccount())).build())
+                .build();
     }
 
 }
