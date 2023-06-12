@@ -1,6 +1,5 @@
 async.enabled: true
 spring:
-  liquibase.enabled: true
   datasource:
     url: ${DATABASE_URL}
     username: ${DATABASE_USERNAME}
@@ -15,7 +14,8 @@ spring:
       ddl-auto: none
   liquibase:
     contexts: default
-
+    enabled: ${LIQUIBASE_ENABLED:false}
+#todo
     #########
 
 address:
@@ -36,10 +36,9 @@ logging:
             sql:
               BasicBinder: TRACE
         SQL: DEBUG
-  ir.rahgozin.*: info
-  org:
-    springframework:
-      security: debug
+      springframework:
+        security: debug
+    ir.rahgozin.*: info
 management:
   endpoint:
     health:

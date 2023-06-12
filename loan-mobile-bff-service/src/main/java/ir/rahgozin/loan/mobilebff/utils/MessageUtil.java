@@ -1,15 +1,17 @@
 package ir.rahgozin.loan.mobilebff.utils;
 
 import com.blubank.commons.types.types.util.ResourceUtil;
+import ir.rahgozin.loan.common.exception.LogUtils;
 import ir.rahgozin.loan.mobilebff.model.enumuration.ErrorMessageKey;
 import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.context.i18n.LocaleContextHolder;
 
 import java.util.Collection;
 import java.util.Locale;
 import java.util.Optional;
 
-
+@Log4j2
 public class MessageUtil {
 
     private static final String MESSAGES_BASE_NAME = "mobile-bff-messages";
@@ -34,7 +36,8 @@ public class MessageUtil {
     public static Optional<String> getErrorMessage(String errorMessageKey, Locale locale) {
         try {
             return Optional.ofNullable(ResourceUtil.get(ERROR_MESSAGES_BASE_NAME, errorMessageKey, locale));
-        } catch (RuntimeException unused) {
+        } catch (RuntimeException e) {
+            log.error(LogUtils.getErrorPattern(e));
             return Optional.empty();
         }
     }

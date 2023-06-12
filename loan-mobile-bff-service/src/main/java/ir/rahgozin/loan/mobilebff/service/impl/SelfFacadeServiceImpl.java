@@ -289,6 +289,9 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         if (BigDecimalUtils.areEqual(availableProduct.getMaxAmount(), BigDecimal.ZERO)) {
             return buildAlertResponse(ErrorMessageKey.LOAN_APPLICATION_HAS_NOT_REMINDED_CREDIT, request.getContext().getRequestId());
         }
+
+        onboardingPort.validateProduct(productId, cif);
+
         GetWhatifDto whatifDto = onboardingPort.getWhatif(availableProduct, cif);
         LoanApplication loanApplication = LoanApplication.newBuilder()
                 .setProduct(mapper.toLoanProduct(availableProduct, BannerColorEnum.BLUE))
