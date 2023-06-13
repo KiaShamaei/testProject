@@ -13,7 +13,11 @@ public enum BFFConfigurationEnum {
     LOYALTY_CARD_INTEREST_RATE(Set.of(ConfigGroupType.GENERAL)),
     LOYALTY_CARD_ACTIVATION_STATUS(Set.of(ConfigGroupType.GENERAL)),
     LOYALTY_CARD_ACTION_TITLE(Set.of(ConfigGroupType.GENERAL)),
-    SCORING_DESCRIPTION_LINK(Set.of(ConfigGroupType.GENERAL));
+    SCORING_DESCRIPTION_LINK(Set.of(ConfigGroupType.GENERAL)),
+    BOX_INFO_TITLE(Set.of(ConfigGroupType.GENERAL)),
+    BOX_INFO_DEEP_LINK(Set.of(ConfigGroupType.GENERAL)),
+    BOX_LOGO_PATH(Set.of(ConfigGroupType.GENERAL))
+    ;
 
     private final Set<ConfigGroupType> eligibleGroupTypes;
 
