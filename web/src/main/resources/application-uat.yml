@@ -18,6 +18,7 @@ spring:
     #########
 
 address:
+  iam: ${IAM_ADDRESS}
   loanOrigination: ${LOAN_ORIGINATION_ADDRESS}
   loanOnboarding: ${LOAN_ORIGINATION_ADDRESS}
   account: ${ACCOUNT_ADDRESS}

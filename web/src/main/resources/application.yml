@@ -100,3 +100,5 @@ logging:
 application:
   config:
     loggingUrls: ${LOGGING_URLS:/loan/**,/terms/**}
+    oauth_grant_type: client_credentials
+    oauth_scope: openid

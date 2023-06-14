@@ -26,6 +26,7 @@ address:
   loanConfig: http://localhost:8083
   loanSummary: http://localhost:8083
   loanSchedule: http://localhost:8083
+  iam: http://sit.sdb247.com:30080/iam/oauth2/token
 
 debug: true
 logging:

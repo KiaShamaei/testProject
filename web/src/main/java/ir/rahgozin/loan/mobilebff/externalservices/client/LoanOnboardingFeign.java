@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@FeignClient(value = "loanOnboardingClient", url = "${address.loanOnboarding}")
+@FeignClient(value = "loanOnboardingClient", url = "${address.loanOnboarding}", configuration = SelFeignConfiguration.class)
 public interface LoanOnboardingFeign {
 
     @GetMapping("api/v1/products/{cif}/available")
