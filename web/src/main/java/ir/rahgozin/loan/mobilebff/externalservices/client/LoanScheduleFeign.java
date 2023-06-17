@@ -5,7 +5,7 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
-@FeignClient(value = "loanScheduleClient", url = "${address.loanSchedule}")
+@FeignClient(value = "loanScheduleClient", url = "${address.loanSchedule}", configuration = SelFeignConfiguration.class)
 public interface LoanScheduleFeign {
 
     @GetMapping("/api/v1/loans/{loanAccountNumber}/installments")

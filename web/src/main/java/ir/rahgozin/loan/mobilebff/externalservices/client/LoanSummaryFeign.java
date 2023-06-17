@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
-@FeignClient(value = "loanSummaryClient", url = "${address.loanSummary}")
+@FeignClient(value = "loanSummaryClient", url = "${address.loanSummary}", configuration = SelFeignConfiguration.class)
 public interface LoanSummaryFeign {
 
     @GetMapping("api/v1/loan-summaries")
