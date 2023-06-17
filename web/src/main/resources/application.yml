@@ -1,15 +1,21 @@
 async.enabled: ${ASYNC_ENABLED:true}
 spring:
+  cloud:
+    discovery:
+      client:
+        composite-indicator:
+          enabled: false
+      enabled: false
   web:
     locale: fa
   profiles:
     group:
-      dev: dev,swagger
-      sit: sit,swagger
-      uat: uat,swagger
-      prod: prod,swagger
+      dev: dev
+      sit: sit
+      uat: uat
+      prod: prod
       test: test
-      local: local, swagger
+      local: local
   mvc:
     pathmatch:
       matching-strategy: ant_path_matcher
