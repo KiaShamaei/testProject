@@ -8,10 +8,10 @@ import org.springframework.web.bind.annotation.RequestHeader;
 
 import java.util.Locale;
 
-@FeignClient(value = "accountClient", url = "${address.account}")
+@FeignClient(value = "accountClient", url = "${address.account}", configuration = SelFeignConfiguration.class)
 public interface AccountFeign {
 
     @PostMapping("api/v3/customers/inquiry")
-    ResponseEntity<Account> inquiryV3(@RequestBody RedisRequest redisRequest, @RequestHeader("Authorization") String var2, @RequestHeader("Accept-Language") Locale var3);
+    ResponseEntity<Account> inquiryV3(@RequestBody RedisRequest redisRequest, @RequestHeader("Accept-Language") Locale var3);
 
 }

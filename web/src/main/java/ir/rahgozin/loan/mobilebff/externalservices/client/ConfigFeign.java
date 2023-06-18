@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 // TEMPORARY.... Delete it
-@FeignClient(value = "configClient", url = "${address.loanConfig}")
+@FeignClient(value = "configClient", url = "${address.loanConfig}", configuration = SelFeignConfiguration.class)
 public interface ConfigFeign {
 
 
