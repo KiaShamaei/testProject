@@ -43,6 +43,7 @@ public enum MessageKey {
     LOAN_APPLICATION_BOUNCED_CHEQUE_INQUIRY_FAILED("loan.application.bounced.cheque.inquiry.failed.message"),
     LOAN_APPLICATION_SCORING_FAILED("loan.application.scoring.inquiry.failed.message"),
     LOAN_APPLICATION_MAIN_INQUIRY_FAILED("loan.application.main.inquiry.failed.message"),
+    LOAN_APPLICATION_BLU_BLACKLIST_FAILED("loan.application.blu.blacklist.inquiry.failed.message"),
 
 
     // loan
