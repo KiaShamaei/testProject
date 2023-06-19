@@ -175,6 +175,54 @@
             <column name="ALERT_LEVEL" type="VARCHAR2(20 CHAR)"/>
         </addColumn>
     </changeSet>
+
+    <changeSet id="insert_default_values_to_hint_related_tables" author="Hanieh">
+        <insert tableName="BFF_HINT">
+            <column name="ID" valueNumeric="1"/>
+            <column name="MESSAGE" value="این طرح برای %s در نظر گرفته شده‌است و شما می‌توانید از این وام تا %s و بازپرداخت تا %s ماه استفاده کنید."/>
+            <column name="PLACEHOLDERS" value="PRODUCT_NAME, PRODUCT_MAX_AMOUNT, PRODUCT_MAX_INSTALLMENT"/>
+            <column name="TYPE" value="PRODUCT_DESC"/>
+            <column name="POSITION" value="GENERAL"/>
+            <column name="ALERT_LEVEL" value="UNSPECIFIED"/>
+        </insert>
+
+        <insert tableName="BFF_HINT">
+            <column name="ID" valueNumeric="2"/>
+            <column name="MESSAGE" value="۱۲ درصد کارمزد کمتر  برای شما که کاربر فعال هستید"/>
+            <column name="PLACEHOLDERS"/>
+            <column name="TYPE" value="LESS_FEE"/>
+            <column name="POSITION" value="GENERAL"/>
+            <column name="ALERT_LEVEL" value="INFO"/>
+        </insert>
+
+        <insert tableName="BFF_HINT">
+            <column name="ID" valueNumeric="3"/>
+            <column name="MESSAGE" value="این مبلغ شامل هزینه های تشکیل پرونده و اعتبارسنجی است"/>
+            <column name="PLACEHOLDERS"/>
+            <column name="TYPE" value="FEE_NOTE"/>
+            <column name="POSITION" value="FEE_NOTE"/>
+            <column name="ALERT_LEVEL" value="INFO"/>
+        </insert>
+
+        <insert tableName="BFF_HINT">
+            <column name="ID" valueNumeric="4"/>
+            <column name="MESSAGE" value="در مرحله درخواست وام نیاز به پرداخت هیج هزینه ای نیستو کارمزد وام به صورت خودکار بعد از واریز وام از حساب شما کسر می شود."/>
+            <column name="PLACEHOLDERS"/>
+            <column name="TYPE" value="CONFIRMATION"/>
+            <column name="POSITION" value="CONFIRMATION"/>
+            <column name="ALERT_LEVEL" value="WARNING"/>
+        </insert>
+
+        <insert tableName="BFF_HINT_PROFILE">
+            <column name="ID" valueNumeric="1"/>
+            <column name="NAME" value="GENERAL_HINTS"/>
+        </insert>
+
+        <insert tableName="BFF_HINT_PROFILE_HINTS">
+            <column name="HINT_PROFILE_ID" valueNumeric="1"/>
+            <column name="HINT_ID" valueNumeric="1"/>
+        </insert>
+    </changeSet>
     <!--BPL-387-->
 
 </databaseChangeLog>
