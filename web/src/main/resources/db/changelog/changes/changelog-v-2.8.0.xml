@@ -8,4 +8,7 @@
     <include file="/db/changelog/changes/v-2.8.0/create_BFF_CONFIGURATION_table.xml"/>
     <include file="/db/changelog/changes/v-2.8.0/create_LOYALTY_CARD_BLACK_LIST_table.xml"/>
 
+    <!--    data insertion-->
+    <include file="/db/changelog/changes/v-2.8.0/data_management.xml"/>
+
 </databaseChangeLog>
