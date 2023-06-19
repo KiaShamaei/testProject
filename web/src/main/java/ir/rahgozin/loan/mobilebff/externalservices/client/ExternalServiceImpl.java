@@ -15,14 +15,13 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class ExternalServiceImpl implements ExternalService {
     private final AccountFeign accountFeign;
-    private final LoginService loginService;
 
     @Override
     public GetAccountInfoDto getAccountInfo(String cif) {
         var redisRequest = new RedisRequest();
         redisRequest.setKeyType("CIF");
         redisRequest.setKey(cif);
-        Account account = accountFeign.inquiryV3(redisRequest, loginService.getLoanToken(), Locale.ENGLISH).getBody();
+        Account account = accountFeign.inquiryV3(redisRequest, Locale.ENGLISH).getBody();
         GetAccountInfoDto getAccountInfoDto = new GetAccountInfoDto();
         getAccountInfoDto.setFindingAccountNumber(getActiveAccountOrThrow(account));
         getAccountInfoDto.setFirstName(account.getFirstName());
