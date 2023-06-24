@@ -225,4 +225,8 @@
     </changeSet>
     <!--BPL-387-->
 
+    <!-- changes that should be executed in the end -->
+    <!--    data insertion -->
+    <include file="/db/changelog/changes/v-2.8.0/data_management.xml"/>
+
 </databaseChangeLog>
