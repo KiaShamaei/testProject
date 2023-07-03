@@ -22,6 +22,7 @@ import ir.rahgozin.loan.loaninterface.config.port.ConfigService;
 import ir.rahgozin.loan.loaninterface.establishment.model.dto.LoanSummaryDto;
 import ir.rahgozin.loan.loaninterface.establishment.model.enumuration.AutoRepaymentChangeLevel;
 import ir.rahgozin.loan.loaninterface.establishment.model.enumuration.AutomaticRepaymentStatus;
+import ir.rahgozin.loan.loaninterface.establishment.model.enumuration.DisburseTypeEnum;
 import ir.rahgozin.loan.loaninterface.establishment.port.LoanEstablishmentService;
 import ir.rahgozin.loan.loaninterface.externalservice.port.ExternalService;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.command.CreateContractDownloadLinkCommand;
@@ -819,6 +820,9 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                     .setToAccount(new BluAccountNumber(loanSummaryDto.getLoanAccountNumber()).toProto())
                     .build());
         }
+        if (loanSummaryDto.getDisburseType().equals(DisburseTypeEnum.LOAN_BOX)) {
+            loanBuilder.setDisbursementInfo(buildDisburseInfo(loanSummaryDto));
+        }
         loanBuilder.setAutoPaymentEditable(isAutoRepaymentEditable(loanSummaryDto))
                 .setStatus(LocalizedLoanStatus.newBuilder().setRawValue(LoanStatus.LOAN_STATUS_ACTIVE)
                         .setLocalizedDescription(buildLoanDescription(loanSummaryDto))
@@ -829,7 +833,6 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 .addAllLoanInstallmentAggregations(loanAggregatedInstallments)
                 .setContractNumber(loanApplicationDto.getLoanApplicationReference().concat("/").concat(loanSummaryDto.getLoanAccountNumber()))
                 .setAutoPaymentIntervalText(StringMapperUtil.formatToOrdinalDate(loanSummaryDto.getDisburseDate()))
-                .setDisbursementInfo(buildDisburseInfo(loanSummaryDto))
                 .build();
 
         return loanBuilder.build();

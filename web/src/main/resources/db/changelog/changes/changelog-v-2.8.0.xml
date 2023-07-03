@@ -8,4 +8,47 @@
     <include file="/db/changelog/changes/v-2.8.0/create_BFF_CONFIGURATION_table.xml"/>
     <include file="/db/changelog/changes/v-2.8.0/create_LOYALTY_CARD_BLACK_LIST_table.xml"/>
 
+    <!--BPL-1100-->
+    <changeSet id="insert-BFF_CONFIGURATION_LoanBox-configs" author="Hanieh">
+        <insert tableName="BFF_CONFIGURATION">
+            <column name="ID" valueSequenceNext="BFF_CONFIGURATION_SEQUENCE"/>
+            <column name="KEY" value="BOX_LOGO_PATH"/>
+            <column name="VALUE" value="box-logo"/>
+            <column name="DESCRIPTION" value="لوگو باکس"/>
+            <column name="VALUE_TYPE" value="GENERAL"/>
+            <column name="GROUP_TYPE" value="GENERAL"/>
+            <column name="CREATED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
+            <column name="CREATED_DATE" valueDate="${now}"/>
+            <column name="LAST_MODIFIED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
+            <column name="LAST_MODIFIED_DATE" valueDate="${now}"/>
+        </insert>
+
+        <insert tableName="BFF_CONFIGURATION">
+            <column name="ID" valueSequenceNext="BFF_CONFIGURATION_SEQUENCE"/>
+            <column name="KEY" value="BOX_INFO_TITLE"/>
+            <column name="VALUE" value="مشاهده باکس وام"/>
+            <column name="DESCRIPTION" value="مشاهده باکس وام"/>
+            <column name="VALUE_TYPE" value="GENERAL"/>
+            <column name="GROUP_TYPE" value="GENERAL"/>
+            <column name="CREATED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
+            <column name="CREATED_DATE" valueDate="${now}"/>
+            <column name="LAST_MODIFIED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
+            <column name="LAST_MODIFIED_DATE" valueDate="${now}"/>
+        </insert>
+
+        <insert tableName="BFF_CONFIGURATION">
+            <column name="ID" valueSequenceNext="BFF_CONFIGURATION_SEQUENCE"/>
+            <column name="KEY" value="BOX_INFO_DEEP_LINK"/>
+            <column name="VALUE" value="blubank://app/navigate?page=dashboard/vault/details&amp;number=%s"/>
+            <column name="DESCRIPTION" value="دیپ لینک رفتن به باکس وام"/>
+            <column name="VALUE_TYPE" value="GENERAL"/>
+            <column name="GROUP_TYPE" value="GENERAL"/>
+            <column name="CREATED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
+            <column name="CREATED_DATE" valueDate="${now}"/>
+            <column name="LAST_MODIFIED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
+            <column name="LAST_MODIFIED_DATE" valueDate="${now}"/>
+        </insert>
+    </changeSet>
+    <!--BPL-1100-->
+
 </databaseChangeLog>
