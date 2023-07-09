@@ -178,7 +178,7 @@
 
     <changeSet id="insert_default_values_to_hint_related_tables" author="Hanieh">
         <insert tableName="BFF_HINT">
-            <column name="ID" valueNumeric="1"/>
+            <column name="ID" valueSequenceNext="HINT_SEQUENCE"/>
             <column name="MESSAGE" value="این طرح برای %s در نظر گرفته شده‌است و شما می‌توانید از این وام تا %s و بازپرداخت تا %s ماه استفاده کنید."/>
             <column name="PLACEHOLDERS" value="PRODUCT_NAME, PRODUCT_MAX_AMOUNT, PRODUCT_MAX_INSTALLMENT"/>
             <column name="TYPE" value="PRODUCT_DESC"/>
@@ -187,7 +187,7 @@
         </insert>
 
         <insert tableName="BFF_HINT">
-            <column name="ID" valueNumeric="2"/>
+            <column name="ID" valueSequenceNext="HINT_SEQUENCE"/>
             <column name="MESSAGE" value="۱۲ درصد کارمزد کمتر  برای شما که کاربر فعال هستید"/>
             <column name="PLACEHOLDERS"/>
             <column name="TYPE" value="LESS_FEE"/>
@@ -196,7 +196,7 @@
         </insert>
 
         <insert tableName="BFF_HINT">
-            <column name="ID" valueNumeric="3"/>
+            <column name="ID" valueSequenceNext="HINT_SEQUENCE"/>
             <column name="MESSAGE" value="این مبلغ شامل هزینه های تشکیل پرونده و اعتبارسنجی است"/>
             <column name="PLACEHOLDERS"/>
             <column name="TYPE" value="FEE_NOTE"/>
@@ -205,7 +205,7 @@
         </insert>
 
         <insert tableName="BFF_HINT">
-            <column name="ID" valueNumeric="4"/>
+            <column name="ID" valueSequenceNext="HINT_SEQUENCE"/>
             <column name="MESSAGE" value="در مرحله درخواست وام نیاز به پرداخت هیج هزینه ای نیستو کارمزد وام به صورت خودکار بعد از واریز وام از حساب شما کسر می شود."/>
             <column name="PLACEHOLDERS"/>
             <column name="TYPE" value="CONFIRMATION"/>

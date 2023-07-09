@@ -14,7 +14,7 @@ spring:
       ddl-auto: none
   liquibase:
     contexts: default
-    enabled: ${LIQUIBASE_ENABLED:false}
+    enabled: ${LIQUIBASE_ENABLED:true}
 #todo
     #########
 
