@@ -22,6 +22,8 @@ import ir.rahgozin.loan.loaninterface.config.port.ConfigService;
 import ir.rahgozin.loan.loaninterface.establishment.model.dto.LoanSummaryDto;
 import ir.rahgozin.loan.loaninterface.establishment.model.enumuration.AutoRepaymentChangeLevel;
 import ir.rahgozin.loan.loaninterface.establishment.model.enumuration.AutomaticRepaymentStatus;
+import ir.rahgozin.loan.loaninterface.establishment.model.enumuration.DisburseTypeEnum;
+import ir.rahgozin.loan.loaninterface.establishment.model.enumuration.DisburseTypeEnum;
 import ir.rahgozin.loan.loaninterface.establishment.port.LoanEstablishmentService;
 import ir.rahgozin.loan.loaninterface.externalservice.port.ExternalService;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.command.CreateContractDownloadLinkCommand;
@@ -115,7 +117,9 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         List<GetLoanApplicationDto> loanApplicationDtoList;
         Map<String, LoanSummaryDto> loanDtoMap;
 
-        loanApplicationDtoList = loanOriginationService.getLoanApplicationsByCifAndProductCodes(cif, visibleProductCodes);
+        loanApplicationDtoList = loanOriginationService.getLoanApplicationsByCifAndProductCodes(cif, visibleProductCodes).stream()
+                .filter(this::filterValidLoanApplication)
+                .collect(Collectors.toList());
         loanDtoMap = loanEstablishmentService.getLoanSummaryByCifAndProductCodes(cif, visibleProductCodes).stream()
                 .filter(this::filterActiveLoan)
                 .collect(Collectors.toMap(LoanSummaryDto::getLoanApplicationReference, getLoanDto -> getLoanDto));
@@ -148,6 +152,9 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     @Override
     public LoanListAllResponse getCustomerLoanByLoanApplicationReference(String loanApplicationReference) {
         GetLoanApplicationDto loanApplicationDto = loanOriginationService.getLoanApplicationByReference(loanApplicationReference);
+        if (!filterValidLoanApplication(loanApplicationDto)) {
+            throw new RuntimeException(MessageUtil.getMessage(MessageKey.LONA_APPLICATION_NOT_FOUND));
+        }
         List<String> visibleProductCodes = productConfigService.getVisibleInListProductCodes().stream().map(ProductConfig::getCode).toList();
 
         if (!visibleProductCodes.contains(loanApplicationDto.getCreditProductCode())) {
@@ -481,6 +488,11 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 .setMessageDigest(GeneralTypeUtils.base64StringToByteArray(draftContractDto.getHash()))
                 .setContext(buildResponseContext(ByteString.copyFromUtf8(requestId)))
                 .build();
+    }
+
+    private boolean filterValidLoanApplication(GetLoanApplicationDto loanApplicationDto) {
+        return !List.of(GetLoanApplicationDto.Status.WAITING_FOR_APPROVE, GetLoanApplicationDto.Status.WAITING_FOR_COLLATERAL)
+                .contains(loanApplicationDto.getLoanApplicationStatus());
     }
 
     private boolean filterActiveLoan(LoanSummaryDto loanSummaryDto) {
@@ -866,6 +878,9 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                     .setToAccount(new BluAccountNumber(loanSummaryDto.getLoanAccountNumber()).toProto())
                     .build());
         }
+        if (loanSummaryDto.getDisburseType().equals(DisburseTypeEnum.LOAN_BOX)) {
+            loanBuilder.setDisbursementInfo(buildDisburseInfo(loanSummaryDto));
+        }
         loanBuilder
                 .setAutoPaymentProfile(fillAutoRepaymentProfile(loanSummaryDto))
                 .setStatus(LocalizedLoanStatus.newBuilder().setRawValue(LoanStatus.LOAN_STATUS_ACTIVE)
@@ -876,7 +891,6 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 .addAllLoanInstallmentAggregations(loanAggregatedInstallments)
                 .setContractNumber(loanApplicationDto.getLoanApplicationReference().concat("/").concat(loanSummaryDto.getLoanAccountNumber()))
                 .setAutoPaymentIntervalText(StringMapperUtil.formatToOrdinalDate(loanSummaryDto.getDisburseDate()))
-                .setDisbursementInfo(buildDisburseInfo(loanSummaryDto))
                 .build();
 
         return loanBuilder.build();

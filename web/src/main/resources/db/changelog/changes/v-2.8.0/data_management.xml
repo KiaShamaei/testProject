@@ -15,6 +15,7 @@
             <column name="GROUP_TYPE" value="GENERAL"/>
             <column name="KEY" value="SCORING_DESCRIPTION_LINK"/>
             <column name="VALUE" value="https://blubank.sb24.ir/"/>
+            <column name="VALUE_TYPE" value="String"/>
             <column name="DESCRIPTION" value="لینک توضیحات اعتبار سنجی"/>
             <column name="CREATED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
             <column name="CREATED_DATE" valueDate="${now}"/>
