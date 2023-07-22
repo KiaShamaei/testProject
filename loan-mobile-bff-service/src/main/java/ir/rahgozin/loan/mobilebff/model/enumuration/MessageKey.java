@@ -6,6 +6,9 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum MessageKey {
+    //currency
+    IRAN_CURRENCY_WITH_SPACE("iran.currency.with.space"),
+
     // whatif
     LOAN_WHATIF_PRODUCT_LAST_REPAYMENT("loan.whatif.product.last.repayment"),
     LOAN_WHATIF_PRODUCT_REPAYMENT("loan.whatif.product.repayment"),

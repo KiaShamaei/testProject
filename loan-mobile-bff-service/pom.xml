@@ -37,7 +37,7 @@
         <dependency>
             <groupId>com.blubank</groupId>
             <artifactId>commons-types</artifactId>
-            <version>1.0.26</version>
+            <version>1.0.47</version>
             <exclusions>
                 <exclusion>
                     <groupId>com.samanpr.blu</groupId>
