@@ -602,7 +602,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     private String buildProductDescription(AvailableProductDto availableProduct) {
         return String.format(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_PRODUCT_DESCRIPTION),
                 availableProduct.getName(),
-                NumberUtil.convert(availableProduct.getMaxAmount(), LocaleContextHolder.getLocale()),
+                NumberUtil.convertNumberToText(availableProduct.getMaxAmount(), LocaleContextHolder.getLocale()).concat(MessageUtil.getMessage(MessageKey.IRAN_CURRENCY_WITH_SPACE)),
                 new BDecimalValue(availableProduct.getMaxInstallmentCount().toString(), LocaleContextHolder.getLocale()).getLocalizedDescription());
     }
 
