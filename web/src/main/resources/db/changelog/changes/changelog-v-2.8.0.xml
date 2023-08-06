@@ -179,7 +179,7 @@
     <changeSet id="insert_default_values_to_hint_related_tables" author="Hanieh">
         <insert tableName="BFF_HINT">
             <column name="ID" valueSequenceNext="HINT_SEQUENCE"/>
-            <column name="MESSAGE" value="این طرح برای %s در نظر گرفته شده‌است و شما می‌توانید از این وام تا %s و بازپرداخت تا %s ماه استفاده کنید."/>
+            <column name="MESSAGE" value="این طرح برای  %s در نظر گرفته شده است و شما می‌توانید از این وام تا %s و بازپرداخت تا %s ماه استفاده کنید."/>
             <column name="PLACEHOLDERS" value="PRODUCT_NAME, PRODUCT_MAX_AMOUNT, PRODUCT_MAX_INSTALLMENT"/>
             <column name="TYPE" value="PRODUCT_DESC"/>
             <column name="POSITION" value="GENERAL"/>
@@ -188,7 +188,7 @@
 
         <insert tableName="BFF_HINT">
             <column name="ID" valueSequenceNext="HINT_SEQUENCE"/>
-            <column name="MESSAGE" value="۱۲ درصد کارمزد کمتر  برای شما که کاربر فعال هستید"/>
+            <column name="MESSAGE" value="۱۲٪ کارمزد کمتر برای شما که کاربر فعال هستید"/>
             <column name="PLACEHOLDERS"/>
             <column name="TYPE" value="LESS_FEE"/>
             <column name="POSITION" value="GENERAL"/>
@@ -197,7 +197,7 @@
 
         <insert tableName="BFF_HINT">
             <column name="ID" valueSequenceNext="HINT_SEQUENCE"/>
-            <column name="MESSAGE" value="این مبلغ شامل هزینه های تشکیل پرونده و اعتبارسنجی است"/>
+            <column name="MESSAGE" value="این مبلغ شامل هزینه‌های تشکیل پرونده و اعتبارسنجی است"/>
             <column name="PLACEHOLDERS"/>
             <column name="TYPE" value="FEE_NOTE"/>
             <column name="POSITION" value="FEE_NOTE"/>
@@ -206,7 +206,7 @@
 
         <insert tableName="BFF_HINT">
             <column name="ID" valueSequenceNext="HINT_SEQUENCE"/>
-            <column name="MESSAGE" value="در مرحله درخواست وام نیاز به پرداخت هیج هزینه ای نیستو کارمزد وام به صورت خودکار بعد از واریز وام از حساب شما کسر می شود."/>
+            <column name="MESSAGE" value="در مرحله درخواست وام، نیاز به پرداخت هیچ هزینه‌ای نیست، کارمزد وام به صورت خودکار بعد از واریز وام از حساب شما کسر می‌شود."/>
             <column name="PLACEHOLDERS"/>
             <column name="TYPE" value="CONFIRMATION"/>
             <column name="POSITION" value="CONFIRMATION"/>
@@ -220,7 +220,7 @@
 
         <insert tableName="BFF_HINT_PROFILE_HINTS">
             <column name="HINT_PROFILE_ID" valueNumeric="1"/>
-            <column name="HINT_ID" valueNumeric="1"/>
+            <column name="HINT_ID" valueComputed="(select id from BFF_HINT where POSITION = 'GENERAL' and TYPE='PRODUCT_DESC')"/>
         </insert>
     </changeSet>
     <!--BPL-387-->
