@@ -94,6 +94,8 @@ management:
     readinessstate:
       enabled: true
 logging:
+  protobuf:
+    enabled: ${LOGGING_PROTOBUF_ENABLED:true}
   level:
     ir.rahgozin.*: info
     ir.rahgozin.common.lock: DEBUG
