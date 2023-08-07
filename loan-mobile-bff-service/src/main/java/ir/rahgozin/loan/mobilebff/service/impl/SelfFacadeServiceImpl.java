@@ -843,6 +843,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         return mapper.mapLoan(loanApplicationDto, loanSummaryDto, getLayoutType(loanApplicationDto)).toBuilder()
                 .setStatus(LocalizedLoanStatus.newBuilder().setRawValue(LoanStatus.LOAN_STATUS_MATURED)
                         .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LONA_APPLICATION_SETTLED_STATUS)).build())
+                .setContractNumber(loanApplicationDto.getLoanApplicationReference().concat("/").concat(loanSummaryDto.getLoanAccountNumber()))
                 .build();
     }
 
