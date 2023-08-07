@@ -1,21 +1,112 @@
+async.enabled: ${ASYNC_ENABLED:true}
 spring:
+  cloud:
+    discovery:
+      client:
+        composite-indicator:
+          enabled: false
+      enabled: false
+  web:
+    locale: fa
+  profiles:
+    group:
+      dev: dev
+      sit: sit
+      uat: uat
+      prod: prod
+      test: test
+      local: local
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
+  jpa:
+    database-platform: org.hibernate.dialect.Oracle12cDialect
+    properties:
+      hibernate:
+        jdbc.batch_size: 5000
+        order_inserts: true
+        jdbc:
+          time_zone: UTC
+        cache:
+          use_second_level_cache: true
+          use_query_cache: true
+          region:
+            factory_class: org.hibernate.cache.ehcache.EhCacheRegionFactory
+  liquibase:
+    contexts: default
+  #    change-log: classpath:db/changelog/liquibase.xml
+  datasource:
+    driver-class-name: oracle.jdbc.OracleDriver
+    hikari:
+      leak-detection-threshold: ${LOAN_HIKARI_LEAK_THRESHOLD:30000}
+  main:
+    allow-bean-definition-overriding: true
+    allow-circular-references: true
   jackson:
-    #    deserialization.fail-on-unknown-properties: false
-    default-property-inclusion: non_null
-  data:
-    mongodb:
-      auto-index-creation: false
-  lifecycle:
-    timeout-per-shutdown-phase: 1m
-  banner:
-    location: classpath:/banner/loan-bff.txt
-
+    serialization:
+      FAIL_ON_EMPTY_BEANS: false
+  application:
+    name: loan
+  redis:
+    jedis:
+      pool:
+        enabled: true
+        max-idle: ${REDIS_CONNECTION_POOL_MAX_IDLE:80}
+        max-active: ${REDIS_CONNECTION_POOL_MAX_ACTIVE:80}
+        min-idle: ${REDIS_CONNECTION_POOL_MIN_IDLE:1}
+        max-wait: ${REDIS_CONNECTION_POOL_MAX_WAIT_TIMEOUT_MILLS:1000}
+    timeout:  ${REDIS_CONNECTION_READ_TIMEOUT_MILLS:1000}
+  batch:
+    job:
+      enabled: false
+    jdbc:
+      initialize-schema: never
+  cache:
+    type: ${CACHE_TYPE:REDIS}
+    redis:
+      time-to-live: ${CACHE_TTL_MINUTE:1440}
+      key-prefix: loan-v2
 server:
+  port: 8082
   shutdown: graceful
-
-
 management:
+  info:
+    git:
+      mode: full
+  endpoint:
+    loggers:
+      enabled: true
+    health:
+      probes:
+        enabled: true
+    prometheus:
+      enabled: true
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health, loggers, info, env, httpTrace, logfile, heapdump, prometheus
+      cors:
+        allowed-origins:
+      base-path:
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+logging:
+  protobuf:
+    enabled: ${LOGGING_PROTOBUF_ENABLED:true}
+  level:
+    ir.rahgozin.*: info
+    ir.rahgozin.common.lock: DEBUG
+    org:
+      springframework:
+        batch.*: DEBUG
+        retry.*: DEBUG
+#        orm.jpa: DEBUG
+#        transaction: DEBUG
+application:
+  config:
+    loggingUrls: ${LOGGING_URLS:/loan/**,/terms/**}
+    oauth_grant_type: client_credentials
+    oauth_scope: openid

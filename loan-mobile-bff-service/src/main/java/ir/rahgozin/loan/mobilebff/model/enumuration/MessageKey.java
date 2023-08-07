@@ -6,11 +6,17 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum MessageKey {
+    //currency
+    IRAN_CURRENCY_WITH_SPACE("iran.currency.with.space"),
+
     // whatif
     LOAN_WHATIF_PRODUCT_LAST_REPAYMENT("loan.whatif.product.last.repayment"),
     LOAN_WHATIF_PRODUCT_REPAYMENT("loan.whatif.product.repayment"),
     LOAN_WHATIF_PRODUCT_DESCRIPTION("loan.whatif.product.description"),
-    LOAN_WHATIF_PRODUCT_HINT("loan.whatif.product.hint"),
+    LOAN_WITHOUT_PLACEHOLDERS_HINTS("loan.without.placeholders.hints"),
+    LOAN_WHATIF_HINT_BEFORE_INTEREST_GRANT_MONTH("loan.whatif.hint.before.interest.grant.month"),
+    LOAN_WHATIF_HINT_AFTER_INTEREST_GRANT_MONTH("loan.whatif.hint.after.interest.grant.month"),
+    LOAN_WHATIF_FEE_HINT("loan.whatif.fee.hint"),
 
     // contract
     LOAN_AUTO_REPAYMENT_CONTRACT_NUMBER_ALERT("loan.autopayment.contract.number.alert"),
@@ -19,6 +25,7 @@ public enum MessageKey {
     LOAN_GREETING_WORD("loan.greeting.word"),
 
     // loan application
+    LONA_APPLICATION_NOT_FOUND("loan.application.notfound"),
     LOAN_APPLICATION_CANCEL_ALERT("loan.application.cancel.alert"),
     LOAN_APPLICATION_STATUS_WAITING_FOR_INQUIRY("loan.application.status.waiting.for.inquiry"),
     LOAN_APPLICATION_INQUIRY_WAITING("loan.application.inquiry.waiting"),
@@ -36,6 +43,12 @@ public enum MessageKey {
     LOAN_APPLICATION_ESTABLISHED("loan.application.status.established"),
     LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH_MESSAGE("loan.application.disbursement.waiting"),
     LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH("loan.application.status.waiting.for.established"),
+    LOAN_APPLICATION_SAMAT_INQUIRY_FAILED("loan.application.samat.inquiry.failed.message"),
+    LOAN_APPLICATION_BOUNCED_CHEQUE_INQUIRY_FAILED("loan.application.bounced.cheque.inquiry.failed.message"),
+    LOAN_APPLICATION_SCORING_FAILED("loan.application.scoring.inquiry.failed.message"),
+    LOAN_APPLICATION_MAIN_INQUIRY_FAILED("loan.application.main.inquiry.failed.message"),
+    LOAN_APPLICATION_BLU_BLACKLIST_FAILED("loan.application.blu.blacklist.inquiry.failed.message"),
+
 
     // loan
     LONA_ACCOUNT_NUMBER_NOT_FOUND("loan.accountnumber.notfound"),
@@ -45,6 +58,8 @@ public enum MessageKey {
     LOAN_STATUS_ARREARS_STAGE("loan.status.arrears.stage"),
     LOAN_WHATIF_PRODUCT_WORD("loan.whatif.product.word"),
     LOAN_SIGN_DATE_WORD("loan.sign.date.word"),
+    LOAN_CARD_IS_DISABLE("loan.card.is.disable"),
+
 
     //loan alert banner
     LOAN_ALERT_SUCCESS_BEFORE_FIRST_REPAYMENT_WORD("loan.alert.success.before.first.repayment.word"),

@@ -2,18 +2,21 @@ package ir.rahgozin.loan.mobilebff.service.mapper;
 
 
 import com.blubank.commons.types.types.BAmount;
+import com.ibm.icu.number.NumberFormatter;
 import ir.rahgozin.loan.common.utils.BigDecimalUtils;
 import ir.rahgozin.loan.loaninterface.config.model.command.GetHierarchicalConfigCommand;
 import ir.rahgozin.loan.loaninterface.config.model.enumuration.LoanLayoutType;
-import ir.rahgozin.loan.loaninterface.creditmanagement.model.dto.GetAvailableProductDto;
 import ir.rahgozin.loan.loaninterface.establishment.model.dto.LoanSummaryDto;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.command.CreateContractDraftCommand;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.command.CreateLoanApplicationCommand;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.command.SignLoanApplicationCommand;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.GetWhatifDto;
+import ir.rahgozin.loan.loaninterface.onboarding.dto.AvailableProductDto;
 import ir.rahgozin.loan.mobilebff.config.MapstructConfig;
 import ir.rahgozin.loan.mobilebff.model.BannerAlert;
+import ir.rahgozin.loan.mobilebff.model.ProductHint;
+import ir.rahgozin.loan.mobilebff.model.enumuration.BannerColorEnum;
 import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
 import ir.rahgozin.loan.mobilebff.utils.ImageAssetFactory;
 import ir.rahgozin.loan.mobilebff.utils.MessageUtil;
@@ -56,16 +59,23 @@ public abstract class SelfFacadeServiceMapper {
     public abstract CreateLoanApplicationCommand toCreateLoanApplicationCommand(String cif, LoanRegisterApplicationRequest request);
 
     @Mapping(target = "id", source = "availableProduct.code", qualifiedByName = "mapId")
-    @Mapping(target = "maximumAmount", source = "maxAmount")
-    @Mapping(target = "maximumInstallments", source = "maxInstallmentCount")
-    @Mapping(target = "image", expression = "java(imageAssetFactory.loanProductBanner(availableProduct.getCode(), \"blue\"))")
-    public abstract LoanProduct toLoanProduct(GetAvailableProductDto availableProduct);
+    @Mapping(target = "maximumAmount", source = "availableProduct.maxAmount")
+    @Mapping(target = "maximumInstallments", source = "availableProduct.maxInstallmentCount")
+    @Mapping(target = "image", expression = "java(imageAssetFactory.loanProductBanner(availableProduct.getCode(), BannerColorEnum.BLUE))")
+    public abstract LoanProduct toLoanProduct(AvailableProductDto availableProduct, BannerColorEnum bannerColorEnum);
+
+    @Mapping(target = "name", source = "title")
+    @Mapping(target = "maximumAmount", source = "maximumAmount")
+    @Mapping(target = "interestRate", source = "interestRate")
+    @Mapping(target = "maximumInstallments", source = "maximumInstallments")
+    @Mapping(target = "image", expression = "java(imageAssetFactory.loanProductBanner(bannerColorEnum))")
+    public abstract LoanProduct toLoanProduct(String title, BigDecimal interestRate, BigDecimal maximumAmount, Integer maximumInstallments, BannerColorEnum bannerColorEnum);
 
     @Named("toLoanProduct")
     @Mapping(target = "id", source = "loanApplicationDto.creditProductCode", qualifiedByName = "mapId")
     @Mapping(target = "name", source = "loanApplicationDto.creditProductName")
     @Mapping(target = "type", source = "loanLayoutType")
-    @Mapping(target = "image", expression = "java(imageAssetFactory.loanProductBanner(loanApplicationDto.getCreditProductCode(), \"blue\"))")
+    @Mapping(target = "image", expression = "java(imageAssetFactory.loanProductBanner(loanApplicationDto.getCreditProductCode(), BannerColorEnum.BLUE))")
     public abstract LoanProduct toLoanProduct(GetLoanApplicationDto loanApplicationDto, LoanLayoutType loanLayoutType, BigDecimal penaltyRate);
 
     @ValueMapping(target = "LOAN_PRODUCT_TYPE_REGULAR", source = "REGULAR")
@@ -79,25 +89,6 @@ public abstract class SelfFacadeServiceMapper {
                                                                                                   Integer settlementFullyGrantMonth,
                                                                                                   BigDecimal disburseFee);
 
-    @AfterMapping
-    public void fillDiscountAmounts(GetWhatifDto.WhatifItem whatifItem, Integer settlementFullyGrantMonth, BigDecimal disburseFee,
-                                    @MappingTarget LoanApplicationCustomizationPrincipal.Builder builder) {
-        IntStream.range(0, builder.getCasesList().size()).forEach(i -> {
-            LoanApplicationCustomizationCase.Builder caseBuilder = builder.getCases(i).toBuilder();
-            GetWhatifDto.WhatifRepaymentOptions option = whatifItem.getRepaymentOptions().get(i);
-            BigDecimal feeAmount = whatifItem.getLoanAmount().multiply(disburseFee);
-            if (!BigDecimalUtils.isZero(feeAmount)) {
-                caseBuilder.setFeeAmount(protoMapperUtil.mapAmount(feeAmount));
-            }
-            if (option.getNumberOfRepayments() <= settlementFullyGrantMonth) {
-                caseBuilder.setDiscountAmount(protoMapperUtil.mapAmount(option.getLoanInterestAmount()));
-                caseBuilder.setOutstandingAmount(protoMathUtil.subtract(caseBuilder.getOutstandingAmount(), caseBuilder.getDiscountAmount()));
-            }
-            builder.setCases(i, caseBuilder.build());
-        });
-
-    }
-
     @Mapping(target = "loanApplicationReference", source = "request.loanApplicationId")
     @Mapping(target = "deviceId", expression = "java(org.springframework.util.Base64Utils.encodeToString(request.getContext().getApp().getDeviceId().toByteArray()))")
     public abstract SignLoanApplicationCommand mapSignLoanApplicationCommand(String requestId, LoanSignContractRequest request);
@@ -106,7 +97,6 @@ public abstract class SelfFacadeServiceMapper {
     @Mapping(target = "deviceId", expression = "java(org.springframework.util.Base64Utils.encodeToString(request.getContext().getApp().getDeviceId().toByteArray()))")
     public abstract CreateContractDraftCommand toCreateContractDraftCommand(String requestId, LoanGetSignatureDataRequest request);
 
-    @Mapping(target = "loanPlanId", source = "planId")
     public abstract GetHierarchicalConfigCommand mapGetHierarchicalConfigCommand(GetLoanApplicationDto loanApplicationDto);
 
     @Mapping(target = "accountId", source = "loanSummaryDto.loanAccountNumber", qualifiedByName = "mapAccountNumber")
@@ -122,6 +112,8 @@ public abstract class SelfFacadeServiceMapper {
     public abstract LoanDates mapLoanDates(LoanSummaryDto loanSummaryDto, LocalDate loanApplicationDate);
 
     public abstract LoanAlert toLoanAlert(BannerAlert bannerAlert);
+
+    public abstract LoanApplicationStepCustomizeProductHint toLoanApplicationStepCustomizeProductHint(ProductHint productHint);
 
     public LoanAmounts mapLoanAmounts(LoanSummaryDto loanSummaryDto) {
         BigDecimal remainedPercentage = BigDecimalUtils.isZero(loanSummaryDto.getTotalAmount()) ? BigDecimal.ZERO :
