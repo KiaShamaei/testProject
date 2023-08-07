@@ -9,7 +9,7 @@
                             pattern="%style{%d{yyyy-MM-dd'T'hh:mm:ss.SSSXXX}} | %highlight{%-5level} | [%style{%t}{bright,blue}] | %style{%C{1.}}{bright,yellow} | ${commitId} | %X{traceId} | %X{parentId} | %X{spanId} | %X{token_type} | %X{token_id} | %msg%n%throwable" />
         </Console>
 
-        <RollingFile name="RollingFile"
+        <File name="file"
                      fileName="${env:LOG_FILES_PATH:-logs}/${env:LOG_FILES_NAME:-logger.log}"
                      filePattern="${env:LOG_FILES_ARCHIVE_PATH:-logs}/${env:LOG_FILES_ARCHIVE_NAME:-logger}-%d{dd-MM-yyyy}-%i.log.gz">
             <PatternLayout>
@@ -19,7 +19,7 @@
                 <TimeBasedTriggeringPolicy />
                 <SizeBasedTriggeringPolicy size="${env:LOG_FILES_MAXIMUM_SIZE:-250 MB}"/>
             </Policies>
-        </RollingFile>
+        </File>
 
     </Appenders>
 
@@ -27,7 +27,7 @@
         <!-- LOG everything at INFO level -->
         <Root level="info">
             <AppenderRef ref="Console" />
-            <AppenderRef ref="RollingFile" />
+            <AppenderRef ref="file" />
         </Root>
     </Loggers>
 
