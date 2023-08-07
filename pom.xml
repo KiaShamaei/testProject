@@ -7,7 +7,7 @@
     <groupId>ir.rahgozin.loan</groupId>
     <artifactId>loan-mobile-bff</artifactId>
     <packaging>pom</packaging>
-    <version>1.0.28-sit</version>
+    <version>1.0.29-sit</version>
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>

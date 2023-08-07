@@ -5,7 +5,7 @@
     <parent>
         <groupId>ir.rahgozin.loan</groupId>
         <artifactId>loan-mobile-bff</artifactId>
-        <version>1.0.28-sit</version>
+        <version>1.0.29-sit</version>
     </parent>
     <modelVersion>4.0.0</modelVersion>
     <artifactId>web</artifactId>
