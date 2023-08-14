@@ -1,8 +1,6 @@
 package ir.rahgozin.loan.mobilebff.service.mapper;
 
 
-import com.blubank.commons.types.types.BAmount;
-import com.ibm.icu.number.NumberFormatter;
 import ir.rahgozin.loan.common.utils.BigDecimalUtils;
 import ir.rahgozin.loan.loaninterface.config.model.command.GetHierarchicalConfigCommand;
 import ir.rahgozin.loan.loaninterface.config.model.enumuration.LoanLayoutType;
@@ -144,14 +142,14 @@ public abstract class SelfFacadeServiceMapper {
             return List.of(LoanApplicationCustomizationInstallmentRepayment.newBuilder()
                             .setTitle(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_PRODUCT_REPAYMENT) + " " +
                                     stringMapperUtil.generateCardinalInterval(1, repaymentOption.getNumberOfRepayments() - 1, word))
-                            .setAmount(new BAmount(repaymentOption.getRepaymentAmount().toString(), LocaleContextHolder.getLocale()).toProto()).build(),
+                            .setAmount(protoMapperUtil.mapAmount(repaymentOption.getRepaymentAmount())).build(),
                     LoanApplicationCustomizationInstallmentRepayment.newBuilder()
                             .setTitle(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_PRODUCT_LAST_REPAYMENT))
-                            .setAmount(new BAmount(repaymentOption.getLastRepaymentAmount().toString(), LocaleContextHolder.getLocale()).toProto()).build());
+                            .setAmount(protoMapperUtil.mapAmount(repaymentOption.getLastRepaymentAmount())).build());
         }
         return List.of(LoanApplicationCustomizationInstallmentRepayment.newBuilder()
                 .setTitle(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_PRODUCT_REPAYMENT))
-                .setAmount(new BAmount(repaymentOption.getRepaymentAmount().toString(), LocaleContextHolder.getLocale()).toProto()).build());
+                .setAmount(protoMapperUtil.mapAmount(repaymentOption.getRepaymentAmount())).build());
     }
 
 }
