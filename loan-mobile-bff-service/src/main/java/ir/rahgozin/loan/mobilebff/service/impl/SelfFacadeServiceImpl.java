@@ -840,11 +840,14 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     }
 
     private Loan buildSettledLoan(GetLoanApplicationDto loanApplicationDto, LoanSummaryDto loanSummaryDto) {
-        return mapper.mapLoan(loanApplicationDto, loanSummaryDto, getLayoutType(loanApplicationDto)).toBuilder()
+        Loan.Builder builder = mapper.mapLoan(loanApplicationDto, loanSummaryDto, getLayoutType(loanApplicationDto)).toBuilder()
                 .setStatus(LocalizedLoanStatus.newBuilder().setRawValue(LoanStatus.LOAN_STATUS_MATURED)
-                        .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LONA_APPLICATION_SETTLED_STATUS)).build())
-                .setContractNumber(loanApplicationDto.getLoanApplicationReference().concat("/").concat(loanSummaryDto.getLoanAccountNumber()))
-                .build();
+                        .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LONA_APPLICATION_SETTLED_STATUS)).build());
+         if (loanSummaryDto.getDisburseType() == DisburseTypeEnum.LOAN_BOX) {
+             builder.setDisbursementInfo(buildDisburseInfo(loanSummaryDto));
+         }
+        return builder.setContractNumber(loanApplicationDto.getLoanApplicationReference().concat("/").concat(loanSummaryDto.getLoanAccountNumber()))
+        .build();
     }
 
     private Loan buildEstablishedLoan(GetLoanApplicationDto loanApplicationDto, LoanSummaryDto loanSummaryDto) {
