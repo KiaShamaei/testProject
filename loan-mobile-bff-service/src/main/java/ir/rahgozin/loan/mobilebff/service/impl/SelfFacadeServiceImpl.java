@@ -993,13 +993,15 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
             if (!BigDecimalUtils.isZero(feeAmount)) {
                 caseBuilder.setFeeAmount(protoMapperUtil.mapAmount(feeAmount));
             }
-            if (option.getNumberOfRepayments() <= settlementFullyGrantMonth) {
-                caseBuilder.setDiscountAmount(protoMapperUtil.mapAmount(option.getLoanInterestAmount()));
-                caseBuilder.setOutstandingAmount(protoMathUtil.subtract(caseBuilder.getOutstandingAmount(), caseBuilder.getDiscountAmount()));
-                caseBuilder.setDiscountHint(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_HINT_BEFORE_INTEREST_GRANT_MONTH));
-            } else {
-                caseBuilder.setDiscountHint(String.format(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_HINT_AFTER_INTEREST_GRANT_MONTH),
-                        NumberFormatter.withLocale(LocaleContextHolder.getLocale()).format(settlementFullyGrantMonth).toString()));
+            if (!settlementFullyGrantMonth.equals(0)) {
+                if (option.getNumberOfRepayments() <= settlementFullyGrantMonth) {
+                    caseBuilder.setDiscountAmount(protoMapperUtil.mapAmount(option.getLoanInterestAmount()));
+                    caseBuilder.setOutstandingAmount(protoMathUtil.subtract(caseBuilder.getOutstandingAmount(), caseBuilder.getDiscountAmount()));
+                    caseBuilder.setDiscountHint(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_HINT_BEFORE_INTEREST_GRANT_MONTH));
+                } else {
+                    caseBuilder.setDiscountHint(String.format(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_HINT_AFTER_INTEREST_GRANT_MONTH),
+                            NumberFormatter.withLocale(LocaleContextHolder.getLocale()).format(settlementFullyGrantMonth).toString()));
+                }
             }
             builder.setCases(i, caseBuilder.build());
         });
