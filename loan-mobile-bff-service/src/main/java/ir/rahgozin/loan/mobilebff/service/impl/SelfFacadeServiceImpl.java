@@ -315,7 +315,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                                 .build()))
                 .build();
 
-        if (whatifDto.getSettlementFullyGrantMonth() != 0
+        if (!whatifDto.getSettlementFullyGrantMonth().equals(0)
                 && whatifDto.getLoanSchedules().get(0).getRepaymentOptions().get(0).getNumberOfRepayments() <= whatifDto.getSettlementFullyGrantMonth()) {
             loanApplication.toBuilder().getCurrentStep().toBuilder().getCustomizeProduct().toBuilder()
                     .setHint(buildProductHint(whatifDto))
