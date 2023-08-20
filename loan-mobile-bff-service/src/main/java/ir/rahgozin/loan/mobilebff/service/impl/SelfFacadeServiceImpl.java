@@ -924,9 +924,9 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     }
 
     private LoanLayoutType getLayoutType(GetLoanApplicationDto loanApplicationDto, LoanSummaryDto summaryDto) {
-        return Objects.isNull(summaryDto.getRepaymentLevel())
+        return (Objects.isNull(summaryDto.getRepaymentParticipates()) || summaryDto.getRepaymentParticipates().isEmpty())
                 ? productConfigService.getByCode(loanApplicationDto.getCreditProductCode()).getInstallmentLayoutType()
-                : summaryDto.getRepaymentLevel().equals(LoanSummaryDto.RepaymentLevel.SELF)
+                : summaryDto.getRepaymentParticipates().contains(LoanSummaryDto.RepaymentParticipate.SELF)
                 ? LoanLayoutType.REGULAR : LoanLayoutType.DELEGATED;
     }
 
