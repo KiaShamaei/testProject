@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <!--BPL-3910-->
+    <changeSet id="add_BFF_SECTION_SEQUENCE" author="Hanieh">
+        <createSequence cacheSize="20"
+                        incrementBy="1"
+                        startValue="1"
+                        minValue="1"
+                        maxValue="9223372036854775807"
+                        ordered="true"
+                        sequenceName="BFF_SECTION_SEQUENCE"/>
+    </changeSet>
+
+    <changeSet id="create_BFF_SECTION_table" author="Hanieh">
+        <createTable tableName="BFF_SECTION">
+            <column name="ID" type="NUMBER(10, 0)">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+            <column name="TITLE" type="VARCHAR2(255 CHAR)"/>
+            <column name="TYPE" type="VARCHAR2(255 CHAR)"/>
+            <column name="PRIORITY" type="NUMBER(3, 0)"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="add_BFF_SECTION_ITEM_SEQUENCE" author="Hanieh">
+        <createSequence cacheSize="20"
+                        incrementBy="1"
+                        startValue="1"
+                        minValue="1"
+                        maxValue="9223372036854775807"
+                        ordered="true"
+                        sequenceName="BFF_SECTION_ITEM_SEQUENCE"/>
+    </changeSet>
+
+    <changeSet id="create_BFF_SECTION_ITEM_table" author="Hanieh">
+        <createTable tableName="BFF_SECTION">
+            <column name="ID" type="NUMBER(3, 0)">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+            <column name="PRIORITY" type="NUMBER(3, 0)"/>
+            <column name="VISIBLE" type="boolean"/>
+            <column name="SECTION_ID" type="NUMBER(3, 0)"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="add_BFF_BANNER_SEQUENCE" author="Hanieh">
+        <createSequence cacheSize="20"
+                        incrementBy="1"
+                        startValue="1"
+                        minValue="1"
+                        maxValue="9223372036854775807"
+                        ordered="true"
+                        sequenceName="BFF_BANNER_SEQUENCE"/>
+    </changeSet>
+
+    <changeSet id="create_BFF_BANNER_table" author="Hanieh">
+        <createTable tableName="BFF_BANNER">
+            <column name="ID" type="NUMBER(10, 0)">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+            <column name="TITLE" type="VARCHAR2(255 CHAR)"/>
+            <column name="DEEP_LINK" type="VARCHAR2(255 CHAR)"/>
+            <column name="IMAGE_PATH" type="VARCHAR2(255 CHAR)"/>
+            <column name="ICON_PATH" type="VARCHAR2(255 CHAR)"/>
+            <column name="SECTION_ITEM_ID" type="NUMBER(3, 0)"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="add_SECTION_ITEM_ID_to_BFF_PRODUCT" author="Hanieh">
+        <addColumn tableName="BFF_PRODUCT">
+            <column name="SECTION_ITEM_ID" type="NUMBER(3, 0)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="create_FK_BFF_SECTION_in_SECTION_ITEM" author="Hanieh">
+        <addForeignKeyConstraint
+                baseColumnNames="SECTION_ITEM_ID"
+                baseTableName="BFF_PRODUCT"
+                constraintName="FK_BFF_SECTION_ITEM_in_PRODUCT"
+                deferrable="false"
+                initiallyDeferred="false"
+                onDelete="RESTRICT"
+                onUpdate="RESTRICT"
+                referencedColumnNames="ID"
+                referencedTableName="BFF_SECTION_ITEM"
+                validate="true"/>
+    </changeSet>
+
+    <changeSet id="create_FK_BFF_PRODUCT_in_SECTION_ITEM" author="Hanieh">
+        <addForeignKeyConstraint
+                baseColumnNames="SECTION_ITEM_ID"
+                baseTableName="BFF_BANNER"
+                constraintName="FK_BFF_SECTION_ITEM_in_BANNER"
+                deferrable="false"
+                initiallyDeferred="false"
+                onDelete="RESTRICT"
+                onUpdate="RESTRICT"
+                referencedColumnNames="ID"
+                referencedTableName="BFF_SECTION_ITEM"
+                validate="true"/>
+    </changeSet>
+    <!--BPL-3910-->
+
+</databaseChangeLog>

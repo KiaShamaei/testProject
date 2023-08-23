@@ -1,0 +1,33 @@
+package ir.rahgozin.loan.mobilebff.service.impl;
+
+import ir.rahgozin.loan.mobilebff.model.entity.Section;
+import ir.rahgozin.loan.mobilebff.model.enumuration.SectionStatus;
+import ir.rahgozin.loan.mobilebff.model.enumuration.SectionType;
+import ir.rahgozin.loan.mobilebff.repository.SectionRepository;
+import ir.rahgozin.loan.mobilebff.service.SectionService;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import lombok.extern.log4j.Log4j2;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+@Log4j2
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class SectionServiceImpl implements SectionService {
+
+    final SectionRepository repository;
+
+    @Override
+    public List<Section> getActiveSectionsByType(SectionType type) {
+        return repository.findAllByStatusAndTypeOrderByPriority(SectionStatus.ACTIVE, type);
+    }
+
+    @Override
+    public List<Section> getActiveSections() {
+        return repository.findAllByStatusOrderByPriority(SectionStatus.ACTIVE);
+    }
+}

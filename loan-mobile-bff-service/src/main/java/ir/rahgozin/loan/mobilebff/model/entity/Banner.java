@@ -1,0 +1,39 @@
+package ir.rahgozin.loan.mobilebff.model.entity;
+
+
+import ir.rahgozin.loan.mobilebff.constants.TableConstant;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.FieldDefaults;
+
+import javax.persistence.*;
+
+@Getter
+@Setter
+@FieldDefaults(level = AccessLevel.PRIVATE)
+@Table(name = TableConstant.BFF_BANNER)
+@Entity
+public class Banner {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "id_Sequence")
+    @SequenceGenerator(name = "id_Sequence", sequenceName = "BFF_BANNER_SEQUENCE", allocationSize = 1)
+    Long id;
+
+    @Column(name = "TITLE")
+    String title;
+
+    @Column(name = "DEEP_LINK")
+    String deepLink;
+
+    @Column(name = "IMAGE_PATH")
+    String imagPath;
+
+    @Column(name = "ICON_PATH")
+    String iconPath;
+
+    @OneToOne(mappedBy = "id")
+    @JoinColumn(name = "SECTION_ITEM_ID")
+    SectionItem sectionItem;
+}
