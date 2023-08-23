@@ -781,7 +781,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     }
 
     private LoanApplication buildEstablishedLoanApplication(GetLoanApplicationDto loanApplicationDto, LoanSummaryDto loanSummaryDto) {
-        return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto)).toBuilder()
+        return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto, loanSummaryDto)).toBuilder()
                 .setStatus(LocalizedLoanApplicationStatus.newBuilder()
                         .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_ACTIVE)
                         .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_ESTABLISHED)))
@@ -840,7 +840,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     }
 
     private Loan buildSettledLoan(GetLoanApplicationDto loanApplicationDto, LoanSummaryDto loanSummaryDto) {
-        Loan.Builder builder = mapper.mapLoan(loanApplicationDto, loanSummaryDto, getLayoutType(loanApplicationDto)).toBuilder()
+        Loan.Builder builder = mapper.mapLoan(loanApplicationDto, loanSummaryDto, getLayoutType(loanApplicationDto, loanSummaryDto)).toBuilder()
                 .setStatus(LocalizedLoanStatus.newBuilder().setRawValue(LoanStatus.LOAN_STATUS_MATURED)
                         .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LONA_APPLICATION_SETTLED_STATUS)).build());
          if (loanSummaryDto.getDisburseType() == DisburseTypeEnum.LOAN_BOX) {
@@ -851,7 +851,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     }
 
     private Loan buildEstablishedLoan(GetLoanApplicationDto loanApplicationDto, LoanSummaryDto loanSummaryDto) {
-        Loan.Builder loanBuilder = mapper.mapLoan(loanApplicationDto, loanSummaryDto, getLayoutType(loanApplicationDto)).toBuilder();
+        Loan.Builder loanBuilder = mapper.mapLoan(loanApplicationDto, loanSummaryDto, getLayoutType(loanApplicationDto, loanSummaryDto)).toBuilder();
         int partialId = loanSummaryDto.getHasPartialPaid() ? 1 : 0;
         List<LoanAggregatedInstallment> loanAggregatedInstallments;
         if (loanSummaryDto.getHasPartialPaid()) {
@@ -921,6 +921,13 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
     private LoanLayoutType getLayoutType(GetLoanApplicationDto getLoanApplicationDto) {
         return productConfigService.getByCode(getLoanApplicationDto.getCreditProductCode()).getInstallmentLayoutType();
+    }
+
+    private LoanLayoutType getLayoutType(GetLoanApplicationDto loanApplicationDto, LoanSummaryDto summaryDto) {
+        return (Objects.isNull(summaryDto.getRepaymentParticipates()) || summaryDto.getRepaymentParticipates().isEmpty())
+                ? productConfigService.getByCode(loanApplicationDto.getCreditProductCode()).getInstallmentLayoutType()
+                : summaryDto.getRepaymentParticipates().contains(LoanSummaryDto.RepaymentParticipate.SELF)
+                ? LoanLayoutType.REGULAR : LoanLayoutType.DELEGATED;
     }
 
     private void validateCustomerCanCancel(GetLoanApplicationDto loanApplicationDto) {
