@@ -569,7 +569,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 case PRODUCT_NAME ->
                         productHintBuilder.addPlaceHolders(availableProduct.getName());
                 case PRODUCT_MAX_AMOUNT ->
-                        productHintBuilder.addPlaceHolders(NumberUtil.convert(availableProduct.getMaxAmount(), LocaleContextHolder.getLocale()));
+                        productHintBuilder.addPlaceHolders(NumberUtil.convertNumberToText(availableProduct.getMaxAmount(), LocaleContextHolder.getLocale()).concat(MessageUtil.getMessage(MessageKey.IRAN_CURRENCY_WITH_SPACE)));
                 case PRODUCT_MAX_INSTALLMENT ->
                         productHintBuilder.addPlaceHolders(new BDecimalValue(availableProduct.getMaxInstallmentCount().toString(), LocaleContextHolder.getLocale()).getLocalizedDescription());
                 default -> throw new IllegalArgumentException("Unexpected enum constant: " + placeHolder);
