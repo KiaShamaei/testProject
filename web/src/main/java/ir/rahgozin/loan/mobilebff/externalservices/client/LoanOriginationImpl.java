@@ -20,6 +20,11 @@ public class LoanOriginationImpl implements LoanOriginationService {
     }
 
     @Override
+    public List<GetLoanApplicationDto> getLoanApplicationsByCif(String cif) {
+        return loanOriginationFeign.getLoanApplications(cif, null);
+    }
+
+    @Override
     public List<GetLoanApplicationDto> getLoanApplicationsByCifAndProductCodes(String cif, List<String> creditProductCodes) {
         return loanOriginationFeign.getLoanApplications(cif, creditProductCodes);
     }

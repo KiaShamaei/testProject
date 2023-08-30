@@ -10,7 +10,7 @@ import java.util.List;
 @FeignClient(value = "loanSummaryClient", url = "${address.loanSummary}", configuration = SelFeignConfiguration.class)
 public interface LoanSummaryFeign {
 
-    @GetMapping("api/v1/loan-summaries")
+    @GetMapping(value = "api/v1/loan-summaries")
     List<LoanSummaryDto> filter(@RequestParam(value = "loanAccountNumber", required = false) String loanAccountNumber,
                                 @RequestParam(value = "loanApplicationReference", required = false) String loanApplicationReference,
                                 @RequestParam(value = "cif", required = false) String cif,

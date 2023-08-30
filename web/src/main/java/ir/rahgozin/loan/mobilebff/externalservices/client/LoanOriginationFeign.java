@@ -15,7 +15,7 @@ import java.util.List;
 public interface LoanOriginationFeign {
     @GetMapping("api/v1/loan-applications")
     List<GetLoanApplicationDto> getLoanApplications(@RequestParam(value = "cif", required = true) String cif,
-                                                    @RequestParam(value = "productCode", required = true) List<String> creditProductCodes);
+                                                    @RequestParam(value = "productCode", required = false) List<String> creditProductCodes);
 
     @PostMapping("/api/v1/loan-applications/{loanApplicationReference}/sign")
     GetLoanApplicationDto signLoanApplication(@RequestParam("loanApplicationReference") String loanApplicationReference,
