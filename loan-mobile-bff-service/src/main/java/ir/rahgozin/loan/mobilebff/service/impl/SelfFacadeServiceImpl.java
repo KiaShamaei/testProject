@@ -55,6 +55,7 @@ import ir.rahgozin.loan.mobilebff.utils.mapping.ProtoMapperUtil;
 import ir.rahgozin.loan.mobilebff.utils.mapping.StringMapperUtil;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
+import lombok.NonNull;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
@@ -124,6 +125,8 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
         loanApplicationDtoList = loanOriginationService.getLoanApplicationsByCif(cif).stream()
                 .filter(this::filterValidLoanApplication)
+                .filter(loanApplicationDto -> visibleProductCodes.contains(loanApplicationDto.getLoanApplicationReference())
+                    && Objects.isNull(loanDtoMap.get(loanApplicationDto.getLoanApplicationReference())))
                 .collect(Collectors.toList());
 
         LoanListAllResponse.Builder responseBuilder = LoanListAllResponse.newBuilder();
