@@ -37,6 +37,11 @@ public class LoanEstablishmentImpl implements LoanEstablishmentService {
     }
 
     @Override
+    public List<LoanSummaryDto> getLoanSummaryByCif(String cif) {
+        return loanSummaryFeign.filter(null, null, cif, null);
+    }
+
+    @Override
     public List<LoanSummaryDto> getLoanSummaryByCifAndProductCodes(String cif, List<String> visibleProductCodes) {
         return loanSummaryFeign.filter(null, null, cif, visibleProductCodes);
     }

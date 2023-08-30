@@ -55,6 +55,7 @@ import ir.rahgozin.loan.mobilebff.utils.mapping.ProtoMapperUtil;
 import ir.rahgozin.loan.mobilebff.utils.mapping.StringMapperUtil;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
+import lombok.NonNull;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
@@ -117,12 +118,16 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         List<GetLoanApplicationDto> loanApplicationDtoList;
         Map<String, LoanSummaryDto> loanDtoMap;
 
-        loanApplicationDtoList = loanOriginationService.getLoanApplicationsByCifAndProductCodes(cif, visibleProductCodes).stream()
+        loanDtoMap = loanEstablishmentService.getLoanSummaryByCif(cif).stream()
+            .filter(this::filterActiveLoan)
+            .filter(summaryDto -> hasSelfRepaymentParticipate(summaryDto) || isVisibleAndNotSelf(summaryDto, visibleProductCodes))
+            .collect(Collectors.toMap(LoanSummaryDto::getLoanApplicationReference, getLoanDto -> getLoanDto));
+
+        loanApplicationDtoList = loanOriginationService.getLoanApplicationsByCif(cif).stream()
                 .filter(this::filterValidLoanApplication)
+                .filter(loanApplicationDto -> visibleProductCodes.contains(loanApplicationDto.getLoanApplicationReference())
+                    && Objects.isNull(loanDtoMap.get(loanApplicationDto.getLoanApplicationReference())))
                 .collect(Collectors.toList());
-        loanDtoMap = loanEstablishmentService.getLoanSummaryByCifAndProductCodes(cif, visibleProductCodes).stream()
-                .filter(this::filterActiveLoan)
-                .collect(Collectors.toMap(LoanSummaryDto::getLoanApplicationReference, getLoanDto -> getLoanDto));
 
         LoanListAllResponse.Builder responseBuilder = LoanListAllResponse.newBuilder();
         loanApplicationDtoList.forEach(loanApplicationDto ->
@@ -924,10 +929,23 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     }
 
     private LoanLayoutType getLayoutType(GetLoanApplicationDto loanApplicationDto, LoanSummaryDto summaryDto) {
-        return (Objects.isNull(summaryDto.getRepaymentParticipates()) || summaryDto.getRepaymentParticipates().isEmpty())
+        return (nullRepaymentParticipate(summaryDto))
                 ? productConfigService.getByCode(loanApplicationDto.getCreditProductCode()).getInstallmentLayoutType()
-                : summaryDto.getRepaymentParticipates().contains(LoanSummaryDto.RepaymentParticipate.SELF)
+                : hasSelfRepaymentParticipate(summaryDto)
                 ? LoanLayoutType.REGULAR : LoanLayoutType.DELEGATED;
+    }
+
+    private boolean nullRepaymentParticipate(LoanSummaryDto summaryDto) {
+        return Objects.isNull(summaryDto.getRepaymentParticipates()) || summaryDto.getRepaymentParticipates().isEmpty();
+    }
+
+    private boolean hasSelfRepaymentParticipate(LoanSummaryDto summaryDto) {
+        return summaryDto.getRepaymentParticipates().contains(LoanSummaryDto.RepaymentParticipate.SELF);
+    }
+
+    private boolean isVisibleAndNotSelf(LoanSummaryDto summaryDto, List<String> visibleProductCodes) {
+        return !summaryDto.getRepaymentParticipates().contains(LoanSummaryDto.RepaymentParticipate.SELF)
+            && visibleProductCodes.contains(summaryDto.getCreditProductCode());
     }
 
     private void validateCustomerCanCancel(GetLoanApplicationDto loanApplicationDto) {
