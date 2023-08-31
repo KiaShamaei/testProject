@@ -3,10 +3,11 @@ package ir.rahgozin.loan.mobilebff.service.impl;
 import ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
 import ir.rahgozin.loan.mobilebff.model.entity.Hint;
-import ir.rahgozin.loan.mobilebff.model.entity.ProductConfig;
-import ir.rahgozin.loan.mobilebff.repository.ProductConfigRepository;
+import ir.rahgozin.loan.mobilebff.model.entity.Product;
+import ir.rahgozin.loan.mobilebff.model.entity.Section;
+import ir.rahgozin.loan.mobilebff.repository.ProductRepository;
 import ir.rahgozin.loan.mobilebff.service.HintProfileService;
-import ir.rahgozin.loan.mobilebff.service.ProductConfigService;
+import ir.rahgozin.loan.mobilebff.service.ProductService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -14,38 +15,41 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
-import java.util.Set;
 
 @Service
 @Log4j2
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class ProductConfigServiceImpl implements ProductConfigService {
+public class ProductServiceImpl implements ProductService {
 
-    final ProductConfigRepository repository;
+    final ProductRepository repository;
     final HintProfileService hintProfileService;
 
     @Override
     public List<Hint> getProductHints(String code) {
-        ProductConfig productConfig = repository.findByCode(code).orElseThrow(() ->
+        Product product = repository.findByCode(code).orElseThrow(() ->
                 new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));
-        return hintProfileService.getHints(productConfig.getHintProfileId());
+        return hintProfileService.getHints(product.getHintProfileId());
     }
 
     @Override
-    public List<ProductConfig> getVisibleInListProductCodes() {
+    public List<Product> getVisibleInListProductCodes() {
         return repository.findAllByVisibleInLoanListIsTrue();
     }
 
     @Override
-    public List<ProductConfig> getVisibleBannerProductCodes() {
+    public List<Product> getVisibleBannerProductCodes() {
         return repository.findAllByVisibleBannerIsTrue();
     }
 
     @Override
-    public ProductConfig getByCode(String creditProductCode) {
+    public Product getByCode(String creditProductCode) {
         return repository.findByCode(creditProductCode).orElseThrow(() ->
                 new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));
+    }
+
+    @Override
+    public List<Product> getVisibleProductsCodesByOrder(Section section) {
+        return repository.findAllVisibleBySection(section);
     }
 }

@@ -14,7 +14,7 @@ import javax.persistence.*;
 @Entity
 @Table(name = TableConstant.BFF_PRODUCT)
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class ProductConfig {
+public class Product {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "id_Sequence")
@@ -40,4 +40,8 @@ public class ProductConfig {
 
     @Column(name = "CANCELABLE", nullable = false)
     Boolean cancelable;
+
+    @OneToOne(mappedBy = "id")
+    @JoinColumn(name = "SECTION_ITEM_ID")
+    SectionItem sectionItem;
 }
