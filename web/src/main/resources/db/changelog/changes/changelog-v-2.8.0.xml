@@ -271,5 +271,4 @@
         </insert>
     </changeSet>
     <!--BPL-1100-->
-
 </databaseChangeLog>

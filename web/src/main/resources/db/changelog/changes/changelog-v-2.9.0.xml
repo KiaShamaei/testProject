@@ -105,4 +105,46 @@
     </changeSet>
     <!--BPL-3910-->
 
+    <changeSet id="create_BFF_PRODUCT_PROPERTY_table" author="z.khazaei">
+        <createTable tableName="BFF_PRODUCT_PROPERTY">
+            <column name="ID" type="NUMBER(10, 0)">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+            <column name="NAME" type="VARCHAR2(255 CHAR)"/>
+            <column name="STYLE_TYPE" type="VARCHAR2(255 CHAR)"/>
+            <column name="VALUE_TYPE" type="VARCHAR2(255 CHAR)"/>
+            <column name="VALUE" type="VARCHAR2(255 CHAR)"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="add_BFF_PRODUCT_PROPERTY_SEQUENCE" author="z.khazaei">
+        <createSequence cacheSize="20"
+                        incrementBy="1"
+                        startValue="1"
+                        minValue="1"
+                        maxValue="9223372036854775807"
+                        ordered="true"
+                        sequenceName="BFF_PRODUCT_PROPERTY_SEQUENCE"/>
+    </changeSet>
+
+
+    <changeSet author="z.khazaei" id="add_PRODUCT_PROPERTY_JOIN_TABLE">
+        <createTable tableName="LN_PRODUCT_PROPERTY">
+            <column name="PRODUCT_ID" type="NUMBER(19, 0)">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PRODUCT_ID_pk_constraint"/>
+            </column>
+            <column name="PROPERTY_ID" type="NUMBER(19, 0)">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="PROPERTY_ID_pk_constraint"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet author="z.khazaei" id="add_PRODUCT_ID_fk_constraint">
+        <addForeignKeyConstraint baseColumnNames="PRODUCT_ID" baseTableName="LN_PRODUCT_PROPERTY" constraintName="PRODUCT_ID_fk_constraint" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="LN_PRODUCT" validate="true"/>
+    </changeSet>
+
+    <changeSet author="z.khazaei" id="add_PRODUCT_ID_fk_constraint">
+        <addForeignKeyConstraint baseColumnNames="PROPERTY_ID" baseTableName="LN_PRODUCT_PROPERTY" constraintName="PRODUCT_ID_fk_constraint" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="LN_PRODUCT" validate="true"/>
+    </changeSet>
+
 </databaseChangeLog>
