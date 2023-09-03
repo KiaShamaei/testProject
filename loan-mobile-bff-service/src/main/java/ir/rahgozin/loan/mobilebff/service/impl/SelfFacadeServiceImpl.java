@@ -61,6 +61,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 import solutions.saman.base.ResponseContext;
 import solutions.saman.base.URI;
 import solutions.saman.bluebank.*;
@@ -224,10 +225,9 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
             String maximumInstallments = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_MAXIMUM_INSTALLMENTS).getStringValue();
             String interestRate = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_INTEREST_RATE).getStringValue();
 
-            boolean isObservable = availableProducts.stream().map(AvailableProductDto::getCode)
-                .allMatch(availableProductCode -> !productCodes.contains(availableProductCode));
+            boolean isObservable = CollectionUtils.isEmpty(availableProducts) ? true : false;
 
-            if (isObservable) {
+            if (isObservable && !CollectionUtils.isEmpty(productCodes)) {
                 log.info("Cif:{} Is Eligible To Have Loyalty Banner Card With Red Color.", cif);
                 LoanProductAction loanProductAction = buildLoanProductActionForLoyaltyBanner(bannerActionTitle, bannerDeepLink);
                 LoanProduct loanProduct = mapper.toLoanProduct(bannerTitle, new BigDecimal(interestRate), new BigDecimal(maximumAmount),
@@ -569,7 +569,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 case PRODUCT_NAME ->
                         productHintBuilder.addPlaceHolders(availableProduct.getName());
                 case PRODUCT_MAX_AMOUNT ->
-                        productHintBuilder.addPlaceHolders(NumberUtil.convert(availableProduct.getMaxAmount(), LocaleContextHolder.getLocale()));
+                        productHintBuilder.addPlaceHolders(NumberUtil.convertNumberToText(availableProduct.getMaxAmount(), LocaleContextHolder.getLocale()).concat(MessageUtil.getMessage(MessageKey.IRAN_CURRENCY_WITH_SPACE)));
                 case PRODUCT_MAX_INSTALLMENT ->
                         productHintBuilder.addPlaceHolders(new BDecimalValue(availableProduct.getMaxInstallmentCount().toString(), LocaleContextHolder.getLocale()).getLocalizedDescription());
                 default -> throw new IllegalArgumentException("Unexpected enum constant: " + placeHolder);
