@@ -6,15 +6,17 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import org.hibernate.envers.NotAudited;
 
 import javax.persistence.*;
+import java.util.Set;
 
 @Getter
 @Setter
 @Entity
 @Table(name = TableConstant.BFF_PRODUCT)
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class ProductConfig {
+public class Product {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "id_Sequence")
@@ -40,4 +42,16 @@ public class ProductConfig {
 
     @Column(name = "CANCELABLE", nullable = false)
     Boolean cancelable;
+
+    @OneToOne(mappedBy = "id")
+    @JoinColumn(name = "SECTION_ITEM_ID")
+    SectionItem sectionItem;
+
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(name = "BFF_PRODUCT_PROPERTY",
+            joinColumns = @JoinColumn(name = "PRODUCT_ID", referencedColumnName = "id"),
+            inverseJoinColumns = @JoinColumn(name = "PROPERTY_ID", referencedColumnName = "id")
+    )
+    @NotAudited
+    Set<ProductProperty> properties;
 }
