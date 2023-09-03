@@ -2,6 +2,7 @@ package ir.rahgozin.loan.mobilebff.externalservices.client;
 
 import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.GetWhatifDto;
 import ir.rahgozin.loan.loaninterface.onboarding.dto.AvailableProductDto;
+import ir.rahgozin.loan.loaninterface.onboarding.dto.ProductStatusDto;
 import ir.rahgozin.loan.loaninterface.onboarding.port.ProductOnboardingPort;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -21,6 +22,11 @@ public class LoanOnboardingImpl implements ProductOnboardingPort {
     @Override
     public AvailableProductDto getAvailableProduct(String cif, String productCode) {
         return loanOnboardingFeign.getAvailableProduct(cif, productCode).get(0);
+    }
+
+    @Override
+    public List<ProductStatusDto> getProductStatus(String cif, List<String> productCodes) {
+        return null;
     }
 
     @Override
