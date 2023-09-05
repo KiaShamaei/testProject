@@ -54,7 +54,6 @@ import ir.rahgozin.loan.mobilebff.utils.mapping.ProtoMapperUtil;
 import ir.rahgozin.loan.mobilebff.utils.mapping.StringMapperUtil;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
-import lombok.NonNull;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
@@ -493,6 +492,100 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 .setContext(buildResponseContext(ByteString.copyFromUtf8(requestId)))
                 .build();
     }
+
+    @Override
+    public GetSectionsResponse mockSectionList() {
+        String cif = SecurityUtils.getCif();
+        List<AvailableProductDto> availableProducts = onboardingPort.getAvailableProducts(cif);
+        List<LoanHint>loanHintList=generateMockLoanHintList();
+        List<LoanProductProperty> loanProductPropertyList=generateMockLoanProductPropertyList();
+        String bannerDeepLink = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_DEEP_LINK).getStringValue();
+        String bannerTitle = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_TITLE).getStringValue();
+        String boxLogoPath = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.BOX_LOGO_PATH).getStringValue();
+        List<GetLoanApplicationDto> loanApplicationDtoList= loanOriginationService.getLoanApplicationsByCif(cif).stream().collect(Collectors.toList());
+        List<SectionItem>sectionItemList=new ArrayList<>();
+        if (!loanApplicationDtoList.isEmpty()) {
+            loanApplicationDtoList.forEach(loanApplicationDto->{
+                sectionItemList.add(SectionItem.newBuilder()
+                    .setLoanApplication(buildLoanApplication(loanApplicationDto)).build());
+            });
+        }
+
+        if (!availableProducts.isEmpty()) {
+            AvailableProductDto firstAvailableProductDto=availableProducts.get(0);
+            LoanProductAction firstLoanProductAction = buildLoanProductAction(firstAvailableProductDto.getMaxAmount().toString(),
+                "first_test", MessageUtil.getMessage(MessageKey.LOAN_CARD_IS_DISABLE));
+            LoanProduct.Builder firstLoanProductBuilder = mapper.toLoanProduct(availableProducts.get(0), BannerColorEnum.BLUE).toBuilder();
+            LoanProduct loanProduct=firstLoanProductBuilder.setAction(firstLoanProductAction)
+                .setHint(loanHintList.get(new Random().nextInt(loanHintList.size())))
+                .setIcon(imageAssetFactory.createIconPath(boxLogoPath))
+                .addProperties(LoanProductProperty.newBuilder()
+                    .setType(LoanProductPropertyType.LOAN_PRODUCT_PROPERTY_TYPE_PROMINENT)
+                    .setValue("this is prominent").build()).build();
+            sectionItemList.add(SectionItem.newBuilder()
+                .setLoanProduct(loanProduct).build());
+            availableProducts.remove(0);
+
+            availableProducts.forEach(availableProduct-> {
+                LoanProductAction loanProductAction = buildLoanProductAction(availableProduct.getMaxAmount().toString(),
+                    "test".concat(String.valueOf(new Random().nextInt(100))), MessageUtil.getMessage(MessageKey.LOAN_CARD_IS_DISABLE));
+                LoanProduct.Builder loanProductBuilder = mapper.toLoanProduct(availableProduct, BannerColorEnum.BLUE).toBuilder();
+                sectionItemList.add(SectionItem.newBuilder()
+                    .setLoanProduct(loanProductBuilder.setAction(loanProductAction)
+                        .setHint(loanHintList.get(new Random().nextInt(loanHintList.size())))
+                        .setIcon(imageAssetFactory.createIconPath(boxLogoPath))
+                        .addProperties(loanProductPropertyList.get(0))
+                        .build()).build());
+            });
+        }
+
+        LoanBanner loanBanner= LoanBanner.newBuilder()
+            .setTitle(bannerTitle)
+            .setBackgroundImage(imageAssetFactory.loanProductBanner(BannerColorEnum.BLUE))
+            .setIcon(imageAssetFactory.createIconPath(boxLogoPath))
+            .setLink(URI.newBuilder().setAbsoluteString(bannerDeepLink).build())
+            .build();
+
+        sectionItemList.add(SectionItem.newBuilder()
+            .setLoanBanner(loanBanner).build());
+
+        return GetSectionsResponse.newBuilder()
+            .setContext(buildResponseContext(null))
+            .addSections(Section.newBuilder()
+                .addAllItems(sectionItemList).build())
+            .build();
+    }
+
+
+    private List<LoanProductProperty> generateMockLoanProductPropertyList(){
+        List<LoanProductProperty>loanProductPropertyList=new ArrayList<>();
+        loanProductPropertyList.add(LoanProductProperty.newBuilder()
+            .setType(LoanProductPropertyType.LOAN_PRODUCT_PROPERTY_TYPE_PLAIN)
+            .setValue("this is plain").build());
+        return loanProductPropertyList;
+    }
+
+    private List<LoanHint> generateMockLoanHintList(){
+        List<LoanHint>loanHintList=new ArrayList<>();
+        loanHintList.add(LoanHint.newBuilder()
+            .setMessage("this is info hint.")
+            .setLevel(LoanAlertLevel.LOAN_ALERT_LEVEL_INFO)
+            .build());
+        loanHintList.add(LoanHint.newBuilder()
+            .setMessage("this is danger hint.")
+            .setLevel(LoanAlertLevel.LOAN_ALERT_LEVEL_DANGER)
+            .build());
+        loanHintList.add(LoanHint.newBuilder()
+            .setMessage("this is success hint.")
+            .setLevel(LoanAlertLevel.LOAN_ALERT_LEVEL_SUCCESS)
+            .build());
+        loanHintList.add(LoanHint.newBuilder()
+            .setMessage("this is warning hint.")
+            .setLevel(LoanAlertLevel.LOAN_ALERT_LEVEL_WARNING)
+            .build());
+        return loanHintList;
+    }
+
 
     private boolean filterValidLoanApplication(GetLoanApplicationDto loanApplicationDto) {
         return !List.of(GetLoanApplicationDto.Status.WAITING_FOR_APPROVE, GetLoanApplicationDto.Status.WAITING_FOR_COLLATERAL)
