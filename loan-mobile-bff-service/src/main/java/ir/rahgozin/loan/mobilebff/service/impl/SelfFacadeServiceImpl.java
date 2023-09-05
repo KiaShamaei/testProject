@@ -118,13 +118,13 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
         loanDtoMap = loanEstablishmentService.getLoanSummaryByCif(cif).stream()
             .filter(this::filterActiveLoan)
-            .filter(summaryDto -> hasSelfRepaymentParticipate(summaryDto) || isVisibleAndNotSelf(summaryDto, visibleProductCodes))
+            .filter(summaryDto -> hasSelfRepaymentParticipate(summaryDto) || visibleProductCodes.contains(summaryDto.getLoanApplicationReference()))
             .collect(Collectors.toMap(LoanSummaryDto::getLoanApplicationReference, getLoanDto -> getLoanDto));
 
         loanApplicationDtoList = loanOriginationService.getLoanApplicationsByCif(cif).stream()
                 .filter(this::filterValidLoanApplication)
-                .filter(loanApplicationDto -> visibleProductCodes.contains(loanApplicationDto.getLoanApplicationReference())
-                    && Objects.isNull(loanDtoMap.get(loanApplicationDto.getLoanApplicationReference())))
+                .filter(loanApplicationDto -> Objects.nonNull(loanDtoMap.get(loanApplicationDto.getLoanApplicationReference())) ||
+                        visibleProductCodes.contains(loanApplicationDto.getLoanApplicationReference()))
                 .collect(Collectors.toList());
 
         LoanListAllResponse.Builder responseBuilder = LoanListAllResponse.newBuilder();
@@ -1033,11 +1033,6 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
     private boolean hasSelfRepaymentParticipate(LoanSummaryDto summaryDto) {
         return summaryDto.getRepaymentParticipates().contains(LoanSummaryDto.RepaymentParticipate.SELF);
-    }
-
-    private boolean isVisibleAndNotSelf(LoanSummaryDto summaryDto, List<String> visibleProductCodes) {
-        return !summaryDto.getRepaymentParticipates().contains(LoanSummaryDto.RepaymentParticipate.SELF)
-            && visibleProductCodes.contains(summaryDto.getCreditProductCode());
     }
 
     private void validateCustomerCanCancel(GetLoanApplicationDto loanApplicationDto) {
