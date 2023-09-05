@@ -33,7 +33,7 @@ public class Banner {
     @Column(name = "ICON_PATH")
     String iconPath;
 
-    @OneToOne(mappedBy = "id")
-    @JoinColumn(name = "SECTION_ITEM_ID")
+    @OneToOne
+    @JoinColumn(name = "SECTION_ITEM_ID", referencedColumnName = "id")
     SectionItem sectionItem;
 }

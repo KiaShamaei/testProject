@@ -37,7 +37,7 @@
     </changeSet>
 
     <changeSet id="create_BFF_SECTION_ITEM_table" author="Hanieh">
-        <createTable tableName="BFF_SECTION">
+        <createTable tableName="BFF_SECTION_ITEM">
             <column name="ID" type="NUMBER(3, 0)">
                 <constraints nullable="false" primaryKey="true"/>
             </column>
@@ -105,8 +105,8 @@
     </changeSet>
     <!--BPL-3910-->
 
-    <changeSet id="create_BFF_PRODUCT_PROPERTY_table" author="z.khazaei">
-        <createTable tableName="BFF_PRODUCT_PROPERTY">
+    <changeSet id="create_BFF_PROPERTY_table" author="z.khazaei">
+        <createTable tableName="BFF_PROPERTY">
             <column name="ID" type="NUMBER(10, 0)">
                 <constraints nullable="false" primaryKey="true"/>
             </column>
@@ -117,34 +117,52 @@
         </createTable>
     </changeSet>
 
-    <changeSet id="add_BFF_PRODUCT_PROPERTY_SEQUENCE" author="z.khazaei">
+    <changeSet id="add_BFF_PRODUCT_SEQUENCE" author="z.khazaei">
         <createSequence cacheSize="20"
                         incrementBy="1"
                         startValue="1"
                         minValue="1"
                         maxValue="9223372036854775807"
                         ordered="true"
-                        sequenceName="BFF_PRODUCT_PROPERTY_SEQUENCE"/>
+                        sequenceName="BFF_PROPERTY_SEQUENCE"/>
     </changeSet>
 
 
     <changeSet author="z.khazaei" id="add_PRODUCT_PROPERTY_JOIN_TABLE">
-        <createTable tableName="LN_PRODUCT_PROPERTY">
+        <createTable tableName="BFF_PRODUCT_PROPERTY">
             <column name="PRODUCT_ID" type="NUMBER(19, 0)">
-                <constraints nullable="false" primaryKey="true" primaryKeyName="PRODUCT_ID_pk_constraint"/>
+                <constraints nullable="false"/>
             </column>
             <column name="PROPERTY_ID" type="NUMBER(19, 0)">
-                <constraints nullable="false" primaryKey="true" primaryKeyName="PROPERTY_ID_pk_constraint"/>
+                <constraints nullable="false"/>
             </column>
         </createTable>
     </changeSet>
 
     <changeSet author="z.khazaei" id="add_PRODUCT_ID_fk_constraint">
-        <addForeignKeyConstraint baseColumnNames="PRODUCT_ID" baseTableName="LN_PRODUCT_PROPERTY" constraintName="PRODUCT_ID_fk_constraint" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="LN_PRODUCT" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="PRODUCT_ID"
+                                 baseTableName="BFF_PRODUCT_PROPERTY"
+                                 constraintName="BFF_PRODUCT_PROPERTY_PRODUCT_ID_fk_constraint"
+                                 deferrable="false"
+                                 initiallyDeferred="false"
+                                 onDelete="RESTRICT"
+                                 onUpdate="RESTRICT"
+                                 referencedTableName="BFF_PRODUCT"
+                                 referencedColumnNames="ID"
+                                 validate="true"/>
     </changeSet>
 
-    <changeSet author="z.khazaei" id="add_PRODUCT_ID_fk_constraint">
-        <addForeignKeyConstraint baseColumnNames="PROPERTY_ID" baseTableName="LN_PRODUCT_PROPERTY" constraintName="PRODUCT_ID_fk_constraint" deferrable="false" initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID" referencedTableName="LN_PRODUCT" validate="true"/>
+    <changeSet author="z.khazaei" id="add_PROPERTY_ID_fk_constraint">
+        <addForeignKeyConstraint baseColumnNames="PROPERTY_ID"
+                                 baseTableName="BFF_PRODUCT_PROPERTY"
+                                 constraintName="BFF_PRODUCT_PROPERTY_PROPERTY_ID_fk_constraint"
+                                 deferrable="false"
+                                 initiallyDeferred="false"
+                                 onDelete="RESTRICT"
+                                 onUpdate="RESTRICT"
+                                 referencedTableName="BFF_PROPERTY"
+                                 referencedColumnNames="ID"
+                                 validate="true"/>
     </changeSet>
 
 </databaseChangeLog>

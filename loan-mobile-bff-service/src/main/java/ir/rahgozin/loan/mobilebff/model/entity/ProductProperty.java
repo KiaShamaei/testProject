@@ -12,12 +12,12 @@ import javax.persistence.*;
 @Getter
 @Setter
 @Entity
-@Table(name = TableConstant.BFF_PRODUCT_PROPERTY)
+@Table(name = TableConstant.BFF_PROPERTY)
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class ProductProperty {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "id_Sequence")
-    @SequenceGenerator(name = "id_Sequence", sequenceName = "BFF_PRODUCT_PROPERTY_SEQUENCE", allocationSize = 1)
+    @SequenceGenerator(name = "id_Sequence", sequenceName = "BFF_PROPERTY_SEQUENCE", allocationSize = 1)
     @Column(updatable = false, nullable = false)
     Long id;
 

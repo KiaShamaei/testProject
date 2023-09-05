@@ -43,8 +43,8 @@ public class Product {
     @Column(name = "CANCELABLE", nullable = false)
     Boolean cancelable;
 
-    @OneToOne(mappedBy = "id")
-    @JoinColumn(name = "SECTION_ITEM_ID")
+    @OneToOne
+    @JoinColumn(name = "SECTION_ITEM_ID", referencedColumnName = "id")
     SectionItem sectionItem;
 
     @ManyToMany(fetch = FetchType.EAGER)
