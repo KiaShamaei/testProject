@@ -24,7 +24,7 @@ import ir.rahgozin.loan.loaninterface.establishment.model.enumuration.AutoRepaym
 import ir.rahgozin.loan.loaninterface.establishment.model.enumuration.AutomaticRepaymentStatus;
 import ir.rahgozin.loan.loaninterface.establishment.model.enumuration.DisburseTypeEnum;
 import ir.rahgozin.loan.loaninterface.establishment.port.LoanEstablishmentService;
-import ir.rahgozin.loan.loaninterface.externalservice.port.ExternalService;
+import ir.rahgozin.loan.loaninterface.externalservice.port.AccountPort;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.command.CreateContractDownloadLinkCommand;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.command.CreateContractDraftCommand;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.command.CreateLoanApplicationCommand;
@@ -85,7 +85,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     LoanScheduleRepaymentService loanScheduleRepaymentService;
     LoanOriginationService loanOriginationService;
     LoanEstablishmentService loanEstablishmentService;
-    ExternalService externalService;
+    AccountPort accountPort;
     SelfFacadeServiceMapper mapper;
     ProtoMapperUtil protoMapperUtil;
     ProtoMathUtil protoMathUtil;
@@ -435,7 +435,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     public LoanRegisterApplicationResponse registerLoanApplication(String requestId, LoanRegisterApplicationRequest request) {
         String cif = SecurityUtils.getCif();
         CreateLoanApplicationCommand createLoanApplicationCommand = mapper.toCreateLoanApplicationCommand(cif, request);
-        createLoanApplicationCommand.setFundingAccount(externalService.getAccountInfo(cif).getFindingAccountNumber());
+        createLoanApplicationCommand.setFundingAccount(accountPort.getAccountInfo(cif).getFindingAccountNumber());
         createLoanApplicationCommand.setRepaymentTenor(new TenorDto(TenorCode.MONTH, 1));
         createLoanApplicationCommand.setLoanTermTenor(new TenorDto(TenorCode.MONTH, createLoanApplicationCommand.numberOfRepayments));
         GetLoanApplicationDto loanApplicationDto = loanOriginationService.createLoanApplication(requestId, createLoanApplicationCommand);
@@ -620,7 +620,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     }
 
     private String getCustomerFullName(String cif) {
-        return externalService.getAccountInfo(cif).getFullName();
+        return accountPort.getAccountInfo(cif).getFullName();
     }
 
     private String generateGreetingMessage(String cif) {

@@ -1,10 +1,12 @@
-package ir.rahgozin.loan.mobilebff.externalservices.client;
+package ir.rahgozin.loan.mobilebff.externalservices.login;
 
 import feign.FeignException;
 import ir.rahgozin.loan.common.config.SystemConfig;
 import ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
 import ir.rahgozin.loan.common.exception.LogUtils;
+import ir.rahgozin.loan.mobilebff.externalservices.login.model.OauthResponseDto;
+import ir.rahgozin.loan.mobilebff.externalservices.login.client.OauthClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.http.ResponseEntity;

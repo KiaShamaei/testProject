@@ -1,4 +1,4 @@
-package ir.rahgozin.loan.mobilebff.externalservices.client;
+package ir.rahgozin.loan.mobilebff.externalservices.account.model;
 
 import lombok.Data;
 
