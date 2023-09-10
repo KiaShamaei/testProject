@@ -1,4 +1,4 @@
-package ir.rahgozin.loan.mobilebff.externalservices.client;
+package ir.rahgozin.loan.mobilebff.infrastructure.config;
 
 import feign.RequestInterceptor;
 import ir.rahgozin.loan.mobilebff.infrastructure.config.FeignClientInterceptor;

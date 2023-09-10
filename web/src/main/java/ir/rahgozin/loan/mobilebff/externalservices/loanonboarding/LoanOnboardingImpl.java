@@ -1,4 +1,4 @@
-package ir.rahgozin.loan.mobilebff.externalservices.client;
+package ir.rahgozin.loan.mobilebff.externalservices.loanonboarding;
 
 import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.GetWhatifDto;
 import ir.rahgozin.loan.loaninterface.onboarding.dto.AvailableProductDto;

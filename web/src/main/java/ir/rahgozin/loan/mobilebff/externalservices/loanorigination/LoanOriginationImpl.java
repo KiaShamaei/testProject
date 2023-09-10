@@ -1,4 +1,4 @@
-package ir.rahgozin.loan.mobilebff.externalservices.client;
+package ir.rahgozin.loan.mobilebff.externalservices.loanorigination;
 
 import ir.rahgozin.loan.loaninterface.loanorigination.model.command.*;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.DraftContractDto;
@@ -30,8 +30,13 @@ public class LoanOriginationImpl implements LoanOriginationService {
     }
 
     @Override
-    public GetLoanApplicationDto getLoanApplicationByReferenceNumber(String loanApplicationReference) {
-        throw new IllegalStateException("not used in project");
+    public List<GetLoanApplicationDto> getInProgressLoanApplicationsByCif(String cif) {
+        return loanOriginationFeign.getInProgressLoanApplications(cif);
+    }
+
+    @Override
+    public List<GetLoanApplicationDto> getArchivedLoanApplicationsByCif(String cif) {
+        return loanOriginationFeign.getArchivedLoanApplications(cif);
     }
 
     @Override
@@ -42,11 +47,6 @@ public class LoanOriginationImpl implements LoanOriginationService {
     @Override
     public GetLoanApplicationDto getLoanApplicationByReference(String loanApplicationReference) {
         return loanOriginationFeign.getLoanApplication(loanApplicationReference);
-    }
-
-    @Override
-    public GetLoanApplicationDto getLonaApplicationByCifAndReference(String cif, String loanApplicationReference) {
-        throw new IllegalStateException("not used in project");
     }
 
     @Override
@@ -64,15 +64,6 @@ public class LoanOriginationImpl implements LoanOriginationService {
         return loanOriginationFeign.reInquiryLoanApplication(loanApplicationReference);
     }
 
-    @Override
-    public void expireLoanApplication(String loanApplicationReference) {
-        throw new IllegalStateException("not used in project");
-    }
-
-    @Override
-    public GetLoanApplicationDto cancelAfterEstablished(String requestId, String loanApplicationReference) {
-        throw new IllegalStateException("not used in project");
-    }
 
     @Override
     public DraftContractDto createContractDraft(CreateContractDraftCommand draftCommand) {

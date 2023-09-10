@@ -1,5 +1,8 @@
-package ir.rahgozin.loan.mobilebff.externalservices.client;
+package ir.rahgozin.loan.mobilebff.externalservices.account.client;
 
+import ir.rahgozin.loan.mobilebff.externalservices.account.model.Account;
+import ir.rahgozin.loan.mobilebff.externalservices.account.model.RedisRequest;
+import ir.rahgozin.loan.mobilebff.infrastructure.config.SelFeignConfiguration;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;

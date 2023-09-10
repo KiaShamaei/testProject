@@ -1,11 +1,9 @@
-package ir.rahgozin.loan.mobilebff.externalservices.client;
+package ir.rahgozin.loan.mobilebff.externalservices.loanorigination;
 
-import ir.rahgozin.loan.loaninterface.loanorigination.model.command.CreateContractDownloadLinkCommand;
-import ir.rahgozin.loan.loaninterface.loanorigination.model.command.CreateContractDraftCommand;
-import ir.rahgozin.loan.loaninterface.loanorigination.model.command.CreateLoanApplicationCommand;
-import ir.rahgozin.loan.loaninterface.loanorigination.model.command.SignLoanApplicationCommand;
+import ir.rahgozin.loan.loaninterface.loanorigination.model.command.*;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.DraftContractDto;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.GetLoanApplicationDto;
+import ir.rahgozin.loan.mobilebff.infrastructure.config.SelFeignConfiguration;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,8 +12,14 @@ import java.util.List;
 @FeignClient(value = "loanOriginationClient", url = "${address.loanOrigination}", configuration = SelFeignConfiguration.class)
 public interface LoanOriginationFeign {
     @GetMapping("api/v1/loan-applications")
-    List<GetLoanApplicationDto> getLoanApplications(@RequestParam(value = "cif", required = true) String cif,
+    List<GetLoanApplicationDto> getLoanApplications(@RequestParam(value = "cif") String cif,
                                                     @RequestParam(value = "productCode", required = false) List<String> creditProductCodes);
+
+    @GetMapping(value = "api/v1/loan-applications?q=inProgress")
+    List<GetLoanApplicationDto> getInProgressLoanApplications(@RequestParam(value = "cif") String cif);
+
+    @GetMapping(value = "api/v1/loan-applications?q=archived")
+    List<GetLoanApplicationDto> getArchivedLoanApplications(@RequestParam(value = "cif") String cif);
 
     @PostMapping("/api/v1/loan-applications/{loanApplicationReference}/sign")
     GetLoanApplicationDto signLoanApplication(@RequestParam("loanApplicationReference") String loanApplicationReference,

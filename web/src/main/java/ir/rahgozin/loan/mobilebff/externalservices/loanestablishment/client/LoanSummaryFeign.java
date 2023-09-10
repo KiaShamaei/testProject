@@ -1,6 +1,7 @@
-package ir.rahgozin.loan.mobilebff.externalservices.client;
+package ir.rahgozin.loan.mobilebff.externalservices.loanestablishment.client;
 
 import ir.rahgozin.loan.loaninterface.establishment.model.dto.LoanSummaryDto;
+import ir.rahgozin.loan.mobilebff.infrastructure.config.SelFeignConfiguration;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -16,4 +17,11 @@ public interface LoanSummaryFeign {
                                 @RequestParam(value = "cif", required = false) String cif,
                                 @RequestParam(value = "productCode", required = false) List<String> productCodes
     );
+
+    @GetMapping("api/v1/loan-summaries?q=inProgress")
+    List<LoanSummaryDto> getInProgress(@RequestParam("cif") String cif);
+
+    @GetMapping("api/v1/loan-summaries?q=archived")
+    List<LoanSummaryDto> getArchived(@RequestParam("cif") String cif);
+
 }

@@ -1,7 +1,8 @@
-package ir.rahgozin.loan.mobilebff.externalservices.client;
+package ir.rahgozin.loan.mobilebff.externalservices.login.client;
 
 
 import feign.Headers;
+import ir.rahgozin.loan.mobilebff.externalservices.login.model.OauthResponseDto;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.ResponseEntity;
 import org.springframework.util.MultiValueMap;
