@@ -34,5 +34,6 @@ public class Section {
     Integer priority;
 
     @Column(name = "STATUS")
+    @Enumerated(EnumType.STRING)
     SectionStatus status;
 }

@@ -22,6 +22,7 @@
             </column>
             <column name="TITLE" type="VARCHAR2(255 CHAR)"/>
             <column name="TYPE" type="VARCHAR2(255 CHAR)"/>
+            <column name="STATUS" type="VARCHAR2(255 CHAR)"/>
             <column name="PRIORITY" type="NUMBER(3, 0)"/>
         </createTable>
     </changeSet>
