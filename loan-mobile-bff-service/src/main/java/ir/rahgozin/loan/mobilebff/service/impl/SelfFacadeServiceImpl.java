@@ -497,26 +497,26 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     public GetSectionsResponse mockSectionList() {
         String cif = SecurityUtils.getCif();
         List<AvailableProductDto> availableProducts = onboardingPort.getAvailableProducts(cif);
-        List<LoanHint>loanHintList=generateMockLoanHintList();
-        List<LoanProductProperty> loanProductPropertyList=generateMockLoanProductPropertyList();
+        List<LoanHint> loanHintList = generateMockLoanHintList();
+        List<LoanProductProperty> loanProductPropertyList = generateMockLoanProductPropertyList();
         String bannerDeepLink = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_DEEP_LINK).getStringValue();
         String bannerTitle = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_TITLE).getStringValue();
         String boxLogoPath = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.BOX_LOGO_PATH).getStringValue();
-        List<GetLoanApplicationDto> loanApplicationDtoList= loanOriginationService.getLoanApplicationsByCif(cif).stream().collect(Collectors.toList());
-        List<SectionItem>sectionItemList=new ArrayList<>();
+        List<GetLoanApplicationDto> loanApplicationDtoList = loanOriginationService.getInProgressLoanApplicationsByCif(cif).stream().toList();
+        List<SectionItem> sectionItemList = new ArrayList<>();
         if (!loanApplicationDtoList.isEmpty()) {
-            loanApplicationDtoList.forEach(loanApplicationDto->{
+            loanApplicationDtoList.forEach(loanApplicationDto ->{
                 sectionItemList.add(SectionItem.newBuilder()
                     .setLoanApplication(buildLoanApplication(loanApplicationDto)).build());
             });
         }
 
         if (!availableProducts.isEmpty()) {
-            AvailableProductDto firstAvailableProductDto=availableProducts.get(0);
+            AvailableProductDto firstAvailableProductDto = availableProducts.get(0);
             LoanProductAction firstLoanProductAction = buildLoanProductAction(firstAvailableProductDto.getMaxAmount().toString(),
                 "first_test", MessageUtil.getMessage(MessageKey.LOAN_CARD_IS_DISABLE));
             LoanProduct.Builder firstLoanProductBuilder = mapper.toLoanProduct(availableProducts.get(0), BannerColorEnum.BLUE).toBuilder();
-            LoanProduct loanProduct=firstLoanProductBuilder.setAction(firstLoanProductAction)
+            LoanProduct loanProduct = firstLoanProductBuilder.setAction(firstLoanProductAction)
                 .setHint(loanHintList.get(new Random().nextInt(loanHintList.size())))
                 .setIcon(imageAssetFactory.createIconPath(boxLogoPath))
                 .addProperties(LoanProductProperty.newBuilder()
@@ -526,7 +526,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 .setLoanProduct(loanProduct).build());
             availableProducts.remove(0);
 
-            availableProducts.forEach(availableProduct-> {
+            availableProducts.forEach(availableProduct -> {
                 LoanProductAction loanProductAction = buildLoanProductAction(availableProduct.getMaxAmount().toString(),
                     "test".concat(String.valueOf(new Random().nextInt(100))), MessageUtil.getMessage(MessageKey.LOAN_CARD_IS_DISABLE));
                 LoanProduct.Builder loanProductBuilder = mapper.toLoanProduct(availableProduct, BannerColorEnum.BLUE).toBuilder();
@@ -539,7 +539,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
             });
         }
 
-        LoanBanner loanBanner= LoanBanner.newBuilder()
+        LoanBanner loanBanner = LoanBanner.newBuilder()
             .setTitle(bannerTitle)
             .setBackgroundImage(imageAssetFactory.loanProductBanner(BannerColorEnum.BLUE))
             .setIcon(imageAssetFactory.createIconPath(boxLogoPath))
@@ -552,6 +552,8 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         return GetSectionsResponse.newBuilder()
             .setContext(buildResponseContext(null))
             .addSections(Section.newBuilder()
+                .setId("1")
+                .setTitle("test")
                 .addAllItems(sectionItemList).build())
             .build();
     }
