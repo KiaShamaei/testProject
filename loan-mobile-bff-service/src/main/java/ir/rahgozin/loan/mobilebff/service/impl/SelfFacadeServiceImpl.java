@@ -118,13 +118,13 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
         loanDtoMap = loanEstablishmentService.getLoanSummaryByCif(cif).stream()
             .filter(this::filterActiveLoan)
-            .filter(summaryDto -> hasSelfRepaymentParticipate(summaryDto) || visibleProductCodes.contains(summaryDto.getLoanApplicationReference()))
+            .filter(summaryDto -> hasSelfRepaymentParticipate(summaryDto) || visibleProductCodes.contains(summaryDto.getCreditProductCode()))
             .collect(Collectors.toMap(LoanSummaryDto::getLoanApplicationReference, getLoanDto -> getLoanDto));
 
         loanApplicationDtoList = loanOriginationService.getLoanApplicationsByCif(cif).stream()
                 .filter(this::filterValidLoanApplication)
                 .filter(loanApplicationDto -> Objects.nonNull(loanDtoMap.get(loanApplicationDto.getLoanApplicationReference())) ||
-                        visibleProductCodes.contains(loanApplicationDto.getLoanApplicationReference()))
+                        visibleProductCodes.contains(loanApplicationDto.getCreditProductCode()))
                 .collect(Collectors.toList());
 
         LoanListAllResponse.Builder responseBuilder = LoanListAllResponse.newBuilder();
