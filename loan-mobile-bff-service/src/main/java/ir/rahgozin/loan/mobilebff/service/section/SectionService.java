@@ -1,6 +1,6 @@
-package ir.rahgozin.loan.mobilebff.service;
+package ir.rahgozin.loan.mobilebff.service.section;
 
-import ir.rahgozin.loan.mobilebff.model.entity.Section;
+import ir.rahgozin.loan.mobilebff.model.section.Section;
 import ir.rahgozin.loan.mobilebff.model.enumuration.SectionType;
 
 import java.util.List;

@@ -26,7 +26,7 @@ public class LoanOnboardingImpl implements ProductOnboardingPort {
 
     @Override
     public List<ProductStatusDto> getProductStatus(String cif, List<String> productCodes) {
-        return null;
+        return loanOnboardingFeign.getProductStatus(cif, productCodes);
     }
 
     @Override

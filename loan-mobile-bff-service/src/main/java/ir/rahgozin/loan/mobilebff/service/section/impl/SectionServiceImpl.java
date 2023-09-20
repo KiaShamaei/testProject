@@ -1,10 +1,10 @@
-package ir.rahgozin.loan.mobilebff.service.impl;
+package ir.rahgozin.loan.mobilebff.service.section.impl;
 
-import ir.rahgozin.loan.mobilebff.model.entity.Section;
+import ir.rahgozin.loan.mobilebff.model.section.Section;
 import ir.rahgozin.loan.mobilebff.model.enumuration.SectionStatus;
 import ir.rahgozin.loan.mobilebff.model.enumuration.SectionType;
-import ir.rahgozin.loan.mobilebff.repository.SectionRepository;
-import ir.rahgozin.loan.mobilebff.service.SectionService;
+import ir.rahgozin.loan.mobilebff.model.section.repository.SectionRepository;
+import ir.rahgozin.loan.mobilebff.service.section.SectionService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -28,6 +28,6 @@ public class SectionServiceImpl implements SectionService {
 
     @Override
     public List<Section> getActiveSections() {
-        return repository.findAllByStatusOrderByPriority(SectionStatus.ACTIVE);
+        return repository.findAllByStatusOrderByPriorityAsc(SectionStatus.ACTIVE);
     }
 }

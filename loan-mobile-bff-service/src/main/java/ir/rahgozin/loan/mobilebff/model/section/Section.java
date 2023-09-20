@@ -1,14 +1,16 @@
-package ir.rahgozin.loan.mobilebff.model.entity;
+package ir.rahgozin.loan.mobilebff.model.section;
 
 import ir.rahgozin.loan.mobilebff.constants.TableConstant;
 import ir.rahgozin.loan.mobilebff.model.enumuration.SectionStatus;
 import ir.rahgozin.loan.mobilebff.model.enumuration.SectionType;
+import ir.rahgozin.loan.mobilebff.model.sectionitem.SectionItem;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 
 import javax.persistence.*;
+import java.util.List;
 
 @Getter
 @Setter
@@ -36,4 +38,7 @@ public class Section {
     @Column(name = "STATUS")
     @Enumerated(EnumType.STRING)
     SectionStatus status;
+
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "section")
+    List<SectionItem> sectionItems;
 }
