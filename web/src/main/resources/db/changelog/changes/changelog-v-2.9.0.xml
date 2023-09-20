@@ -169,12 +169,13 @@
                                  validate="true"/>
     </changeSet>
 
-    <changeSet id="insert_product_available_card_action_title_into_LN_CONFIGURATION" author="b.bazghale">
-        <insert tableName="LN_CONFIGURATION">
-            <column name="id" valueSequenceNext="LN_CONFIGURATION_SEQUENCE"/>
+    <changeSet id="insert_product_available_card_action_title_into_BFF_CONFIGURATION" author="b.bazghale">
+        <insert tableName="BFF_CONFIGURATION">
+            <column name="id" valueSequenceNext="BFF_CONFIGURATION_SEQUENCE"/>
             <column name="KEY" value="PRODUCT_AVAILABLE_CARD_ACTION_TITLE"/>
             <column name="VALUE" value="دریافت"/>
             <column name="GROUP_TYPE" value="GENERAL"/>
+            <column name="VALUE_TYPE" value="GENERAL"/>
             <column name="DESCRIPTION" value="عنوان کلید محسول"/>
             <column name="CREATED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
             <column name="CREATED_DATE" valueDate="${now}"/>
@@ -183,12 +184,13 @@
         </insert>
     </changeSet>
 
-    <changeSet id="insert_product_available_card_with_zero_max_amount_action_title_into_LN_CONFIGURATION" author="b.bazghale">
-        <insert tableName="LN_CONFIGURATION">
-            <column name="id" valueSequenceNext="LN_CONFIGURATION_SEQUENCE"/>
+    <changeSet id="insert_product_available_card_with_zero_max_amount_action_title_into_BFF_CONFIGURATION" author="b.bazghale">
+        <insert tableName="BFF_CONFIGURATION">
+            <column name="id" valueSequenceNext="BFF_CONFIGURATION_SEQUENCE"/>
             <column name="KEY" value="PRODUCT_AVAILABLE_CARD_WITH_ZERO_MAX_AMOUNT_ACTION_TITLE"/>
             <column name="VALUE" value="جزئیات"/>
             <column name="GROUP_TYPE" value="GENERAL"/>
+            <column name="VALUE_TYPE" value="GENERAL"/>
             <column name="DESCRIPTION" value="عنوان کلید محسول"/>
             <column name="CREATED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
             <column name="CREATED_DATE" valueDate="${now}"/>
@@ -197,12 +199,13 @@
         </insert>
     </changeSet>
 
-    <changeSet id="insert_product_not_available_card_action_title_into_LN_CONFIGURATION" author="b.bazghale">
-        <insert tableName="LN_CONFIGURATION">
-            <column name="id" valueSequenceNext="LN_CONFIGURATION_SEQUENCE"/>
+    <changeSet id="insert_product_not_available_card_action_title_into_BFF_CONFIGURATION" author="b.bazghale">
+        <insert tableName="BFF_CONFIGURATION">
+            <column name="id" valueSequenceNext="BFF_CONFIGURATION_SEQUENCE"/>
             <column name="KEY" value="PRODUCT_NOT_AVAILABLE_CARD_ACTION_TITLE"/>
             <column name="VALUE" value="راهنمای دریافت"/>
             <column name="GROUP_TYPE" value="GENERAL"/>
+            <column name="VALUE_TYPE" value="GENERAL"/>
             <column name="DESCRIPTION" value="عنوان کلید محسول"/>
             <column name="CREATED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
             <column name="CREATED_DATE" valueDate="${now}"/>
