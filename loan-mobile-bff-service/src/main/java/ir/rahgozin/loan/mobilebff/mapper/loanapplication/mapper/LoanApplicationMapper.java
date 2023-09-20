@@ -46,6 +46,7 @@ public abstract class LoanApplicationMapper {
     @Mapping(target = "name", source = "loanApplicationDto.creditProductName")
     @Mapping(target = "type", source = "loanLayoutType")
     @Mapping(target = "image", expression = "java(imageAssetFactory.generateLoanProductImage(cardPath, loanApplicationDto.getCreditProductCode()))")
+    @Mapping(target = "icon", expression = "java(imageAssetFactory.generateLoanProductImage(cardPath, loanApplicationDto.getCreditProductCode()))")
     public abstract LoanProduct toLoanProduct(GetLoanApplicationDto loanApplicationDto, LoanLayoutType loanLayoutType, BigDecimal penaltyRate,
                                               String cardPath);
 
