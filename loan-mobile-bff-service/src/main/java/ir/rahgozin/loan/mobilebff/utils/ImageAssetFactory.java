@@ -7,6 +7,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import org.mapstruct.Named;
 import org.springframework.stereotype.Component;
 import solutions.saman.base.URI;
 import solutions.saman.presentation.ImageAsset;
@@ -31,13 +32,13 @@ public class ImageAssetFactory {
     public ImageAsset createIconPath(String relativePath) {
         try {
             return ImageAsset.newBuilder()
-                    .setBaseUri(
-                            URI.newBuilder().setAbsoluteString(requestUtil.getAbsoluteDownloadURI().toString()).build())
-                    .setSvgRelativePath(
-                            getNativeUrl(IMAGES_BUCKET_NAME, "loan", relativePath, svgFileType))
-                    .setPdfRelativePath(
-                            getNativeUrl(IMAGES_BUCKET_NAME, "loan", relativePath, pdfFileType))
-                    .build();
+                .setBaseUri(
+                    URI.newBuilder().setAbsoluteString(requestUtil.getAbsoluteDownloadURI().toString()).build())
+                .setSvgRelativePath(
+                    getNativeUrl(IMAGES_BUCKET_NAME, "loan", relativePath, svgFileType))
+                .setPdfRelativePath(
+                    getNativeUrl(IMAGES_BUCKET_NAME, "loan", relativePath, pdfFileType))
+                .build();
         } catch (Exception e) {
             return ImageAsset.getDefaultInstance();
         }
@@ -47,17 +48,17 @@ public class ImageAssetFactory {
     public ImageAsset createImagePath(String relativePath) {
         try {
             return BImageAsset.builder(requestUtil.getAbsoluteDownloadURI().toString())
+                .svgRelativePath(
+                    getNativeUrl(IMAGES_BUCKET_NAME, "loan", relativePath, svgFileType))
+                .pdfRelativePath(
+                    getNativeUrl(IMAGES_BUCKET_NAME, "loan", relativePath, pdfFileType))
+                .darkStyle(BImageAsset.builder(requestUtil.getAbsoluteDownloadURI().toString())
                     .svgRelativePath(
-                            getNativeUrl(IMAGES_BUCKET_NAME, "loan", relativePath, svgFileType))
+                        getNativeUrl(IMAGES_BUCKET_NAME, "loan", relativePath, svgFileType))
                     .pdfRelativePath(
-                            getNativeUrl(IMAGES_BUCKET_NAME, "loan", relativePath, pdfFileType))
-                    .darkStyle(BImageAsset.builder(requestUtil.getAbsoluteDownloadURI().toString())
-                            .svgRelativePath(
-                                    getNativeUrl(IMAGES_BUCKET_NAME, "loan", relativePath, svgFileType))
-                            .pdfRelativePath(
-                                    getNativeUrl(IMAGES_BUCKET_NAME, "loan", relativePath, pdfFileType))
-                            .build().toProto())
-                    .build().toProto();
+                        getNativeUrl(IMAGES_BUCKET_NAME, "loan", relativePath, pdfFileType))
+                    .build().toProto())
+                .build().toProto();
         } catch (Exception e) {
             return ImageAsset.getDefaultInstance();
         }
@@ -66,16 +67,16 @@ public class ImageAssetFactory {
     public ImageAsset loanIcon(String title) {
         try {
             return BImageAsset.builder(requestUtil.getAbsoluteDownloadDirectoryURI())
-                    .svgRelativePath(
-                            getNativeUrl(IMAGES_BUCKET_NAME,"loan", title,
-                                    "svg")
-                    )
-                    .pdfRelativePath(
-                            getNativeUrl(IMAGES_BUCKET_NAME,"loan", title,
-                                    "pdf")
-                    )
-                    .build()
-                    .toProto();
+                .svgRelativePath(
+                    getNativeUrl(IMAGES_BUCKET_NAME, "loan", title,
+                        "svg")
+                )
+                .pdfRelativePath(
+                    getNativeUrl(IMAGES_BUCKET_NAME, "loan", title,
+                        "pdf")
+                )
+                .build()
+                .toProto();
         } catch (Exception e) {
             return ImageAsset.getDefaultInstance();
         }
@@ -85,14 +86,14 @@ public class ImageAssetFactory {
     public ImageAsset loanReceiptBluIcon() {
         try {
             return ImageAsset.newBuilder()
-                    .setBaseUri(URI.newBuilder().setAbsoluteString(requestUtil.getAbsoluteDownloadURI().toString()).build())
-                    .setSvgRelativePath(
-                            getNativeUrl(IMAGES_BUCKET_NAME,"loan", "blu-logo" ,
-                                    "svg"))
-                    .setPdfRelativePath(
-                            getNativeUrl(IMAGES_BUCKET_NAME,"loan", "blu-logo" ,
-                                    "pdf"))
-                    .build();
+                .setBaseUri(URI.newBuilder().setAbsoluteString(requestUtil.getAbsoluteDownloadURI().toString()).build())
+                .setSvgRelativePath(
+                    getNativeUrl(IMAGES_BUCKET_NAME, "loan", "blu-logo",
+                        "svg"))
+                .setPdfRelativePath(
+                    getNativeUrl(IMAGES_BUCKET_NAME, "loan", "blu-logo",
+                        "pdf"))
+                .build();
         } catch (Exception e) {
             return ImageAsset.getDefaultInstance();
         }
@@ -103,15 +104,15 @@ public class ImageAssetFactory {
         try {
             return ImageAsset.newBuilder()
 
-                    .setBaseUri(URI.newBuilder().setAbsoluteString(requestUtil.getAbsoluteDownloadURI().toString()).build())
+                .setBaseUri(URI.newBuilder().setAbsoluteString(requestUtil.getAbsoluteDownloadURI().toString()).build())
 
-                    .setSvgRelativePath(
-                            getNativeUrl(IMAGES_BUCKET_NAME,"loan/product-card", bannerColor.getBannerColor() ,
-                                    "svg"))
-                    .setPdfRelativePath(
-                            getNativeUrl(IMAGES_BUCKET_NAME,"loan/product-card", bannerColor.getBannerColor() ,
-                                    "pdf"))
-                    .build();
+                .setSvgRelativePath(
+                    getNativeUrl(IMAGES_BUCKET_NAME, "loan/product-card", bannerColor.getBannerColor(),
+                        "svg"))
+                .setPdfRelativePath(
+                    getNativeUrl(IMAGES_BUCKET_NAME, "loan/product-card", bannerColor.getBannerColor(),
+                        "pdf"))
+                .build();
         } catch (Exception e) {
             return ImageAsset.getDefaultInstance();
         }
@@ -124,10 +125,10 @@ public class ImageAssetFactory {
                 .setBaseUri(URI.newBuilder().setAbsoluteString(requestUtil.getAbsoluteDownloadURI().toString()).build())
 
                 .setSvgRelativePath(
-                    getNativeUrl(IMAGES_BUCKET_NAME,"loan/product-card", bannerColor.getBannerColor() ,
+                    getNativeUrl(IMAGES_BUCKET_NAME, "loan/product-card", bannerColor.getBannerColor(),
                         "svg"))
                 .setPdfRelativePath(
-                    getNativeUrl(IMAGES_BUCKET_NAME,"loan/product-card", bannerColor.getBannerColor() ,
+                    getNativeUrl(IMAGES_BUCKET_NAME, "loan/product-card", bannerColor.getBannerColor(),
                         "pdf"))
                 .build();
         } catch (Exception e) {
@@ -135,13 +136,50 @@ public class ImageAssetFactory {
         }
     }
 
-    public String getNativeUrl(String parentBucket, String bucketName, String subBucketName, String fileType){
+    public ImageAsset generateLoanProductImage(String bucketName, String productCode) {
+        try {
+            return ImageAsset.newBuilder()
+
+                .setBaseUri(URI.newBuilder().setAbsoluteString(requestUtil.getAbsoluteDownloadURI().toString()).build())
+
+                .setSvgRelativePath(
+                    getNativeUrl(IMAGES_BUCKET_NAME, bucketName, productCode,
+                        "svg"))
+                .setPdfRelativePath(
+                    getNativeUrl(IMAGES_BUCKET_NAME, bucketName, productCode,
+                        "pdf"))
+                .build();
+        } catch (Exception e) {
+            return ImageAsset.getDefaultInstance();
+        }
+    }
+
+    @Named("generateBannerImage")
+    public ImageAsset generateBannerImage(String bucketName) {
+        try {
+            return ImageAsset.newBuilder()
+
+                .setBaseUri(URI.newBuilder().setAbsoluteString(requestUtil.getAbsoluteDownloadURI().toString()).build())
+
+                .setSvgRelativePath(
+                    getNativeUrl(IMAGES_BUCKET_NAME, bucketName, null,
+                        "svg"))
+                .setPdfRelativePath(
+                    getNativeUrl(IMAGES_BUCKET_NAME, bucketName, null,
+                        "pdf"))
+                .build();
+        } catch (Exception e) {
+            return ImageAsset.getDefaultInstance();
+        }
+    }
+
+    public String getNativeUrl(String parentBucket, String bucketName, String subBucketName, String fileType) {
         StringBuilder url = new StringBuilder();
         url.append("/").append(parentBucket);
-        Optional.ofNullable(bucketName).ifPresent( bn-> url.append("/").append(bn));
-        Optional.ofNullable(subBucketName).ifPresent( sbn-> url.append("/").append(sbn));
+        Optional.ofNullable(bucketName).ifPresent(bn -> url.append("/").append(bn));
+        Optional.ofNullable(subBucketName).ifPresent(sbn -> url.append("/").append(sbn));
         url.append("/").append(fileType).append("/").append(subBucketName).append(
-                ".").append(fileType);
+            ".").append(fileType);
         return url.toString();
     }
 

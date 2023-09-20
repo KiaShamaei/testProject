@@ -1,0 +1,10 @@
+package ir.rahgozin.loan.mobilebff.mapper.loanproduct;
+
+import ir.rahgozin.loan.loaninterface.onboarding.dto.ProductStatusDto;
+import ir.rahgozin.loan.mobilebff.model.entity.Product;
+import solutions.saman.bluebank.LoanProduct;
+
+public interface LoanProductBuilder {
+
+    LoanProduct buildLoanProduct(ProductStatusDto productStatusDto, Product product);
+}

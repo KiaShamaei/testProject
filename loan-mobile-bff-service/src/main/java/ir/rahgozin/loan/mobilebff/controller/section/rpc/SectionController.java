@@ -1,6 +1,6 @@
 package ir.rahgozin.loan.mobilebff.controller.section.rpc;
 
-import ir.rahgozin.loan.mobilebff.service.SelfFacadeService;
+import ir.rahgozin.loan.mobilebff.service.sectioninquiry.SectionInquiryService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -13,12 +13,11 @@ import solutions.saman.bluebank.services.GetSectionsResponse;
 @RestController
 @RequestMapping("loan/sections")
 public class SectionController {
+    final SectionInquiryService sectionInquiryService;
 
-    final SelfFacadeService selfFacadeService;
-
-    @PostMapping("/get")
-    public GetSectionsResponse getTransactionByReferenceNumber() {
-        return selfFacadeService.mockSectionList();
+    @PostMapping("get")
+    public GetSectionsResponse sectionInquiry() {
+        return sectionInquiryService.sectionInquiry();
     }
 
 }

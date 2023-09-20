@@ -1,6 +1,6 @@
-package ir.rahgozin.loan.mobilebff.repository;
+package ir.rahgozin.loan.mobilebff.model.sectionitem.repository;
 
-import ir.rahgozin.loan.mobilebff.model.entity.SectionItem;
+import ir.rahgozin.loan.mobilebff.model.sectionitem.SectionItem;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

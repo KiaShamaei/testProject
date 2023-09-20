@@ -1,8 +1,8 @@
-package ir.rahgozin.loan.mobilebff.repository;
+package ir.rahgozin.loan.mobilebff.model.section.repository;
 
-import ir.rahgozin.loan.mobilebff.model.entity.Section;
 import ir.rahgozin.loan.mobilebff.model.enumuration.SectionStatus;
 import ir.rahgozin.loan.mobilebff.model.enumuration.SectionType;
+import ir.rahgozin.loan.mobilebff.model.section.Section;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -13,5 +13,5 @@ public interface SectionRepository extends JpaRepository<Section, Long> {
 
     List<Section> findAllByStatusAndTypeOrderByPriority(SectionStatus status, SectionType type);
 
-    List<Section> findAllByStatusOrderByPriority(SectionStatus status);
+    List<Section> findAllByStatusOrderByPriorityAsc(SectionStatus status);
 }

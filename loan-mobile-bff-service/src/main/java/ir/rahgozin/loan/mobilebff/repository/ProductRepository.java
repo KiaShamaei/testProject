@@ -1,9 +1,10 @@
 package ir.rahgozin.loan.mobilebff.repository;
 
 import ir.rahgozin.loan.mobilebff.model.entity.Product;
-import ir.rahgozin.loan.mobilebff.model.entity.Section;
+import ir.rahgozin.loan.mobilebff.model.enumuration.SectionType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -18,7 +19,9 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     List<Product> findAllByVisibleBannerIsTrue();
 
-    @Query("from Product p where p.sectionItem.section = :section and p.sectionItem.visible = true order by p.sectionItem.priority")
-    List<Product> findAllVisibleBySection(Section section);
+    @Query("select product from Product product where product.sectionItem.section.type in :sectionTypes and " +
+        " product.sectionItem.section.status ='ACTIVE' and" +
+        " product.sectionItem.visible is true order by product.sectionItem.priority asc")
+    List<Product> findAllVisibleProductsByActiveSectionTypes(@Param("sectionTypes") List<SectionType> sectionTypes);
 
 }
