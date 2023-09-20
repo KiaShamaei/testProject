@@ -1,8 +1,8 @@
-package ir.rahgozin.loan.mobilebff.service;
+package ir.rahgozin.loan.mobilebff.service.product;
 
 import ir.rahgozin.loan.mobilebff.model.entity.Hint;
 import ir.rahgozin.loan.mobilebff.model.entity.Product;
-import ir.rahgozin.loan.mobilebff.model.entity.Section;
+import ir.rahgozin.loan.mobilebff.model.enumuration.SectionType;
 
 import java.util.List;
 
@@ -16,5 +16,5 @@ public interface ProductService {
 
     Product getByCode(String creditProductCode);
 
-    List<Product> getVisibleProductsCodesByOrder(Section section);
+    List<Product> getAllVisibleProductsByActiveSectionTypes(List<SectionType> sectionTypes);
 }
