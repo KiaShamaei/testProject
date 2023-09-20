@@ -31,6 +31,7 @@ public abstract class LoanProductMapper {
     @Mapping(target = "maximumAmount", source = "productStatusDto.maxAmount")
     @Mapping(target = "maximumInstallments", source = "productStatusDto.maxInstallmentCount")
     @Mapping(target = "image", expression = "java(imageAssetFactory.generateLoanProductImage(cardPath, productCode))")
+    @Mapping(target = "icon", expression = "java(imageAssetFactory.generateLoanProductImage(cardPath, productCode))")
     public abstract LoanProduct toLoanProduct(ProductStatusDto productStatusDto, String cardPath, String productCode);
 
     @ValueMapping(target = "LOAN_PRODUCT_TYPE_REGULAR", source = "REGULAR")
