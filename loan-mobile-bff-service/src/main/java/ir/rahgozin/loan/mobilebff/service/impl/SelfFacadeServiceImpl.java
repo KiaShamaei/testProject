@@ -61,6 +61,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 import solutions.saman.base.ResponseContext;
 import solutions.saman.base.URI;
 import solutions.saman.bluebank.*;
@@ -228,10 +229,9 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
             String maximumInstallments = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_MAXIMUM_INSTALLMENTS).getStringValue();
             String interestRate = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_INTEREST_RATE).getStringValue();
 
-            boolean isObservable = availableProducts.stream().map(AvailableProductDto::getCode)
-                .allMatch(availableProductCode -> !productCodes.contains(availableProductCode));
+            boolean isObservable = CollectionUtils.isEmpty(availableProducts) ? true : false;
 
-            if (isObservable) {
+            if (isObservable && !CollectionUtils.isEmpty(productCodes)) {
                 log.info("Cif:{} Is Eligible To Have Loyalty Banner Card With Red Color.", cif);
                 LoanProductAction loanProductAction = buildLoanProductActionForLoyaltyBanner(bannerActionTitle, bannerDeepLink);
                 LoanProduct loanProduct = mapper.toLoanProduct(bannerTitle, new BigDecimal(interestRate), new BigDecimal(maximumAmount),
@@ -319,7 +319,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                                 .build()))
                 .build();
 
-        if (whatifDto.getSettlementFullyGrantMonth() != 0
+        if (!whatifDto.getSettlementFullyGrantMonth().equals(0)
                 && whatifDto.getLoanSchedules().get(0).getRepaymentOptions().get(0).getNumberOfRepayments() <= whatifDto.getSettlementFullyGrantMonth()) {
             loanApplication.toBuilder().getCurrentStep().toBuilder().getCustomizeProduct().toBuilder()
                     .setHint(buildProductHint(whatifDto))
@@ -669,7 +669,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 case PRODUCT_NAME ->
                         productHintBuilder.addPlaceHolders(availableProduct.getName());
                 case PRODUCT_MAX_AMOUNT ->
-                        productHintBuilder.addPlaceHolders(NumberUtil.convert(availableProduct.getMaxAmount(), LocaleContextHolder.getLocale()));
+                        productHintBuilder.addPlaceHolders(NumberUtil.convertNumberToText(availableProduct.getMaxAmount(), LocaleContextHolder.getLocale()).concat(MessageUtil.getMessage(MessageKey.IRAN_CURRENCY_WITH_SPACE)));
                 case PRODUCT_MAX_INSTALLMENT ->
                         productHintBuilder.addPlaceHolders(new BDecimalValue(availableProduct.getMaxInstallmentCount().toString(), LocaleContextHolder.getLocale()).getLocalizedDescription());
                 default -> throw new IllegalArgumentException("Unexpected enum constant: " + placeHolder);
@@ -991,7 +991,6 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                         .setLocalizedDescription(buildLoanDescription(loanSummaryDto))
                         .build())
                 .setRepresentations(AccountExternalRepresentation.newBuilder()
-                        .setIban(new BIban(loanSummaryDto.getLoanIban()).toProto())
                         .build())
                 .addAllLoanInstallmentAggregations(loanAggregatedInstallments)
                 .setContractNumber(loanApplicationDto.getLoanApplicationReference().concat("/").concat(loanSummaryDto.getLoanAccountNumber()))
@@ -1112,13 +1111,15 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
             if (!BigDecimalUtils.isZero(feeAmount)) {
                 caseBuilder.setFeeAmount(protoMapperUtil.mapAmount(feeAmount));
             }
-            if (option.getNumberOfRepayments() <= settlementFullyGrantMonth) {
-                caseBuilder.setDiscountAmount(protoMapperUtil.mapAmount(option.getLoanInterestAmount()));
-                caseBuilder.setOutstandingAmount(protoMathUtil.subtract(caseBuilder.getOutstandingAmount(), caseBuilder.getDiscountAmount()));
-                caseBuilder.setDiscountHint(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_HINT_BEFORE_INTEREST_GRANT_MONTH));
-            } else {
-                caseBuilder.setDiscountHint(String.format(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_HINT_AFTER_INTEREST_GRANT_MONTH),
-                        NumberFormatter.withLocale(LocaleContextHolder.getLocale()).format(settlementFullyGrantMonth).toString()));
+            if (!settlementFullyGrantMonth.equals(0)) {
+                if (option.getNumberOfRepayments() <= settlementFullyGrantMonth) {
+                    caseBuilder.setDiscountAmount(protoMapperUtil.mapAmount(option.getLoanInterestAmount()));
+                    caseBuilder.setOutstandingAmount(protoMathUtil.subtract(caseBuilder.getOutstandingAmount(), caseBuilder.getDiscountAmount()));
+                    caseBuilder.setDiscountHint(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_HINT_BEFORE_INTEREST_GRANT_MONTH));
+                } else {
+                    caseBuilder.setDiscountHint(String.format(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_HINT_AFTER_INTEREST_GRANT_MONTH),
+                            NumberFormatter.withLocale(LocaleContextHolder.getLocale()).format(settlementFullyGrantMonth).toString()));
+                }
             }
             builder.setCases(i, caseBuilder.build());
         });

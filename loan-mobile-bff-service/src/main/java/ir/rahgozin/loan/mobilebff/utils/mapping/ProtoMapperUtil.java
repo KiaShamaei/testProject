@@ -9,6 +9,7 @@ import com.ibm.icu.number.NumberFormatter;
 import com.ibm.icu.text.RuleBasedNumberFormat;
 import com.ibm.icu.util.MeasureUnit;
 import ir.rahgozin.common.dateutils.ZoneUtils;
+import ir.rahgozin.loan.common.utils.BigDecimalUtils;
 import org.mapstruct.Mapper;
 import org.mapstruct.Named;
 import org.springframework.context.i18n.LocaleContextHolder;
@@ -46,6 +47,10 @@ public abstract class ProtoMapperUtil {
     }
 
     public Amount mapAmount(BigDecimal amount) {
+        if (BigDecimalUtils.areEqual(amount, BigDecimal.ZERO)) {
+            BAmount bAmount = new BAmount(amount.toString(), LocaleContextHolder.getLocale());
+            return Amount.newBuilder().setCurrency(bAmount.getCurrency().toProto()).setValue(bAmount.getValue().toProto()).setLocalizedDescription(bAmount.getLocalizedDescription()).build();
+        }
         return new BAmount(amount.toString(), LocaleContextHolder.getLocale()).toProto();
     }
 
