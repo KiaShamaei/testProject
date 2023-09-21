@@ -23,9 +23,8 @@ import ir.rahgozin.loan.loaninterface.establishment.model.dto.LoanSummaryDto;
 import ir.rahgozin.loan.loaninterface.establishment.model.enumuration.AutoRepaymentChangeLevel;
 import ir.rahgozin.loan.loaninterface.establishment.model.enumuration.AutomaticRepaymentStatus;
 import ir.rahgozin.loan.loaninterface.establishment.model.enumuration.DisburseTypeEnum;
-import ir.rahgozin.loan.loaninterface.establishment.model.enumuration.DisburseTypeEnum;
 import ir.rahgozin.loan.loaninterface.establishment.port.LoanEstablishmentService;
-import ir.rahgozin.loan.loaninterface.externalservice.port.ExternalService;
+import ir.rahgozin.loan.loaninterface.externalservice.port.AccountPort;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.command.CreateContractDownloadLinkCommand;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.command.CreateContractDraftCommand;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.command.CreateLoanApplicationCommand;
@@ -42,10 +41,11 @@ import ir.rahgozin.loan.loaninterface.onboarding.port.ProductOnboardingPort;
 import ir.rahgozin.loan.mobilebff.model.BannerAlert;
 import ir.rahgozin.loan.mobilebff.model.ProductHint;
 import ir.rahgozin.loan.mobilebff.model.entity.Hint;
-import ir.rahgozin.loan.mobilebff.model.entity.ProductConfig;
+import ir.rahgozin.loan.mobilebff.model.entity.Product;
 import ir.rahgozin.loan.mobilebff.model.enumuration.*;
 import ir.rahgozin.loan.mobilebff.service.*;
 import ir.rahgozin.loan.mobilebff.service.mapper.SelfFacadeServiceMapper;
+import ir.rahgozin.loan.mobilebff.service.product.ProductService;
 import ir.rahgozin.loan.mobilebff.utils.ImageAssetFactory;
 import ir.rahgozin.loan.mobilebff.utils.MessageUtil;
 import ir.rahgozin.loan.mobilebff.utils.ProtoMathUtil;
@@ -87,14 +87,14 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     LoanScheduleRepaymentService loanScheduleRepaymentService;
     LoanOriginationService loanOriginationService;
     LoanEstablishmentService loanEstablishmentService;
-    ExternalService externalService;
+    AccountPort accountPort;
     SelfFacadeServiceMapper mapper;
     ProtoMapperUtil protoMapperUtil;
     ProtoMathUtil protoMathUtil;
     StringMapperUtil stringMapperUtil;
     final BFFConfigurationService bFFConfigurationService;
     final LoyaltyCardBlackListService loyaltyCardBlackListService;
-    ProductConfigService productConfigService;
+    ProductService productService;
     HintProfileService hintProfileService;
     ImageAssetFactory imageAssetFactory;
 
@@ -114,16 +114,20 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     @Override
     public LoanListAllResponse getCustomerLoans() {
         String cif = SecurityUtils.getCif();
-        List<String> visibleProductCodes = productConfigService.getVisibleInListProductCodes().stream().map(ProductConfig::getCode).toList();
+        List<String> visibleProductCodes = productService.getVisibleInListProductCodes().stream().map(Product::getCode).toList();
         List<GetLoanApplicationDto> loanApplicationDtoList;
         Map<String, LoanSummaryDto> loanDtoMap;
 
-        loanApplicationDtoList = loanOriginationService.getLoanApplicationsByCifAndProductCodes(cif, visibleProductCodes).stream()
+        loanDtoMap = loanEstablishmentService.getLoanSummaryByCif(cif).stream()
+            .filter(this::filterActiveLoan)
+            .filter(summaryDto -> hasSelfRepaymentParticipate(summaryDto) || visibleProductCodes.contains(summaryDto.getCreditProductCode()))
+            .collect(Collectors.toMap(LoanSummaryDto::getLoanApplicationReference, getLoanDto -> getLoanDto));
+
+        loanApplicationDtoList = loanOriginationService.getLoanApplicationsByCif(cif).stream()
                 .filter(this::filterValidLoanApplication)
+                .filter(loanApplicationDto -> Objects.nonNull(loanDtoMap.get(loanApplicationDto.getLoanApplicationReference())) ||
+                        visibleProductCodes.contains(loanApplicationDto.getCreditProductCode()))
                 .collect(Collectors.toList());
-        loanDtoMap = loanEstablishmentService.getLoanSummaryByCifAndProductCodes(cif, visibleProductCodes).stream()
-                .filter(this::filterActiveLoan)
-                .collect(Collectors.toMap(LoanSummaryDto::getLoanApplicationReference, getLoanDto -> getLoanDto));
 
         LoanListAllResponse.Builder responseBuilder = LoanListAllResponse.newBuilder();
         loanApplicationDtoList.forEach(loanApplicationDto ->
@@ -134,7 +138,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
     @Override
     public LoanListAllResponse getCustomerLoanByLoanAccountNumber(String loanAccountNumber) {
-        List<String> visibleProductCodes = productConfigService.getVisibleInListProductCodes().stream().map(ProductConfig::getCode).toList();
+        List<String> visibleProductCodes = productService.getVisibleInListProductCodes().stream().map(Product::getCode).toList();
 
         LoanSummaryDto loanDto = loanEstablishmentService.getLoanSummary(loanAccountNumber)
                 .filter(this::filterActiveLoan).stream().findFirst()
@@ -156,7 +160,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         if (!filterValidLoanApplication(loanApplicationDto)) {
             throw new RuntimeException(MessageUtil.getMessage(MessageKey.LONA_APPLICATION_NOT_FOUND));
         }
-        List<String> visibleProductCodes = productConfigService.getVisibleInListProductCodes().stream().map(ProductConfig::getCode).toList();
+        List<String> visibleProductCodes = productService.getVisibleInListProductCodes().stream().map(Product::getCode).toList();
 
         if (!visibleProductCodes.contains(loanApplicationDto.getCreditProductCode())) {
             throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
@@ -185,7 +189,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     @Override
     public LoanListProductsResponse getCustomerProducts(LoanListProductsRequest request) {
         String cif = SecurityUtils.getCif();
-        List<String> visibleProducts = productConfigService.getVisibleBannerProductCodes().stream().map(ProductConfig::getCode).toList();
+        List<String> visibleProducts = productService.getVisibleBannerProductCodes().stream().map(Product::getCode).toList();
         List<AvailableProductDto> availableProducts = onboardingPort.getAvailableProducts(cif);
         boolean isLoyaltyCardActive = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_ACTIVATION_STATUS).getBooleanValue();
         String loyaltyCardProductCodes = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_PRODUCT_CODES).getStringValue();
@@ -288,7 +292,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         String cif = SecurityUtils.getCif();
         String productId = protoMapperUtil.extractId(request.getLoanProductId());
         AvailableProductDto availableProduct = onboardingPort.getAvailableProduct(cif, productId);
-        List<String> visibleProductCodes = productConfigService.getVisibleBannerProductCodes().stream().map(ProductConfig::getCode).toList();
+        List<String> visibleProductCodes = productService.getVisibleBannerProductCodes().stream().map(Product::getCode).toList();
 
         if (!visibleProductCodes.contains(availableProduct.getCode())) {
             throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
@@ -432,7 +436,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     public LoanRegisterApplicationResponse registerLoanApplication(String requestId, LoanRegisterApplicationRequest request) {
         String cif = SecurityUtils.getCif();
         CreateLoanApplicationCommand createLoanApplicationCommand = mapper.toCreateLoanApplicationCommand(cif, request);
-        createLoanApplicationCommand.setFundingAccount(externalService.getAccountInfo(cif).getFindingAccountNumber());
+        createLoanApplicationCommand.setFundingAccount(accountPort.getAccountInfo(cif).getFindingAccountNumber());
         createLoanApplicationCommand.setRepaymentTenor(new TenorDto(TenorCode.MONTH, 1));
         createLoanApplicationCommand.setLoanTermTenor(new TenorDto(TenorCode.MONTH, createLoanApplicationCommand.numberOfRepayments));
         GetLoanApplicationDto loanApplicationDto = loanOriginationService.createLoanApplication(requestId, createLoanApplicationCommand);
@@ -490,6 +494,102 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 .build();
     }
 
+    @Override
+    public GetSectionsResponse mockSectionList() {
+        String cif = SecurityUtils.getCif();
+        List<AvailableProductDto> availableProducts = onboardingPort.getAvailableProducts(cif);
+        List<LoanHint> loanHintList = generateMockLoanHintList();
+        List<LoanProductProperty> loanProductPropertyList = generateMockLoanProductPropertyList();
+        String bannerDeepLink = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_DEEP_LINK).getStringValue();
+        String bannerTitle = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_TITLE).getStringValue();
+        String boxLogoPath = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.BOX_LOGO_PATH).getStringValue();
+        List<GetLoanApplicationDto> loanApplicationDtoList = loanOriginationService.getInProgressLoanApplicationsByCif(cif).stream().toList();
+        List<SectionItem> sectionItemList = new ArrayList<>();
+        if (!loanApplicationDtoList.isEmpty()) {
+            loanApplicationDtoList.forEach(loanApplicationDto ->{
+                sectionItemList.add(SectionItem.newBuilder()
+                    .setLoanApplication(buildLoanApplication(loanApplicationDto)).build());
+            });
+        }
+
+        if (!availableProducts.isEmpty()) {
+            AvailableProductDto firstAvailableProductDto = availableProducts.get(0);
+            LoanProductAction firstLoanProductAction = buildLoanProductAction(firstAvailableProductDto.getMaxAmount().toString(),
+                "first_test", MessageUtil.getMessage(MessageKey.LOAN_CARD_IS_DISABLE));
+            LoanProduct.Builder firstLoanProductBuilder = mapper.toLoanProduct(availableProducts.get(0), BannerColorEnum.BLUE).toBuilder();
+            LoanProduct loanProduct = firstLoanProductBuilder.setAction(firstLoanProductAction)
+                .setHint(loanHintList.get(new Random().nextInt(loanHintList.size())))
+                .setIcon(imageAssetFactory.createIconPath(boxLogoPath))
+                .addProperties(LoanProductProperty.newBuilder()
+                    .setType(LoanProductPropertyType.LOAN_PRODUCT_PROPERTY_TYPE_PROMINENT)
+                    .setValue("this is prominent").build()).build();
+            sectionItemList.add(SectionItem.newBuilder()
+                .setLoanProduct(loanProduct).build());
+            availableProducts.remove(0);
+
+            availableProducts.forEach(availableProduct -> {
+                LoanProductAction loanProductAction = buildLoanProductAction(availableProduct.getMaxAmount().toString(),
+                    "test".concat(String.valueOf(new Random().nextInt(100))), MessageUtil.getMessage(MessageKey.LOAN_CARD_IS_DISABLE));
+                LoanProduct.Builder loanProductBuilder = mapper.toLoanProduct(availableProduct, BannerColorEnum.BLUE).toBuilder();
+                sectionItemList.add(SectionItem.newBuilder()
+                    .setLoanProduct(loanProductBuilder.setAction(loanProductAction)
+                        .setHint(loanHintList.get(new Random().nextInt(loanHintList.size())))
+                        .setIcon(imageAssetFactory.createIconPath(boxLogoPath))
+                        .addProperties(loanProductPropertyList.get(0))
+                        .build()).build());
+            });
+        }
+
+        LoanBanner loanBanner = LoanBanner.newBuilder()
+            .setTitle(bannerTitle)
+            .setBackgroundImage(imageAssetFactory.loanProductBanner(BannerColorEnum.BLUE))
+            .setIcon(imageAssetFactory.createIconPath(boxLogoPath))
+            .setLink(URI.newBuilder().setAbsoluteString(bannerDeepLink).build())
+            .build();
+
+        sectionItemList.add(SectionItem.newBuilder()
+            .setLoanBanner(loanBanner).build());
+
+        return GetSectionsResponse.newBuilder()
+            .setContext(buildResponseContext(null))
+            .addSections(Section.newBuilder()
+                .setId("1")
+                .setTitle("test")
+                .addAllItems(sectionItemList).build())
+            .build();
+    }
+
+
+    private List<LoanProductProperty> generateMockLoanProductPropertyList(){
+        List<LoanProductProperty>loanProductPropertyList=new ArrayList<>();
+        loanProductPropertyList.add(LoanProductProperty.newBuilder()
+            .setType(LoanProductPropertyType.LOAN_PRODUCT_PROPERTY_TYPE_PLAIN)
+            .setValue("this is plain").build());
+        return loanProductPropertyList;
+    }
+
+    private List<LoanHint> generateMockLoanHintList(){
+        List<LoanHint>loanHintList=new ArrayList<>();
+        loanHintList.add(LoanHint.newBuilder()
+            .setMessage("this is info hint.")
+            .setLevel(LoanAlertLevel.LOAN_ALERT_LEVEL_INFO)
+            .build());
+        loanHintList.add(LoanHint.newBuilder()
+            .setMessage("this is danger hint.")
+            .setLevel(LoanAlertLevel.LOAN_ALERT_LEVEL_DANGER)
+            .build());
+        loanHintList.add(LoanHint.newBuilder()
+            .setMessage("this is success hint.")
+            .setLevel(LoanAlertLevel.LOAN_ALERT_LEVEL_SUCCESS)
+            .build());
+        loanHintList.add(LoanHint.newBuilder()
+            .setMessage("this is warning hint.")
+            .setLevel(LoanAlertLevel.LOAN_ALERT_LEVEL_WARNING)
+            .build());
+        return loanHintList;
+    }
+
+
     private boolean filterValidLoanApplication(GetLoanApplicationDto loanApplicationDto) {
         return !List.of(GetLoanApplicationDto.Status.WAITING_FOR_APPROVE, GetLoanApplicationDto.Status.WAITING_FOR_COLLATERAL)
                 .contains(loanApplicationDto.getLoanApplicationStatus());
@@ -523,7 +623,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     }
 
     private String getCustomerFullName(String cif) {
-        return externalService.getAccountInfo(cif).getFullName();
+        return accountPort.getAccountInfo(cif).getFullName();
     }
 
     private String generateGreetingMessage(String cif) {
@@ -555,7 +655,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     }
 
     private List<LoanApplicationStepCustomizeProductHint> buildAllHints(AvailableProductDto availableProduct, GetWhatifDto whatifDto) {
-        List<Hint> hints = productConfigService.getProductHints(availableProduct.getCode());
+        List<Hint> hints = productService.getProductHints(availableProduct.getCode());
         return hints.stream().map(hint -> generateHint(hint, availableProduct, whatifDto)).collect(Collectors.toList());
     }
 
@@ -781,7 +881,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     }
 
     private LoanApplication buildEstablishedLoanApplication(GetLoanApplicationDto loanApplicationDto, LoanSummaryDto loanSummaryDto) {
-        return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto)).toBuilder()
+        return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto, loanSummaryDto)).toBuilder()
                 .setStatus(LocalizedLoanApplicationStatus.newBuilder()
                         .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_ACTIVE)
                         .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_ESTABLISHED)))
@@ -840,7 +940,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     }
 
     private Loan buildSettledLoan(GetLoanApplicationDto loanApplicationDto, LoanSummaryDto loanSummaryDto) {
-        Loan.Builder builder = mapper.mapLoan(loanApplicationDto, loanSummaryDto, getLayoutType(loanApplicationDto)).toBuilder()
+        Loan.Builder builder = mapper.mapLoan(loanApplicationDto, loanSummaryDto, getLayoutType(loanApplicationDto, loanSummaryDto)).toBuilder()
                 .setStatus(LocalizedLoanStatus.newBuilder().setRawValue(LoanStatus.LOAN_STATUS_MATURED)
                         .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LONA_APPLICATION_SETTLED_STATUS)).build());
          if (loanSummaryDto.getDisburseType() == DisburseTypeEnum.LOAN_BOX) {
@@ -851,7 +951,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     }
 
     private Loan buildEstablishedLoan(GetLoanApplicationDto loanApplicationDto, LoanSummaryDto loanSummaryDto) {
-        Loan.Builder loanBuilder = mapper.mapLoan(loanApplicationDto, loanSummaryDto, getLayoutType(loanApplicationDto)).toBuilder();
+        Loan.Builder loanBuilder = mapper.mapLoan(loanApplicationDto, loanSummaryDto, getLayoutType(loanApplicationDto, loanSummaryDto)).toBuilder();
         int partialId = loanSummaryDto.getHasPartialPaid() ? 1 : 0;
         List<LoanAggregatedInstallment> loanAggregatedInstallments;
         if (loanSummaryDto.getHasPartialPaid()) {
@@ -919,11 +1019,26 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     }
 
     private LoanLayoutType getLayoutType(GetLoanApplicationDto getLoanApplicationDto) {
-        return productConfigService.getByCode(getLoanApplicationDto.getCreditProductCode()).getInstallmentLayoutType();
+        return productService.getByCode(getLoanApplicationDto.getCreditProductCode()).getInstallmentLayoutType();
+    }
+
+    private LoanLayoutType getLayoutType(GetLoanApplicationDto loanApplicationDto, LoanSummaryDto summaryDto) {
+        return (nullRepaymentParticipate(summaryDto))
+                ? productService.getByCode(loanApplicationDto.getCreditProductCode()).getInstallmentLayoutType()
+                : hasSelfRepaymentParticipate(summaryDto)
+                ? LoanLayoutType.REGULAR : LoanLayoutType.DELEGATED;
+    }
+
+    private boolean nullRepaymentParticipate(LoanSummaryDto summaryDto) {
+        return Objects.isNull(summaryDto.getRepaymentParticipates()) || summaryDto.getRepaymentParticipates().isEmpty();
+    }
+
+    private boolean hasSelfRepaymentParticipate(LoanSummaryDto summaryDto) {
+        return summaryDto.getRepaymentParticipates().contains(LoanSummaryDto.RepaymentParticipate.SELF);
     }
 
     private void validateCustomerCanCancel(GetLoanApplicationDto loanApplicationDto) {
-        if (!productConfigService.getByCode(loanApplicationDto.getCreditProductCode()).getCancelable()) {
+        if (!productService.getByCode(loanApplicationDto.getCreditProductCode()).getCancelable()) {
             throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED, loanApplicationDto.getLoanApplicationReference()); // todo exception handling
         }
     }
