@@ -143,6 +143,15 @@
         </createTable>
     </changeSet>
 
+    <changeSet id="ADD_BFF_PRODUCT_PRIMARY_KEY" author="pouya">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <primaryKeyExists tableName="BFF_PRODUCT" />
+            </not>
+        </preConditions>
+        <addPrimaryKey tableName="BFF_PRODUCT" columnNames="ID" constraintName="PK_BFF_PRODUCT"/>
+    </changeSet>
+
     <changeSet author="z.khazaei" id="add_PRODUCT_ID_fk_constraint">
         <addForeignKeyConstraint baseColumnNames="PRODUCT_ID"
                                  baseTableName="BFF_PRODUCT_PROPERTY"
