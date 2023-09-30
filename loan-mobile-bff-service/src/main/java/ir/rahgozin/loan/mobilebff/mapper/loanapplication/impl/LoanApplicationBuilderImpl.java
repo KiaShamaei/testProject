@@ -58,6 +58,7 @@ public class LoanApplicationBuilderImpl implements LoanApplicationBuilder {
     }
 
     public LoanApplication buildLoanApplication(GetLoanApplicationDto loanApplicationDto) {
+        Optional<LoanSummaryDto> loanSummaryDto = loanEstablishmentService.getLoanSummaryByReferenceNumber(loanApplicationDto.getLoanApplicationReference());
         switch (loanApplicationDto.getLoanApplicationStatus()) {
             case WAITING_FOR_INQUIRY:
                 return buildWaitingForInquiryLoanApplication(loanApplicationDto);
@@ -72,9 +73,8 @@ public class LoanApplicationBuilderImpl implements LoanApplicationBuilder {
             case APPLICATION_CANCELED:
                 return buildCanceledLoanApplication(loanApplicationDto);
             case WAITING_FOR_ESTABLISH:
-                return buildWaitingForEstablishedLoanApplication(loanApplicationDto);
+                return buildWaitingForEstablishedLoanApplication(loanApplicationDto, loanSummaryDto.orElseThrow());
             case ESTABLISHED:
-                Optional<LoanSummaryDto> loanSummaryDto = loanEstablishmentService.getLoanSummaryByReferenceNumber(loanApplicationDto.getLoanApplicationReference());
                 if (loanSummaryDto.orElseThrow().getStatus() == LoanSummaryDto.Status.CANCELED) {
                     return buildCanceledLoanApplication(loanApplicationDto);
                 }
@@ -94,7 +94,7 @@ public class LoanApplicationBuilderImpl implements LoanApplicationBuilder {
                 .build())
             .setStatus(LocalizedLoanApplicationStatus.newBuilder()
                 .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_SETUP_IN_PROCESS)
-                .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_STATUS_WAITING_FOR_INQUIRY))
+                .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_STATUS_WAITING_FOR_INQUIRY_V2))
                 .build())
             .setPrincipalAmount(protoMapperUtil.mapAmount(Optional.ofNullable(loanApplicationDto.getLoanPrincipalAmount())
                 .orElse(BigDecimal.ZERO)))
@@ -102,7 +102,7 @@ public class LoanApplicationBuilderImpl implements LoanApplicationBuilder {
     }
 
     private LoanApplication buildWaitingForSignLoanApplication(GetLoanApplicationDto loanApplicationDto) {
-        String signMessage = MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_STATUS_WAITING_FOR_SIGN);
+        String signMessage = MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_STATUS_WAITING_FOR_SIGN_V2);
         LoanApplicationStep.Builder loanApplicationStep = LoanApplicationStep.newBuilder();
         if (configService.isDigitalSignatureRequired(loanApplicationDto.getCreditProductCode()).getValue()) {
             log.info("loanApplication={}, digitalSignRequired", loanApplicationDto.getLoanApplicationReference());
@@ -132,7 +132,7 @@ public class LoanApplicationBuilderImpl implements LoanApplicationBuilder {
 
     private LoanApplication buildInquiryRejectedLoanApplication(GetLoanApplicationDto loanApplicationDto) {
         LoanApplicationStepInquiryResult.Builder stepBuilder = LoanApplicationStepInquiryResult.newBuilder();
-        String inquiryRejectedMessage = MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_STATUS_INQUIRY_REJECTED);
+        String inquiryRejectedMessage = MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_STATUS_INQUIRY_REJECTED_V2);
         stepBuilder.setGreetingMessage(generateGreetingMessage(loanApplicationDto.getCif()));
         stepBuilder.setLastInquiryTime(protoMapperUtil.mapDateTime(loanApplicationDto.getLastInquiryDate()));
         stepBuilder.setPrincipalAmount(protoMapperUtil.mapAmount(loanApplicationDto.getLoanPrincipalAmount()));
@@ -198,7 +198,7 @@ public class LoanApplicationBuilderImpl implements LoanApplicationBuilder {
 
     private LoanApplication buildInquiryExpiredLoanApplication(GetLoanApplicationDto loanApplicationDto) {
         LoanApplicationStepInquiryResult.Builder stepBuilder = LoanApplicationStepInquiryResult.newBuilder();
-        String inquiryExpiredMessage = MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_EXPIRED);
+        String inquiryExpiredMessage = MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_STATUS_INQUIRY_EXPIRED_V2);
         stepBuilder.setGreetingMessage(generateGreetingMessage(loanApplicationDto.getCif()));
         stepBuilder.setLastInquiryTime(protoMapperUtil.mapDateTime(loanApplicationDto.getLastInquiryDate()));
         stepBuilder.setPrincipalAmount(protoMapperUtil.mapAmount(loanApplicationDto.getLoanPrincipalAmount()));
@@ -229,7 +229,7 @@ public class LoanApplicationBuilderImpl implements LoanApplicationBuilder {
             .setStatus(LocalizedLoanApplicationStatus
                 .newBuilder()
                 .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_EXPIRED)
-                .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_STATUS_APPLICATION_EXPIRED))
+                .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_STATUS_EXPIRED_V2))
                 .build())
             .setPrincipalAmount(protoMapperUtil.mapAmount(Optional.ofNullable(loanApplicationDto.getLoanPrincipalAmount())
                 .orElse(BigDecimal.ZERO)))
@@ -237,7 +237,7 @@ public class LoanApplicationBuilderImpl implements LoanApplicationBuilder {
     }
 
     private LoanApplication buildCanceledLoanApplication(GetLoanApplicationDto loanApplicationDto) {
-        String appCancelMessage = MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_STATUS_APPLICATION_CANCELED);
+        String appCancelMessage = MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_STATUS_CANCELED_V2);
         return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto), productCardBaseImagePath).toBuilder()
             .setCurrentStep(LoanApplicationStep.newBuilder()
                 .setAlert(LoanApplicationStepAlert.newBuilder()
@@ -257,7 +257,12 @@ public class LoanApplicationBuilderImpl implements LoanApplicationBuilder {
         return summaryDto.getRepaymentParticipates().contains(LoanSummaryDto.RepaymentParticipate.SELF);
     }
 
-    private LoanApplication buildWaitingForEstablishedLoanApplication(GetLoanApplicationDto loanApplicationDto) {
+    private LoanApplication buildWaitingForEstablishedLoanApplication(GetLoanApplicationDto loanApplicationDto, LoanSummaryDto loanSummaryDto) {
+        String localizedDescription = "";
+        switch (loanSummaryDto.getDisburseType()) {
+            case SAVING_ACCOUNT, GL_ACCOUNT -> localizedDescription = MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH_TO_ACCOUNT_V2);
+            case LOAN_BOX -> localizedDescription = MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH_TO_BOX_V2);
+        }
         return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto), productCardBaseImagePath).toBuilder()
             .setCurrentStep(LoanApplicationStep.newBuilder()
                 .setDisbursementWaiting(LoanApplicationStepDisbursementWaiting.newBuilder()
@@ -271,7 +276,7 @@ public class LoanApplicationBuilderImpl implements LoanApplicationBuilder {
             .setStatus(LocalizedLoanApplicationStatus
                 .newBuilder()
                 .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_SETUP_IN_PROCESS)
-                .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH))
+                .setLocalizedDescription(localizedDescription)
                 .build())
             .setPrincipalAmount(protoMapperUtil.mapAmount(Optional.ofNullable(loanApplicationDto.getLoanPrincipalAmount())
                 .orElse(BigDecimal.ZERO)))
@@ -282,7 +287,7 @@ public class LoanApplicationBuilderImpl implements LoanApplicationBuilder {
         return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto, loanSummaryDto), productCardBaseImagePath).toBuilder()
             .setStatus(LocalizedLoanApplicationStatus.newBuilder()
                 .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_ACTIVE)
-                .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_ESTABLISHED)))
+                .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_ESTABLISHED_V2)))
             .setCurrentStep(LoanApplicationStep.newBuilder()
                 .setDisbursement(LoanApplicationStepDisbursement.newBuilder()
                     .setGreetingMessage(generateGreetingMessage(loanApplicationDto.getCif()))
