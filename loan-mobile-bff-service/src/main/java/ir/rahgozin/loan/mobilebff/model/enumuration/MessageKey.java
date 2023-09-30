@@ -43,6 +43,20 @@ public enum MessageKey {
     LOAN_APPLICATION_ESTABLISHED("loan.application.status.established"),
     LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH_MESSAGE("loan.application.disbursement.waiting"),
     LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH("loan.application.status.waiting.for.established"),
+
+    // *** redesign
+    LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH_TO_ACCOUNT_V2("loan.application.status.waiting.for.establish.to.account.v2"),
+    LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH_TO_BOX_V2("loan.application.status.waiting.for.establish.to.box.v2"),
+    LOAN_APPLICATION_STATUS_WAITING_FOR_SIGN_V2("loan.application.status.waiting.for.sign.v2"),
+    LOAN_APPLICATION_STATUS_WAITING_FOR_INQUIRY_V2("loan.application.status.waiting.for.inquiry.v2"),
+    LOAN_APPLICATION_STATUS_INQUIRY_REJECTED_V2("loan.application.status.inquiry.rejected.v2"),
+    LOAN_APPLICATION_STATUS_INQUIRY_EXPIRED_V2("loan.application.status.inquiry.expired.v2"),
+    LOAN_APPLICATION_STATUS_EXPIRED_V2("loan.application.status.expired.v2"),
+    LOAN_APPLICATION_STATUS_CANCELED_V2("loan.application.status.canceled.v2"),
+    LOAN_APPLICATION_ESTABLISHED_V2("loan.application.status.established.v2"),
+    // *** redesign
+
+
     LOAN_APPLICATION_SAMAT_INQUIRY_FAILED("loan.application.samat.inquiry.failed.message"),
     LOAN_APPLICATION_BOUNCED_CHEQUE_INQUIRY_FAILED("loan.application.bounced.cheque.inquiry.failed.message"),
     LOAN_APPLICATION_SCORING_FAILED("loan.application.scoring.inquiry.failed.message"),
