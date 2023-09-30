@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <property name="now" value="sysdate" dbms="oracle"/>
+    <property name="now" value="CURRENT_TIMESTAMP()" dbms="h2"/>
+
+    <changeSet id="add_MIN_SUPPORTED_VERSION_to_BFF_PRODUCT" author="Hanieh">
+        <addColumn tableName="BFF_PRODUCT">
+            <column name="MIN_SUPPORTED_VERSION" type="VARCHAR2(255 CHAR)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="insert_UPDATE_REQUIRED_ACTION_TITLE_into_BFF_CONFIGURATION" author="Hanieh">
+        <insert tableName="BFF_CONFIGURATION">
+            <column name="id" valueSequenceNext="BFF_CONFIGURATION_SEQUENCE"/>
+            <column name="KEY" value="UPDATE_REQUIRED_ACTION_TITLE"/>
+            <column name="VALUE" value="به‌روز رسانی"/>
+            <column name="GROUP_TYPE" value="GENERAL"/>
+            <column name="VALUE_TYPE" value="GENERAL"/>
+            <column name="DESCRIPTION" value="عنوان کلید محصول"/>
+            <column name="CREATED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
+            <column name="CREATED_DATE" valueDate="${now}"/>
+            <column name="LAST_MODIFIED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
+            <column name="LAST_MODIFIED_DATE" valueDate="${now}"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>

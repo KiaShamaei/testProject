@@ -11,6 +11,7 @@ import ir.rahgozin.loan.mobilebff.model.banner.Banner;
 import ir.rahgozin.loan.mobilebff.model.entity.Product;
 import ir.rahgozin.loan.mobilebff.model.enumuration.SectionType;
 import ir.rahgozin.loan.mobilebff.model.section.Section;
+import ir.rahgozin.loan.mobilebff.service.app.AppManagementService;
 import ir.rahgozin.loan.mobilebff.service.banner.BannerService;
 import ir.rahgozin.loan.mobilebff.service.product.ProductService;
 import ir.rahgozin.loan.mobilebff.service.section.SectionService;
@@ -23,6 +24,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
+import solutions.saman.base.RequestContext;
 import solutions.saman.bluebank.LoanBanner;
 import solutions.saman.bluebank.SectionItem;
 import solutions.saman.bluebank.services.GetSectionsResponse;
@@ -43,9 +45,11 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
     final ProductService productService;
     final LoanApplicationBuilder loanApplicationBuilder;
     final LoanProductBuilder loanProductBuilder;
+    final AppManagementService appManagementService;
 
 
-    public GetSectionsResponse sectionInquiry() {
+    public GetSectionsResponse sectionInquiry(RequestContext context) {
+        String appVersion = appManagementService.getVersionFormatted(context);
         String cif = SecurityUtils.getCif();
         GetSectionsResponse.Builder getSectionsResponse = GetSectionsResponse.newBuilder();
 
@@ -76,7 +80,7 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
                                 availableVisibleProducts.stream().filter(product ->
                                     visibleProduct.getCode().equals(product.getCode())).findFirst().ifPresent(availableVisibleProduct ->
                                     section.addItems((SectionItem.newBuilder()
-                                        .setLoanProduct(loanProductBuilder.buildLoanProduct(availableVisibleProduct, visibleProduct)).build())));
+                                        .setLoanProduct(loanProductBuilder.buildLoanProduct(availableVisibleProduct, visibleProduct, appVersion)).build())));
 
                             }
                         });

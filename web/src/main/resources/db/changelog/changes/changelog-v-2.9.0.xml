@@ -213,4 +213,5 @@
             <column name="LAST_MODIFIED_DATE" valueDate="${now}"/>
         </insert>
     </changeSet>
+
 </databaseChangeLog>

@@ -52,4 +52,11 @@ public class ProductServiceImpl implements ProductService {
     public List<Product> getAllVisibleProductsByActiveSectionTypes(List<SectionType> sectionTypes) {
         return repository.findAllVisibleProductsByActiveSectionTypes(sectionTypes);
     }
+
+    @Override
+    public String getMinSupportedVersion(String code) {
+        Product product = repository.findByCode(code).orElseThrow(() ->
+            new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));
+        return product.getMinSupportedVersion();
+    }
 }

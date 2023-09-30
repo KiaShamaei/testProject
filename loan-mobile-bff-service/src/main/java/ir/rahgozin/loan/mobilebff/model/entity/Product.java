@@ -56,6 +56,9 @@ public class Product {
     @NotAudited
     Set<ProductProperty> properties;
 
+    @Column(name = "MIN_SUPPORTED_VERSION")
+    String minSupportedVersion;
+
 
     public boolean isVisibleBanner(){
         return visibleBanner;
