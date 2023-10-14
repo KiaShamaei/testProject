@@ -45,6 +45,7 @@ public enum MessageKey {
     LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH("loan.application.status.waiting.for.established"),
 
     // *** redesign
+    PRODUCT_REQUIRED_UPDATE("product.required.update"),
     LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH_TO_ACCOUNT_V2("loan.application.status.waiting.for.establish.to.account.v2"),
     LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH_TO_BOX_V2("loan.application.status.waiting.for.establish.to.box.v2"),
     LOAN_APPLICATION_STATUS_WAITING_FOR_SIGN_V2("loan.application.status.waiting.for.sign.v2"),

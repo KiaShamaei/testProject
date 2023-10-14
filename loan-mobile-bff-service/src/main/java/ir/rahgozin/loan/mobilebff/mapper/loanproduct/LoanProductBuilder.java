@@ -6,5 +6,5 @@ import solutions.saman.bluebank.LoanProduct;
 
 public interface LoanProductBuilder {
 
-    LoanProduct buildLoanProduct(ProductStatusDto productStatusDto, Product product);
+    LoanProduct buildLoanProduct(ProductStatusDto productStatusDto, Product product, String appVersion);
 }

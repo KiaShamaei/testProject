@@ -17,4 +17,6 @@ public interface ProductService {
     Product getByCode(String creditProductCode);
 
     List<Product> getAllVisibleProductsByActiveSectionTypes(List<SectionType> sectionTypes);
+
+    String getMinSupportedVersion(String code);
 }
