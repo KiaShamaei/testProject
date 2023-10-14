@@ -3,3 +3,5 @@ databaseChangeLog:
       file: db/changelog/changes/changelog-v-2.8.0.xml
   - include:
       file: db/changelog/changes/changelog-v-2.9.0.xml
+  - include:
+      file: db/changelog/changes/changelog-v-2.10.0.xml
