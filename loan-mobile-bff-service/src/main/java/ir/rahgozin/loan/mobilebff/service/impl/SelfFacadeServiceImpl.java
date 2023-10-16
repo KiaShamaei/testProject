@@ -955,8 +955,8 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                                 || loanSummaryDto.getTotalUnpaidLegalCostAmount().equals(BigDecimal.ZERO) ? BigDecimal.ZERO : loanSummaryDto.getTotalUnpaidLegalCostAmount()))
                         .setExtraAmountStatus(toExtraAmountStatus(loanSummaryDto.getTotalLegalCostAmount(),
                                 loanSummaryDto.getTotalUnpaidLegalCostAmount()))
-                        .setTitle("هزینه\u200Cهای قانونی")
-                        .setSubTitle("وصول مطالبات")
+                        .setTitle(MessageUtil.getMessage(MessageKey.LOAN_EXTRA_AMOUNT_TITLE))
+                        .setSubTitle(MessageUtil.getMessage(MessageKey.LOAN_EXTRA_AMOUNT_SUB_TITLE))
                         .build()
         ));
         return builder.setContractNumber(loanApplicationDto.getLoanApplicationReference().concat("/").concat(loanSummaryDto.getLoanAccountNumber()))
@@ -1009,8 +1009,8 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                                 || loanSummaryDto.getTotalUnpaidLegalCostAmount().equals(BigDecimal.ZERO) ? BigDecimal.ZERO : loanSummaryDto.getTotalUnpaidLegalCostAmount()))
                         .setExtraAmountStatus(toExtraAmountStatus(loanSummaryDto.getTotalLegalCostAmount(),
                                 loanSummaryDto.getTotalUnpaidLegalCostAmount()))
-                        .setTitle("هزینه\u200Cهای قانونی")
-                        .setSubTitle("وصول مطالبات")
+                        .setTitle(MessageUtil.getMessage(MessageKey.LOAN_EXTRA_AMOUNT_TITLE))
+                        .setSubTitle(MessageUtil.getMessage(MessageKey.LOAN_EXTRA_AMOUNT_SUB_TITLE))
                         .build()
         ));
 
