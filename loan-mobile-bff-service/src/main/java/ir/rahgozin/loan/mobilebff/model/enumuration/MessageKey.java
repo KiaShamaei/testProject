@@ -82,7 +82,10 @@ public enum MessageKey {
     LOAN_ALERT_SUCCESS("loan.alert.success"),
     LOAN_ALERT_INFO("loan.alert.info"),
     LOAN_ALERT_WARNING("loan.alert.warning"),
-    LOAN_ALERT_DANGER("loan.alert.danger");
+    LOAN_ALERT_DANGER("loan.alert.danger"),
+    LOAN_EXTRA_AMOUNT_TITLE("loan.extra.amount.title"),
+    LOAN_EXTRA_AMOUNT_SUB_TITLE("loan.extra.amount.sub.title"),
+    ;
 
     final String key;
 
