@@ -19,6 +19,7 @@ import ir.rahgozin.loan.mobilebff.model.enumuration.InquiryResultErrorKeysEnum;
 import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
 import ir.rahgozin.loan.mobilebff.service.BFFConfigurationService;
 import ir.rahgozin.loan.mobilebff.service.product.ProductService;
+import ir.rahgozin.loan.mobilebff.utils.GlobalAppInfo;
 import ir.rahgozin.loan.mobilebff.utils.ImageAssetFactory;
 import ir.rahgozin.loan.mobilebff.utils.MessageUtil;
 import ir.rahgozin.loan.mobilebff.utils.mapping.ProtoMapperUtil;
@@ -32,7 +33,6 @@ import org.springframework.stereotype.Service;
 import solutions.saman.base.URI;
 import solutions.saman.bluebank.*;
 
-import javax.annotation.PostConstruct;
 import java.math.BigDecimal;
 import java.util.*;
 
@@ -49,13 +49,7 @@ public class LoanApplicationBuilderImpl implements LoanApplicationBuilder {
     final ImageAssetFactory imageAssetFactory;
     final ProductService productService;
     final LoanApplicationMapper mapper;
-    final BFFConfigurationService bffConfigurationService;
-    static String productCardBaseImagePath;
-
-    @PostConstruct
-    public void init() {
-        productCardBaseImagePath = bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.PRODUCT_CARD_IMAGE_PATH).getStringValue();
-    }
+    final GlobalAppInfo globalAppInfo;
 
     public LoanApplication buildLoanApplication(GetLoanApplicationDto loanApplicationDto) {
         Optional<LoanSummaryDto> loanSummaryDto = loanEstablishmentService.getLoanSummaryByReferenceNumber(loanApplicationDto.getLoanApplicationReference());
@@ -86,7 +80,7 @@ public class LoanApplicationBuilderImpl implements LoanApplicationBuilder {
 
 
     private LoanApplication buildWaitingForInquiryLoanApplication(GetLoanApplicationDto loanApplicationDto) {
-        return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto), productCardBaseImagePath).toBuilder()
+        return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto), globalAppInfo.getProductCardBaseImagePath()).toBuilder()
             .setCurrentStep(LoanApplicationStep.newBuilder()
                 .setInquiryWaiting(LoanApplicationStepInquiryWaiting.newBuilder()
                     .setMessage(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_WAITING))
@@ -118,7 +112,7 @@ public class LoanApplicationBuilderImpl implements LoanApplicationBuilder {
                     .build())
                 .build();
         }
-        return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto), productCardBaseImagePath).toBuilder()
+        return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto), globalAppInfo.getProductCardBaseImagePath()).toBuilder()
             .setCurrentStep(loanApplicationStep)
             .setStatus(LocalizedLoanApplicationStatus
                 .newBuilder()
@@ -184,7 +178,7 @@ public class LoanApplicationBuilderImpl implements LoanApplicationBuilder {
             stepBuilder.setInquiryAvailable(true);
         }
 
-        return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto), productCardBaseImagePath).toBuilder()
+        return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto), globalAppInfo.getProductCardBaseImagePath()).toBuilder()
             .setCurrentStep(LoanApplicationStep.newBuilder().setInquiryResult(stepBuilder))
             .setStatus(LocalizedLoanApplicationStatus
                 .newBuilder()
@@ -208,7 +202,7 @@ public class LoanApplicationBuilderImpl implements LoanApplicationBuilder {
         String message = MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_EXPIRED_MESSAGE);
         stepBuilder.setMessage(message);
         stepBuilder.setInquiryAvailable(true);
-        return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto), productCardBaseImagePath).toBuilder()
+        return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto), globalAppInfo.getProductCardBaseImagePath()).toBuilder()
             .setCurrentStep(LoanApplicationStep.newBuilder().setInquiryResult(stepBuilder))
             .setStatus(LocalizedLoanApplicationStatus
                 .newBuilder()
@@ -221,7 +215,7 @@ public class LoanApplicationBuilderImpl implements LoanApplicationBuilder {
     }
 
     private LoanApplication buildExpiredLoanApplication(GetLoanApplicationDto loanApplicationDto) {
-        return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto), productCardBaseImagePath).toBuilder()
+        return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto), globalAppInfo.getProductCardBaseImagePath()).toBuilder()
             .setCurrentStep(LoanApplicationStep.newBuilder()
                 .setAlert(LoanApplicationStepAlert.newBuilder()
                     .setMessage(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_EXPIRED_ALERT))
@@ -238,7 +232,7 @@ public class LoanApplicationBuilderImpl implements LoanApplicationBuilder {
 
     private LoanApplication buildCanceledLoanApplication(GetLoanApplicationDto loanApplicationDto) {
         String appCancelMessage = MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_STATUS_CANCELED_V2);
-        return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto), productCardBaseImagePath).toBuilder()
+        return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto), globalAppInfo.getProductCardBaseImagePath()).toBuilder()
             .setCurrentStep(LoanApplicationStep.newBuilder()
                 .setAlert(LoanApplicationStepAlert.newBuilder()
                     .setMessage(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_CANCEL_ALERT))
@@ -263,7 +257,7 @@ public class LoanApplicationBuilderImpl implements LoanApplicationBuilder {
             case SAVING_ACCOUNT, GL_ACCOUNT -> localizedDescription = MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH_TO_ACCOUNT_V2);
             case LOAN_BOX -> localizedDescription = MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH_TO_BOX_V2);
         }
-        return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto), productCardBaseImagePath).toBuilder()
+        return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto), globalAppInfo.getProductCardBaseImagePath()).toBuilder()
             .setCurrentStep(LoanApplicationStep.newBuilder()
                 .setDisbursementWaiting(LoanApplicationStepDisbursementWaiting.newBuilder()
                     .setGreetingMessage(generateGreetingMessage(loanApplicationDto.getCif()))
@@ -284,7 +278,7 @@ public class LoanApplicationBuilderImpl implements LoanApplicationBuilder {
     }
 
     private LoanApplication buildEstablishedLoanApplication(GetLoanApplicationDto loanApplicationDto, LoanSummaryDto loanSummaryDto) {
-        return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto, loanSummaryDto), productCardBaseImagePath).toBuilder()
+        return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto, loanSummaryDto), globalAppInfo.getProductCardBaseImagePath()).toBuilder()
             .setStatus(LocalizedLoanApplicationStatus.newBuilder()
                 .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_ACTIVE)
                 .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_ESTABLISHED_V2)))
@@ -320,7 +314,7 @@ public class LoanApplicationBuilderImpl implements LoanApplicationBuilder {
     }
 
     private Loan buildSettledLoan(GetLoanApplicationDto loanApplicationDto, LoanSummaryDto loanSummaryDto) {
-        Loan.Builder builder = mapper.mapLoan(loanApplicationDto, loanSummaryDto, getLayoutType(loanApplicationDto, loanSummaryDto), productCardBaseImagePath).toBuilder()
+        Loan.Builder builder = mapper.mapLoan(loanApplicationDto, loanSummaryDto, getLayoutType(loanApplicationDto, loanSummaryDto), globalAppInfo.getProductCardBaseImagePath()).toBuilder()
             .setStatus(LocalizedLoanStatus.newBuilder().setRawValue(LoanStatus.LOAN_STATUS_MATURED)
                 .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LONA_APPLICATION_SETTLED_STATUS)).build());
         if (loanSummaryDto.getDisburseType() == DisburseTypeEnum.LOAN_BOX) {
@@ -331,7 +325,7 @@ public class LoanApplicationBuilderImpl implements LoanApplicationBuilder {
     }
 
     private Loan buildEstablishedLoan(GetLoanApplicationDto loanApplicationDto, LoanSummaryDto loanSummaryDto) {
-        Loan.Builder loanBuilder = mapper.mapLoan(loanApplicationDto, loanSummaryDto, getLayoutType(loanApplicationDto, loanSummaryDto), productCardBaseImagePath).toBuilder();
+        Loan.Builder loanBuilder = mapper.mapLoan(loanApplicationDto, loanSummaryDto, getLayoutType(loanApplicationDto, loanSummaryDto), globalAppInfo.getProductCardBaseImagePath()).toBuilder();
         int partialId = loanSummaryDto.getHasPartialPaid() ? 1 : 0;
         List<LoanAggregatedInstallment> loanAggregatedInstallments;
         if (loanSummaryDto.getHasPartialPaid()) {
