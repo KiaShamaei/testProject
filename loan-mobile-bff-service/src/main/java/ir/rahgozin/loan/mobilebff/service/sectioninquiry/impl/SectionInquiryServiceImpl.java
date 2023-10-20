@@ -123,13 +123,15 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
         if (canAccessLoanSummaryOverviewData) {
             loanSummary = loanSummaryBuilder.buildLoanSummary();
         }
-        if (!canAccessLoanSummaryOverviewData || (canAccessLoanSummaryOverviewData && !loanSummary.isEmpty())) {
+        if (!canAccessLoanSummaryOverviewData || !loanSummary.isEmpty()) {
             solutions.saman.bluebank.Section.Builder loanSummarySectionBuilder =
                 solutions.saman.bluebank.Section.newBuilder();
-            loanSummarySectionBuilder.addItems(SectionItem.newBuilder()
-                    .setLoanSummary(loanSummary.orElse(null))
-                    .build())
-                .setSectionType(solutions.saman.bluebank.SectionType.SECTION_TYPE_LOAN_SUMMARY);
+            if (!loanSummary.isEmpty()) {
+                loanSummarySectionBuilder.addItems(SectionItem.newBuilder()
+                    .setLoanSummary(loanSummary.get())
+                    .build());
+            }
+            loanSummarySectionBuilder.setSectionType(solutions.saman.bluebank.SectionType.SECTION_TYPE_LOAN_SUMMARY);
             finalSections.add(loanSummarySectionBuilder.build());
         }
     }
