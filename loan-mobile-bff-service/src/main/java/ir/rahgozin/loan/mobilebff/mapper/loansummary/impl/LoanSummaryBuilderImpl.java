@@ -22,10 +22,10 @@ import solutions.saman.bluebank.LoanAlertLevel;
 import solutions.saman.bluebank.LoanSummary;
 import solutions.saman.presentation.ImageAsset;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Log4j2
 @RequiredArgsConstructor
@@ -87,10 +87,10 @@ public class LoanSummaryBuilderImpl implements LoanSummaryBuilder {
         return loanSummaryDto;
     }
 
+    //    TODO: consider a configuration for limitation number
     private List<ImageAsset> getProductIcons(List<String> creditProductCodes) {
-        List<ImageAsset> productIcons = new ArrayList<>();
-        creditProductCodes.forEach(creditProductCode -> productIcons.
-            add(imageAssetFactory.generateLoanProductImage(globalAppInfo.getProductCardBaseImagePath(), creditProductCode)));
-        return productIcons;
+        return creditProductCodes.stream().limit(4)
+            .map(creditProductCode -> imageAssetFactory.generateLoanProductImage(globalAppInfo
+                .getProductCardBaseImagePath(), creditProductCode)).collect(Collectors.toList());
     }
 }
