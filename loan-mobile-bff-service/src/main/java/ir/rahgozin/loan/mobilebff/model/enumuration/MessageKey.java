@@ -46,6 +46,11 @@ public enum MessageKey {
 
     // *** redesign
     PRODUCT_REQUIRED_UPDATE("product.required.update"),
+    LOAN_SUMMARY_TITLE("loan.summary.title"),
+    LOAN_SUMMARY_SUBTITLE_FOR_ARREARS("loan.summary.subtitle.for.arrears"),
+    LOAN_SUMMARY_SUBTITLE_FOR_REMAINING_DAYS("loan.summary.subtitle.for.remaining.days"),
+    LOAN_SUMMARY_SUBTITLE_FOR_TODAY("loan.summary.subtitle.for.today"),
+    LOAN_SUMMARY_ALERT_MESSAGE("loan.summary.alert.message"),
     LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH_TO_ACCOUNT_V2("loan.application.status.waiting.for.establish.to.account.v2"),
     LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH_TO_BOX_V2("loan.application.status.waiting.for.establish.to.box.v2"),
     LOAN_APPLICATION_STATUS_WAITING_FOR_SIGN_V2("loan.application.status.waiting.for.sign.v2"),

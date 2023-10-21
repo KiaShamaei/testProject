@@ -2,6 +2,7 @@ package ir.rahgozin.loan.mobilebff.externalservices.loanestablishment;
 
 import ir.rahgozin.loan.loaninterface.establishment.model.dto.GetLoanDto;
 import ir.rahgozin.loan.loaninterface.establishment.model.dto.LoanSummaryDto;
+import ir.rahgozin.loan.loaninterface.establishment.model.dto.LoanSummaryOverviewDto;
 import ir.rahgozin.loan.loaninterface.establishment.port.LoanEstablishmentService;
 import ir.rahgozin.loan.mobilebff.externalservices.loanestablishment.client.LoanSummaryFeign;
 import lombok.RequiredArgsConstructor;
@@ -61,6 +62,11 @@ public class LoanEstablishmentImpl implements LoanEstablishmentService {
     public Optional<LoanSummaryDto> getLoanSummaryByReferenceNumber(String loanApplicationReference) {
         return loanSummaryFeign.filter(null, loanApplicationReference, null, null)
                 .stream().findFirst();
+    }
+
+    @Override
+    public LoanSummaryOverviewDto getLoanSummaryOverviewByCif(String cif) {
+        return loanSummaryFeign.getLoanSummaryOverview(cif);
     }
 
 }

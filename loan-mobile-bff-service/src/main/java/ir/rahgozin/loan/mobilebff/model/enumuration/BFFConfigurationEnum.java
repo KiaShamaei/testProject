@@ -21,7 +21,8 @@ public enum BFFConfigurationEnum {
     SCORING_DESCRIPTION_LINK(Set.of(ConfigGroupType.GENERAL)),
     BOX_INFO_TITLE(Set.of(ConfigGroupType.GENERAL)),
     BOX_INFO_DEEP_LINK(Set.of(ConfigGroupType.GENERAL)),
-    BOX_LOGO_PATH(Set.of(ConfigGroupType.GENERAL))
+    BOX_LOGO_PATH(Set.of(ConfigGroupType.GENERAL)),
+    CAN_ACCESS_LOAN_SUMMARY_OVERVIEW_DATA(Set.of(ConfigGroupType.GENERAL))
     ;
 
     private final Set<ConfigGroupType> eligibleGroupTypes;
