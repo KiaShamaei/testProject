@@ -7,10 +7,14 @@ import ir.rahgozin.loan.loaninterface.onboarding.dto.ProductStatusDto;
 import ir.rahgozin.loan.loaninterface.onboarding.port.ProductOnboardingPort;
 import ir.rahgozin.loan.mobilebff.mapper.loanapplication.LoanApplicationBuilder;
 import ir.rahgozin.loan.mobilebff.mapper.loanproduct.LoanProductBuilder;
+import ir.rahgozin.loan.mobilebff.mapper.loansummary.LoanSummaryBuilder;
 import ir.rahgozin.loan.mobilebff.model.banner.Banner;
 import ir.rahgozin.loan.mobilebff.model.entity.Product;
+import ir.rahgozin.loan.mobilebff.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.mobilebff.model.enumuration.SectionType;
 import ir.rahgozin.loan.mobilebff.model.section.Section;
+import ir.rahgozin.loan.mobilebff.service.BFFConfigurationService;
+import ir.rahgozin.loan.mobilebff.service.app.AppManagementService;
 import ir.rahgozin.loan.mobilebff.service.banner.BannerService;
 import ir.rahgozin.loan.mobilebff.service.product.ProductService;
 import ir.rahgozin.loan.mobilebff.service.section.SectionService;
@@ -23,12 +27,15 @@ import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
+import solutions.saman.base.RequestContext;
 import solutions.saman.bluebank.LoanBanner;
+import solutions.saman.bluebank.LoanSummary;
 import solutions.saman.bluebank.SectionItem;
 import solutions.saman.bluebank.services.GetSectionsResponse;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @Log4j2
@@ -43,9 +50,13 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
     final ProductService productService;
     final LoanApplicationBuilder loanApplicationBuilder;
     final LoanProductBuilder loanProductBuilder;
+    final AppManagementService appManagementService;
+    final LoanSummaryBuilder loanSummaryBuilder;
+    final BFFConfigurationService bffConfigurationService;
 
 
-    public GetSectionsResponse sectionInquiry() {
+    public GetSectionsResponse sectionInquiry(RequestContext context) {
+        String appVersion = appManagementService.getVersionFormatted(context);
         String cif = SecurityUtils.getCif();
         GetSectionsResponse.Builder getSectionsResponse = GetSectionsResponse.newBuilder();
 
@@ -58,6 +69,8 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
         List<ProductStatusDto> availableVisibleProducts = onboardingPort.getProductStatus(cif, visibleProductCodes);
 
         List<solutions.saman.bluebank.Section> finalSections = new ArrayList<>();
+        addLoanSummarySection(finalSections);
+
         activeSections.forEach(activeSection -> {
             solutions.saman.bluebank.Section.Builder section = solutions.saman.bluebank.Section.newBuilder();
             switch (activeSection.getType()) {
@@ -76,7 +89,7 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
                                 availableVisibleProducts.stream().filter(product ->
                                     visibleProduct.getCode().equals(product.getCode())).findFirst().ifPresent(availableVisibleProduct ->
                                     section.addItems((SectionItem.newBuilder()
-                                        .setLoanProduct(loanProductBuilder.buildLoanProduct(availableVisibleProduct, visibleProduct)).build())));
+                                        .setLoanProduct(loanProductBuilder.buildLoanProduct(availableVisibleProduct, visibleProduct, appVersion)).build())));
 
                             }
                         });
@@ -100,6 +113,26 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
             sectionBuilder.addAllItems(sectionItemList);
             initializeSectionProperties(sectionBuilder, SectionType.BANNER, sectionTitle, sectionId);
             finalSections.add(sectionBuilder.build());
+        }
+    }
+
+    private void addLoanSummarySection(List<solutions.saman.bluebank.Section> finalSections) {
+        boolean canAccessLoanSummaryOverviewData = bffConfigurationService.
+            getGeneralConfig(BFFConfigurationEnum.CAN_ACCESS_LOAN_SUMMARY_OVERVIEW_DATA).getBooleanValue();
+        Optional<LoanSummary> loanSummary = Optional.empty();
+        if (canAccessLoanSummaryOverviewData) {
+            loanSummary = loanSummaryBuilder.buildLoanSummary();
+        }
+        if (!canAccessLoanSummaryOverviewData || !loanSummary.isEmpty()) {
+            solutions.saman.bluebank.Section.Builder loanSummarySectionBuilder =
+                solutions.saman.bluebank.Section.newBuilder();
+            if (!loanSummary.isEmpty()) {
+                loanSummarySectionBuilder.addItems(SectionItem.newBuilder()
+                    .setLoanSummary(loanSummary.get())
+                    .build());
+            }
+            loanSummarySectionBuilder.setSectionType(solutions.saman.bluebank.SectionType.SECTION_TYPE_LOAN_SUMMARY);
+            finalSections.add(loanSummarySectionBuilder.build());
         }
     }
 
