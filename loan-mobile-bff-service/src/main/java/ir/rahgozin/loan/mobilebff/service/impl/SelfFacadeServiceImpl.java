@@ -949,19 +949,19 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
          if (loanSummaryDto.getDisburseType() == DisburseTypeEnum.LOAN_BOX) {
              builder.setDisbursementInfo(buildDisburseInfo(loanSummaryDto));
          }
-
-        builder.addAllExtraAmounts(List.of(
-                LoanExtraAmount.newBuilder()
-                        .setTotalAmount(protoMapperUtil.mapAmount(Objects.isNull(loanSummaryDto.getTotalLegalCostAmount())
-                                || loanSummaryDto.getTotalLegalCostAmount().equals(BigDecimal.ZERO) ? BigDecimal.ZERO : loanSummaryDto.getTotalLegalCostAmount()))
-                        .setTotalRemainingAmount(protoMapperUtil.mapAmount(Objects.isNull(loanSummaryDto.getTotalUnPaidLegalCostAmount())
-                                || loanSummaryDto.getTotalUnPaidLegalCostAmount().equals(BigDecimal.ZERO) ? BigDecimal.ZERO : loanSummaryDto.getTotalUnPaidLegalCostAmount()))
-                        .setExtraAmountStatus(toExtraAmountStatus(loanSummaryDto.getTotalLegalCostAmount(),
-                                loanSummaryDto.getTotalUnPaidLegalCostAmount()))
-                        .setTitle(MessageUtil.getMessage(MessageKey.LOAN_EXTRA_AMOUNT_TITLE))
-                        .setSubTitle(MessageUtil.getMessage(MessageKey.LOAN_EXTRA_AMOUNT_SUB_TITLE))
-                        .build()
-        ));
+        // todo fix bug
+//        builder.addAllExtraAmounts(List.of(
+//                LoanExtraAmount.newBuilder()
+//                        .setTotalAmount(protoMapperUtil.mapAmount(Objects.isNull(loanSummaryDto.getTotalLegalCostAmount())
+//                                || loanSummaryDto.getTotalLegalCostAmount().equals(BigDecimal.ZERO) ? BigDecimal.ZERO : loanSummaryDto.getTotalLegalCostAmount()))
+//                        .setTotalRemainingAmount(protoMapperUtil.mapAmount(Objects.isNull(loanSummaryDto.getTotalUnPaidLegalCostAmount())
+//                                || loanSummaryDto.getTotalUnPaidLegalCostAmount().equals(BigDecimal.ZERO) ? BigDecimal.ZERO : loanSummaryDto.getTotalUnPaidLegalCostAmount()))
+//                        .setExtraAmountStatus(toExtraAmountStatus(loanSummaryDto.getTotalLegalCostAmount(),
+//                                loanSummaryDto.getTotalUnPaidLegalCostAmount()))
+//                        .setTitle(MessageUtil.getMessage(MessageKey.LOAN_EXTRA_AMOUNT_TITLE))
+//                        .setSubTitle(MessageUtil.getMessage(MessageKey.LOAN_EXTRA_AMOUNT_SUB_TITLE))
+//                        .build()
+//        ));
         return builder.setContractNumber(loanApplicationDto.getLoanApplicationReference().concat("/").concat(loanSummaryDto.getLoanAccountNumber()))
         .build();
     }
