@@ -947,20 +947,21 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
              builder.setDisbursementInfo(buildDisburseInfo(loanSummaryDto));
          }
 
-        builder.addAllExtraAmounts(List.of(
-                LoanExtraAmount.newBuilder()
-                        .setTotalAmount(protoMapperUtil.mapAmount(Objects.isNull(loanSummaryDto.getTotalLegalCostAmount())
-                                || loanSummaryDto.getTotalLegalCostAmount().equals(BigDecimal.ZERO) ? BigDecimal.ZERO : loanSummaryDto.getTotalLegalCostAmount()))
-                        .setTotalRemainingAmount(protoMapperUtil.mapAmount(Objects.isNull(loanSummaryDto.getTotalUnPaidLegalCostAmount())
-                                || loanSummaryDto.getTotalUnPaidLegalCostAmount().equals(BigDecimal.ZERO) ? BigDecimal.ZERO : loanSummaryDto.getTotalUnPaidLegalCostAmount()))
-                        .setExtraAmountStatus(toExtraAmountStatus(loanSummaryDto.getTotalLegalCostAmount(),
-                                loanSummaryDto.getTotalUnPaidLegalCostAmount()))
-                        .setTitle(MessageUtil.getMessage(MessageKey.LOAN_EXTRA_AMOUNT_TITLE))
-                        .setSubTitle(MessageUtil.getMessage(MessageKey.LOAN_EXTRA_AMOUNT_SUB_TITLE))
-                        .build()
-        ));
+        builder.addAllExtraAmounts(List.of(addAllExtraAmountsToLoan(loanSummaryDto)));
         return builder.setContractNumber(loanApplicationDto.getLoanApplicationReference().concat("/").concat(loanSummaryDto.getLoanAccountNumber()))
-        .build();
+                .build();
+    }
+
+    private LoanExtraAmount addAllExtraAmountsToLoan(LoanSummaryDto loanSummaryDto) {
+        BigDecimal totalLegalCostAmount = Optional.ofNullable(loanSummaryDto.getTotalLegalCostAmount()).orElse(BigDecimal.ZERO);
+        BigDecimal totalUnpaidCostAmount = Optional.ofNullable(loanSummaryDto.getTotalUnPaidLegalCostAmount()).orElse(BigDecimal.ZERO);
+        return LoanExtraAmount.newBuilder()
+                .setTotalAmount(protoMapperUtil.mapAmount(totalLegalCostAmount))
+                .setTotalRemainingAmount(protoMapperUtil.mapAmount(totalUnpaidCostAmount))
+                .setExtraAmountStatus(toExtraAmountStatus(totalLegalCostAmount, totalUnpaidCostAmount))
+                .setTitle(MessageUtil.getMessage(MessageKey.LOAN_EXTRA_AMOUNT_TITLE))
+                .setSubTitle(MessageUtil.getMessage(MessageKey.LOAN_EXTRA_AMOUNT_SUB_TITLE))
+                .build();
     }
 
     private LoanExtraAmountStatus toExtraAmountStatus(BigDecimal totalLegalCost,
@@ -1001,18 +1002,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                             .setInstallmentStatus(LoanInstallmentStatus.LOAN_INSTALLMENT_STATUS_REPAID).build());
         }
 
-        loanBuilder.addAllExtraAmounts(List.of(
-                LoanExtraAmount.newBuilder()
-                        .setTotalAmount(protoMapperUtil.mapAmount(Objects.isNull(loanSummaryDto.getTotalLegalCostAmount())
-                                || loanSummaryDto.getTotalLegalCostAmount().equals(BigDecimal.ZERO) ? BigDecimal.ZERO : loanSummaryDto.getTotalLegalCostAmount()))
-                        .setTotalRemainingAmount(protoMapperUtil.mapAmount(Objects.isNull(loanSummaryDto.getTotalUnPaidLegalCostAmount())
-                                || loanSummaryDto.getTotalUnPaidLegalCostAmount().equals(BigDecimal.ZERO) ? BigDecimal.ZERO : loanSummaryDto.getTotalUnPaidLegalCostAmount()))
-                        .setExtraAmountStatus(toExtraAmountStatus(loanSummaryDto.getTotalLegalCostAmount(),
-                                loanSummaryDto.getTotalUnPaidLegalCostAmount()))
-                        .setTitle(MessageUtil.getMessage(MessageKey.LOAN_EXTRA_AMOUNT_TITLE))
-                        .setSubTitle(MessageUtil.getMessage(MessageKey.LOAN_EXTRA_AMOUNT_SUB_TITLE))
-                        .build()
-        ));
+        loanBuilder.addAllExtraAmounts(List.of(addAllExtraAmountsToLoan(loanSummaryDto)));
 
         if (loanSummaryDto.getAutomaticRepaymentStatus() == AutomaticRepaymentStatus.MANUAL) {
             loanBuilder.clearAutoPayment();
