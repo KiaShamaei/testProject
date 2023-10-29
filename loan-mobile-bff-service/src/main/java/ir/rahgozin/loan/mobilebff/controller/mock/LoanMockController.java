@@ -50,14 +50,15 @@ public class LoanMockController {
                     productBuilder.setIcon(imageAssetFactory.generateLoanProductImage(productBannerImagePath, productBuilder.getId()));
                     builder.setProduct(productBuilder.build());
 
+                    builder.setLoanAlert(LoanAlert.newBuilder().setMessage("test loan alert")
+                            .setLevel(LoanAlertLevel.LOAN_ALERT_LEVEL_WARNING)
+                            .build());
+
                     return builder.build();
                 })
                 .toList();
 
-        loans.get(0).getLoanAlert().toBuilder()
-                .setMessage("test loan alert")
-                .setLevel(LoanAlertLevel.LOAN_ALERT_LEVEL_WARNING)
-                .build();
+;
 
         return LoanListActiveResponse.newBuilder()
                 .setContext(buildResponseContext(loanListActiveRequest.getContext().getRequestId()))
