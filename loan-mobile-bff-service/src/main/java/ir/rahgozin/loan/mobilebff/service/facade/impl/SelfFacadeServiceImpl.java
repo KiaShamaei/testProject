@@ -40,6 +40,7 @@ import ir.rahgozin.loan.loaninterface.onboarding.port.ProductOnboardingPort;
 import ir.rahgozin.loan.mobilebff.entity.BFFConfiguration;
 import ir.rahgozin.loan.mobilebff.exception.MobileExceptionErrorCodeEnum;
 import ir.rahgozin.loan.mobilebff.model.BannerAlert;
+import ir.rahgozin.loan.mobilebff.model.dto.AggregatedInstallmentPenaltyDto;
 import ir.rahgozin.loan.mobilebff.model.ProductHint;
 import ir.rahgozin.loan.mobilebff.entity.Hint;
 import ir.rahgozin.loan.mobilebff.entity.Product;
@@ -77,7 +78,6 @@ import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.*;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -370,47 +370,15 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         GetInstallmentsDto repaymentDto = loanScheduleRepaymentService.getInstallments(loanAccountNumber);
         LoanListInstallmentsResponse.Builder response = LoanListInstallmentsResponse.newBuilder();
 
-        AtomicReference<BigDecimal> aggregatedUnpaidRepaymentAmount = new AtomicReference<>(BigDecimal.ZERO);
-        AtomicReference<BigDecimal> aggregatedUnpaidPenaltyAmount = new AtomicReference<>(BigDecimal.ZERO);
-        AtomicReference<BigDecimal> aggregatedUnpaidExtraPenaltyAmount = new AtomicReference<>(BigDecimal.ZERO);
-        AtomicReference<BigDecimal> aggregatedUnpaidPenaltyAmountForClientShow = new AtomicReference<>(BigDecimal.ZERO);
-        AtomicReference<BigDecimal> aggregatedUnpaidExtraPenaltyAmountForClientShow = new AtomicReference<>(BigDecimal.ZERO);
+        var installmentPenaltyDto = new AggregatedInstallmentPenaltyDto();
 
         response.addAllLoanInstallments(repaymentDto.getRepayments().stream().map(installment -> {
-            aggregatedUnpaidRepaymentAmount.updateAndGet(previousAmount -> previousAmount.add(installment.getUnpaidRepaymentAmount()));
-            aggregatedUnpaidPenaltyAmount.updateAndGet(previousAmount -> previousAmount.add(installment.getUnpaidPenaltyAmount()));
-            aggregatedUnpaidExtraPenaltyAmount.updateAndGet(previousAmount -> previousAmount.add(installment.getUnpaidExtraPenaltyAmount()));
-
-            if (BigDecimalUtils.isGreaterThan(installment.getGracedPenaltyAmount(), BigDecimal.ZERO)) {
-                aggregatedUnpaidPenaltyAmountForClientShow.getAndUpdate(previousAmount -> previousAmount.add(installment.getPenaltyAmount()));
-            } else {
-                aggregatedUnpaidPenaltyAmountForClientShow.getAndUpdate(previousAmount -> previousAmount.add(installment.getUnpaidPenaltyAmount()));
-            }
-
-            if (BigDecimalUtils.isGreaterThan(installment.getGracedExtraPenaltyAmount(), BigDecimal.ZERO)) {
-                aggregatedUnpaidExtraPenaltyAmountForClientShow.getAndUpdate(previousAmount -> previousAmount.add(installment.getExtraPenaltyAmount()));
-            } else {
-                aggregatedUnpaidExtraPenaltyAmountForClientShow.getAndUpdate(previousAmount -> previousAmount.add(installment.getUnpaidExtraPenaltyAmount()));
-            }
-
-            LoanInstallmentAmounts.Builder loanInstallmentAmounts = LoanInstallmentAmounts.newBuilder();
-            if (BigDecimalUtils.isGreaterThan(aggregatedUnpaidPenaltyAmountForClientShow.get(), BigDecimal.ZERO)
-                    || BigDecimalUtils.isGreaterThan(aggregatedUnpaidExtraPenaltyAmountForClientShow.get(), BigDecimal.ZERO)) {
-                loanInstallmentAmounts.setCumulativeOverallPenaltyAmount(protoMapperUtil.mapAmount(
-                        aggregatedUnpaidPenaltyAmountForClientShow.get().add(aggregatedUnpaidExtraPenaltyAmountForClientShow.get())));
-            } else {
-                loanInstallmentAmounts.clearCumulativeOverallPenaltyAmount();
-            }
+            calculateAggregatedInstallmentPenaltyAmounts(installmentPenaltyDto, installment);
             return LoanInstallment.newBuilder()
                     .setAccountId(protoMapperUtil.mapAccountNumber(loanAccountNumber))
                     .setOrdinalNumber(installment.getRepaymentNumber())
                     .setStatus(resolveInstallmentStatus(installment))
-                    .setAmounts(loanInstallmentAmounts
-                            .setAmount(protoMapperUtil.mapAmount(installment.getRepaymentAmount().subtract(installment.getTotalNotGracedPenaltyAmount())))
-                            .setRemainingAmount(protoMapperUtil.mapAmount(installment.getUnpaidRepaymentAmount()))
-                            .setRepaymentAmount(protoMapperUtil.mapAmount(aggregatedUnpaidRepaymentAmount.get().subtract(aggregatedUnpaidPenaltyAmount.get()).subtract(aggregatedUnpaidExtraPenaltyAmount.get())))
-                            .setActualRepaymentAmount(protoMapperUtil.mapAmount(aggregatedUnpaidRepaymentAmount.get()))
-                            .build())
+                    .setAmounts(fillInstallmentAmounts(installmentPenaltyDto, installment))
                     .setDates(LoanInstallmentDates.newBuilder()
                             .setDueDate(protoMapperUtil.mapDateTime(installment.getDueDate()))
                             .build())
@@ -499,6 +467,56 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 .setMessageDigest(GeneralTypeUtils.base64StringToByteArray(draftContractDto.getHash()))
                 .setContext(buildResponseContext(ByteString.copyFromUtf8(requestId)))
                 .build();
+    }  private void calculateAggregatedInstallmentPenaltyAmounts(AggregatedInstallmentPenaltyDto installmentPenaltyDto, InstallmentDto installment) {
+        installmentPenaltyDto.getAggregatedUnpaidRepaymentAmount().updateAndGet(previousAmount -> previousAmount.add(installment.getUnpaidRepaymentAmount()));
+        installmentPenaltyDto.getAggregatedUnpaidPenaltyAmount().updateAndGet(previousAmount -> previousAmount.add(installment.getUnpaidPenaltyAmount()));
+        installmentPenaltyDto.getAggregatedUnpaidExtraPenaltyAmount().updateAndGet(previousAmount -> previousAmount.add(installment.getUnpaidExtraPenaltyAmount()));
+
+        if (BigDecimalUtils.isGreaterThan(installment.getGracedPenaltyAmount(), BigDecimal.ZERO)) {
+            installmentPenaltyDto.getAggregatedUnpaidPenaltyAmountForClientShow().getAndUpdate(previousAmount -> previousAmount.add(installment.getPenaltyAmount()));
+        } else {
+            installmentPenaltyDto.getAggregatedUnpaidPenaltyAmountForClientShow().getAndUpdate(previousAmount -> previousAmount.add(installment.getUnpaidPenaltyAmount()));
+        }
+
+        if (BigDecimalUtils.isGreaterThan(installment.getGracedExtraPenaltyAmount(), BigDecimal.ZERO)) {
+            installmentPenaltyDto.getAggregatedUnpaidExtraPenaltyAmountForClientShow().getAndUpdate(previousAmount -> previousAmount.add(installment.getExtraPenaltyAmount()));
+        } else {
+            installmentPenaltyDto.getAggregatedUnpaidExtraPenaltyAmountForClientShow().getAndUpdate(previousAmount -> previousAmount.add(installment.getUnpaidExtraPenaltyAmount()));
+        }
+    }
+
+    private LoanInstallmentAmounts fillInstallmentAmounts(AggregatedInstallmentPenaltyDto aggregatedInstallmentPenaltyDto, InstallmentDto installment) {
+        LoanInstallmentAmounts.Builder loanInstallmentAmounts = LoanInstallmentAmounts.newBuilder();
+
+        // Sude dirkard va Jarime dirkard
+        if (BigDecimalUtils.isGreaterThan(aggregatedInstallmentPenaltyDto.getAggregatedUnpaidPenaltyAmountForClientShow().get(), BigDecimal.ZERO)
+            || BigDecimalUtils.isGreaterThan(aggregatedInstallmentPenaltyDto.getAggregatedUnpaidExtraPenaltyAmountForClientShow().get(), BigDecimal.ZERO)) {
+            loanInstallmentAmounts.setCumulativeOverallPenaltyAmount(protoMapperUtil.mapAmount(
+                aggregatedInstallmentPenaltyDto.getAggregatedUnpaidPenaltyAmountForClientShow().get().add(aggregatedInstallmentPenaltyDto.getAggregatedUnpaidExtraPenaltyAmountForClientShow().get())));
+        }
+
+        // Sude dirkard
+        if (BigDecimalUtils.notEqual(installment.getUnpaidPenaltyAmount(), BigDecimal.ZERO)) {
+            loanInstallmentAmounts.setInterestInArrearsAmount(protoMapperUtil.mapAmount(installment.getUnpaidPenaltyAmount()));
+        }
+
+        // Jarime dirkard
+        if (BigDecimalUtils.notEqual(installment.getUnpaidExtraPenaltyAmount(), BigDecimal.ZERO)) {
+            loanInstallmentAmounts.setPenaltyAmount(protoMapperUtil.mapAmount(installment.getUnpaidExtraPenaltyAmount()));
+        }
+
+        if (BigDecimalUtils.notEqual(installment.getGracedPenaltyAmount(), BigDecimal.ZERO) || BigDecimalUtils.notEqual(installment.getGracedExtraPenaltyAmount(), BigDecimal.ZERO)) {
+            loanInstallmentAmounts.setGracedPenaltyAmount(protoMapperUtil.mapAmount(installment.getGracedPenaltyAmount().add(installment.getGracedExtraPenaltyAmount())));
+        }
+
+        return loanInstallmentAmounts
+            .setAmount(protoMapperUtil.mapAmount(installment.getRepaymentAmount().subtract(installment.getTotalNotGracedPenaltyAmount())))
+            .setRemainingAmount(protoMapperUtil.mapAmount(installment.getUnpaidRepaymentAmount()))
+            .setRepaymentAmount(protoMapperUtil.mapAmount(aggregatedInstallmentPenaltyDto.getAggregatedUnpaidRepaymentAmount().get()
+                .subtract(aggregatedInstallmentPenaltyDto.getAggregatedUnpaidPenaltyAmount().get())
+                .subtract(aggregatedInstallmentPenaltyDto.getAggregatedUnpaidExtraPenaltyAmount().get())))
+            .setActualRepaymentAmount(protoMapperUtil.mapAmount(aggregatedInstallmentPenaltyDto.getAggregatedUnpaidRepaymentAmount().get()))
+            .build();
     }
 
     private List<LoanProductProperty> generateMockLoanProductPropertyList(){
