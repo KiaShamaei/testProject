@@ -87,10 +87,11 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
 
                             } else if (visibleProduct.isVisibleBanner()) {
                                 availableVisibleProducts.stream().filter(product ->
-                                    visibleProduct.getCode().equals(product.getCode())).findFirst().ifPresent(availableVisibleProduct ->
-                                    section.addItems((SectionItem.newBuilder()
-                                        .setLoanProduct(loanProductBuilder.buildLoanProduct(availableVisibleProduct, visibleProduct, appVersion)).build())));
-
+                                        visibleProduct.getCode().equals(product.getCode())).findFirst().ifPresent(availableVisibleProduct -> {
+                                    if (loanProductBuilder.buildLoanProduct(availableVisibleProduct, visibleProduct, appVersion).isPresent())
+                                        section.addItems((SectionItem.newBuilder()
+                                                .setLoanProduct(loanProductBuilder.buildLoanProduct(availableVisibleProduct, visibleProduct, appVersion).get()).build()));
+                                });
                             }
                         });
                     }

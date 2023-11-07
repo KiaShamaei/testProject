@@ -41,4 +41,24 @@
             <column name="LAST_MODIFIED_DATE" valueDate="${now}"/>
         </insert>
     </changeSet>
+
+    <changeSet id="delete_product_available_card_with_zero_max_amount_action_title_from_BFF_CONFIGURATION" author="m.mirdar">
+        <delete tableName="BFF_CONFIGURATION">
+            <where>KEY='PRODUCT_AVAILABLE_CARD_WITH_ZERO_MAX_AMOUNT_ACTION_TITLE'</where>
+        </delete>
+    </changeSet>
+
+    <changeSet id="update_product_not_available_card_action_title_into_BFF_CONFIGURATION" author="m.mirdar">
+        <update tableName="BFF_CONFIGURATION">
+            <column name="VALUE" value="راهنما"/>
+            <where>KEY='PRODUCT_NOT_AVAILABLE_CARD_ACTION_TITLE'</where>
+        </update>
+    </changeSet>
+
+    <changeSet id="update_product_available_card_action_title_into_BFF_CONFIGURATION" author="m.mirdar">
+        <update tableName="BFF_CONFIGURATION">
+            <column name="VALUE" value="درخواست"/>
+            <where>KEY='PRODUCT_AVAILABLE_CARD_ACTION_TITLE'</where>
+        </update>
+    </changeSet>
 </databaseChangeLog>

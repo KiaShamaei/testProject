@@ -4,7 +4,9 @@ import ir.rahgozin.loan.loaninterface.onboarding.dto.ProductStatusDto;
 import ir.rahgozin.loan.mobilebff.model.entity.Product;
 import solutions.saman.bluebank.LoanProduct;
 
+import java.util.Optional;
+
 public interface LoanProductBuilder {
 
-    LoanProduct buildLoanProduct(ProductStatusDto productStatusDto, Product product, String appVersion);
+    Optional<LoanProduct> buildLoanProduct(ProductStatusDto productStatusDto, Product product, String appVersion);
 }
