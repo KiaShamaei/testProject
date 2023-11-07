@@ -35,7 +35,10 @@ public class LoanProductBuilderImpl implements LoanProductBuilder {
     final ProductService productService;
 
     @Override
-    public LoanProduct buildLoanProduct(ProductStatusDto productStatusDto, Product product, String appVersion) {
+    public Optional<LoanProduct> buildLoanProduct(ProductStatusDto productStatusDto, Product product, String appVersion) {
+        if (BigDecimalUtils.isLessThanOrEqual(Optional.ofNullable(productStatusDto.getMaxAmount()).orElse(BigDecimal.ZERO), BigDecimal.ZERO)) {
+            return Optional.empty();
+        }
         String minRequiredVersion = productService.getMinSupportedVersion(product.getCode());
         String productBannerImagePath = bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.PRODUCT_CARD_IMAGE_PATH).getStringValue();
         LoanProduct.Builder loanProductBuilder = loanProductBuilderMapper.toLoanProduct(productStatusDto, productBannerImagePath,
@@ -43,18 +46,15 @@ public class LoanProductBuilderImpl implements LoanProductBuilder {
         addLoanProductProperties(product, loanProductBuilder, productStatusDto, appVersion, minRequiredVersion);
 
         setProductAlert(loanProductBuilder, appVersion, minRequiredVersion);
-        LoanProductAction loanProductAction = buildLoanProductAction(productStatusDto.getProductStatus(),
-            Optional.ofNullable(productStatusDto.getMaxAmount()), appVersion, minRequiredVersion);
+        LoanProductAction loanProductAction = buildLoanProductAction(productStatusDto.getProductStatus(), appVersion, minRequiredVersion);
         loanProductBuilder.setAction(loanProductAction);
-        return loanProductBuilder.build();
+        return Optional.of(loanProductBuilder.build());
     }
 
-    private LoanProductAction buildLoanProductAction(ProductAvailabilityStatus productAvailabilityStatus, Optional<BigDecimal> maximumAmount, String appVersion, String minSupportedVersion) {
+    private LoanProductAction buildLoanProductAction(ProductAvailabilityStatus productAvailabilityStatus, String appVersion, String minSupportedVersion) {
         boolean isEnabled = false;
         String updateRequiredActionTitle = bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.UPDATE_REQUIRED_ACTION_TITLE).getStringValue();
         String availableProductActionTitle = bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.PRODUCT_AVAILABLE_CARD_ACTION_TITLE).getStringValue();
-        String availableProductWithZeroMaxAmountActionTitle = bffConfigurationService.
-            getGeneralConfig(BFFConfigurationEnum.PRODUCT_AVAILABLE_CARD_WITH_ZERO_MAX_AMOUNT_ACTION_TITLE).getStringValue();
         String notAvailableProductActionTitle = bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.PRODUCT_NOT_AVAILABLE_CARD_ACTION_TITLE).getStringValue();
 
         String title = null;
@@ -64,8 +64,6 @@ public class LoanProductBuilderImpl implements LoanProductBuilder {
                 if (isUpdateNeeded(appVersion, minSupportedVersion)) {
                     log.warn("update required");
                     title = updateRequiredActionTitle;
-                } else if (BigDecimalUtils.isLessThanOrEqual(maximumAmount.orElse(BigDecimal.ZERO), BigDecimal.ZERO)) {
-                    title = availableProductWithZeroMaxAmountActionTitle;
                 } else {
                     title = availableProductActionTitle;
                 }
