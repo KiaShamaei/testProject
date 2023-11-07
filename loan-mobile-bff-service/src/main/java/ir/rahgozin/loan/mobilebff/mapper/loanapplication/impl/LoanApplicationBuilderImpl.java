@@ -416,7 +416,7 @@ public class LoanApplicationBuilderImpl implements LoanApplicationBuilder {
         return autoRepaymentProfile.build();
     }
 
-    private boolean nullRepaymentParticipate(LoanSummaryDto summaryDto) {
+    private boolean isNullRepaymentParticipate(LoanSummaryDto summaryDto) {
         return Objects.isNull(summaryDto.getRepaymentParticipates()) || summaryDto.getRepaymentParticipates().isEmpty();
     }
 
@@ -425,7 +425,7 @@ public class LoanApplicationBuilderImpl implements LoanApplicationBuilder {
     }
 
     private LoanLayoutType getLayoutType(GetLoanApplicationDto loanApplicationDto, LoanSummaryDto summaryDto) {
-        return (nullRepaymentParticipate(summaryDto))
+        return (isNullRepaymentParticipate(summaryDto))
             ? productService.getByCode(loanApplicationDto.getCreditProductCode()).getInstallmentLayoutType()
             : hasSelfRepaymentParticipate(summaryDto)
             ? LoanLayoutType.REGULAR : LoanLayoutType.DELEGATED;

@@ -1,12 +1,9 @@
-package ir.rahgozin.loan.mobilebff.controller;
+package ir.rahgozin.loan.mobilebff.controller.contract.rpc;
 
-import ir.rahgozin.loan.common.exception.ErrorCodeEnumInterface;
-import ir.rahgozin.loan.common.exception.LoanGeneralException;
 import ir.rahgozin.loan.mobilebff.service.SelfFacadeService;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import solutions.saman.bluebank.services.ContractGetTermsRequest;
 import solutions.saman.bluebank.services.ContractGetTermsResponse;

@@ -25,7 +25,7 @@ public enum MessageKey {
     LOAN_GREETING_WORD("loan.greeting.word"),
 
     // loan application
-    LONA_APPLICATION_NOT_FOUND("loan.application.notfound"),
+    LOAN_APPLICATION_NOT_FOUND("loan.application.notfound"),
     LOAN_APPLICATION_CANCEL_ALERT("loan.application.cancel.alert"),
     LOAN_APPLICATION_STATUS_WAITING_FOR_INQUIRY("loan.application.status.waiting.for.inquiry"),
     LOAN_APPLICATION_INQUIRY_WAITING("loan.application.inquiry.waiting"),
