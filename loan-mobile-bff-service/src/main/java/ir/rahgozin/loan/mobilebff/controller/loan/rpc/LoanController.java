@@ -1,4 +1,4 @@
-package ir.rahgozin.loan.mobilebff.controller;
+package ir.rahgozin.loan.mobilebff.controller.loan.rpc;
 
 import ir.rahgozin.loan.mobilebff.service.SelfFacadeService;
 import lombok.AllArgsConstructor;

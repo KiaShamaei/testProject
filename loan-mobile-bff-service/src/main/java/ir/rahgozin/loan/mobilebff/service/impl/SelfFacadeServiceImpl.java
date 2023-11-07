@@ -1,7 +1,6 @@
 package ir.rahgozin.loan.mobilebff.service.impl;
 
 import com.blubank.commons.types.types.BDecimalValue;
-import com.blubank.commons.types.types.BIban;
 import com.blubank.commons.types.types.BluAccountNumber;
 import com.blubank.commons.types.util.NumberUtil;
 import com.google.common.base.Splitter;
@@ -158,7 +157,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     public LoanListAllResponse getCustomerLoanByLoanApplicationReference(String loanApplicationReference) {
         GetLoanApplicationDto loanApplicationDto = loanOriginationService.getLoanApplicationByReference(loanApplicationReference);
         if (!filterValidLoanApplication(loanApplicationDto)) {
-            throw new RuntimeException(MessageUtil.getMessage(MessageKey.LONA_APPLICATION_NOT_FOUND));
+            throw new RuntimeException(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_NOT_FOUND));
         }
         List<String> visibleProductCodes = productService.getVisibleInListProductCodes().stream().map(Product::getCode).toList();
 
@@ -1052,13 +1051,13 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     }
 
     private LoanLayoutType getLayoutType(GetLoanApplicationDto loanApplicationDto, LoanSummaryDto summaryDto) {
-        return (nullRepaymentParticipate(summaryDto))
+        return (isNullRepaymentParticipate(summaryDto))
                 ? productService.getByCode(loanApplicationDto.getCreditProductCode()).getInstallmentLayoutType()
                 : hasSelfRepaymentParticipate(summaryDto)
                 ? LoanLayoutType.REGULAR : LoanLayoutType.DELEGATED;
     }
 
-    private boolean nullRepaymentParticipate(LoanSummaryDto summaryDto) {
+    private boolean isNullRepaymentParticipate(LoanSummaryDto summaryDto) {
         return Objects.isNull(summaryDto.getRepaymentParticipates()) || summaryDto.getRepaymentParticipates().isEmpty();
     }
 
