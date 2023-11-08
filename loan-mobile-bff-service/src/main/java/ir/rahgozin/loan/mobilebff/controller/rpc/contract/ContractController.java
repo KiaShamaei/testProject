@@ -1,4 +1,4 @@
-package ir.rahgozin.loan.mobilebff.controller.contract.rpc;
+package ir.rahgozin.loan.mobilebff.controller.rpc.contract;
 
 import ir.rahgozin.loan.mobilebff.service.SelfFacadeService;
 import lombok.AccessLevel;

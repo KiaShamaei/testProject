@@ -1,4 +1,4 @@
-package ir.rahgozin.loan.mobilebff.controller.section.rpc;
+package ir.rahgozin.loan.mobilebff.controller.rpc.section;
 
 import ir.rahgozin.loan.mobilebff.service.sectioninquiry.SectionInquiryService;
 import lombok.RequiredArgsConstructor;

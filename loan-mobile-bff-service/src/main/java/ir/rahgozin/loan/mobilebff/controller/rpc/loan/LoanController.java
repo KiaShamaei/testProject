@@ -1,6 +1,7 @@
-package ir.rahgozin.loan.mobilebff.controller.loan.rpc;
+package ir.rahgozin.loan.mobilebff.controller.rpc.loan;
 
 import ir.rahgozin.loan.mobilebff.service.SelfFacadeService;
+import ir.rahgozin.loan.mobilebff.service.loaninquiry.LoanInquiryService;
 import lombok.AllArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.web.bind.annotation.*;
@@ -19,6 +20,7 @@ import java.util.Optional;
 @RequestMapping("loan")
 public class LoanController {
     private SelfFacadeService loanService;
+    private LoanInquiryService loanInquiryService;
 
     @PostMapping("list/all")
     public LoanListAllResponse getListAll(@RequestBody LoanListAllRequest request) {
@@ -30,37 +32,10 @@ public class LoanController {
         return loanService.getCustomerProducts(request);
     }
 
-    @PostMapping("application/initiate")
-    public LoanInitiateApplicationResponse getWhatIf(@RequestBody LoanInitiateApplicationRequest request) {
-        log.info("getWhatIf, productCode={}", request.getLoanProductId());
-        return loanService.getWhatIfDataList(request);
-    }
-
-    @PostMapping("application/inquiry")
-    public LoanInquiryApplicationResponse reInquiryLoanApplication(@RequestHeader("x-request-id") String requestId,
-                                                                   @RequestBody LoanInquiryApplicationRequest request) {
-        log.info("reInquiryLoanApplication, loanApplicationReference={}", request.getLoanApplicationId());
-        return loanService.reInquiryLoanApplication(requestId, request);
-    }
-
-    @PostMapping("application/cancel")
-    public LoanCancelApplicationResponse cancelLoan(@RequestHeader("x-request-id") String requestId,
-                                                    @RequestBody LoanCancelApplicationRequest request) {
-        log.info("cancelLoan, loanApplicationReference={}", request.getLoanApplicationId());
-        return loanService.cancelLoanApplication(requestId, request);
-    }
-
     @PostMapping("list/installments")
     public LoanListInstallmentsResponse listInstallments(@RequestBody LoanListInstallmentsRequest request) {
         log.info("listInstallments, loanAccountNumber={}", request.getLoanInstallmentQuery());
         return loanService.getListInstallments(request);
-    }
-
-    @PostMapping("application/register")
-    public LoanRegisterApplicationResponse registerLoan(@RequestHeader("x-request-id") String requestId,
-            @RequestBody LoanRegisterApplicationRequest request) {
-        log.info("registerLoan, productCode={}", request.getLoanProductId());
-        return loanService.registerLoanApplication(requestId, request);
     }
 
     @PostMapping("contract/sign")
@@ -72,11 +47,9 @@ public class LoanController {
         return loanService.signContract(requestId, request);
     }
 
-    @PostMapping("application/signature-data")
-    public LoanGetSignatureDataResponse getPdfHash(@RequestHeader("x-request-id") String requestId,
-                                                   @RequestBody LoanGetSignatureDataRequest request) {
-        log.info("getPdfHash, loanApplicationReference={}", request.getLoanApplicationId());
-        return loanService.getPdfContractHash(requestId, request);
+    @PostMapping("list/active")
+    public LoanListActiveResponse getAllActiveList(@RequestBody LoanListActiveRequest request) {
+        return loanInquiryService.activeLoanInquiry(request);
     }
 
     private String getVersionFormatted(RequestContext context){
