@@ -1,8 +1,8 @@
-package ir.rahgozin.loan.mobilebff.model.section.repository;
+package ir.rahgozin.loan.mobilebff.repository;
 
 import ir.rahgozin.loan.mobilebff.model.enumuration.SectionStatus;
 import ir.rahgozin.loan.mobilebff.model.enumuration.SectionType;
-import ir.rahgozin.loan.mobilebff.model.section.Section;
+import ir.rahgozin.loan.mobilebff.entity.Section;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

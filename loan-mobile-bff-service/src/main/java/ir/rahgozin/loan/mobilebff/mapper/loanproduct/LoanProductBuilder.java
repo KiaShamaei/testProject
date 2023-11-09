@@ -1,7 +1,7 @@
 package ir.rahgozin.loan.mobilebff.mapper.loanproduct;
 
 import ir.rahgozin.loan.loaninterface.onboarding.dto.ProductStatusDto;
-import ir.rahgozin.loan.mobilebff.model.entity.Product;
+import ir.rahgozin.loan.mobilebff.entity.Product;
 import solutions.saman.bluebank.LoanProduct;
 
 import java.util.Optional;

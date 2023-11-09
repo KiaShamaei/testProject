@@ -1,4 +1,4 @@
-package ir.rahgozin.loan.mobilebff.model;
+package ir.rahgozin.loan.mobilebff.entity;
 
 import lombok.AccessLevel;
 import lombok.Getter;

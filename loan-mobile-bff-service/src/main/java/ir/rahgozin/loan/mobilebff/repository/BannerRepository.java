@@ -1,6 +1,6 @@
-package ir.rahgozin.loan.mobilebff.model.banner.repository;
+package ir.rahgozin.loan.mobilebff.repository;
 
-import ir.rahgozin.loan.mobilebff.model.banner.Banner;
+import ir.rahgozin.loan.mobilebff.entity.Banner;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 

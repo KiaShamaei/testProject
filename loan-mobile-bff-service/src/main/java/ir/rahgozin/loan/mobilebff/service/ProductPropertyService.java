@@ -1,6 +1,6 @@
 package ir.rahgozin.loan.mobilebff.service;
 
-import ir.rahgozin.loan.mobilebff.model.entity.ProductProperty;
+import ir.rahgozin.loan.mobilebff.entity.ProductProperty;
 
 public interface ProductPropertyService {
 

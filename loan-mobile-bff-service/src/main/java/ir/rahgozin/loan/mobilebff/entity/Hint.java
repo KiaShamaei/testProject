@@ -1,4 +1,4 @@
-package ir.rahgozin.loan.mobilebff.model.entity;
+package ir.rahgozin.loan.mobilebff.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import ir.rahgozin.loan.mobilebff.constants.TableConstant;

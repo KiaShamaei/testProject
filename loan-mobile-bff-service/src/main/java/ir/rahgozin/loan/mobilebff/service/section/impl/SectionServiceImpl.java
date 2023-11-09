@@ -1,9 +1,9 @@
 package ir.rahgozin.loan.mobilebff.service.section.impl;
 
-import ir.rahgozin.loan.mobilebff.model.section.Section;
+import ir.rahgozin.loan.mobilebff.entity.Section;
 import ir.rahgozin.loan.mobilebff.model.enumuration.SectionStatus;
 import ir.rahgozin.loan.mobilebff.model.enumuration.SectionType;
-import ir.rahgozin.loan.mobilebff.model.section.repository.SectionRepository;
+import ir.rahgozin.loan.mobilebff.repository.SectionRepository;
 import ir.rahgozin.loan.mobilebff.service.section.SectionService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;

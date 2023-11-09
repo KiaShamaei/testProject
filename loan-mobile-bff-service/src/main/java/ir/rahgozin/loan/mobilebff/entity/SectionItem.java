@@ -1,7 +1,6 @@
-package ir.rahgozin.loan.mobilebff.model.sectionitem;
+package ir.rahgozin.loan.mobilebff.entity;
 
 import ir.rahgozin.loan.mobilebff.constants.TableConstant;
-import ir.rahgozin.loan.mobilebff.model.section.Section;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;

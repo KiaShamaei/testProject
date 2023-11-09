@@ -4,7 +4,7 @@ import ir.rahgozin.common.tokenmanager.SecurityUtils;
 import ir.rahgozin.loan.loaninterface.config.model.enumuration.LoanLayoutType;
 import ir.rahgozin.loan.loaninterface.establishment.model.dto.LoanSummaryDto;
 import ir.rahgozin.loan.loaninterface.establishment.port.LoanEstablishmentService;
-import ir.rahgozin.loan.mobilebff.model.entity.Product;
+import ir.rahgozin.loan.mobilebff.entity.Product;
 import ir.rahgozin.loan.mobilebff.service.loaninquiry.LoanInquiryService;
 import ir.rahgozin.loan.mobilebff.service.loaninquiry.adapter.LoanInquiryAdapter;
 import ir.rahgozin.loan.mobilebff.service.product.ProductService;

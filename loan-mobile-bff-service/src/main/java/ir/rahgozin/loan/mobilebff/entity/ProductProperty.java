@@ -1,4 +1,4 @@
-package ir.rahgozin.loan.mobilebff.model.entity;
+package ir.rahgozin.loan.mobilebff.entity;
 
 import ir.rahgozin.loan.mobilebff.constants.TableConstant;
 import lombok.AccessLevel;
