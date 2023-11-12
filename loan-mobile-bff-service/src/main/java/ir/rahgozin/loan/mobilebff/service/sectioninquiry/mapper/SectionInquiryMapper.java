@@ -1,6 +1,6 @@
 package ir.rahgozin.loan.mobilebff.service.sectioninquiry.mapper;
 
-import ir.rahgozin.loan.mobilebff.model.banner.Banner;
+import ir.rahgozin.loan.mobilebff.entity.Banner;
 import ir.rahgozin.loan.mobilebff.service.sectioninquiry.model.BannerDTO;
 import ir.rahgozin.loan.mobilebff.utils.ImageAssetFactory;
 import org.mapstruct.Mapper;

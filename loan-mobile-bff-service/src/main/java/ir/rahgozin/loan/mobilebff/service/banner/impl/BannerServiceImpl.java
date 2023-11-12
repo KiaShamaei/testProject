@@ -1,7 +1,7 @@
 package ir.rahgozin.loan.mobilebff.service.banner.impl;
 
-import ir.rahgozin.loan.mobilebff.model.banner.Banner;
-import ir.rahgozin.loan.mobilebff.model.banner.repository.BannerRepository;
+import ir.rahgozin.loan.mobilebff.entity.Banner;
+import ir.rahgozin.loan.mobilebff.repository.BannerRepository;
 import ir.rahgozin.loan.mobilebff.service.banner.BannerService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
