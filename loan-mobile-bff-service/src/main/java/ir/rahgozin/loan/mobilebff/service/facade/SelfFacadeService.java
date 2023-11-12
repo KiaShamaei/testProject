@@ -1,4 +1,4 @@
-package ir.rahgozin.loan.mobilebff.service;
+package ir.rahgozin.loan.mobilebff.service.facade;
 
 import solutions.saman.bluebank.services.*;
 

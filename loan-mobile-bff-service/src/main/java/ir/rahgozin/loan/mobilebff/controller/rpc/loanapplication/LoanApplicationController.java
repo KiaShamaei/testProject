@@ -1,6 +1,6 @@
 package ir.rahgozin.loan.mobilebff.controller.rpc.loanapplication;
 
-import ir.rahgozin.loan.mobilebff.service.SelfFacadeService;
+import ir.rahgozin.loan.mobilebff.service.facade.SelfFacadeService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.web.bind.annotation.*;

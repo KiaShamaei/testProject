@@ -13,7 +13,7 @@ import ir.rahgozin.loan.mobilebff.entity.Product;
 import ir.rahgozin.loan.mobilebff.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.mobilebff.model.enumuration.SectionType;
 import ir.rahgozin.loan.mobilebff.entity.Section;
-import ir.rahgozin.loan.mobilebff.service.BFFConfigurationService;
+import ir.rahgozin.loan.mobilebff.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.mobilebff.service.app.AppManagementService;
 import ir.rahgozin.loan.mobilebff.service.banner.BannerService;
 import ir.rahgozin.loan.mobilebff.service.product.ProductService;

@@ -9,7 +9,7 @@ import ir.rahgozin.loan.mobilebff.entity.Product;
 import ir.rahgozin.loan.mobilebff.entity.ProductProperty;
 import ir.rahgozin.loan.mobilebff.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
-import ir.rahgozin.loan.mobilebff.service.BFFConfigurationService;
+import ir.rahgozin.loan.mobilebff.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.mobilebff.service.product.ProductService;
 import ir.rahgozin.loan.mobilebff.utils.MessageUtil;
 import lombok.AccessLevel;

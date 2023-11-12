@@ -1,4 +1,4 @@
-package ir.rahgozin.loan.mobilebff.service;
+package ir.rahgozin.loan.mobilebff.service.hint;
 
 import ir.rahgozin.loan.mobilebff.entity.Hint;
 import ir.rahgozin.loan.mobilebff.model.enumuration.HintPlaceHoldersEnum;

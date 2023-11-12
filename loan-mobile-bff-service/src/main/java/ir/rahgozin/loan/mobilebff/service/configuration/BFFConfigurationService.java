@@ -1,4 +1,4 @@
-package ir.rahgozin.loan.mobilebff.service;
+package ir.rahgozin.loan.mobilebff.service.configuration;
 
 import ir.rahgozin.loan.mobilebff.entity.BFFConfiguration;
 import ir.rahgozin.loan.mobilebff.model.dto.BFFConfigurationDto;

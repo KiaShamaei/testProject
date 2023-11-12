@@ -1,4 +1,4 @@
-package ir.rahgozin.loan.mobilebff.service.impl;
+package ir.rahgozin.loan.mobilebff.service.hint.impl;
 
 import ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
@@ -6,7 +6,7 @@ import ir.rahgozin.loan.mobilebff.entity.Hint;
 import ir.rahgozin.loan.mobilebff.entity.HintProfile;
 import ir.rahgozin.loan.mobilebff.model.enumuration.HintPlaceHoldersEnum;
 import ir.rahgozin.loan.mobilebff.repository.HintProfileRepository;
-import ir.rahgozin.loan.mobilebff.service.HintProfileService;
+import ir.rahgozin.loan.mobilebff.service.hint.HintProfileService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;

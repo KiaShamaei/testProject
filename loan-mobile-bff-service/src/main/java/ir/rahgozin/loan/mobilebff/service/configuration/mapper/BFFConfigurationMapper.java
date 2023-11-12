@@ -1,4 +1,4 @@
-package ir.rahgozin.loan.mobilebff.service.mapper;
+package ir.rahgozin.loan.mobilebff.service.configuration.mapper;
 
 import ir.rahgozin.loan.mobilebff.config.MapstructConfig;
 import ir.rahgozin.loan.mobilebff.entity.BFFConfiguration;

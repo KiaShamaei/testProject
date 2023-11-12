@@ -13,7 +13,7 @@ import ir.rahgozin.loan.loaninterface.establishment.model.enumuration.AutomaticR
 import ir.rahgozin.loan.loaninterface.establishment.model.enumuration.DisburseTypeEnum;
 import ir.rahgozin.loan.mobilebff.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
-import ir.rahgozin.loan.mobilebff.service.BFFConfigurationService;
+import ir.rahgozin.loan.mobilebff.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.mobilebff.service.loaninquiry.adapter.LoanInquiryAdapter;
 import ir.rahgozin.loan.mobilebff.service.loaninquiry.adapter.mapper.LoanInquiryMapper;
 import ir.rahgozin.loan.mobilebff.utils.ImageAssetFactory;

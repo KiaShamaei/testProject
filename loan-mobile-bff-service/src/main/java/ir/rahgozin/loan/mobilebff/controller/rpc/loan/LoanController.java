@@ -1,6 +1,6 @@
 package ir.rahgozin.loan.mobilebff.controller.rpc.loan;
 
-import ir.rahgozin.loan.mobilebff.service.SelfFacadeService;
+import ir.rahgozin.loan.mobilebff.service.facade.SelfFacadeService;
 import ir.rahgozin.loan.mobilebff.service.loaninquiry.LoanInquiryService;
 import lombok.AllArgsConstructor;
 import lombok.extern.log4j.Log4j2;

@@ -1,4 +1,4 @@
-package ir.rahgozin.loan.mobilebff.service.impl;
+package ir.rahgozin.loan.mobilebff.service.configuration.impl;
 
 import com.google.common.collect.Lists;
 import ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum;
@@ -9,8 +9,8 @@ import ir.rahgozin.loan.mobilebff.model.dto.HierarchicalConfigDto;
 import ir.rahgozin.loan.mobilebff.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.mobilebff.model.enumuration.ConfigGroupType;
 import ir.rahgozin.loan.mobilebff.repository.BFFConfigurationRepository;
-import ir.rahgozin.loan.mobilebff.service.BFFConfigurationService;
-import ir.rahgozin.loan.mobilebff.service.mapper.BFFConfigurationMapper;
+import ir.rahgozin.loan.mobilebff.service.configuration.BFFConfigurationService;
+import ir.rahgozin.loan.mobilebff.service.configuration.mapper.BFFConfigurationMapper;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;

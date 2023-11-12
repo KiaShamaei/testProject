@@ -1,6 +1,6 @@
 package ir.rahgozin.loan.mobilebff.controller.rpc.contract;
 
-import ir.rahgozin.loan.mobilebff.service.SelfFacadeService;
+import ir.rahgozin.loan.mobilebff.service.facade.SelfFacadeService;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.experimental.FieldDefaults;

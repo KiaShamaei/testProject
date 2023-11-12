@@ -1,4 +1,4 @@
-package ir.rahgozin.loan.mobilebff.service;
+package ir.rahgozin.loan.mobilebff.service.product;
 
 import ir.rahgozin.loan.mobilebff.entity.ProductProperty;
 
