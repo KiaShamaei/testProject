@@ -74,4 +74,153 @@
             <column name="BACKGROUND_TYPE" type="VARCHAR2(255 CHAR)"/>
         </addColumn>
     </changeSet>
+
+    <!--***********************************Condition Page Data Models************************************************-->
+    <changeSet id="CREATE_TABLE_BFF_CONDITION_SECTION" author="h.yousefi">
+        <createTable tableName="BFF_CONDITION_SECTION">
+            <column name="ID" type="NUMERIC(10,0)">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="PK_BFF_CONDITION_SECTION"/>
+            </column>
+            <column name="CONTENT" type="CLOB">
+                <constraints nullable="false"/>
+            </column>
+            <column name="TYPE" type="VARCHAR2(255 char)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="CREATED_BY" type="NUMBER(19, 0)"/>
+            <column name="LAST_MODIFIED_BY" type="NUMBER(19, 0)"/>
+            <column name="CREATED_DATE" type="TIMESTAMP(6)"/>
+            <column name="LAST_MODIFIED_DATE" type="TIMESTAMP(6)"/>
+            <column name="CREATED_BY_UN" type="varchar2(255)"/>
+            <column name="LAST_MODIFIED_BY_UN" type="varchar2(255)"/>
+        </createTable>
+        <addForeignKeyConstraint baseColumnNames="CREATED_BY" baseTableName="BFF_CONDITION_SECTION"
+                                 constraintName="FK_BFF_CONDITION_SECTION_CREATE_BY" deferrable="false" initiallyDeferred="false"
+                                 onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID"
+                                 referencedTableName="LN_APP_USER" validate="true"/>
+
+        <addForeignKeyConstraint baseColumnNames="LAST_MODIFIED_BY" baseTableName="BFF_CONDITION_SECTION"
+                                 constraintName="FK_BFF_CONDITION_SECTION_MODIFIED_BY" deferrable="false"
+                                 initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT"
+                                 referencedColumnNames="ID" referencedTableName="LN_APP_USER" validate="true"/>
+
+    </changeSet>
+    <changeSet id="CREATE_TABLE_BFF_CONDITION_SECTION_SEQUENCE" author="h.yousefi">
+        <createSequence cacheSize="20"
+                        incrementBy="1"
+                        maxValue="9999999999"
+                        minValue="1"
+                        ordered="true"
+                        sequenceName="BFF_CONDITION_SECTION_SEQUENCE"
+                        startValue="1"/>
+    </changeSet>
+    <!--*************************************************************************************************************-->
+    <changeSet id="CREATE_TABLE_BFF_CONDITION_TEMPLATE" author="h.yousefi">
+        <createTable tableName="BFF_CONDITION_TEMPLATE">
+            <column name="ID" type="NUMERIC(10,0)">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="PK_BFF_CONDITION_TEMPLATE"/>
+            </column>
+            <column name="CODE" type="VARCHAR2(255 char)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="TITLE" type="NVARCHAR2(255 char)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DESCRIPTION" type="NVARCHAR2(1000 char)"/>
+            <column name="STATE" type="VARCHAR2(255 char)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="CREATED_BY" type="NUMBER(19, 0)"/>
+            <column name="LAST_MODIFIED_BY" type="NUMBER(19, 0)"/>
+            <column name="CREATED_DATE" type="TIMESTAMP(6)"/>
+            <column name="LAST_MODIFIED_DATE" type="TIMESTAMP(6)"/>
+            <column name="CREATED_BY_UN" type="varchar2(255)"/>
+            <column name="LAST_MODIFIED_BY_UN" type="varchar2(255)"/>
+
+        </createTable>
+        <addUniqueConstraint
+                columnNames="CODE"
+                constraintName="UQ_BFF_CONDITION_TEMPLATE_CODE"
+                tableName="BFF_CONDITION_TEMPLATE"
+                validate="true"/>
+
+        <addForeignKeyConstraint baseColumnNames="CREATED_BY" baseTableName="BFF_CONDITION_TEMPLATE"
+                                 constraintName="FK_BFF_CONDITION_TEMPLATE_CREATE_BY" deferrable="false" initiallyDeferred="false"
+                                 onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID"
+                                 referencedTableName="LN_APP_USER" validate="true"/>
+
+        <addForeignKeyConstraint baseColumnNames="LAST_MODIFIED_BY" baseTableName="BFF_CONDITION_TEMPLATE"
+                                 constraintName="FK_BFF_CONDITION_TEMPLATE_MODIFIED_BY" deferrable="false"
+                                 initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT"
+                                 referencedColumnNames="ID" referencedTableName="LN_APP_USER" validate="true"/>
+
+    </changeSet>
+    <changeSet id="CREATE_TABLE_BFF_CONDITION_TEMPLATE_SEQUENCE" author="h.yousefi">
+        <createSequence cacheSize="20"
+                        incrementBy="1"
+                        maxValue="9999999999"
+                        minValue="1"
+                        ordered="true"
+                        sequenceName="BFF_CONDITION_TEMPLATE_SEQUENCE"
+                        startValue="1"/>
+    </changeSet>
+    <!--*************************************************************************************************************-->
+    <changeSet id="CREATE_TABLE_BFF_CONDITION_TEMPLATE_PRODUCT" author="h.yousefi">
+        <createTable tableName="BFF_CONDITION_TEMPLATE_PRODUCT">
+            <column name="ID" type="NUMERIC(10,0)">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="PK_BFF_CONDITION_TEMPLATE_PRODUCT"/>
+            </column>
+            <column name="PRODUCT_ID" type="NUMBER(20)">
+                <constraints nullable="false" foreignKeyName="FK_BFF_PRODUCT_BFF_CONDITION_TEMPLATE_PRODUCT"
+                             references="BFF_PRODUCT(ID)"/>
+            </column>
+            <column name="CONDITION_TEMPLATE_ID" type="NUMERIC(10,0)">
+                <constraints nullable="false" foreignKeyName="FK_BFF_CONDITION_TEMPLATE_BFF_CONDITION_TEMPLATE_PRODUCT"
+                             references="BFF_CONDITION_TEMPLATE(ID)"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet id="CREATE_TABLE_BFF_CONDITION_TEMPLATE_PRODUCT_SEQUENCE" author="h.yousefi">
+        <createSequence cacheSize="20"
+                        incrementBy="1"
+                        maxValue="9999999999"
+                        minValue="1"
+                        ordered="true"
+                        sequenceName="BFF_CONDITION_TEMPLATE_PRODUCT_SEQUENCE"
+                        startValue="1"/>
+    </changeSet>
+    <!--*************************************************************************************************************-->
+    <changeSet id="CREATE_TABLE_BFF_CONDITION_TEMPLATE_SECTION" author="h.yousefi">
+        <createTable tableName="BFF_CONDITION_TEMPLATE_SECTION">
+            <column name="ID" type="NUMERIC(10,0)">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="PK_BFF_CONDITION_TEMPLATE_SECTION"/>
+            </column>
+            <column name="CONDITION_TEMPLATE_ID" type="NUMERIC(10,0)">
+                <constraints nullable="false"
+                             foreignKeyName="FK_BFF_CONDITION_TEMPLATE_PRODUCT_BFF_CONDITION_TEMPLATE_SECTION"
+                             references="BFF_CONDITION_TEMPLATE(ID)"/>
+            </column>
+            <column name="CONDITION_SECTION_ID" type="NUMERIC(10,0)">
+                <constraints nullable="false" foreignKeyName="FK_BFF_CONDITION_SECTION_BFF_CONDITION_TEMPLATE_SECTION"
+                             references="BFF_CONDITION_SECTION(ID)"/>
+            </column>
+            <column name="ORDER" type="NUMBER(5,0)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="VISIBLE" type="NUMBER(1,0)" defaultValue="0">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet id="CREATE_TABLE_BFF_CONDITION_TEMPLATE_SECTION_SEQUENCE" author="h.yousefi">
+        <createSequence cacheSize="20"
+                        incrementBy="1"
+                        maxValue="9999999999"
+                        minValue="1"
+                        ordered="true"
+                        sequenceName="BFF_CONDITION_TEMPLATE_SECTION_SEQUENCE"
+                        startValue="1"/>
+    </changeSet>
 </databaseChangeLog>

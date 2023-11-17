@@ -2,6 +2,7 @@ package ir.rahgozin.loan.mobilebff.entity;
 
 import ir.rahgozin.loan.loaninterface.config.model.enumuration.LoanLayoutType;
 import ir.rahgozin.loan.mobilebff.constants.TableConstant;
+import ir.rahgozin.loan.mobilebff.entity.condition.ConditionTemplate;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
@@ -10,6 +11,8 @@ import org.hibernate.envers.NotAudited;
 
 import javax.persistence.*;
 import java.util.Set;
+
+import static ir.rahgozin.loan.mobilebff.constants.TableConstant.BFF_CONDITION_TEMPLATE_PRODUCT;
 
 @Getter
 @Setter
@@ -58,6 +61,13 @@ public class Product {
     @Column(name = "MIN_SUPPORTED_VERSION")
     String minSupportedVersion;
 
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+        name = BFF_CONDITION_TEMPLATE_PRODUCT,
+        joinColumns = {@JoinColumn(name = "PRODUCT_ID")},
+        inverseJoinColumns = @JoinColumn(name = "CONDITION_TEMPLATE_ID")
+    )
+    Set<ConditionTemplate> conditionTemplates;
 
     public boolean isVisibleBanner(){
         return visibleBanner;

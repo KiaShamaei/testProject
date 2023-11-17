@@ -1,0 +1,71 @@
+package ir.rahgozin.loan.mobilebff.entity.condition;
+
+import ir.rahgozin.loan.mobilebff.constants.TableConstant;
+import ir.rahgozin.loan.mobilebff.entity.Product;
+import ir.rahgozin.loan.mobilebff.entity.common.BaseFullAuditable;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.FieldDefaults;
+
+import javax.persistence.*;
+
+import java.util.HashSet;
+import java.util.Set;
+
+import static ir.rahgozin.loan.mobilebff.constants.TableConstant.BFF_CONDITION_TEMPLATE_PRODUCT;
+
+@Getter
+@Setter
+@Entity
+@Table(name = TableConstant.BFF_CONDITION_TEMPLATE)
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class ConditionTemplate extends BaseFullAuditable {
+    static final long serialVersionUID = 1418273228798736535L;
+
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "id_Sequence")
+    @SequenceGenerator(name = "id_Sequence", sequenceName = "BFF_CONDITION_TEMPLATE", allocationSize = 1)
+    @Column(updatable = false, nullable = false)
+    @Id
+    Long id;
+
+    @Column(name = "CODE", nullable = false)
+    String code;
+
+    @Column(name = "TITLE", nullable = false)
+    String title;
+
+    @Column(name = "DESCRIPTION")
+    String description;
+
+    @Column(name = "STATE")
+    @Enumerated(EnumType.STRING)
+    State state;
+
+
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+        name = BFF_CONDITION_TEMPLATE_PRODUCT,
+        joinColumns = {@JoinColumn(name = "CONDITION_TEMPLATE_ID")},
+        inverseJoinColumns = @JoinColumn(name = "PRODUCT_ID")
+    )
+    Set<Product> products = new HashSet<>();
+
+    enum State {
+        // Product State
+        GRAY_LIST,
+        WHITE_LIST,
+
+        /*Loan Application State*/
+        WAITING_FOR_INQUIRY,
+        WAITING_FOR_COLLATERAL,
+        WAITING_FOR_APPROVE,
+        WAITING_FOR_SIGN,
+        APPLICATION_CANCELED,
+        INQUIRY_EXPIRED,
+        INQUIRY_REJECTED,
+        APPLICATION_EXPIRED,
+        WAITING_FOR_ESTABLISH,
+        ESTABLISHED
+    }
+}
