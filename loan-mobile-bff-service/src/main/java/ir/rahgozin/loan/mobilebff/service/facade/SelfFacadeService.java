@@ -28,6 +28,4 @@ public interface SelfFacadeService {
     ContractGetTermsResponse getContractTerms(String requestId, ContractGetTermsRequest request);
 
     LoanGetSignatureDataResponse getPdfContractHash(String requestId, LoanGetSignatureDataRequest request);
-
-    GetSectionsResponse mockSectionList();
 }
