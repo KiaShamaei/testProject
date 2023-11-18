@@ -61,4 +61,17 @@
             <where>KEY='PRODUCT_AVAILABLE_CARD_ACTION_TITLE'</where>
         </update>
     </changeSet>
+
+    <changeSet id="rename_BFF_BANNER_IMAGE_PATH" author="b.bazghale">
+        <renameColumn
+                tableName="BFF_BANNER"
+                oldColumnName="IMAGE_PATH"
+                newColumnName="BACKGROUND_VALUE"/>
+    </changeSet>
+
+    <changeSet id="add_BFF_BANNER_BACKGROUND_TYPE" author="b.bazghale">
+        <addColumn tableName="BFF_BANNER">
+            <column name="BACKGROUND_TYPE" type="VARCHAR2(255 CHAR)"/>
+        </addColumn>
+    </changeSet>
 </databaseChangeLog>
