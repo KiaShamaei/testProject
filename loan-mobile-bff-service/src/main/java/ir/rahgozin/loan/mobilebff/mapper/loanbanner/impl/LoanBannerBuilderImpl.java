@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import solutions.saman.bluebank.LoanBanner;
 import solutions.saman.presentation.*;
 
+import javax.annotation.PostConstruct;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -26,9 +27,14 @@ public class LoanBannerBuilderImpl implements LoanBannerBuilder {
     static final String RGBA_PATTERN = "rgba\\((\\d+),\\s*(\\d+),\\s*(\\d+),\\s*([01](\\.\\d+)?)\\)";
     static final String ICON_NAME = "icon";
     static final String BANNER_NAME = "banner";
+    static Pattern pattern;
     final LoanBannerMapper loanBannerMapper;
     final ImageAssetFactory imageAssetFactory;
 
+    @PostConstruct
+    public void initializePattern() {
+        pattern = Pattern.compile(RGBA_PATTERN);
+    }
 
     public List<LoanBanner> buildLoanBanners(List<Banner> bannerList) {
         List<BannerDTO> bannerDTOList = bannerList.stream().map(loanBannerMapper::toBannerDTO).toList();
@@ -50,8 +56,7 @@ public class LoanBannerBuilderImpl implements LoanBannerBuilder {
 
     private void initializeBackgroundGradient(String backgroundValue, Background.Builder backgroundBuilder) {
         Gradient.Builder gradientBuilder = Gradient.newBuilder();
-        Pattern rgbaPattern = Pattern.compile(RGBA_PATTERN);
-        Matcher matcher = rgbaPattern.matcher(backgroundValue);
+        Matcher matcher = pattern.matcher(backgroundValue);
         while (matcher.find()) {
             int red = Integer.parseInt(matcher.group(1));
             int green = Integer.parseInt(matcher.group(2));
