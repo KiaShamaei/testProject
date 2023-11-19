@@ -53,12 +53,12 @@ public class ConditionTemplate extends BaseFullAuditable {
     )
     Set<Product> products;
 
-    enum Type {
+    public enum Type {
         MAIN,
         BOTTOM_SHEET
     }
 
-    enum State {
+    public enum State {
         // Product State
         GRAY_LIST,
         WHITE_LIST,

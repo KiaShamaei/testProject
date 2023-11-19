@@ -45,6 +45,12 @@ public class LoanBannerAdapterImpl implements LoanBannerAdapter {
         return loanBannerList;
     }
 
+    @Override
+    public LoanBanner adaptLoanBanner(BannerDTO bannerDTO) {
+        LoanBanner loanBanner = loanBannerMapper.toLoanBanner(bannerDTO, ICON_NAME);
+        return loanBanner.toBuilder().setBackground(buildBackground(bannerDTO)).build();
+    }
+
     private Background buildBackground(BannerDTO bannerDTO) {
         Background.Builder backgroundBuilder = Background.newBuilder();
         switch (bannerDTO.getBackgroundType()) {
