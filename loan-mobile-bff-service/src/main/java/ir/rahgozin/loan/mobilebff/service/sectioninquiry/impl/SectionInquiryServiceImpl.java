@@ -5,10 +5,10 @@ import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.GetLoanApplicati
 import ir.rahgozin.loan.loaninterface.loanorigination.port.LoanOriginationService;
 import ir.rahgozin.loan.loaninterface.onboarding.dto.ProductStatusDto;
 import ir.rahgozin.loan.loaninterface.onboarding.port.ProductOnboardingPort;
-import ir.rahgozin.loan.mobilebff.mapper.loanapplication.LoanApplicationBuilder;
-import ir.rahgozin.loan.mobilebff.mapper.loanbanner.LoanBannerBuilder;
-import ir.rahgozin.loan.mobilebff.mapper.loanproduct.LoanProductBuilder;
-import ir.rahgozin.loan.mobilebff.mapper.loansummary.LoanSummaryBuilder;
+import ir.rahgozin.loan.mobilebff.adapter.loanapplication.LoanApplicationAdapter;
+import ir.rahgozin.loan.mobilebff.adapter.loanbanner.LoanBannerAdapter;
+import ir.rahgozin.loan.mobilebff.adapter.loanproduct.LoanProductAdapter;
+import ir.rahgozin.loan.mobilebff.adapter.loansummary.LoanSummaryAdapter;
 import ir.rahgozin.loan.mobilebff.entity.Banner;
 import ir.rahgozin.loan.mobilebff.entity.Product;
 import ir.rahgozin.loan.mobilebff.model.enumuration.BFFConfigurationEnum;
@@ -46,12 +46,12 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
     final SectionService sectionService;
     final BannerService bannerService;
     final ProductService productService;
-    final LoanApplicationBuilder loanApplicationBuilder;
-    final LoanProductBuilder loanProductBuilder;
+    final LoanApplicationAdapter loanApplicationAdapter;
+    final LoanProductAdapter loanProductAdapter;
     final AppManagementService appManagementService;
-    final LoanSummaryBuilder loanSummaryBuilder;
+    final LoanSummaryAdapter loanSummaryAdapter;
     final BFFConfigurationService bffConfigurationService;
-    final LoanBannerBuilder loanBannerBuilder;
+    final LoanBannerAdapter loanBannerAdapter;
 
 
     public GetSectionsResponse sectionInquiry(RequestContext context) {
@@ -82,14 +82,14 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
                                 loanApplicationDtoList.stream().filter(loanApplication ->
                                     visibleProduct.getCode().equals(loanApplication.getCreditProductCode())).findFirst().ifPresent(loanApplicationDto ->
                                     section.addItems(SectionItem.newBuilder()
-                                        .setLoanApplication(loanApplicationBuilder.buildLoanApplication(loanApplicationDto)).build()));
+                                        .setLoanApplication(loanApplicationAdapter.adaptLoanApplication(loanApplicationDto)).build()));
 
                             } else if (visibleProduct.isVisibleBanner()) {
                                 availableVisibleProducts.stream().filter(product ->
                                         visibleProduct.getCode().equals(product.getCode())).findFirst().ifPresent(availableVisibleProduct -> {
-                                    if (loanProductBuilder.buildLoanProduct(availableVisibleProduct, visibleProduct, appVersion).isPresent())
+                                    if (loanProductAdapter.adaptLoanProduct(availableVisibleProduct, visibleProduct, appVersion).isPresent())
                                         section.addItems((SectionItem.newBuilder()
-                                                .setLoanProduct(loanProductBuilder.buildLoanProduct(availableVisibleProduct, visibleProduct, appVersion).get()).build()));
+                                                .setLoanProduct(loanProductAdapter.adaptLoanProduct(availableVisibleProduct, visibleProduct, appVersion).get()).build()));
                                 });
                             }
                         });
@@ -105,7 +105,7 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
                                          List<solutions.saman.bluebank.Section> finalSections) {
         List<Banner> bannerList = bannerService.getVisibleBannersBySectionId(sectionId);
         if (!CollectionUtils.isEmpty(bannerList)) {
-            List<LoanBanner> loanBannerList =  loanBannerBuilder.buildLoanBanners(bannerList);
+            List<LoanBanner> loanBannerList =  loanBannerAdapter.adaptLoanBanners(bannerList);
             List<SectionItem> sectionItemList = new ArrayList<>();
             loanBannerList.forEach(loanBanner -> sectionItemList.add(SectionItem.newBuilder()
                 .setLoanBanner(loanBanner).build()));
@@ -120,7 +120,7 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
             getGeneralConfig(BFFConfigurationEnum.CAN_ACCESS_LOAN_SUMMARY_OVERVIEW_DATA).getBooleanValue();
         Optional<LoanSummary> loanSummary = Optional.empty();
         if (canAccessLoanSummaryOverviewData) {
-            loanSummary = loanSummaryBuilder.buildLoanSummary();
+            loanSummary = loanSummaryAdapter.adaptLoanSummary();
         }
         if (!canAccessLoanSummaryOverviewData || !loanSummary.isEmpty()) {
             solutions.saman.bluebank.Section.Builder loanSummarySectionBuilder =
