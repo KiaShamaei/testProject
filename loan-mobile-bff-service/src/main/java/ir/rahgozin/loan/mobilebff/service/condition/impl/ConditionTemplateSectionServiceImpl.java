@@ -1,5 +1,6 @@
 package ir.rahgozin.loan.mobilebff.service.condition.impl;
 
+import ir.rahgozin.loan.mobilebff.repository.condition.ConditionTemplateSectionRepository;
 import ir.rahgozin.loan.mobilebff.service.condition.ConditionTemplateSectionService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;

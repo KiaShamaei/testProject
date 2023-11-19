@@ -95,15 +95,6 @@
             <column name="CREATED_BY_UN" type="varchar2(255)"/>
             <column name="LAST_MODIFIED_BY_UN" type="varchar2(255)"/>
         </createTable>
-        <addForeignKeyConstraint baseColumnNames="CREATED_BY" baseTableName="BFF_CONDITION_SECTION"
-                                 constraintName="FK_BFF_CONDITION_SECTION_CREATE_BY" deferrable="false" initiallyDeferred="false"
-                                 onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID"
-                                 referencedTableName="LN_APP_USER" validate="true"/>
-
-        <addForeignKeyConstraint baseColumnNames="LAST_MODIFIED_BY" baseTableName="BFF_CONDITION_SECTION"
-                                 constraintName="FK_BFF_CONDITION_SECTION_MODIFIED_BY" deferrable="false"
-                                 initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT"
-                                 referencedColumnNames="ID" referencedTableName="LN_APP_USER" validate="true"/>
 
     </changeSet>
     <changeSet id="CREATE_TABLE_BFF_CONDITION_SECTION_SEQUENCE" author="h.yousefi">
@@ -145,16 +136,6 @@
                 constraintName="UQ_BFF_CONDITION_TEMPLATE_CODE"
                 tableName="BFF_CONDITION_TEMPLATE"
                 validate="true"/>
-
-        <addForeignKeyConstraint baseColumnNames="CREATED_BY" baseTableName="BFF_CONDITION_TEMPLATE"
-                                 constraintName="FK_BFF_CONDITION_TEMPLATE_CREATE_BY" deferrable="false" initiallyDeferred="false"
-                                 onDelete="RESTRICT" onUpdate="RESTRICT" referencedColumnNames="ID"
-                                 referencedTableName="LN_APP_USER" validate="true"/>
-
-        <addForeignKeyConstraint baseColumnNames="LAST_MODIFIED_BY" baseTableName="BFF_CONDITION_TEMPLATE"
-                                 constraintName="FK_BFF_CONDITION_TEMPLATE_MODIFIED_BY" deferrable="false"
-                                 initiallyDeferred="false" onDelete="RESTRICT" onUpdate="RESTRICT"
-                                 referencedColumnNames="ID" referencedTableName="LN_APP_USER" validate="true"/>
 
     </changeSet>
     <changeSet id="CREATE_TABLE_BFF_CONDITION_TEMPLATE_SEQUENCE" author="h.yousefi">

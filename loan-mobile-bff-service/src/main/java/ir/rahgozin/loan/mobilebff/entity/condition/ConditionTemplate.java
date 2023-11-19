@@ -9,8 +9,6 @@ import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 
 import javax.persistence.*;
-
-import java.util.HashSet;
 import java.util.Set;
 
 import static ir.rahgozin.loan.mobilebff.constants.TableConstant.BFF_CONDITION_TEMPLATE_PRODUCT;
@@ -49,7 +47,7 @@ public class ConditionTemplate extends BaseFullAuditable {
         joinColumns = {@JoinColumn(name = "CONDITION_TEMPLATE_ID")},
         inverseJoinColumns = @JoinColumn(name = "PRODUCT_ID")
     )
-    Set<Product> products = new HashSet<>();
+    Set<Product> products;
 
     enum State {
         // Product State
