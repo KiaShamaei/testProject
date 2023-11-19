@@ -55,6 +55,7 @@ public class LoanBannerBuilderImpl implements LoanBannerBuilder {
             int green = Integer.parseInt(matcher.group(2));
             int blue = Integer.parseInt(matcher.group(3));
             float alpha = Float.parseFloat(matcher.group(4));
+//            TODO: handle light and dark mode
             Color color = Color.newBuilder().setRgbaScheme(ColorRGBAScheme.newBuilder().setLight(ColorRGBA.newBuilder()
                 .setRed(red)
                 .setGreen(green)
