@@ -1,4 +1,4 @@
-package ir.rahgozin.loan.mobilebff.mapper.loanbanner.mapper;
+package ir.rahgozin.loan.mobilebff.adapter.loanbanner.mapper;
 
 import ir.rahgozin.loan.mobilebff.config.MapstructConfig;
 import ir.rahgozin.loan.mobilebff.entity.Banner;

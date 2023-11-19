@@ -1,7 +1,7 @@
-package ir.rahgozin.loan.mobilebff.mapper.loansummary.mapper;
+package ir.rahgozin.loan.mobilebff.adapter.loansummary.mapper;
 
 import ir.rahgozin.loan.mobilebff.config.MapstructConfig;
-import ir.rahgozin.loan.mobilebff.mapper.loansummary.dto.LoanSummaryDto;
+import ir.rahgozin.loan.mobilebff.adapter.loansummary.dto.LoanSummaryDto;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;
 import solutions.saman.bluebank.LoanAlertLevel;

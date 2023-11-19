@@ -1,4 +1,4 @@
-package ir.rahgozin.loan.mobilebff.mapper.loanapplication.mapper;
+package ir.rahgozin.loan.mobilebff.adapter.loanapplication.mapper;
 
 import ir.rahgozin.loan.common.utils.BigDecimalUtils;
 import ir.rahgozin.loan.loaninterface.config.model.enumuration.LoanLayoutType;

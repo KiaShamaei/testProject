@@ -1,9 +1,9 @@
-package ir.rahgozin.loan.mobilebff.mapper.loanbanner.impl;
+package ir.rahgozin.loan.mobilebff.adapter.loanbanner.impl;
 
 import com.google.protobuf.DoubleValue;
 import ir.rahgozin.loan.mobilebff.entity.Banner;
-import ir.rahgozin.loan.mobilebff.mapper.loanbanner.LoanBannerBuilder;
-import ir.rahgozin.loan.mobilebff.mapper.loanbanner.mapper.LoanBannerMapper;
+import ir.rahgozin.loan.mobilebff.adapter.loanbanner.LoanBannerAdapter;
+import ir.rahgozin.loan.mobilebff.adapter.loanbanner.mapper.LoanBannerMapper;
 import ir.rahgozin.loan.mobilebff.service.sectioninquiry.model.BannerDTO;
 import ir.rahgozin.loan.mobilebff.utils.ImageAssetFactory;
 import lombok.AccessLevel;
@@ -22,7 +22,7 @@ import java.util.regex.Pattern;
 @RequiredArgsConstructor
 @Service
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class LoanBannerBuilderImpl implements LoanBannerBuilder {
+public class LoanBannerAdapterImpl implements LoanBannerAdapter {
     static final String RGBA_PATTERN = "rgba\\((\\d+),\\s*(\\d+),\\s*(\\d+),\\s*([01](\\.\\d+)?)\\)";
     static final String ICON_NAME = "icon";
     static final String BANNER_NAME = "banner";
@@ -30,7 +30,7 @@ public class LoanBannerBuilderImpl implements LoanBannerBuilder {
     final ImageAssetFactory imageAssetFactory;
 
 
-    public List<LoanBanner> buildLoanBanners(List<Banner> bannerList) {
+    public List<LoanBanner> adaptLoanBanners(List<Banner> bannerList) {
         List<BannerDTO> bannerDTOList = bannerList.stream().map(loanBannerMapper::toBannerDTO).toList();
         List<LoanBanner> loanBannerList = bannerDTOList.stream().map(bannerDTO ->
             loanBannerMapper.toLoanBanner(bannerDTO, ICON_NAME, buildBackground(bannerDTO))).toList();

@@ -1,4 +1,4 @@
-package ir.rahgozin.loan.mobilebff.mapper.loanproduct.mapper;
+package ir.rahgozin.loan.mobilebff.adapter.loanproduct.mapper;
 
 import ir.rahgozin.loan.loaninterface.config.model.enumuration.LoanLayoutType;
 import ir.rahgozin.loan.loaninterface.onboarding.dto.ProductStatusDto;

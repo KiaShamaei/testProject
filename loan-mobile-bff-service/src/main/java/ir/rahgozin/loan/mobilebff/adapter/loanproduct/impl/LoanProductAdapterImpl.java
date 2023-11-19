@@ -1,10 +1,10 @@
-package ir.rahgozin.loan.mobilebff.mapper.loanproduct.impl;
+package ir.rahgozin.loan.mobilebff.adapter.loanproduct.impl;
 
 import ir.rahgozin.loan.common.utils.BigDecimalUtils;
 import ir.rahgozin.loan.loaninterface.onboarding.dto.ProductStatusDto;
 import ir.rahgozin.loan.loaninterface.onboarding.enumeration.ProductAvailabilityStatus;
-import ir.rahgozin.loan.mobilebff.mapper.loanproduct.LoanProductBuilder;
-import ir.rahgozin.loan.mobilebff.mapper.loanproduct.mapper.LoanProductMapper;
+import ir.rahgozin.loan.mobilebff.adapter.loanproduct.LoanProductAdapter;
+import ir.rahgozin.loan.mobilebff.adapter.loanproduct.mapper.LoanProductMapper;
 import ir.rahgozin.loan.mobilebff.entity.Product;
 import ir.rahgozin.loan.mobilebff.entity.ProductProperty;
 import ir.rahgozin.loan.mobilebff.model.enumuration.BFFConfigurationEnum;
@@ -29,13 +29,13 @@ import java.util.Optional;
 @RequiredArgsConstructor
 @Service
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class LoanProductBuilderImpl implements LoanProductBuilder {
+public class LoanProductAdapterImpl implements LoanProductAdapter {
     final LoanProductMapper loanProductBuilderMapper;
     final BFFConfigurationService bffConfigurationService;
     final ProductService productService;
 
     @Override
-    public Optional<LoanProduct> buildLoanProduct(ProductStatusDto productStatusDto, Product product, String appVersion) {
+    public Optional<LoanProduct> adaptLoanProduct(ProductStatusDto productStatusDto, Product product, String appVersion) {
         if (BigDecimalUtils.isLessThanOrEqual(Optional.ofNullable(productStatusDto.getMaxAmount()).orElse(BigDecimal.ZERO), BigDecimal.ZERO)) {
             return Optional.empty();
         }

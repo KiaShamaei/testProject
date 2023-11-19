@@ -1,13 +1,13 @@
-package ir.rahgozin.loan.mobilebff.mapper.loansummary.impl;
+package ir.rahgozin.loan.mobilebff.adapter.loansummary.impl;
 
 import com.blubank.commons.types.util.NumberUtil;
 import ir.rahgozin.common.tokenmanager.SecurityUtils;
 import ir.rahgozin.loan.loaninterface.establishment.model.dto.InstallmentSummaryDto;
 import ir.rahgozin.loan.loaninterface.establishment.model.dto.LoanSummaryOverviewDto;
 import ir.rahgozin.loan.loaninterface.establishment.port.LoanEstablishmentService;
-import ir.rahgozin.loan.mobilebff.mapper.loansummary.LoanSummaryBuilder;
-import ir.rahgozin.loan.mobilebff.mapper.loansummary.dto.LoanSummaryDto;
-import ir.rahgozin.loan.mobilebff.mapper.loansummary.mapper.LoanSummaryMapper;
+import ir.rahgozin.loan.mobilebff.adapter.loansummary.LoanSummaryAdapter;
+import ir.rahgozin.loan.mobilebff.adapter.loansummary.dto.LoanSummaryDto;
+import ir.rahgozin.loan.mobilebff.adapter.loansummary.mapper.LoanSummaryMapper;
 import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
 import ir.rahgozin.loan.mobilebff.utils.GlobalAppInfo;
 import ir.rahgozin.loan.mobilebff.utils.ImageAssetFactory;
@@ -31,14 +31,14 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @Service
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class LoanSummaryBuilderImpl implements LoanSummaryBuilder {
+public class LoanSummaryAdapterImpl implements LoanSummaryAdapter {
     final LoanSummaryMapper loanSummaryMapper;
     final LoanEstablishmentService loanEstablishmentService;
     final ImageAssetFactory imageAssetFactory;
     final GlobalAppInfo globalAppInfo;
 
     @Override
-    public Optional<LoanSummary> buildLoanSummary() {
+    public Optional<LoanSummary> adaptLoanSummary() {
         String cif = SecurityUtils.getCif();
         LoanSummaryOverviewDto loanSummaryOverviewDto = loanEstablishmentService.getLoanSummaryOverviewByCif(cif);
         if (Objects.nonNull(loanSummaryOverviewDto) && loanSummaryOverviewDto.getInProgressLoansCount() > 0) {

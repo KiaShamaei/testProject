@@ -1,4 +1,4 @@
-package ir.rahgozin.loan.mobilebff.mapper.loanapplication.impl;
+package ir.rahgozin.loan.mobilebff.adapter.loanapplication.impl;
 
 import com.blubank.commons.types.types.BIban;
 import com.blubank.commons.types.types.BluAccountNumber;
@@ -12,8 +12,8 @@ import ir.rahgozin.loan.loaninterface.establishment.model.enumuration.DisburseTy
 import ir.rahgozin.loan.loaninterface.establishment.port.LoanEstablishmentService;
 import ir.rahgozin.loan.loaninterface.externalservice.port.AccountPort;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.GetLoanApplicationDto;
-import ir.rahgozin.loan.mobilebff.mapper.loanapplication.LoanApplicationBuilder;
-import ir.rahgozin.loan.mobilebff.mapper.loanapplication.mapper.LoanApplicationMapper;
+import ir.rahgozin.loan.mobilebff.adapter.loanapplication.LoanApplicationAdapter;
+import ir.rahgozin.loan.mobilebff.adapter.loanapplication.mapper.LoanApplicationMapper;
 import ir.rahgozin.loan.mobilebff.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.mobilebff.model.enumuration.InquiryResultErrorKeysEnum;
 import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
@@ -40,7 +40,7 @@ import java.util.*;
 @RequiredArgsConstructor
 @Service
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class LoanApplicationBuilderImpl implements LoanApplicationBuilder {
+public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
     final AccountPort accountPort;
     final ProtoMapperUtil protoMapperUtil;
     final LoanEstablishmentService loanEstablishmentService;
@@ -51,7 +51,7 @@ public class LoanApplicationBuilderImpl implements LoanApplicationBuilder {
     final LoanApplicationMapper mapper;
     final GlobalAppInfo globalAppInfo;
 
-    public LoanApplication buildLoanApplication(GetLoanApplicationDto loanApplicationDto) {
+    public LoanApplication adaptLoanApplication(GetLoanApplicationDto loanApplicationDto) {
         Optional<LoanSummaryDto> loanSummaryDto = loanEstablishmentService.getLoanSummaryByReferenceNumber(loanApplicationDto.getLoanApplicationReference());
         switch (loanApplicationDto.getLoanApplicationStatus()) {
             case WAITING_FOR_INQUIRY:

@@ -1,4 +1,4 @@
-package ir.rahgozin.loan.mobilebff.mapper.loansummary.dto;
+package ir.rahgozin.loan.mobilebff.adapter.loansummary.dto;
 
 import lombok.AccessLevel;
 import lombok.Getter;
