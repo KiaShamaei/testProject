@@ -32,8 +32,10 @@ public class LoanBannerBuilderImpl implements LoanBannerBuilder {
 
     public List<LoanBanner> buildLoanBanners(List<Banner> bannerList) {
         List<BannerDTO> bannerDTOList = bannerList.stream().map(loanBannerMapper::toBannerDTO).toList();
-        List<LoanBanner> loanBannerList = bannerDTOList.stream().map(bannerDTO ->
-            loanBannerMapper.toLoanBanner(bannerDTO, ICON_NAME, buildBackground(bannerDTO))).toList();
+        List<LoanBanner> loanBannerList = bannerDTOList.stream().map(bannerDTO -> {
+            LoanBanner loanBanner = loanBannerMapper.toLoanBanner(bannerDTO, ICON_NAME);
+            return loanBanner.toBuilder().setBackground(buildBackground(bannerDTO)).build();
+        }).toList();
         return loanBannerList;
     }
 
