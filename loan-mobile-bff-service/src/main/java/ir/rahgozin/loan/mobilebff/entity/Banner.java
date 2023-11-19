@@ -8,13 +8,14 @@ import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 
 import javax.persistence.*;
+import java.io.Serializable;
 
 @Getter
 @Setter
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @Table(name = TableConstant.BFF_BANNER)
 @Entity
-public class Banner {
+public class Banner implements Serializable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "id_Sequence")
@@ -27,8 +28,12 @@ public class Banner {
     @Column(name = "DEEP_LINK")
     String deepLink;
 
-    @Column(name = "IMAGE_PATH")
-    String imagPath;
+    @Column(name = "BACKGROUND_TYPE")
+    @Enumerated(EnumType.STRING)
+    BackgroundType backgroundType;
+
+    @Column(name = "BACKGROUND_VALUE")
+    String backgroundValue;
 
     @Column(name = "ICON_PATH")
     String iconPath;
@@ -36,4 +41,9 @@ public class Banner {
     @OneToOne
     @JoinColumn(name = "SECTION_ITEM_ID", referencedColumnName = "id")
     SectionItem sectionItem;
+
+    public enum BackgroundType {
+        GRADIENT,
+        IMAGE
+    }
 }

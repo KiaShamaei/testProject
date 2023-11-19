@@ -6,6 +6,7 @@ import ir.rahgozin.loan.loaninterface.loanorigination.port.LoanOriginationServic
 import ir.rahgozin.loan.loaninterface.onboarding.dto.ProductStatusDto;
 import ir.rahgozin.loan.loaninterface.onboarding.port.ProductOnboardingPort;
 import ir.rahgozin.loan.mobilebff.mapper.loanapplication.LoanApplicationBuilder;
+import ir.rahgozin.loan.mobilebff.mapper.loanbanner.LoanBannerBuilder;
 import ir.rahgozin.loan.mobilebff.mapper.loanproduct.LoanProductBuilder;
 import ir.rahgozin.loan.mobilebff.mapper.loansummary.LoanSummaryBuilder;
 import ir.rahgozin.loan.mobilebff.entity.Banner;
@@ -19,8 +20,6 @@ import ir.rahgozin.loan.mobilebff.service.banner.BannerService;
 import ir.rahgozin.loan.mobilebff.service.product.ProductService;
 import ir.rahgozin.loan.mobilebff.service.section.SectionService;
 import ir.rahgozin.loan.mobilebff.service.sectioninquiry.SectionInquiryService;
-import ir.rahgozin.loan.mobilebff.service.sectioninquiry.mapper.SectionInquiryMapper;
-import ir.rahgozin.loan.mobilebff.service.sectioninquiry.model.BannerDTO;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -46,13 +45,13 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
     final ProductOnboardingPort onboardingPort;
     final SectionService sectionService;
     final BannerService bannerService;
-    final SectionInquiryMapper sectionInquiryMapper;
     final ProductService productService;
     final LoanApplicationBuilder loanApplicationBuilder;
     final LoanProductBuilder loanProductBuilder;
     final AppManagementService appManagementService;
     final LoanSummaryBuilder loanSummaryBuilder;
     final BFFConfigurationService bffConfigurationService;
+    final LoanBannerBuilder loanBannerBuilder;
 
 
     public GetSectionsResponse sectionInquiry(RequestContext context) {
@@ -106,8 +105,7 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
                                          List<solutions.saman.bluebank.Section> finalSections) {
         List<Banner> bannerList = bannerService.getVisibleBannersBySectionId(sectionId);
         if (!CollectionUtils.isEmpty(bannerList)) {
-            List<BannerDTO> bannerDTOList = bannerList.stream().map(sectionInquiryMapper::toBannerDTO).toList();
-            List<LoanBanner> loanBannerList = bannerDTOList.stream().map(sectionInquiryMapper::toLoanBanner).toList();
+            List<LoanBanner> loanBannerList =  loanBannerBuilder.buildLoanBanners(bannerList);
             List<SectionItem> sectionItemList = new ArrayList<>();
             loanBannerList.forEach(loanBanner -> sectionItemList.add(SectionItem.newBuilder()
                 .setLoanBanner(loanBanner).build()));

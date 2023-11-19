@@ -1,0 +1,68 @@
+package ir.rahgozin.loan.mobilebff.mapper.loanbanner.impl;
+
+import com.google.protobuf.DoubleValue;
+import ir.rahgozin.loan.mobilebff.entity.Banner;
+import ir.rahgozin.loan.mobilebff.mapper.loanbanner.LoanBannerBuilder;
+import ir.rahgozin.loan.mobilebff.mapper.loanbanner.mapper.LoanBannerMapper;
+import ir.rahgozin.loan.mobilebff.service.sectioninquiry.model.BannerDTO;
+import ir.rahgozin.loan.mobilebff.utils.ImageAssetFactory;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import lombok.extern.log4j.Log4j2;
+import org.springframework.stereotype.Service;
+import solutions.saman.bluebank.LoanBanner;
+import solutions.saman.presentation.*;
+
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+@Log4j2
+@RequiredArgsConstructor
+@Service
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class LoanBannerBuilderImpl implements LoanBannerBuilder {
+    static final String RGBA_PATTERN = "rgba\\((\\d+),\\s*(\\d+),\\s*(\\d+),\\s*([01](\\.\\d+)?)\\)";
+    static final String ICON_NAME = "icon";
+    static final String BANNER_NAME = "banner";
+    final LoanBannerMapper loanBannerMapper;
+    final ImageAssetFactory imageAssetFactory;
+
+
+    public List<LoanBanner> buildLoanBanners(List<Banner> bannerList) {
+        List<BannerDTO> bannerDTOList = bannerList.stream().map(loanBannerMapper::toBannerDTO).toList();
+        List<LoanBanner> loanBannerList = bannerDTOList.stream().map(bannerDTO ->
+            loanBannerMapper.toLoanBanner(bannerDTO, ICON_NAME, buildBackground(bannerDTO))).toList();
+        return loanBannerList;
+    }
+
+    private Background buildBackground(BannerDTO bannerDTO) {
+        Background.Builder backgroundBuilder = Background.newBuilder();
+        switch (bannerDTO.getBackgroundType()) {
+            case IMAGE -> backgroundBuilder.setImage(imageAssetFactory.generateBannerOrIconImage(bannerDTO.getBackgroundValue(), BANNER_NAME));
+            case GRADIENT -> initializeBackgroundGradient(bannerDTO.getBackgroundValue(), backgroundBuilder);
+        }
+        return backgroundBuilder.build();
+    }
+
+    private void initializeBackgroundGradient(String backgroundValue, Background.Builder backgroundBuilder) {
+        Gradient.Builder gradientBuilder = Gradient.newBuilder();
+        Pattern rgbaPattern = Pattern.compile(RGBA_PATTERN);
+        Matcher matcher = rgbaPattern.matcher(backgroundValue);
+        while (matcher.find()) {
+            int red = Integer.parseInt(matcher.group(1));
+            int green = Integer.parseInt(matcher.group(2));
+            int blue = Integer.parseInt(matcher.group(3));
+            float alpha = Float.parseFloat(matcher.group(4));
+//            TODO: handle light and dark mode
+            Color color = Color.newBuilder().setRgbaScheme(ColorRGBAScheme.newBuilder().setLight(ColorRGBA.newBuilder()
+                .setRed(red)
+                .setGreen(green)
+                .setBlue(blue)
+                .setAlpha(DoubleValue.newBuilder().setValue(alpha).build())).build()).build();
+            gradientBuilder.addColors(color);
+        }
+        backgroundBuilder.setGradient(gradientBuilder.build());
+    }
+}
