@@ -5,6 +5,7 @@ import com.blubank.commons.types.util.NumberUtil;
 import com.google.protobuf.ByteString;
 import com.google.rpc.Status;
 import ir.rahgozin.common.dateutils.CurrentDateUtils;
+import ir.rahgozin.loan.common.utils.BigDecimalUtils;
 import ir.rahgozin.loan.loaninterface.config.model.enumuration.LoanLayoutType;
 import ir.rahgozin.loan.loaninterface.establishment.model.dto.InstallmentSummaryDto;
 import ir.rahgozin.loan.loaninterface.establishment.model.dto.LoanSummaryDto;
@@ -80,7 +81,7 @@ public class LoanInquiryAdapterImpl implements LoanInquiryAdapter {
         }
 
         if (Objects.nonNull(loanSummaryDto.getTotalLegalCostAmount())
-                && !loanSummaryDto.getTotalLegalCostAmount().equals(BigDecimal.ZERO)) {
+                && BigDecimalUtils.isLessThanOrEqual(loanSummaryDto.getTotalLegalCostAmount(), BigDecimal.ZERO)) {
             loanBuilder.addAllExtraAmounts(List.of(
                     LoanExtraAmount.newBuilder()
                             .setTotalAmount(protoMapperUtil.mapAmount(loanSummaryDto.getTotalLegalCostAmount()))
