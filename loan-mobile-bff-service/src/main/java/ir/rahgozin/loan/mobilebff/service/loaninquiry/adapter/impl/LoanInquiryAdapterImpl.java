@@ -79,18 +79,20 @@ public class LoanInquiryAdapterImpl implements LoanInquiryAdapter {
                             .setInstallmentStatus(LoanInstallmentStatus.LOAN_INSTALLMENT_STATUS_REPAID).build());
         }
 
-        loanBuilder.addAllExtraAmounts(List.of(
-                LoanExtraAmount.newBuilder()
-                        .setTotalAmount(protoMapperUtil.mapAmount(Objects.isNull(loanSummaryDto.getTotalLegalCostAmount())
-                                || loanSummaryDto.getTotalLegalCostAmount().equals(BigDecimal.ZERO) ? BigDecimal.ZERO : loanSummaryDto.getTotalLegalCostAmount()))
-                        .setTotalRemainingAmount(protoMapperUtil.mapAmount(Objects.isNull(loanSummaryDto.getTotalUnPaidLegalCostAmount())
-                                || loanSummaryDto.getTotalUnPaidLegalCostAmount().equals(BigDecimal.ZERO) ? BigDecimal.ZERO : loanSummaryDto.getTotalUnPaidLegalCostAmount()))
-                        .setExtraAmountStatus(toExtraAmountStatus(loanSummaryDto.getTotalLegalCostAmount(),
-                                loanSummaryDto.getTotalUnPaidLegalCostAmount()))
-                        .setTitle(MessageUtil.getMessage(MessageKey.LOAN_EXTRA_AMOUNT_TITLE))
-                        .setSubTitle(MessageUtil.getMessage(MessageKey.LOAN_EXTRA_AMOUNT_SUB_TITLE))
-                        .build()
-        ));
+        if (Objects.nonNull(loanSummaryDto.getTotalLegalCostAmount())
+                && !loanSummaryDto.getTotalLegalCostAmount().equals(BigDecimal.ZERO)) {
+            loanBuilder.addAllExtraAmounts(List.of(
+                    LoanExtraAmount.newBuilder()
+                            .setTotalAmount(protoMapperUtil.mapAmount(loanSummaryDto.getTotalLegalCostAmount()))
+                            .setTotalRemainingAmount(protoMapperUtil.mapAmount(Objects.isNull(loanSummaryDto.getTotalUnPaidLegalCostAmount())
+                                    || loanSummaryDto.getTotalUnPaidLegalCostAmount().equals(BigDecimal.ZERO) ? BigDecimal.ZERO : loanSummaryDto.getTotalUnPaidLegalCostAmount()))
+                            .setExtraAmountStatus(toExtraAmountStatus(loanSummaryDto.getTotalLegalCostAmount(),
+                                    loanSummaryDto.getTotalUnPaidLegalCostAmount()))
+                            .setTitle(MessageUtil.getMessage(MessageKey.LOAN_EXTRA_AMOUNT_TITLE))
+                            .setSubTitle(MessageUtil.getMessage(MessageKey.LOAN_EXTRA_AMOUNT_SUB_TITLE))
+                            .build()
+            ));
+        }
 
         if (loanSummaryDto.getAutomaticRepaymentStatus() == AutomaticRepaymentStatus.MANUAL) {
             loanBuilder.clearAutoPayment();
