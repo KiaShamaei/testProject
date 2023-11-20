@@ -30,7 +30,11 @@ public class ConditionSection extends BaseFullAuditable {
     @Enumerated(EnumType.STRING)
     Type type;
 
-    enum Type {
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "CHILD_ID", referencedColumnName = "ID")
+    ConditionSection conditionSectionChild;
+
+    public enum Type {
         /*Text with markdown*/
         MARKDOWN,
         /*Ordered Items */
