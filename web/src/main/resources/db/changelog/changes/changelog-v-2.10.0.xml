@@ -212,4 +212,14 @@
                         sequenceName="BFF_CONDITION_TEMPLATE_SECTION_SEQUENCE"
                         startValue="1"/>
     </changeSet>
+    <changeSet id="insert_default_values_to_hint_related_tables" author="m.mirdar">
+        <insert tableName="BFF_HINT">
+            <column name="ID" valueSequenceNext="HINT_SEQUENCE"/>
+            <column name="MESSAGE" value="تست"/>
+            <column name="PLACEHOLDERS"/>
+            <column name="TYPE" value="HOME_PAGE"/>
+            <column name="POSITION" value="GENERAL"/>
+            <column name="ALERT_LEVEL" value="INFO"/>
+        </insert>
+    </changeSet>
 </databaseChangeLog>

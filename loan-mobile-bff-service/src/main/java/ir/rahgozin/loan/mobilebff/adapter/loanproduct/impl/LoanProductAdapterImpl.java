@@ -5,11 +5,15 @@ import ir.rahgozin.loan.loaninterface.onboarding.dto.ProductStatusDto;
 import ir.rahgozin.loan.loaninterface.onboarding.enumeration.ProductAvailabilityStatus;
 import ir.rahgozin.loan.mobilebff.adapter.loanproduct.LoanProductAdapter;
 import ir.rahgozin.loan.mobilebff.adapter.loanproduct.mapper.LoanProductMapper;
+import ir.rahgozin.loan.mobilebff.entity.Hint;
 import ir.rahgozin.loan.mobilebff.entity.Product;
 import ir.rahgozin.loan.mobilebff.entity.ProductProperty;
+import ir.rahgozin.loan.mobilebff.model.ProductHint;
 import ir.rahgozin.loan.mobilebff.model.enumuration.BFFConfigurationEnum;
+import ir.rahgozin.loan.mobilebff.model.enumuration.HintTypeEnum;
 import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
 import ir.rahgozin.loan.mobilebff.service.configuration.BFFConfigurationService;
+import ir.rahgozin.loan.mobilebff.service.hint.HintProfileService;
 import ir.rahgozin.loan.mobilebff.service.product.ProductService;
 import ir.rahgozin.loan.mobilebff.utils.MessageUtil;
 import lombok.AccessLevel;
@@ -24,6 +28,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 @Log4j2
 @RequiredArgsConstructor
@@ -42,10 +47,11 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
         String minRequiredVersion = productService.getMinSupportedVersion(product.getCode());
         String productBannerImagePath = bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.PRODUCT_CARD_IMAGE_PATH).getStringValue();
         LoanProduct.Builder loanProductBuilder = loanProductBuilderMapper.toLoanProduct(productStatusDto, productBannerImagePath,
-            productStatusDto.getCode()).toBuilder();
+                productStatusDto.getCode()).toBuilder();
         addLoanProductProperties(product, loanProductBuilder, productStatusDto, appVersion, minRequiredVersion);
 
         setProductAlert(loanProductBuilder, appVersion, minRequiredVersion);
+        setProductHint(loanProductBuilder, productStatusDto.getCode());
         LoanProductAction loanProductAction = buildLoanProductAction(productStatusDto.getProductStatus(), appVersion, minRequiredVersion);
         loanProductBuilder.setAction(loanProductAction);
         return Optional.of(loanProductBuilder.build());
@@ -73,8 +79,8 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
             }
         }
         return LoanProductAction.newBuilder()
-            .setTitle(title)
-            .setEnabled(isEnabled).build();
+                .setTitle(title)
+                .setEnabled(isEnabled).build();
 //        TODO: handle errorMessage
 //            setErrorMessage(errorMessage);
     }
@@ -90,11 +96,27 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
         if (isUpdateNeeded(appVersion, minRequiredVersion)) {
             log.warn("update required");
             loanProductBuilder.setAlert(
-                LoanAlert.newBuilder()
-                    .setMessage(MessageUtil.getMessage(MessageKey.PRODUCT_REQUIRED_UPDATE))
-                    .setLevel(LoanAlertLevel.LOAN_ALERT_LEVEL_WARNING)
-                    .build()
+                    LoanAlert.newBuilder()
+                            .setMessage(MessageUtil.getMessage(MessageKey.PRODUCT_REQUIRED_UPDATE))
+                            .setLevel(LoanAlertLevel.LOAN_ALERT_LEVEL_WARNING)
+                            .build()
             );
+        }
+    }
+
+    private void setProductHint(LoanProduct.Builder loanProductBuilder, String productCode) {
+        List<Hint> productHints = productService.getProductHints(productCode);
+        Optional<Hint> optionalHint = productHints.stream()
+                .filter(hint -> hint.getType().equals(HintTypeEnum.HOME_PAGE)).findFirst();
+        if (optionalHint.isPresent()) {
+            LoanAlertLevel loanAlertLevel = LoanAlertLevel.valueOf("LOAN_ALERT_LEVEL_" + optionalHint.get()
+                    .getAlertLevel().toString());
+            log.warn("product hint");
+            loanProductBuilder.setHint(
+                    LoanHint.newBuilder()
+                            .setMessage(optionalHint.get().getMessage())
+                            .setLevel(loanAlertLevel)
+                            .build());
         }
     }
 
@@ -124,7 +146,8 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
         }
         switch (productProperty.getValueType()) {
             case FIXED -> loanProductProperty.setValue(productProperty.getValue());
-            case INTEREST -> setLoanProductPropertyValueForInterestType(loanProductProperty, productStatusDto.getInterestRate(), productProperty.getValue());
+            case INTEREST ->
+                    setLoanProductPropertyValueForInterestType(loanProductProperty, productStatusDto.getInterestRate(), productProperty.getValue());
         }
         return loanProductProperty.build();
     }
