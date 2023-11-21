@@ -36,6 +36,10 @@ public class ConditionTemplate extends BaseFullAuditable {
     @Column(name = "DESCRIPTION")
     String description;
 
+    @Column(name = "TYPE")
+    @Enumerated(EnumType.STRING)
+    Type type;
+
     @Column(name = "STATE")
     @Enumerated(EnumType.STRING)
     State state;
@@ -48,6 +52,11 @@ public class ConditionTemplate extends BaseFullAuditable {
         inverseJoinColumns = @JoinColumn(name = "PRODUCT_ID")
     )
     Set<Product> products;
+
+    enum Type {
+        MAIN,
+        BOTTOM_SHEET
+    }
 
     enum State {
         // Product State
