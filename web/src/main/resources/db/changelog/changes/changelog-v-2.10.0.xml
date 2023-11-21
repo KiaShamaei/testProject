@@ -122,6 +122,11 @@
                 <constraints nullable="false"/>
             </column>
             <column name="DESCRIPTION" type="VARCHAR2(1000 char)"/>
+
+            <column name="TYPE" type="VARCHAR2(100 char)">
+                <constraints nullable="false"/>
+            </column>
+
             <column name="STATE" type="VARCHAR2(255 char)">
                 <constraints nullable="false"/>
             </column>
