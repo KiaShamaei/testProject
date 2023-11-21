@@ -68,7 +68,6 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
         List<ProductStatusDto> availableVisibleProducts = onboardingPort.getProductStatus(cif, visibleProductCodes);
 
         List<solutions.saman.bluebank.Section> finalSections = new ArrayList<>();
-        addLoanSummarySection(finalSections);
 
         activeSections.forEach(activeSection -> {
             solutions.saman.bluebank.Section.Builder section = solutions.saman.bluebank.Section.newBuilder();
@@ -96,6 +95,7 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
                     }
                     finalSections.add(section.build());
                 }
+                case LOAN_SUMMARY -> initializeLoanSummarySection(activeSection.getId(), section, finalSections);
             }
         });
         return getSectionsResponse.addAllSections(finalSections).build();
@@ -115,35 +115,45 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
         }
     }
 
-    private void addLoanSummarySection(List<solutions.saman.bluebank.Section> finalSections) {
+    private void initializeLoanSummarySection(Long sectionId, solutions.saman.bluebank.Section.Builder sectionBuilder, List<solutions.saman.bluebank.Section> finalSections) {
         boolean canAccessLoanSummaryOverviewData = bffConfigurationService.
             getGeneralConfig(BFFConfigurationEnum.CAN_ACCESS_LOAN_SUMMARY_OVERVIEW_DATA).getBooleanValue();
         Optional<LoanSummary> loanSummary = Optional.empty();
         if (canAccessLoanSummaryOverviewData) {
             loanSummary = loanSummaryAdapter.adaptLoanSummary();
         }
-        if (!canAccessLoanSummaryOverviewData || !loanSummary.isEmpty()) {
-            solutions.saman.bluebank.Section.Builder loanSummarySectionBuilder =
-                solutions.saman.bluebank.Section.newBuilder();
-            if (!loanSummary.isEmpty()) {
-                loanSummarySectionBuilder.addItems(SectionItem.newBuilder()
-                    .setLoanSummary(loanSummary.get())
-                    .build());
-            }
-            loanSummarySectionBuilder.setSectionType(solutions.saman.bluebank.SectionType.SECTION_TYPE_LOAN_SUMMARY);
-            finalSections.add(loanSummarySectionBuilder.build());
+        if (!canAccessLoanSummaryOverviewData || loanSummary.isPresent()) {
+            loanSummary.ifPresent(summary -> sectionBuilder.addItems(SectionItem.newBuilder()
+                .setLoanSummary(summary)
+                .build()));
+            initializeSectionProperties(sectionBuilder, SectionType.LOAN_SUMMARY, null, sectionId);
+            finalSections.add(sectionBuilder.build());
         }
     }
 
     private void initializeSectionProperties(solutions.saman.bluebank.Section.Builder sectionBuilder, SectionType sectionType,
                                              String sectionTitle, Long sectionId) {
-        switch (sectionType) {
-            case BANNER -> sectionBuilder.setSectionType(solutions.saman.bluebank.SectionType.SECTION_TYPE_BANNER);
-            case PRIMARY -> sectionBuilder.setSectionType(solutions.saman.bluebank.SectionType.SECTION_TYPE_PRIMARY);
-            case SECONDARY -> sectionBuilder.setSectionType(solutions.saman.bluebank.SectionType.SECTION_TYPE_SECONDARY);
-        }
         //TODO: maybe section code
-        sectionBuilder.setId(sectionId.toString());
-        sectionBuilder.setTitle(sectionTitle);
+        switch (sectionType) {
+            case BANNER -> {
+                sectionBuilder.setSectionType(solutions.saman.bluebank.SectionType.SECTION_TYPE_BANNER);
+                sectionBuilder.setId(sectionId.toString());
+                sectionBuilder.setTitle(sectionTitle);
+            }
+            case PRIMARY -> {
+                sectionBuilder.setSectionType(solutions.saman.bluebank.SectionType.SECTION_TYPE_PRIMARY);
+                sectionBuilder.setId(sectionId.toString());
+                sectionBuilder.setTitle(sectionTitle);
+            }
+            case SECONDARY -> {
+                sectionBuilder.setSectionType(solutions.saman.bluebank.SectionType.SECTION_TYPE_SECONDARY);
+                sectionBuilder.setId(sectionId.toString());
+                sectionBuilder.setTitle(sectionTitle);
+            }
+            case LOAN_SUMMARY -> {
+                sectionBuilder.setSectionType(solutions.saman.bluebank.SectionType.SECTION_TYPE_LOAN_SUMMARY);
+                sectionBuilder.setId(sectionId.toString());
+            }
+        }
     }
 }
