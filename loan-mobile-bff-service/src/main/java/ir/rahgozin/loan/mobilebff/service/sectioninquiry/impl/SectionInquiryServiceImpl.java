@@ -1,9 +1,11 @@
 package ir.rahgozin.loan.mobilebff.service.sectioninquiry.impl;
 
 import ir.rahgozin.common.tokenmanager.SecurityUtils;
+import ir.rahgozin.loan.common.utils.BigDecimalUtils;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.loaninterface.loanorigination.port.LoanOriginationService;
 import ir.rahgozin.loan.loaninterface.onboarding.dto.ProductStatusDto;
+import ir.rahgozin.loan.loaninterface.onboarding.enumeration.ProductAvailabilityStatus;
 import ir.rahgozin.loan.loaninterface.onboarding.port.ProductOnboardingPort;
 import ir.rahgozin.loan.mobilebff.adapter.loanapplication.LoanApplicationAdapter;
 import ir.rahgozin.loan.mobilebff.adapter.loanbanner.LoanBannerAdapter;
@@ -12,12 +14,14 @@ import ir.rahgozin.loan.mobilebff.adapter.loansummary.LoanSummaryAdapter;
 import ir.rahgozin.loan.mobilebff.entity.Banner;
 import ir.rahgozin.loan.mobilebff.entity.Product;
 import ir.rahgozin.loan.mobilebff.model.enumuration.BFFConfigurationEnum;
+import ir.rahgozin.loan.mobilebff.model.enumuration.GrayListCheckingType;
 import ir.rahgozin.loan.mobilebff.model.enumuration.SectionType;
 import ir.rahgozin.loan.mobilebff.entity.Section;
 import ir.rahgozin.loan.mobilebff.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.mobilebff.service.app.AppManagementService;
 import ir.rahgozin.loan.mobilebff.service.banner.BannerService;
 import ir.rahgozin.loan.mobilebff.service.product.ProductService;
+import ir.rahgozin.loan.mobilebff.service.productgraylist.ProductGrayListManagementService;
 import ir.rahgozin.loan.mobilebff.service.section.SectionService;
 import ir.rahgozin.loan.mobilebff.service.sectioninquiry.SectionInquiryService;
 import lombok.AccessLevel;
@@ -32,6 +36,7 @@ import solutions.saman.bluebank.LoanSummary;
 import solutions.saman.bluebank.SectionItem;
 import solutions.saman.bluebank.services.GetSectionsResponse;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -51,6 +56,7 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
     final AppManagementService appManagementService;
     final LoanSummaryAdapter loanSummaryAdapter;
     final BFFConfigurationService bffConfigurationService;
+    final ProductGrayListManagementService productGrayListManagementService;
     final LoanBannerAdapter loanBannerAdapter;
 
 
@@ -65,7 +71,7 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
 
         List<GetLoanApplicationDto> loanApplicationDtoList = loanOriginationService.getInProgressLoanApplicationsByCif(cif)
             .stream().filter(loanApplicationDto -> visibleProductCodes.contains(loanApplicationDto.getCreditProductCode())).toList();
-        List<ProductStatusDto> availableVisibleProducts = onboardingPort.getProductStatus(cif, visibleProductCodes);
+        List<ProductStatusDto> visibleProductStatusList = onboardingPort.getProductStatus(cif, visibleProductCodes);
 
         List<solutions.saman.bluebank.Section> finalSections = new ArrayList<>();
         addLoanSummarySection(finalSections);
@@ -78,6 +84,7 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
                     initializeSectionProperties(section, activeSection.getType(), activeSection.getTitle(), activeSection.getId());
                     if (!CollectionUtils.isEmpty(visibleProductsWithActionSection)) {
                         visibleProductsWithActionSection.forEach(visibleProduct -> {
+                            //todo change visibleInLoanList field name
                             if (visibleProduct.isVisibleInLoanList()) {
                                 loanApplicationDtoList.stream().filter(loanApplication ->
                                     visibleProduct.getCode().equals(loanApplication.getCreditProductCode())).findFirst().ifPresent(loanApplicationDto ->
@@ -85,12 +92,17 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
                                         .setLoanApplication(loanApplicationAdapter.adaptLoanApplication(loanApplicationDto)).build()));
 
                             } else if (visibleProduct.isVisibleBanner()) {
-                                availableVisibleProducts.stream().filter(product ->
-                                        visibleProduct.getCode().equals(product.getCode())).findFirst().ifPresent(availableVisibleProduct -> {
-                                    if (loanProductAdapter.adaptLoanProduct(availableVisibleProduct, visibleProduct, appVersion).isPresent())
-                                        section.addItems((SectionItem.newBuilder()
-                                                .setLoanProduct(loanProductAdapter.adaptLoanProduct(availableVisibleProduct, visibleProduct, appVersion).get()).build()));
-                                });
+                                visibleProductStatusList.stream().filter(product ->
+                                    visibleProduct.getCode().equals(product.getCode())).findFirst().ifPresent(availableVisibleProduct -> {
+                                        if ((availableVisibleProduct.getProductStatus().equals(ProductAvailabilityStatus.AVAILABLE)
+                                                    && BigDecimalUtils.isGreaterThan(availableVisibleProduct.getMaxAmount(), BigDecimal.ZERO))
+                                                || isGrayList(visibleProduct, cif)) {
+                                            if (loanProductAdapter.adaptLoanProduct(availableVisibleProduct, visibleProduct, appVersion).isPresent()) {
+                                                section.addItems((SectionItem.newBuilder()
+                                                        .setLoanProduct(loanProductAdapter.adaptLoanProduct(availableVisibleProduct, visibleProduct, appVersion).get()).build()));
+                                            }
+                                        }
+                                    });
                             }
                         });
                     }
@@ -99,6 +111,12 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
             }
         });
         return getSectionsResponse.addAllSections(finalSections).build();
+    }
+
+    private boolean isGrayList(Product visibleProduct, String cif) {
+        return visibleProduct.getGrayListCheckingType().equals(GrayListCheckingType.NONE)
+                || (visibleProduct.getGrayListCheckingType().equals(GrayListCheckingType.INTERNAL_LIST)
+                && productGrayListManagementService.getGrayListedProductCodesByCif(cif).contains(visibleProduct.getCode()));
     }
 
     private void initializeBannerSection(String sectionTitle, Long sectionId, solutions.saman.bluebank.Section.Builder sectionBuilder,
