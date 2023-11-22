@@ -79,8 +79,8 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
             }
         }
         return LoanProductAction.newBuilder()
-                .setTitle(title)
-                .setEnabled(isEnabled).build();
+            .setTitle(title)
+            .setEnabled(isEnabled).build();
 //        TODO: handle errorMessage
 //            setErrorMessage(errorMessage);
     }
@@ -96,10 +96,10 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
         if (isUpdateNeeded(appVersion, minRequiredVersion)) {
             log.warn("update required");
             loanProductBuilder.setAlert(
-                    LoanAlert.newBuilder()
-                            .setMessage(MessageUtil.getMessage(MessageKey.PRODUCT_REQUIRED_UPDATE))
-                            .setLevel(LoanAlertLevel.LOAN_ALERT_LEVEL_WARNING)
-                            .build()
+                LoanAlert.newBuilder()
+                    .setMessage(MessageUtil.getMessage(MessageKey.PRODUCT_REQUIRED_UPDATE))
+                    .setLevel(LoanAlertLevel.LOAN_ALERT_LEVEL_WARNING)
+                    .build()
             );
         }
     }
@@ -108,16 +108,11 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
         List<Hint> productHints = productService.getProductHints(productCode);
         Optional<Hint> optionalHint = productHints.stream()
                 .filter(hint -> hint.getType().equals(HintTypeEnum.HOME_PAGE)).findFirst();
-        if (optionalHint.isPresent()) {
-            LoanAlertLevel loanAlertLevel = LoanAlertLevel.valueOf("LOAN_ALERT_LEVEL_" + optionalHint.get()
-                    .getAlertLevel().toString());
-            log.warn("product hint");
-            loanProductBuilder.setHint(
-                    LoanHint.newBuilder()
-                            .setMessage(optionalHint.get().getMessage())
-                            .setLevel(loanAlertLevel)
-                            .build());
-        }
+        optionalHint.ifPresent(hint -> loanProductBuilder.setHint(
+                LoanHint.newBuilder()
+                        .setMessage(hint.getMessage())
+                        .setLevel(LoanAlertLevel.LOAN_ALERT_LEVEL_INFO)
+                        .build()));
     }
 
     private boolean isUpdateNeeded(String appVersion, String minRequiredVersion) {
@@ -146,8 +141,7 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
         }
         switch (productProperty.getValueType()) {
             case FIXED -> loanProductProperty.setValue(productProperty.getValue());
-            case INTEREST ->
-                    setLoanProductPropertyValueForInterestType(loanProductProperty, productStatusDto.getInterestRate(), productProperty.getValue());
+            case INTEREST -> setLoanProductPropertyValueForInterestType(loanProductProperty, productStatusDto.getInterestRate(), productProperty.getValue());
         }
         return loanProductProperty.build();
     }
