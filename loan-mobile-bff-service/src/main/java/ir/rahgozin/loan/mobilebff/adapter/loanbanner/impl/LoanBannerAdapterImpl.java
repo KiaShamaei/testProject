@@ -24,7 +24,7 @@ import java.util.regex.Pattern;
 @Service
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class LoanBannerAdapterImpl implements LoanBannerAdapter {
-    static final String RGBA_PATTERN = "rgba\\((\\d+),\\s*(\\d+),\\s*(\\d+),\\s*([01](\\.\\d+)?)\\)";
+    static final String RGBA_PATTERN = "rgba\\((-?\\d*\\.?\\d+),\\s*(-?\\d*\\.?\\d+),\\s*(-?\\d*\\.?\\d+),\\s*([01](\\.\\d+)?)\\)";
     static final String ICON_NAME = "icon";
     static final String BANNER_NAME = "banner";
     static Pattern pattern;
@@ -58,9 +58,9 @@ public class LoanBannerAdapterImpl implements LoanBannerAdapter {
         Gradient.Builder gradientBuilder = Gradient.newBuilder();
         Matcher matcher = pattern.matcher(backgroundValue);
         while (matcher.find()) {
-            int red = Integer.parseInt(matcher.group(1));
-            int green = Integer.parseInt(matcher.group(2));
-            int blue = Integer.parseInt(matcher.group(3));
+            float red = Float.parseFloat(matcher.group(1));
+            float green = Float.parseFloat(matcher.group(2));
+            float blue = Float.parseFloat(matcher.group(3));
             float alpha = Float.parseFloat(matcher.group(4));
 //            TODO: handle light and dark mode
             Color color = Color.newBuilder().setRgbaScheme(ColorRGBAScheme.newBuilder().setLight(ColorRGBA.newBuilder()
