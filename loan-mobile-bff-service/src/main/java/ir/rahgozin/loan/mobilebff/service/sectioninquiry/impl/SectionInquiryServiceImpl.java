@@ -24,6 +24,7 @@ import ir.rahgozin.loan.mobilebff.service.product.ProductService;
 import ir.rahgozin.loan.mobilebff.service.productgraylist.ProductGrayListManagementService;
 import ir.rahgozin.loan.mobilebff.service.section.SectionService;
 import ir.rahgozin.loan.mobilebff.service.sectioninquiry.SectionInquiryService;
+import ir.rahgozin.loan.mobilebff.utils.mapping.ProtoMapperUtil;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -58,6 +59,7 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
     final BFFConfigurationService bffConfigurationService;
     final ProductGrayListManagementService productGrayListManagementService;
     final LoanBannerAdapter loanBannerAdapter;
+    final ProtoMapperUtil protoMapperUtil;
 
 
     public GetSectionsResponse sectionInquiry(RequestContext context) {
@@ -96,10 +98,13 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
                                         if ((availableVisibleProduct.getProductStatus().equals(ProductAvailabilityStatus.AVAILABLE)
                                                     && BigDecimalUtils.isGreaterThan(availableVisibleProduct.getMaxAmount(), BigDecimal.ZERO))
                                                 || isGrayList(visibleProduct, cif)) {
-                                            if (loanProductAdapter.adaptLoanProduct(availableVisibleProduct, visibleProduct, appVersion).isPresent()) {
-                                                section.addItems((SectionItem.newBuilder()
-                                                        .setLoanProduct(loanProductAdapter.adaptLoanProduct(availableVisibleProduct, visibleProduct, appVersion).get()).build()));
-                                            }
+                                            loanProductAdapter.adaptLoanProduct(availableVisibleProduct, visibleProduct, appVersion).ifPresent(loanProduct -> {
+                                                if (isGrayList(visibleProduct, cif)) {
+                                                    loanProduct = loanProduct.toBuilder()
+                                                            .setMaximumAmount(protoMapperUtil.mapAmount(availableVisibleProduct.getMaxProductAmount())).build();
+                                                }
+                                                section.addItems((SectionItem.newBuilder().setLoanProduct(loanProduct).build()));
+                                            });
                                         }
                                     });
                             }
