@@ -3,17 +3,17 @@ package ir.rahgozin.loan.mobilebff.adapter.loanproduct.mapper;
 import ir.rahgozin.loan.loaninterface.config.model.enumuration.LoanLayoutType;
 import ir.rahgozin.loan.loaninterface.onboarding.dto.ProductStatusDto;
 import ir.rahgozin.loan.mobilebff.config.MapstructConfig;
+import ir.rahgozin.loan.mobilebff.entity.Hint;
+import ir.rahgozin.loan.mobilebff.model.enumuration.AlertLevelEnum;
 import ir.rahgozin.loan.mobilebff.utils.ImageAssetFactory;
 import ir.rahgozin.loan.mobilebff.utils.ProtoMathUtil;
 import ir.rahgozin.loan.mobilebff.utils.mapping.ProtoMapperUtil;
 import ir.rahgozin.loan.mobilebff.utils.mapping.StringMapperUtil;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.MappingConstants;
-import org.mapstruct.ValueMapping;
+import org.mapstruct.*;
 import org.springframework.beans.factory.annotation.Autowired;
-import solutions.saman.bluebank.LoanProduct;
-import solutions.saman.bluebank.LoanProductType;
+import solutions.saman.bluebank.*;
+
+import java.util.Optional;
 
 @Mapper(config = MapstructConfig.class)
 public abstract class LoanProductMapper {
@@ -38,4 +38,17 @@ public abstract class LoanProductMapper {
     @ValueMapping(target = "LOAN_PRODUCT_TYPE_DELEGATED", source = "DELEGATED")
     @ValueMapping(source = MappingConstants.ANY_UNMAPPED, target = "LOAN_PRODUCT_TYPE_UNSPECIFIED")
     public abstract LoanProductType mapLoanProductType(LoanLayoutType layoutType);
+
+    @Mapping(target = "message", source = "message")
+    @Mapping(target = "level", source = "alertLevel", qualifiedByName = "mapLoanAlertLevel")
+    public abstract LoanHint mapLoanHint(Hint productHint);
+
+
+    @Named("mapLoanAlertLevel")
+    @ValueMapping(target = "LOAN_ALERT_LEVEL_UNSPECIFIED", source = "UNSPECIFIED")
+    @ValueMapping(target = "LOAN_ALERT_LEVEL_SUCCESS", source = "SUCCESS")
+    @ValueMapping(target = "LOAN_ALERT_LEVEL_INFO", source = "INFO")
+    @ValueMapping(target = "LOAN_ALERT_LEVEL_WARNING", source = "WARNING")
+    @ValueMapping(target = "LOAN_ALERT_LEVEL_DANGER", source = "DANGER")
+    public abstract LoanAlertLevel mapLoanAlertLevel(AlertLevelEnum levelEnum);
 }

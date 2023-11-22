@@ -106,13 +106,10 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
 
     private void setProductHint(LoanProduct.Builder loanProductBuilder, String productCode) {
         List<Hint> productHints = productService.getProductHints(productCode);
-        Optional<Hint> optionalHint = productHints.stream()
-                .filter(hint -> hint.getType().equals(HintTypeEnum.HOME_PAGE)).findFirst();
-        optionalHint.ifPresent(hint -> loanProductBuilder.setHint(
-                LoanHint.newBuilder()
-                        .setMessage(hint.getMessage())
-                        .setLevel(LoanAlertLevel.LOAN_ALERT_LEVEL_INFO)
-                        .build()));
+        productHints.stream()
+            .filter(hint -> hint.getType().equals(HintTypeEnum.HOME_PAGE)).findFirst().ifPresent(hint -> {
+                    loanProductBuilder.setHint(loanProductBuilderMapper.mapLoanHint(hint));
+            });
     }
 
     private boolean isUpdateNeeded(String appVersion, String minRequiredVersion) {
