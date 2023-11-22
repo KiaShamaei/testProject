@@ -212,32 +212,4 @@
                         sequenceName="BFF_CONDITION_TEMPLATE_SECTION_SEQUENCE"
                         startValue="1"/>
     </changeSet>
-    <changeSet id="insert_PRODUCT_WHITELIST_BUCKET_PATH_into_BFF_CONFIGURATION" author="b.bazghale">
-        <insert tableName="BFF_CONFIGURATION">
-            <column name="id" valueSequenceNext="BFF_CONFIGURATION_SEQUENCE"/>
-            <column name="KEY" value="PRODUCT_WHITELIST_BUCKET_PATH"/>
-            <column name="VALUE" value="white-list"/>
-            <column name="GROUP_TYPE" value="GENERAL"/>
-            <column name="VALUE_TYPE" value="GENERAL"/>
-            <column name="DESCRIPTION" value="باکت وایت لیست"/>
-            <column name="CREATED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
-            <column name="CREATED_DATE" valueDate="${now}"/>
-            <column name="LAST_MODIFIED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
-            <column name="LAST_MODIFIED_DATE" valueDate="${now}"/>
-        </insert>
-    </changeSet>
-    <changeSet id="insert_PRODUCT_GRAY_LIST_BUCKET_PATH_into_BFF_CONFIGURATION" author="b.bazghale">
-        <insert tableName="BFF_CONFIGURATION">
-            <column name="id" valueSequenceNext="BFF_CONFIGURATION_SEQUENCE"/>
-            <column name="KEY" value="PRODUCT_GRAY_LIST_BUCKET_PATH"/>
-            <column name="VALUE" value="gray-list"/>
-            <column name="GROUP_TYPE" value="GENERAL"/>
-            <column name="VALUE_TYPE" value="GENERAL"/>
-            <column name="DESCRIPTION" value="باکت گری لیست"/>
-            <column name="CREATED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
-            <column name="CREATED_DATE" valueDate="${now}"/>
-            <column name="LAST_MODIFIED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
-            <column name="LAST_MODIFIED_DATE" valueDate="${now}"/>
-        </insert>
-    </changeSet>
 </databaseChangeLog>

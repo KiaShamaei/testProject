@@ -133,8 +133,8 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
                                      String cardPath, String productCode) {
         String bucketName = "/";
         switch (productAvailabilityStatus) {
-            case AVAILABLE -> bucketName += bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.PRODUCT_WHITELIST_BUCKET_PATH).getStringValue();
-            case NOT_AVAILABLE -> bucketName += bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.PRODUCT_GRAY_LIST_BUCKET_PATH).getStringValue();
+            case AVAILABLE -> bucketName += "white-list";
+            case NOT_AVAILABLE -> bucketName += "gray-list";
         }
         loanProductBuilderMapper.updateLoanProductBuilder(loanProductBuilder, cardPath.concat(bucketName), productCode);
     }
