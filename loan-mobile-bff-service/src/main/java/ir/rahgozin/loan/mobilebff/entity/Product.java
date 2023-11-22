@@ -3,6 +3,7 @@ package ir.rahgozin.loan.mobilebff.entity;
 import ir.rahgozin.loan.loaninterface.config.model.enumuration.LoanLayoutType;
 import ir.rahgozin.loan.mobilebff.constants.TableConstant;
 import ir.rahgozin.loan.mobilebff.entity.condition.ConditionTemplate;
+import ir.rahgozin.loan.mobilebff.model.enumuration.GrayListCheckingType;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
@@ -68,6 +69,10 @@ public class Product {
         inverseJoinColumns = @JoinColumn(name = "CONDITION_TEMPLATE_ID")
     )
     Set<ConditionTemplate> conditionTemplates;
+
+    @Column(name = "GRAY_LIST_CHECKING_TYPE", nullable = false)
+    @Enumerated(EnumType.STRING)
+    GrayListCheckingType grayListCheckingType = GrayListCheckingType.NONE;
 
     public boolean isVisibleBanner(){
         return visibleBanner;

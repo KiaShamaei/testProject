@@ -62,6 +62,34 @@
         </update>
     </changeSet>
 
+    <changeSet id="add_GRAY_LIST_CHECKING_TYPE_to_BFF_PRODUCT" author="m.mirdar">
+        <addColumn tableName="BFF_PRODUCT">
+            <column name="GRAY_LIST_CHECKING_TYPE" type="VARCHAR2(60 CHAR)" defaultValue="NONE"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="create_BFF_PRODUCT_GRAY_LIST_table" author="m.mirdar">
+        <createTable tableName="BFF_PRODUCT_GRAY_LIST">
+            <column name="ID" type="NUMBER(19, 0)">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="SYS_C0015161"/>
+            </column>
+            <column name="CIF" type="VARCHAR2(60 CHAR)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="PRODUCT_GRAY_LIST" type="CLOB"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="add_BFF_PRODUCT_GRAY_LIST_SEQUENCE" author="m.mirdar">
+        <createSequence cacheSize="20"
+                        incrementBy="1"
+                        maxValue="9223372036854775807"
+                        minValue="1"
+                        ordered="true"
+                        sequenceName="BFF_PRODUCT_GRAY_LIST_SEQUENCE"
+                        startValue="1"/>
+    </changeSet>
+
     <changeSet id="rename_BFF_BANNER_IMAGE_PATH" author="b.bazghale">
         <renameColumn
                 tableName="BFF_BANNER"
