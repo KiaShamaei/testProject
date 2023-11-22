@@ -101,7 +101,8 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
                                             loanProductAdapter.adaptLoanProduct(availableVisibleProduct, visibleProduct, appVersion).ifPresent(loanProduct -> {
                                                 if (isGrayList(visibleProduct, cif)) {
                                                     loanProduct = loanProduct.toBuilder()
-                                                            .setMaximumAmount(protoMapperUtil.mapAmount(availableVisibleProduct.getMaxProductAmount())).build();
+                                                            .setMaximumAmount(protoMapperUtil.mapAmount(Optional.ofNullable(availableVisibleProduct.getMaxProductAmount())
+                                                                .orElse(BigDecimal.ZERO))).build();
                                                 }
                                                 section.addItems((SectionItem.newBuilder().setLoanProduct(loanProduct).build()));
                                             });
