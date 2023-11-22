@@ -138,7 +138,6 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
             case BANNER -> {
                 sectionBuilder.setSectionType(solutions.saman.bluebank.SectionType.SECTION_TYPE_BANNER);
                 sectionBuilder.setId(sectionId.toString());
-                sectionBuilder.setTitle(sectionTitle);
             }
             case PRIMARY -> {
                 sectionBuilder.setSectionType(solutions.saman.bluebank.SectionType.SECTION_TYPE_PRIMARY);
