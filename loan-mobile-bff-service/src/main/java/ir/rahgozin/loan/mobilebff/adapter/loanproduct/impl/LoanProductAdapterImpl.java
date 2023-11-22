@@ -46,8 +46,8 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
         }
         String minRequiredVersion = productService.getMinSupportedVersion(product.getCode());
         String productBannerImagePath = bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.PRODUCT_CARD_IMAGE_PATH).getStringValue();
-        LoanProduct.Builder loanProductBuilder = loanProductBuilderMapper.toLoanProduct(productStatusDto, productBannerImagePath,
-                productStatusDto.getCode()).toBuilder();
+        LoanProduct.Builder loanProductBuilder = loanProductBuilderMapper.toLoanProduct(productStatusDto).toBuilder();
+        setLoanProductImage(loanProductBuilder, productStatusDto.getProductStatus(), productBannerImagePath, productStatusDto.getCode());
         addLoanProductProperties(product, loanProductBuilder, productStatusDto, appVersion, minRequiredVersion);
 
         setProductAlert(loanProductBuilder, appVersion, minRequiredVersion);
@@ -141,5 +141,15 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
             case INTEREST -> setLoanProductPropertyValueForInterestType(loanProductProperty, productStatusDto.getInterestRate(), productProperty.getValue());
         }
         return loanProductProperty.build();
+    }
+
+    private void setLoanProductImage(LoanProduct.Builder loanProductBuilder, ProductAvailabilityStatus productAvailabilityStatus,
+                                     String cardPath, String productCode) {
+        String bucketName = "/";
+        switch (productAvailabilityStatus) {
+            case AVAILABLE -> bucketName += "white-list";
+            case NOT_AVAILABLE -> bucketName += "gray-list";
+        }
+        loanProductBuilderMapper.updateLoanProductBuilder(loanProductBuilder, cardPath.concat(bucketName), productCode);
     }
 }

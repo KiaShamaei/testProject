@@ -30,9 +30,11 @@ public abstract class LoanProductMapper {
     @Mapping(target = "id", source = "productStatusDto.code", qualifiedByName = "mapId")
     @Mapping(target = "maximumAmount", source = "productStatusDto.maxAmount")
     @Mapping(target = "maximumInstallments", source = "productStatusDto.maxInstallmentCount")
+    public abstract LoanProduct toLoanProduct(ProductStatusDto productStatusDto);
+
     @Mapping(target = "image", expression = "java(imageAssetFactory.generateLoanProductImage(cardPath, productCode))")
     @Mapping(target = "icon", expression = "java(imageAssetFactory.generateLoanProductImage(cardPath, productCode))")
-    public abstract LoanProduct toLoanProduct(ProductStatusDto productStatusDto, String cardPath, String productCode);
+    public abstract LoanProduct.Builder updateLoanProductBuilder(@MappingTarget LoanProduct.Builder loanProductBuilder, String cardPath, String productCode);
 
     @ValueMapping(target = "LOAN_PRODUCT_TYPE_REGULAR", source = "REGULAR")
     @ValueMapping(target = "LOAN_PRODUCT_TYPE_DELEGATED", source = "DELEGATED")
