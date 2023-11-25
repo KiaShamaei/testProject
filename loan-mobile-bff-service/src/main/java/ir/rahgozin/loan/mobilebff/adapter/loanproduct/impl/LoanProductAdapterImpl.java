@@ -8,12 +8,10 @@ import ir.rahgozin.loan.mobilebff.adapter.loanproduct.mapper.LoanProductMapper;
 import ir.rahgozin.loan.mobilebff.entity.Hint;
 import ir.rahgozin.loan.mobilebff.entity.Product;
 import ir.rahgozin.loan.mobilebff.entity.ProductProperty;
-import ir.rahgozin.loan.mobilebff.model.ProductHint;
 import ir.rahgozin.loan.mobilebff.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.mobilebff.model.enumuration.HintTypeEnum;
 import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
 import ir.rahgozin.loan.mobilebff.service.configuration.BFFConfigurationService;
-import ir.rahgozin.loan.mobilebff.service.hint.HintProfileService;
 import ir.rahgozin.loan.mobilebff.service.product.ProductService;
 import ir.rahgozin.loan.mobilebff.utils.MessageUtil;
 import lombok.AccessLevel;
@@ -24,11 +22,7 @@ import org.springframework.stereotype.Service;
 import solutions.saman.bluebank.*;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.stream.Stream;
+import java.util.*;
 
 @Log4j2
 @RequiredArgsConstructor
@@ -124,6 +118,7 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
     private void addLoanProductProperties(Product product, LoanProduct.Builder loanProductBuilder, ProductStatusDto productStatusDto,
                                           String appVersion, String minRequiredVersion) {
         if (!isUpdateNeeded(appVersion, minRequiredVersion)) {
+            product.getProperties().sort(Comparator.comparing(property -> property.getStyleType().equals(ProductProperty.StyleType.PROMINENT)));
             product.getProperties().forEach(productProperty -> {
                 LoanProductProperty.Builder loanProductProperty = LoanProductProperty.newBuilder();
                 loanProductBuilder.addProperties(initializeLoanProductPropertyByType(loanProductProperty, productProperty, productStatusDto));

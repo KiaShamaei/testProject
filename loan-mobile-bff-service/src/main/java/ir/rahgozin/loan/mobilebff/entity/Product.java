@@ -11,6 +11,7 @@ import lombok.experimental.FieldDefaults;
 import org.hibernate.envers.NotAudited;
 
 import javax.persistence.*;
+import java.util.List;
 import java.util.Set;
 
 import static ir.rahgozin.loan.mobilebff.constants.TableConstant.BFF_CONDITION_TEMPLATE_PRODUCT;
@@ -57,7 +58,7 @@ public class Product {
             inverseJoinColumns = @JoinColumn(name = "PROPERTY_ID", referencedColumnName = "id")
     )
     @NotAudited
-    Set<ProductProperty> properties;
+    List<ProductProperty> properties;
 
     @Column(name = "MIN_SUPPORTED_VERSION")
     String minSupportedVersion;
