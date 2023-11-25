@@ -20,6 +20,7 @@ import ir.rahgozin.loan.mobilebff.entity.Section;
 import ir.rahgozin.loan.mobilebff.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.mobilebff.service.app.AppManagementService;
 import ir.rahgozin.loan.mobilebff.service.banner.BannerService;
+import ir.rahgozin.loan.mobilebff.service.loanapplication.LoanApplicationValidationService;
 import ir.rahgozin.loan.mobilebff.service.product.ProductService;
 import ir.rahgozin.loan.mobilebff.service.productgraylist.ProductGrayListManagementService;
 import ir.rahgozin.loan.mobilebff.service.section.SectionService;
@@ -60,6 +61,7 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
     final ProductGrayListManagementService productGrayListManagementService;
     final LoanBannerAdapter loanBannerAdapter;
     final ProtoMapperUtil protoMapperUtil;
+    final LoanApplicationValidationService loanApplicationValidationService;
 
 
     public GetSectionsResponse sectionInquiry(RequestContext context) {
@@ -71,8 +73,10 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
         List<Product> visibleProductsWithActionSection = productService.getAllVisibleProductsByActiveSectionTypes(List.of(SectionType.PRIMARY, SectionType.SECONDARY));
         List<String> visibleProductCodes = visibleProductsWithActionSection.stream().map(Product::getCode).toList();
 
-        List<GetLoanApplicationDto> loanApplicationDtoList = loanOriginationService.getInProgressLoanApplicationsByCif(cif)
-            .stream().filter(loanApplicationDto -> visibleProductCodes.contains(loanApplicationDto.getCreditProductCode())).toList();
+        List<GetLoanApplicationDto> loanApplicationDtoList = loanOriginationService.getInProgressLoanApplicationsByCif(cif).stream()
+                .filter(loanApplicationValidationService::hasValidStatus)
+                .filter(loanApplicationDto -> visibleProductCodes.contains(loanApplicationDto.getCreditProductCode()))
+                .toList();
         List<ProductStatusDto> visibleProductStatusList = onboardingPort.getProductStatus(cif, visibleProductCodes);
 
         List<solutions.saman.bluebank.Section> finalSections = new ArrayList<>();
@@ -101,8 +105,7 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
                                             loanProductAdapter.adaptLoanProduct(availableVisibleProduct, visibleProduct, appVersion).ifPresent(loanProduct -> {
                                                 if (isGrayList(visibleProduct, cif)) {
                                                     loanProduct = loanProduct.toBuilder()
-                                                            .setMaximumAmount(protoMapperUtil.mapAmount(Optional.ofNullable(availableVisibleProduct.getMaxProductAmount())
-                                                                .orElse(BigDecimal.ZERO))).build();
+                                                            .setMaximumAmount(protoMapperUtil.mapAmount(availableVisibleProduct.getMaxProductAmount())).build();
                                                 }
                                                 section.addItems((SectionItem.newBuilder().setLoanProduct(loanProduct).build()));
                                             });

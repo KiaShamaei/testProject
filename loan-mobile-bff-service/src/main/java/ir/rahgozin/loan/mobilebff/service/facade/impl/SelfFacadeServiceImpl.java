@@ -47,6 +47,7 @@ import ir.rahgozin.loan.mobilebff.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.mobilebff.service.facade.SelfFacadeService;
 import ir.rahgozin.loan.mobilebff.service.hint.HintProfileService;
 import ir.rahgozin.loan.mobilebff.service.facade.mapper.SelfFacadeServiceMapper;
+import ir.rahgozin.loan.mobilebff.service.loanapplication.LoanApplicationValidationService;
 import ir.rahgozin.loan.mobilebff.service.product.ProductService;
 import ir.rahgozin.loan.mobilebff.utils.ImageAssetFactory;
 import ir.rahgozin.loan.mobilebff.utils.MessageUtil;
@@ -99,6 +100,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     ProductService productService;
     HintProfileService hintProfileService;
     ImageAssetFactory imageAssetFactory;
+    LoanApplicationValidationService loanApplicationValidationService;
 
     @Override
     public LoanListAllResponse getCustomerLoans(LoanListAllRequest request) {
@@ -126,7 +128,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
             .collect(Collectors.toMap(LoanSummaryDto::getLoanApplicationReference, getLoanDto -> getLoanDto));
 
         loanApplicationDtoList = loanOriginationService.getLoanApplicationsByCif(cif).stream()
-                .filter(this::filterValidLoanApplication)
+                .filter(loanApplicationValidationService::hasValidStatus)
                 .filter(loanApplicationDto -> Objects.nonNull(loanDtoMap.get(loanApplicationDto.getLoanApplicationReference())) ||
                         visibleProductCodes.contains(loanApplicationDto.getCreditProductCode()))
                 .collect(Collectors.toList());
@@ -159,7 +161,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     @Override
     public LoanListAllResponse getCustomerLoanByLoanApplicationReference(String loanApplicationReference) {
         GetLoanApplicationDto loanApplicationDto = loanOriginationService.getLoanApplicationByReference(loanApplicationReference);
-        if (!filterValidLoanApplication(loanApplicationDto)) {
+        if (!loanApplicationValidationService.hasValidStatus(loanApplicationDto)) {
             throw new RuntimeException(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_NOT_FOUND));
         }
         List<String> visibleProductCodes = productService.getVisibleInListProductCodes().stream().map(Product::getCode).toList();
@@ -523,12 +525,6 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
             .setLevel(LoanAlertLevel.LOAN_ALERT_LEVEL_WARNING)
             .build());
         return loanHintList;
-    }
-
-
-    private boolean filterValidLoanApplication(GetLoanApplicationDto loanApplicationDto) {
-        return !List.of(GetLoanApplicationDto.Status.WAITING_FOR_APPROVE, GetLoanApplicationDto.Status.WAITING_FOR_COLLATERAL)
-                .contains(loanApplicationDto.getLoanApplicationStatus());
     }
 
     private boolean filterActiveLoan(LoanSummaryDto loanSummaryDto) {
