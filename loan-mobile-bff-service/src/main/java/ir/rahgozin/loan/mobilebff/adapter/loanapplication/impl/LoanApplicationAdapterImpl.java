@@ -52,7 +52,7 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
     final GlobalAppInfo globalAppInfo;
 
     public LoanApplication adaptLoanApplication(GetLoanApplicationDto loanApplicationDto) {
-        Optional<LoanSummaryDto> loanSummaryDto = loanEstablishmentService.getLoanSummaryByReferenceNumber(loanApplicationDto.getLoanApplicationReference());
+        Optional<LoanSummaryDto> loanSummaryDto;
         switch (loanApplicationDto.getLoanApplicationStatus()) {
             case WAITING_FOR_INQUIRY:
                 return buildWaitingForInquiryLoanApplication(loanApplicationDto);
@@ -67,8 +67,10 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
             case APPLICATION_CANCELED:
                 return buildCanceledLoanApplication(loanApplicationDto);
             case WAITING_FOR_ESTABLISH:
+                loanSummaryDto = loanEstablishmentService.getLoanSummaryByReferenceNumber(loanApplicationDto.getLoanApplicationReference());
                 return buildWaitingForEstablishedLoanApplication(loanApplicationDto, loanSummaryDto.orElseThrow());
             case ESTABLISHED:
+                loanSummaryDto = loanEstablishmentService.getLoanSummaryByReferenceNumber(loanApplicationDto.getLoanApplicationReference());
                 if (loanSummaryDto.orElseThrow().getStatus() == LoanSummaryDto.Status.CANCELED) {
                     return buildCanceledLoanApplication(loanApplicationDto);
                 }
