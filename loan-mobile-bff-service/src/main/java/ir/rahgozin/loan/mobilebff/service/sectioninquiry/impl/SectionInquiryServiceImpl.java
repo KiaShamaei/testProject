@@ -20,7 +20,6 @@ import ir.rahgozin.loan.mobilebff.entity.Section;
 import ir.rahgozin.loan.mobilebff.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.mobilebff.service.app.AppManagementService;
 import ir.rahgozin.loan.mobilebff.service.banner.BannerService;
-import ir.rahgozin.loan.mobilebff.service.loanapplication.LoanApplicationValidationService;
 import ir.rahgozin.loan.mobilebff.service.product.ProductService;
 import ir.rahgozin.loan.mobilebff.service.productgraylist.ProductGrayListManagementService;
 import ir.rahgozin.loan.mobilebff.service.section.SectionService;
@@ -34,6 +33,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import solutions.saman.base.RequestContext;
 import solutions.saman.bluebank.LoanBanner;
+import solutions.saman.bluebank.LoanProduct;
 import solutions.saman.bluebank.LoanSummary;
 import solutions.saman.bluebank.SectionItem;
 import solutions.saman.bluebank.services.GetSectionsResponse;
@@ -41,6 +41,7 @@ import solutions.saman.bluebank.services.GetSectionsResponse;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -60,8 +61,6 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
     final BFFConfigurationService bffConfigurationService;
     final ProductGrayListManagementService productGrayListManagementService;
     final LoanBannerAdapter loanBannerAdapter;
-    final ProtoMapperUtil protoMapperUtil;
-    final LoanApplicationValidationService loanApplicationValidationService;
 
 
     public GetSectionsResponse sectionInquiry(RequestContext context) {
@@ -73,10 +72,8 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
         List<Product> visibleProductsWithActionSection = productService.getAllVisibleProductsByActiveSectionTypes(List.of(SectionType.PRIMARY, SectionType.SECONDARY));
         List<String> visibleProductCodes = visibleProductsWithActionSection.stream().map(Product::getCode).toList();
 
-        List<GetLoanApplicationDto> loanApplicationDtoList = loanOriginationService.getInProgressLoanApplicationsByCif(cif).stream()
-                .filter(loanApplicationValidationService::hasValidStatus)
-                .filter(loanApplicationDto -> visibleProductCodes.contains(loanApplicationDto.getCreditProductCode()))
-                .toList();
+        List<GetLoanApplicationDto> loanApplicationDtoList = loanOriginationService.getInProgressLoanApplicationsByCif(cif)
+            .stream().filter(loanApplicationDto -> visibleProductCodes.contains(loanApplicationDto.getCreditProductCode())).toList();
         List<ProductStatusDto> visibleProductStatusList = onboardingPort.getProductStatus(cif, visibleProductCodes);
 
         List<solutions.saman.bluebank.Section> finalSections = new ArrayList<>();
@@ -94,21 +91,23 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
                                 loanApplicationDtoList.stream().filter(loanApplication ->
                                     visibleProduct.getCode().equals(loanApplication.getCreditProductCode())).findFirst().ifPresent(loanApplicationDto ->
                                     section.addItems(SectionItem.newBuilder()
-                                        .setLoanApplication(loanApplicationAdapter.adaptLoanApplication(loanApplicationDto)).build()));
+                                        .setLoanApplication(loanApplicationAdapter.adaptLoanApplication(loanApplicationDto, activeSection.getType())).build()));
 
                             } else if (visibleProduct.isVisibleBanner()) {
                                 visibleProductStatusList.stream().filter(product ->
-                                    visibleProduct.getCode().equals(product.getCode())).findFirst().ifPresent(availableVisibleProduct -> {
-                                        if ((availableVisibleProduct.getProductStatus().equals(ProductAvailabilityStatus.AVAILABLE)
-                                                    && BigDecimalUtils.isGreaterThan(availableVisibleProduct.getMaxAmount(), BigDecimal.ZERO))
-                                                || isGrayList(visibleProduct, cif)) {
-                                            loanProductAdapter.adaptLoanProduct(availableVisibleProduct, visibleProduct, appVersion).ifPresent(loanProduct -> {
-                                                if (isGrayList(visibleProduct, cif)) {
-                                                    loanProduct = loanProduct.toBuilder()
-                                                            .setMaximumAmount(protoMapperUtil.mapAmount(availableVisibleProduct.getMaxProductAmount())).build();
-                                                }
+                                    visibleProduct.getCode().equals(product.getCode())).findFirst()
+                                        .ifPresent(availableVisibleProduct -> {
+                                            LoanProduct loanProduct;
+                                            if (isWhiteList(availableVisibleProduct)) {
+                                                loanProduct = isUpdateNeeded(appVersion, visibleProduct.getMinSupportedVersion())
+                                                        ? loanProductAdapter.adaptUpdateRequiredLoanProduct(availableVisibleProduct, visibleProduct)
+                                                        : loanProductAdapter.adaptWhiteListLoanProduct(availableVisibleProduct, visibleProduct);
                                                 section.addItems((SectionItem.newBuilder().setLoanProduct(loanProduct).build()));
-                                            });
+                                            } else if (isGrayList(visibleProduct, availableVisibleProduct, cif)) {
+                                                loanProduct = isUpdateNeeded(appVersion, visibleProduct.getMinSupportedVersion())
+                                                        ? loanProductAdapter.adaptUpdateRequiredLoanProduct(availableVisibleProduct, visibleProduct)
+                                                        : loanProductAdapter.adaptGrayListLoanProduct(availableVisibleProduct, visibleProduct);
+                                                section.addItems((SectionItem.newBuilder().setLoanProduct(loanProduct).build()));
                                         }
                                     });
                             }
@@ -122,7 +121,26 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
         return getSectionsResponse.addAllSections(finalSections).build();
     }
 
-    private boolean isGrayList(Product visibleProduct, String cif) {
+
+    private boolean isWhiteList(ProductStatusDto availableVisibleProduct) {
+        if (availableVisibleProduct.getProductStatus() == ProductAvailabilityStatus.NOT_AVAILABLE) {
+            return false;
+        }
+        return BigDecimalUtils.isGreaterThan(availableVisibleProduct.getMaxAmount(), BigDecimal.ZERO);
+    }
+
+    private boolean isGrayList(Product visibleProduct, ProductStatusDto availableVisibleProduct, String cif) {
+        if (visibleProduct.getSectionItem().getSection().getType() == SectionType.PRIMARY
+                && availableVisibleProduct.getProductStatus() == ProductAvailabilityStatus.AVAILABLE) {
+            return false;
+        }
+
+        if (visibleProduct.getSectionItem().getSection().getType() == SectionType.SECONDARY
+                && BigDecimalUtils.isZero(availableVisibleProduct.getMaxAmount())
+                && availableVisibleProduct.getIsAssigned()) {
+            return false;
+        }
+
         return visibleProduct.getGrayListCheckingType().equals(GrayListCheckingType.NONE)
                 || (visibleProduct.getGrayListCheckingType().equals(GrayListCheckingType.INTERNAL_LIST)
                 && productGrayListManagementService.getGrayListedProductCodesByCif(cif).contains(visibleProduct.getCode()));
@@ -182,4 +200,14 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
             }
         }
     }
+
+    private boolean isUpdateNeeded(String appVersion, String minRequiredVersion) {
+        if (Objects.isNull(minRequiredVersion)) {
+            return false;
+        }
+        List<String> appVersionParts = List.of(appVersion.split("\\."));
+        List<String> minRequiredVersionParts = List.of(minRequiredVersion.split("\\."));
+        return (Integer.parseInt(appVersionParts.get(0)) < Integer.parseInt(minRequiredVersionParts.get(0))) || (Integer.parseInt(appVersionParts.get(1)) < Integer.parseInt(minRequiredVersionParts.get(1)));
+    }
+
 }

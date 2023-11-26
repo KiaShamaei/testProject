@@ -90,6 +90,21 @@
                         startValue="1"/>
     </changeSet>
 
+    <changeSet id="insert_secondary_product_available_and_not_available_card_title_into_BFF_CONFIGURATION" author="m.mirdar">
+        <insert tableName="BFF_CONFIGURATION">
+            <column name="id" valueSequenceNext="BFF_CONFIGURATION_SEQUENCE"/>
+            <column name="KEY" value="SECONDARY_PRODUCT_AVAILABLE_AND_NOT_AVAILABLE_CARD_TITLE "/>
+            <column name="VALUE" value="مشاهده شرایط دریافت"/>
+            <column name="GROUP_TYPE" value="GENERAL"/>
+            <column name="VALUE_TYPE" value="GENERAL"/>
+            <column name="DESCRIPTION" value="عنوان کلید محصول third-party"/>
+            <column name="CREATED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
+            <column name="CREATED_DATE" valueDate="${now}"/>
+            <column name="LAST_MODIFIED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
+            <column name="LAST_MODIFIED_DATE" valueDate="${now}"/>
+        </insert>
+    </changeSet>
+
     <changeSet id="rename_BFF_BANNER_IMAGE_PATH" author="b.bazghale">
         <renameColumn
                 tableName="BFF_BANNER"
