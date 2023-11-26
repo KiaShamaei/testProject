@@ -13,7 +13,7 @@ import org.mapstruct.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import solutions.saman.bluebank.*;
 
-import java.util.Optional;
+import java.math.BigDecimal;
 
 @Mapper(config = MapstructConfig.class)
 public abstract class LoanProductMapper {
@@ -28,9 +28,9 @@ public abstract class LoanProductMapper {
 
 
     @Mapping(target = "id", source = "productStatusDto.code", qualifiedByName = "mapId")
-    @Mapping(target = "maximumAmount", source = "productStatusDto.maxAmount")
+    @Mapping(target = "maximumAmount", source = "maximumAmount")
     @Mapping(target = "maximumInstallments", source = "productStatusDto.maxInstallmentCount")
-    public abstract LoanProduct toLoanProduct(ProductStatusDto productStatusDto);
+    public abstract LoanProduct toLoanProduct(ProductStatusDto productStatusDto, BigDecimal maximumAmount);
 
     @Mapping(target = "image", expression = "java(imageAssetFactory.generateLoanProductImage(cardPath, productCode))")
     @Mapping(target = "icon", expression = "java(imageAssetFactory.generateLoanProductImage(cardPath, productCode))")

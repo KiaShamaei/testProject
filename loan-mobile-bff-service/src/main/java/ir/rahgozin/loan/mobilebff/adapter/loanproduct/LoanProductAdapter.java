@@ -4,9 +4,11 @@ import ir.rahgozin.loan.loaninterface.onboarding.dto.ProductStatusDto;
 import ir.rahgozin.loan.mobilebff.entity.Product;
 import solutions.saman.bluebank.LoanProduct;
 
-import java.util.Optional;
-
 public interface LoanProductAdapter {
 
-    Optional<LoanProduct> adaptLoanProduct(ProductStatusDto productStatusDto, Product product, String appVersion);
+    LoanProduct adaptGrayListLoanProduct(ProductStatusDto productStatusDto, Product product);
+
+    LoanProduct adaptWhiteListLoanProduct(ProductStatusDto productStatusDto, Product product);
+
+    LoanProduct adaptUpdateRequiredLoanProduct(ProductStatusDto productStatusDto, Product product);
 }

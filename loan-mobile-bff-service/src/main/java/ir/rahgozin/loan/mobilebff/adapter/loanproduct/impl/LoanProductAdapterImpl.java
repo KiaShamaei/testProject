@@ -1,8 +1,6 @@
 package ir.rahgozin.loan.mobilebff.adapter.loanproduct.impl;
 
-import ir.rahgozin.loan.common.utils.BigDecimalUtils;
 import ir.rahgozin.loan.loaninterface.onboarding.dto.ProductStatusDto;
-import ir.rahgozin.loan.loaninterface.onboarding.enumeration.ProductAvailabilityStatus;
 import ir.rahgozin.loan.mobilebff.adapter.loanproduct.LoanProductAdapter;
 import ir.rahgozin.loan.mobilebff.adapter.loanproduct.mapper.LoanProductMapper;
 import ir.rahgozin.loan.mobilebff.entity.Hint;
@@ -11,8 +9,10 @@ import ir.rahgozin.loan.mobilebff.entity.ProductProperty;
 import ir.rahgozin.loan.mobilebff.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.mobilebff.model.enumuration.HintTypeEnum;
 import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
+import ir.rahgozin.loan.mobilebff.model.enumuration.SectionType;
 import ir.rahgozin.loan.mobilebff.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.mobilebff.service.product.ProductService;
+import ir.rahgozin.loan.mobilebff.utils.ImageAssetFactory;
 import ir.rahgozin.loan.mobilebff.utils.MessageUtil;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -32,51 +32,58 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
     final LoanProductMapper loanProductBuilderMapper;
     final BFFConfigurationService bffConfigurationService;
     final ProductService productService;
+    final ImageAssetFactory imageAssetFactory;
 
     @Override
-    public Optional<LoanProduct> adaptLoanProduct(ProductStatusDto productStatusDto, Product product, String appVersion) {
-        if (BigDecimalUtils.isLessThanOrEqual(Optional.ofNullable(productStatusDto.getMaxAmount()).orElse(BigDecimal.ZERO), BigDecimal.ZERO)) {
-            return Optional.empty();
-        }
-        String minRequiredVersion = productService.getMinSupportedVersion(product.getCode());
-        String productBannerImagePath = bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.PRODUCT_CARD_IMAGE_PATH).getStringValue();
-        LoanProduct.Builder loanProductBuilder = loanProductBuilderMapper.toLoanProduct(productStatusDto).toBuilder();
-        setLoanProductImage(loanProductBuilder, productStatusDto.getProductStatus(), productBannerImagePath, productStatusDto.getCode());
-        addLoanProductProperties(product, loanProductBuilder, productStatusDto, appVersion, minRequiredVersion);
+    public LoanProduct adaptGrayListLoanProduct(ProductStatusDto productStatusDto, Product product) {
 
-        setProductAlert(loanProductBuilder, appVersion, minRequiredVersion);
+        LoanProduct.Builder loanProductBuilder = loanProductBuilderMapper.toLoanProduct(productStatusDto, productStatusDto.getMaxProductAmount()).toBuilder();
+        addLoanProductProperties(product, loanProductBuilder, productStatusDto);
         setProductHint(loanProductBuilder, productStatusDto.getCode());
-        LoanProductAction loanProductAction = buildLoanProductAction(productStatusDto.getProductStatus(), appVersion, minRequiredVersion);
+
+        String productBannerImagePath = bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.PRODUCT_CARD_IMAGE_PATH).getStringValue();
+        loanProductBuilder.setIcon(imageAssetFactory.generateLoanProductImage(productBannerImagePath.concat("/gray-list"), productStatusDto.getCode()));
+
+        LoanProductAction loanProductAction = LoanProductAction.newBuilder()
+                .setTitle(bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.PRODUCT_NOT_AVAILABLE_CARD_ACTION_TITLE).getStringValue())
+                .setEnabled(false)
+                .build();
         loanProductBuilder.setAction(loanProductAction);
-        return Optional.of(loanProductBuilder.build());
+        return loanProductBuilder.build();
     }
 
-    private LoanProductAction buildLoanProductAction(ProductAvailabilityStatus productAvailabilityStatus, String appVersion, String minSupportedVersion) {
-        boolean isEnabled = false;
-        String updateRequiredActionTitle = bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.UPDATE_REQUIRED_ACTION_TITLE).getStringValue();
-        String availableProductActionTitle = bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.PRODUCT_AVAILABLE_CARD_ACTION_TITLE).getStringValue();
-        String notAvailableProductActionTitle = bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.PRODUCT_NOT_AVAILABLE_CARD_ACTION_TITLE).getStringValue();
+    @Override
+    public LoanProduct adaptWhiteListLoanProduct(ProductStatusDto productStatusDto, Product product) {
+        LoanProduct.Builder loanProductBuilder = loanProductBuilderMapper.toLoanProduct(productStatusDto, productStatusDto.getMaxAmount()).toBuilder();
+        addLoanProductProperties(product, loanProductBuilder, productStatusDto);
+        setProductHint(loanProductBuilder, productStatusDto.getCode());
+        String productBannerImagePath = bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.PRODUCT_CARD_IMAGE_PATH).getStringValue();
+        loanProductBuilder.setIcon(imageAssetFactory.generateLoanProductImage(productBannerImagePath.concat("/whitelist-list"), productStatusDto.getCode()));
+        LoanProductAction loanProductAction = LoanProductAction.newBuilder()
+                .setTitle(bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.PRODUCT_AVAILABLE_CARD_ACTION_TITLE).getStringValue())
+                .setEnabled(true)
+                .build();
+        loanProductBuilder.setAction(loanProductAction);
+        return loanProductBuilder.build();
+    }
 
-        String title = null;
-        switch (productAvailabilityStatus) {
-            case AVAILABLE -> {
-                isEnabled = true;
-                if (isUpdateNeeded(appVersion, minSupportedVersion)) {
-                    log.warn("update required");
-                    title = updateRequiredActionTitle;
-                } else {
-                    title = availableProductActionTitle;
-                }
-            }
-            case NOT_AVAILABLE -> {
-                title = notAvailableProductActionTitle;
-            }
-        }
-        return LoanProductAction.newBuilder()
-            .setTitle(title)
-            .setEnabled(isEnabled).build();
-//        TODO: handle errorMessage
-//            setErrorMessage(errorMessage);
+    @Override
+    public LoanProduct adaptUpdateRequiredLoanProduct(ProductStatusDto productStatusDto, Product product) {
+        SectionType sectionType = product.getSectionItem().getSection().getType();
+        LoanProduct.Builder loanProductBuilder = loanProductBuilderMapper.toLoanProduct(productStatusDto, productStatusDto.getMaxAmount()).toBuilder();
+        LoanProductAction loanProductAction = LoanProductAction.newBuilder()
+                .setTitle(bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.UPDATE_REQUIRED_ACTION_TITLE).getStringValue())
+                .setEnabled(true)
+                .build();
+        loanProductBuilder.setAction(loanProductAction);
+
+        var updateMessageKey = sectionType == SectionType.SECONDARY ? MessageKey.SECONDARY_PRODUCT_REQUIRED_UPDATE : MessageKey.PRIMARY_PRODUCT_REQUIRED_UPDATE;
+        loanProductBuilder.setAlert(LoanAlert.newBuilder()
+                        .setMessage(MessageUtil.getMessage(updateMessageKey))
+                        .setLevel(LoanAlertLevel.LOAN_ALERT_LEVEL_WARNING)
+                        .build());
+
+        return loanProductBuilder.build();
     }
 
 
@@ -84,18 +91,6 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
         List<String> placeHolders = new ArrayList<>();
         placeHolders.add(interestRate.toString());
         loanProductProperty.setValue(String.format(originalValue, placeHolders.toArray()));
-    }
-
-    private void setProductAlert(LoanProduct.Builder loanProductBuilder, String appVersion, String minRequiredVersion) {
-        if (isUpdateNeeded(appVersion, minRequiredVersion)) {
-            log.warn("update required");
-            loanProductBuilder.setAlert(
-                LoanAlert.newBuilder()
-                    .setMessage(MessageUtil.getMessage(MessageKey.PRODUCT_REQUIRED_UPDATE))
-                    .setLevel(LoanAlertLevel.LOAN_ALERT_LEVEL_WARNING)
-                    .build()
-            );
-        }
     }
 
     private void setProductHint(LoanProduct.Builder loanProductBuilder, String productCode) {
@@ -106,24 +101,12 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
             });
     }
 
-    private boolean isUpdateNeeded(String appVersion, String minRequiredVersion) {
-        if (Objects.isNull(minRequiredVersion)) {
-            return false;
-        }
-        List<String> appVersionParts = List.of(appVersion.split("\\."));
-        List<String> minRequiredVersionParts = List.of(minRequiredVersion.split("\\."));
-        return (Integer.parseInt(appVersionParts.get(0)) < Integer.parseInt(minRequiredVersionParts.get(0))) || (Integer.parseInt(appVersionParts.get(1)) < Integer.parseInt(minRequiredVersionParts.get(1)));
-    }
-
-    private void addLoanProductProperties(Product product, LoanProduct.Builder loanProductBuilder, ProductStatusDto productStatusDto,
-                                          String appVersion, String minRequiredVersion) {
-        if (!isUpdateNeeded(appVersion, minRequiredVersion)) {
-            product.getProperties().sort(Comparator.comparing(property -> property.getStyleType().equals(ProductProperty.StyleType.PROMINENT)));
-            product.getProperties().forEach(productProperty -> {
-                LoanProductProperty.Builder loanProductProperty = LoanProductProperty.newBuilder();
-                loanProductBuilder.addProperties(initializeLoanProductPropertyByType(loanProductProperty, productProperty, productStatusDto));
-            });
-        }
+    private void addLoanProductProperties(Product product, LoanProduct.Builder loanProductBuilder, ProductStatusDto productStatusDto) {
+        product.getProperties().sort(Comparator.comparing(property -> property.getStyleType().equals(ProductProperty.StyleType.PROMINENT)));
+        product.getProperties().forEach(productProperty -> {
+            LoanProductProperty.Builder loanProductProperty = LoanProductProperty.newBuilder();
+            loanProductBuilder.addProperties(initializeLoanProductPropertyByType(loanProductProperty, productProperty, productStatusDto));
+        });
     }
 
     private LoanProductProperty initializeLoanProductPropertyByType(LoanProductProperty.Builder loanProductProperty, ProductProperty productProperty, ProductStatusDto productStatusDto) {
@@ -138,13 +121,4 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
         return loanProductProperty.build();
     }
 
-    private void setLoanProductImage(LoanProduct.Builder loanProductBuilder, ProductAvailabilityStatus productAvailabilityStatus,
-                                     String cardPath, String productCode) {
-        String bucketName = "/";
-        switch (productAvailabilityStatus) {
-            case AVAILABLE -> bucketName += "white-list";
-            case NOT_AVAILABLE -> bucketName += "gray-list";
-        }
-        loanProductBuilderMapper.updateLoanProductBuilder(loanProductBuilder, cardPath.concat(bucketName), productCode);
-    }
 }
