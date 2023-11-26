@@ -6,7 +6,6 @@ import ir.rahgozin.loan.loaninterface.establishment.model.dto.LoanSummaryDto;
 import ir.rahgozin.loan.mobilebff.config.MapstructConfig;
 import ir.rahgozin.loan.mobilebff.utils.ImageAssetFactory;
 import ir.rahgozin.loan.mobilebff.utils.mapping.ProtoMapperUtil;
-import ir.rahgozin.loan.mobilebff.model.enumuration.BannerColorEnum;
 import org.mapstruct.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import solutions.saman.bluebank.*;
@@ -24,9 +23,9 @@ public abstract class LoanInquiryMapper {
     @Mapping(target = "accountId", source = "loanSummaryDto.loanAccountNumber", qualifiedByName = "mapAccountNumber")
     @Mapping(target = "amounts", expression = "java(mapLoanAmounts(loanSummaryDto))")
     @Mapping(target = "dates", expression = "java(mapLoanDates(loanSummaryDto))")
-    @Mapping(target = "product", expression = "java(toLoanProduct(loanSummaryDto, layoutType, loanSummaryDto.getPenaltyRate(), BannerColorEnum.BLUE))")
+    @Mapping(target = "product", expression = "java(toLoanProduct(loanSummaryDto, layoutType, loanSummaryDto.getPenaltyRate(),bucketPath))")
     @Mapping(target = "downloadableContract", constant = "true") // todo will be mapped by a config.
-    public abstract Loan mapLoan(LoanSummaryDto loanSummaryDto, LoanLayoutType layoutType);
+    public abstract Loan mapLoan(LoanSummaryDto loanSummaryDto, LoanLayoutType layoutType, String bucketPath);
 
     public LoanAmounts mapLoanAmounts(LoanSummaryDto loanSummaryDto) {
         BigDecimal remainedPercentage = BigDecimalUtils.isZero(loanSummaryDto.getTotalAmount()) ? BigDecimal.ZERO :
@@ -53,8 +52,9 @@ public abstract class LoanInquiryMapper {
     @Mapping(target = "name", source = "loanSummaryDto.creditProductName")
     @Mapping(target = "type", source = "loanLayoutType")
     @Mapping(target = "penaltyRate", source = "penaltyRate")
-    @Mapping(target = "image", expression = "java(imageAssetFactory.loanProductBanner(loanSummaryDto.getCreditProductCode(), BannerColorEnum.BLUE))")
-    public abstract LoanProduct toLoanProduct(LoanSummaryDto loanSummaryDto, LoanLayoutType loanLayoutType, BigDecimal penaltyRate, BannerColorEnum bannerColorEnum);
+    @Mapping(target = "image", expression = "java(imageAssetFactory.generateLoanProductImage(bucketPath, loanSummaryDto.getCreditProductCode()))")
+    @Mapping(target = "icon", expression = "java(imageAssetFactory.generateLoanProductImage(bucketPath, loanSummaryDto.getCreditProductCode()))")
+    public abstract LoanProduct toLoanProduct(LoanSummaryDto loanSummaryDto, LoanLayoutType loanLayoutType, BigDecimal penaltyRate, String bucketPath);
 
     @ValueMapping(target = "LOAN_PRODUCT_TYPE_REGULAR", source = "REGULAR")
     @ValueMapping(target = "LOAN_PRODUCT_TYPE_DELEGATED", source = "DELEGATED")

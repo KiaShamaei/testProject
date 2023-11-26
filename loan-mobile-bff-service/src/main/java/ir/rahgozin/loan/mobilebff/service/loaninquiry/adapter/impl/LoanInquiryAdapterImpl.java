@@ -43,7 +43,7 @@ public class LoanInquiryAdapterImpl implements LoanInquiryAdapter {
     final LoanInquiryMapper mapper;
     final ImageAssetFactory imageAssetFactory;
     final ProtoMapperUtil protoMapperUtil;
-    final BFFConfigurationService bFFConfigurationService;
+    final BFFConfigurationService bffConfigurationService;
 
     public ResponseContext buildResponseContext(@Nullable ByteString requestId) {
         ResponseContext.Builder builder = ResponseContext.newBuilder()
@@ -56,7 +56,7 @@ public class LoanInquiryAdapterImpl implements LoanInquiryAdapter {
     }
 
     public Loan buildEstablishedLoan(LoanSummaryDto loanSummaryDto, LoanLayoutType loanLayoutType) {
-        Loan.Builder loanBuilder = mapper.mapLoan(loanSummaryDto, loanLayoutType).toBuilder();
+        Loan.Builder loanBuilder = mapper.mapLoan(loanSummaryDto, loanLayoutType, getLoanProductImageBucketPath()).toBuilder();
         int partialId = loanSummaryDto.getHasPartialPaid() ? 1 : 0;
         List<LoanAggregatedInstallment> loanAggregatedInstallments;
         if (loanSummaryDto.getHasPartialPaid()) {
@@ -137,9 +137,9 @@ public class LoanInquiryAdapterImpl implements LoanInquiryAdapter {
     }
 
     private LoanDisbursementInfo buildDisburseInfo(LoanSummaryDto loanSummaryDto) {
-        String boxActionTitle = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.BOX_INFO_TITLE).getStringValue();
-        String boxDeepLink = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.BOX_INFO_DEEP_LINK).getStringValue();
-        String boxLogoPath = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.BOX_LOGO_PATH).getStringValue();
+        String boxActionTitle = bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.BOX_INFO_TITLE).getStringValue();
+        String boxDeepLink = bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.BOX_INFO_DEEP_LINK).getStringValue();
+        String boxLogoPath = bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.BOX_LOGO_PATH).getStringValue();
         return LoanDisbursementInfo.newBuilder()
                 .setTitle(boxActionTitle)
                 .setImage(imageAssetFactory.createIconPath(boxLogoPath))
@@ -188,5 +188,11 @@ public class LoanInquiryAdapterImpl implements LoanInquiryAdapter {
                     .build());
         }
         return autoRepaymentProfile.build();
+    }
+
+    public String getLoanProductImageBucketPath() {
+        String imageBasePath = bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.PRODUCT_CARD_IMAGE_PATH).getStringValue();
+        String bucketName = "/white-list";
+        return imageBasePath.concat(bucketName);
     }
 }
