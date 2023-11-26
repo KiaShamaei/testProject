@@ -103,6 +103,7 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
 
     private void addLoanProductProperties(Product product, LoanProduct.Builder loanProductBuilder, ProductStatusDto productStatusDto) {
         product.getProperties().sort(Comparator.comparing(property -> property.getStyleType().equals(ProductProperty.StyleType.PROMINENT)));
+        Collections.reverse(product.getProperties());
         product.getProperties().forEach(productProperty -> {
             LoanProductProperty.Builder loanProductProperty = LoanProductProperty.newBuilder();
             loanProductBuilder.addProperties(initializeLoanProductPropertyByType(loanProductProperty, productProperty, productStatusDto));
