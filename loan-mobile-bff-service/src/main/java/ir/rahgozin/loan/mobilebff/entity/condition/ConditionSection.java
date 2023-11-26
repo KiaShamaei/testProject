@@ -1,0 +1,49 @@
+package ir.rahgozin.loan.mobilebff.entity.condition;
+
+import ir.rahgozin.loan.mobilebff.constants.TableConstant;
+import ir.rahgozin.loan.mobilebff.entity.common.BaseFullAuditable;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.FieldDefaults;
+
+import javax.persistence.*;
+
+@Getter
+@Setter
+@Entity
+@Table(name = TableConstant.BFF_CONDITION_SECTION)
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class ConditionSection extends BaseFullAuditable {
+
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "id_Sequence")
+    @SequenceGenerator(name = "id_Sequence", sequenceName = "BFF_CONDITION_SECTION", allocationSize = 1)
+    @Column(updatable = false, nullable = false)
+    @Id
+    Long id;
+
+    @Lob
+    @Column(name = "CONTENT")
+    String content;
+
+    @Column(name = "TYPE")
+    @Enumerated(EnumType.STRING)
+    Type type;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "CHILD_ID", referencedColumnName = "ID")
+    ConditionSection conditionSectionChild;
+
+    public enum Type {
+        /*Text with markdown*/
+        MARKDOWN,
+        /*Ordered Items */
+        OVERVIEW,
+        /*Banner with Action*/
+        BANNER,
+        /*Component type */
+        COMPONENT,
+        /*Call to Action*/
+        FOOTER_ACTION_BUTTON
+    }
+}

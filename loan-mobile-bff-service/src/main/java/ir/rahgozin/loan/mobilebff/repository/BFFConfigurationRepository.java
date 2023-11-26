@@ -1,7 +1,7 @@
 package ir.rahgozin.loan.mobilebff.repository;
 
 
-import ir.rahgozin.loan.mobilebff.model.BFFConfiguration;
+import ir.rahgozin.loan.mobilebff.entity.BFFConfiguration;
 import ir.rahgozin.loan.mobilebff.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.mobilebff.model.enumuration.ConfigGroupType;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;

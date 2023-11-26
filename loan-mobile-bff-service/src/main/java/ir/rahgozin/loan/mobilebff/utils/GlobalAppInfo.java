@@ -1,7 +1,7 @@
 package ir.rahgozin.loan.mobilebff.utils;
 
 import ir.rahgozin.loan.mobilebff.model.enumuration.BFFConfigurationEnum;
-import ir.rahgozin.loan.mobilebff.service.BFFConfigurationService;
+import ir.rahgozin.loan.mobilebff.service.configuration.BFFConfigurationService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;

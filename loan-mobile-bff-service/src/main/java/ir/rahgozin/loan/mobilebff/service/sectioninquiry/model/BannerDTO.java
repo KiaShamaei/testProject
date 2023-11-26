@@ -11,6 +11,12 @@ import lombok.experimental.FieldDefaults;
 public class BannerDTO {
     String title;
     String deepLink;
-    String imagPath;
+    BackgroundType backgroundType;
+    String backgroundValue;
     String iconPath;
+
+    public enum BackgroundType {
+        GRADIENT,
+        IMAGE
+    }
 }

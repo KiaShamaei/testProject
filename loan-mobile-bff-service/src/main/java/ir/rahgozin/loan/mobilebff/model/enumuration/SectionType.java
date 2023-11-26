@@ -5,5 +5,5 @@ public enum SectionType {
     BANNER,
     PRIMARY,
     SECONDARY,
-    ;
+    LOAN_SUMMARY,
 }
