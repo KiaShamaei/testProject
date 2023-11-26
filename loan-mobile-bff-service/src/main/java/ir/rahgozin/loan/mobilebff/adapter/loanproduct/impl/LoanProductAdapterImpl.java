@@ -71,6 +71,8 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
     public LoanProduct adaptUpdateRequiredLoanProduct(ProductStatusDto productStatusDto, Product product) {
         SectionType sectionType = product.getSectionItem().getSection().getType();
         LoanProduct.Builder loanProductBuilder = loanProductBuilderMapper.toLoanProduct(productStatusDto, productStatusDto.getMaxAmount()).toBuilder();
+        String productBannerImagePath = bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.PRODUCT_CARD_IMAGE_PATH).getStringValue();
+        loanProductBuilder.setIcon(imageAssetFactory.generateLoanProductImage(productBannerImagePath.concat("/whitelist-list"), productStatusDto.getCode()));
         LoanProductAction loanProductAction = LoanProductAction.newBuilder()
                 .setTitle(bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.UPDATE_REQUIRED_ACTION_TITLE).getStringValue())
                 .setEnabled(true)
