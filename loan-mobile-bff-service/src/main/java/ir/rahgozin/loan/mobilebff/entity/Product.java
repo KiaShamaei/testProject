@@ -4,9 +4,7 @@ import ir.rahgozin.loan.loaninterface.config.model.enumuration.LoanLayoutType;
 import ir.rahgozin.loan.mobilebff.constants.TableConstant;
 import ir.rahgozin.loan.mobilebff.entity.condition.ConditionTemplate;
 import ir.rahgozin.loan.mobilebff.model.enumuration.GrayListCheckingType;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 import lombok.experimental.FieldDefaults;
 import org.hibernate.envers.NotAudited;
 
@@ -21,6 +19,8 @@ import static ir.rahgozin.loan.mobilebff.constants.TableConstant.BFF_CONDITION_T
 @Entity
 @Table(name = TableConstant.BFF_PRODUCT)
 @FieldDefaults(level = AccessLevel.PRIVATE)
+@AllArgsConstructor
+@NoArgsConstructor
 public class Product {
 
     @Id

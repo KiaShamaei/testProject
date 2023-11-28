@@ -238,7 +238,7 @@
                 <constraints nullable="false" foreignKeyName="FK_BFF_CONDITION_SECTION_BFF_CONDITION_TEMPLATE_SECTION"
                              references="BFF_CONDITION_SECTION(ID)"/>
             </column>
-            <column name="ORDER" type="NUMBER(5,0)">
+            <column name="PRIORITY" type="NUMBER(5,0)">
                 <constraints nullable="false"/>
             </column>
             <column name="VISIBLE" type="NUMBER(1,0)" defaultValue="0">

@@ -30,8 +30,8 @@ public class ConditionTemplateSection implements Serializable {
     @JoinColumn(name = "CONDITION_SECTION_ID", referencedColumnName = "ID", nullable = false)
     ConditionSection conditionSection;
 
-    @Column(name = "ORDER", nullable = false)
-    Long order;
+    @Column(name = "PRIORITY", nullable = false)
+    Long priority;
 
     @Column(name = "VISIBLE", nullable = false)
     Boolean visible;
