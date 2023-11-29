@@ -613,6 +613,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
             case LESS_FEE -> productHintBuilder.generalPosition().addPlaceHolders(hintEntity.getMessage());
             case FEE_NOTE -> productHintBuilder.feeNotePosition();
             case CONFIRMATION -> productHintBuilder.confirmationPosition();
+            case HOME_PAGE -> productHintBuilder.generalPosition();
             default -> throw new IllegalArgumentException("Unexpected enum constant: " + hintEntity.getType());
         };
 
