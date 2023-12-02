@@ -10,28 +10,19 @@ import ir.rahgozin.loan.loaninterface.loanorigination.port.LoanOriginationServic
 import ir.rahgozin.loan.loaninterface.onboarding.dto.ProductStatusDto;
 import ir.rahgozin.loan.loaninterface.onboarding.port.ProductOnboardingPort;
 import ir.rahgozin.loan.mobilebff.adapter.condition.ConditionTemplateAdapter;
-import ir.rahgozin.loan.mobilebff.adapter.condition.LoanConditionSectionAdapter;
-import ir.rahgozin.loan.mobilebff.adapter.condition.impl.ActionComponentAdapter;
-import ir.rahgozin.loan.mobilebff.adapter.condition.impl.BannerAdapter;
-import ir.rahgozin.loan.mobilebff.adapter.condition.impl.MarkdownAdapter;
-import ir.rahgozin.loan.mobilebff.adapter.condition.impl.OverviewAdapter;
-import ir.rahgozin.loan.mobilebff.adapter.loanbanner.LoanBannerAdapter;
 import ir.rahgozin.loan.mobilebff.entity.Product;
 import ir.rahgozin.loan.mobilebff.entity.condition.ConditionSection;
 import ir.rahgozin.loan.mobilebff.entity.condition.ConditionTemplate;
 import ir.rahgozin.loan.mobilebff.entity.condition.ConditionTemplateSection;
 import ir.rahgozin.loan.mobilebff.service.condition.ConditionManagementService;
 import ir.rahgozin.loan.mobilebff.service.condition.ConditionTemplateSectionService;
-import ir.rahgozin.loan.mobilebff.service.condition.dto.ActionComponentDTO;
 import ir.rahgozin.loan.mobilebff.service.condition.dto.FooterActionButtonDTO;
-import ir.rahgozin.loan.mobilebff.service.condition.dto.MarkdownDTO;
-import ir.rahgozin.loan.mobilebff.service.condition.dto.OverviewDTO;
+import ir.rahgozin.loan.mobilebff.service.condition.strategy.ConditionSectionStrategy;
 import ir.rahgozin.loan.mobilebff.service.condition.factory.ConditionSectionTypeFactory;
 import ir.rahgozin.loan.mobilebff.service.condition.mapper.ConditionTemplateMapper;
 import ir.rahgozin.loan.mobilebff.service.product.ProductService;
 import ir.rahgozin.loan.mobilebff.service.product.ProductStatusService;
 import ir.rahgozin.loan.mobilebff.service.productgraylist.ProductGrayListManagementService;
-import ir.rahgozin.loan.mobilebff.service.sectioninquiry.model.BannerDTO;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -62,10 +53,10 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
     final ConditionTemplateAdapter conditionTemplateAdapter;
     final LoanOriginationService loanOriginationService;
     final ConditionTemplateMapper conditionTemplateMapper;
-    final LoanBannerAdapter loanBannerAdapter;
     final ProductGrayListManagementService productGrayListManagementService;
     final ProductOnboardingPort productOnboardingPort;
     final ProductStatusService productStatusService;
+    final ConditionSectionStrategy conditionSectionStrategy;
 
     @Override
     public LoanGetConditionTemplateResponse getConditionTemplate(String requestId, LoanGetConditionTemplateRequest request) {
@@ -93,21 +84,16 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
 
         AtomicReference<LoanConditionTemplateFooter> conditionTemplateFooter = new AtomicReference<>(LoanConditionTemplateFooter.newBuilder().build());
 
-        Map<Class<?>, LoanConditionSectionAdapter> adapters = getConditionSectionAdapter();
-
         List<LoanConditionSection> loanConditionSections = conditionSections.stream()
             .map(conditionSection -> {
                 Object dto = ConditionSectionTypeFactory.createDTO(conditionSection.getContent(), conditionSection.getType());
-                LoanConditionSectionAdapter adapter = adapters.get(dto.getClass());
-                if (Optional.ofNullable(adapter).isPresent()) {
-                    log.info("Condition Section is adapting Type{} , Section Child Id {}", conditionSection.getType(), conditionSection.getConditionSectionChild());
-                    return adapter.adapt(dto, String.valueOf(conditionSection.getConditionSectionChild()));
+                if (dto instanceof FooterActionButtonDTO footerActionButtonDTO) {
+                    log.info("Footer template info {} ", footerActionButtonDTO.getActionButtons().stream().toList());
+                    conditionTemplateFooter.set(conditionTemplateAdapter.adaptConditionTemplateFooter(footerActionButtonDTO));
+                    return null;
                 }
-                if (dto instanceof FooterActionButtonDTO footerActionButton) {
-                    log.info("Footer template info {} ", footerActionButton.getActionButtons().stream().toList());
-                    conditionTemplateFooter.set(conditionTemplateAdapter.adaptConditionTemplateFooter(footerActionButton));
-                }
-                return null;
+                return conditionSectionStrategy.adapt(dto, Optional.ofNullable(conditionSection.getConditionSectionChild()).isEmpty() ?
+                    String.valueOf(conditionSection.getId()) : String.valueOf(conditionSection.getConditionSectionChild().getId()));
             })
             .filter(Objects::nonNull)
             .collect(Collectors.toList());
@@ -120,14 +106,6 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
 
         return conditionTemplateAdapter.adaptLoanGetConditionTemplateResponse(loanConditionSections, conditionTemplateFooter.get(),
             loanConditionTemplateHeader, buildResponseContext(ByteString.fromHex(requestId)));
-    }
-
-    private Map<Class<?>, LoanConditionSectionAdapter> getConditionSectionAdapter() {
-        return Map.of(
-            MarkdownDTO.class, new MarkdownAdapter(conditionTemplateMapper),
-            ActionComponentDTO.class, new ActionComponentAdapter(conditionTemplateMapper),
-            BannerDTO.class, new BannerAdapter(loanBannerAdapter),
-            OverviewDTO.class, new OverviewAdapter(conditionTemplateMapper));
     }
 
     private ProductStatusDto getProductStatusDto(LoanGetConditionTemplateRequest request, String cif) {
