@@ -14,7 +14,7 @@ import ir.rahgozin.loan.mobilebff.adapter.condition.LoanConditionSectionAdapter;
 import ir.rahgozin.loan.mobilebff.adapter.condition.impl.ActionComponentAdapter;
 import ir.rahgozin.loan.mobilebff.adapter.condition.impl.BannerAdapter;
 import ir.rahgozin.loan.mobilebff.adapter.condition.impl.MarkdownAdapter;
-import ir.rahgozin.loan.mobilebff.adapter.condition.impl.OverviewAdapterLoan;
+import ir.rahgozin.loan.mobilebff.adapter.condition.impl.OverviewAdapter;
 import ir.rahgozin.loan.mobilebff.adapter.loanbanner.LoanBannerAdapter;
 import ir.rahgozin.loan.mobilebff.entity.Product;
 import ir.rahgozin.loan.mobilebff.entity.condition.ConditionSection;
@@ -74,7 +74,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         Optional<GetLoanApplicationDto> getLoanApplicationDto = getLoanApplicationDTO(request);
 
         Product product = productService.getByCode(request.getLoanConditionTemplateQuery().getProductId());
-        log.info("The product that the template of it have been fetched is {}", product.getCode());
+        log.info("The product that the template of it has been fetched is {}", product.getCode());
 
         Set<ConditionTemplate> templates = product.getConditionTemplates();
         log.info("For the Product Code {} there are these templates {}", product.getCode(), templates.stream().map(ConditionTemplate::getCode).collect(Collectors.toList()));
@@ -83,7 +83,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         log.info("Status of Product Code {} is {}", productStatusDto.getCode(), productStatusDto.getProductStatus().name());
 
         ConditionTemplate.State templateState = getTemplateState(getLoanApplicationDto, product, productStatusDto);
-        log.info("The state of template has been determined {}", templateState.name());
+        log.info("The state of the template has been determined {}", templateState.name());
 
         ConditionTemplate template = getConditionTemplate(product, templates, templateState);
         log.info("Template is opted, template code {}", template.getCode());
@@ -93,19 +93,15 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
 
         AtomicReference<LoanConditionTemplateFooter> conditionTemplateFooter = new AtomicReference<>(LoanConditionTemplateFooter.newBuilder().build());
 
-        Map<Class<?>, LoanConditionSectionAdapter> adapters = Map.of(
-            MarkdownDTO.class, new MarkdownAdapter(conditionTemplateMapper),
-            ActionComponentDTO.class, new ActionComponentAdapter(conditionTemplateMapper),
-            BannerDTO.class, new BannerAdapter(loanBannerAdapter),
-            OverviewDTO.class, new OverviewAdapterLoan(conditionTemplateMapper));
+        Map<Class<?>, LoanConditionSectionAdapter> adapters = getConditionSectionAdapter();
 
         List<LoanConditionSection> loanConditionSections = conditionSections.stream()
             .map(conditionSection -> {
                 Object dto = ConditionSectionTypeFactory.createDTO(conditionSection.getContent(), conditionSection.getType());
                 LoanConditionSectionAdapter adapter = adapters.get(dto.getClass());
                 if (Optional.ofNullable(adapter).isPresent()) {
-                    log.info("Condition Section is adapting Type{} , Section Id {}", conditionSection.getType(), conditionSection.getId());
-                    return adapter.adapt(dto, String.valueOf(conditionSection.getId()));
+                    log.info("Condition Section is adapting Type{} , Section Child Id {}", conditionSection.getType(), conditionSection.getConditionSectionChild());
+                    return adapter.adapt(dto, String.valueOf(conditionSection.getConditionSectionChild()));
                 }
                 if (dto instanceof FooterActionButtonDTO footerActionButton) {
                     log.info("Footer template info {} ", footerActionButton.getActionButtons().stream().toList());
@@ -116,14 +112,22 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
             .filter(Objects::nonNull)
             .collect(Collectors.toList());
 
-        log.info("Footer of template has been set...");
+        log.info("The footer of the template has been set...");
         log.info("Deserializing Json value into DTO is completed");
 
         LoanConditionTemplateHeader loanConditionTemplateHeader = setConditionTemplateHeader(productStatusDto, template);
-        log.info("Header of template has been set...");
+        log.info("The header of template has been set...");
 
         return conditionTemplateAdapter.adaptLoanGetConditionTemplateResponse(loanConditionSections, conditionTemplateFooter.get(),
             loanConditionTemplateHeader, buildResponseContext(ByteString.fromHex(requestId)));
+    }
+
+    private Map<Class<?>, LoanConditionSectionAdapter> getConditionSectionAdapter() {
+        return Map.of(
+            MarkdownDTO.class, new MarkdownAdapter(conditionTemplateMapper),
+            ActionComponentDTO.class, new ActionComponentAdapter(conditionTemplateMapper),
+            BannerDTO.class, new BannerAdapter(loanBannerAdapter),
+            OverviewDTO.class, new OverviewAdapter(conditionTemplateMapper));
     }
 
     private ProductStatusDto getProductStatusDto(LoanGetConditionTemplateRequest request, String cif) {
@@ -146,7 +150,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         List<ConditionTemplate> filteredTemplate = templates.stream().filter(productTemplate -> productTemplate.getState().equals(templateState)).toList();
 
         if (filteredTemplate.size() != 1) {
-            log.info("Either no template found or more that one of the found for Product {}", product.getCode());
+            log.info("Either no template was found or more than one of the found for the Product {}", product.getCode());
             throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_FOUND_ONE_SPECIFIC_TEMPLATE_FOR_PRODUCT);
         }
 
@@ -156,16 +160,16 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
     }
 
     private ConditionTemplate.State getTemplateState(Optional<GetLoanApplicationDto> getLoanApplicationDto, Product product, ProductStatusDto productStatusDto) {
-        if (getLoanApplicationDto.isPresent()) {
-            return conditionTemplateMapper.toTemplateState(getLoanApplicationDto.get().getLoanApplicationStatus());
-        }
-        if (productStatusService.isWhiteList(productStatusDto)) {
-            return ConditionTemplate.State.WHITE_LIST;
-        }
-        return Optional.ofNullable(productGrayListManagementService.isGrayList(product, productStatusDto, SecurityUtils.getCif()))
-            .filter(Boolean.TRUE::equals)
-            .map(ignored -> ConditionTemplate.State.GRAY_LIST)
-            .orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_PRODUCT_EMPTY_STATE));
+        return getLoanApplicationDto.map(dto -> conditionTemplateMapper.toTemplateState(dto.getLoanApplicationStatus()))
+            .orElseGet(() -> {
+                if (productStatusService.isWhiteList(productStatusDto)) {
+                    return ConditionTemplate.State.WHITE_LIST;
+                }
+                return Optional.of(productGrayListManagementService.isGrayList(product, productStatusDto, SecurityUtils.getCif()))
+                    .filter(Boolean.TRUE::equals)
+                    .map(ignored -> ConditionTemplate.State.GRAY_LIST)
+                    .orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_PRODUCT_EMPTY_STATE));
+            });
     }
 
     private Optional<GetLoanApplicationDto> getLoanApplicationDTO(LoanGetConditionTemplateRequest request) {
