@@ -80,7 +80,7 @@ public class LoanInquiryAdapterImpl implements LoanInquiryAdapter {
                             .setInstallmentStatus(LoanInstallmentStatus.LOAN_INSTALLMENT_STATUS_REPAID).build());
         }
 
-        if (BigDecimalUtils.notEqual(loanSummaryDto.getTotalLegalCostAmount(), BigDecimal.ZERO)) {
+        if (BigDecimalUtils.notEqual(Optional.ofNullable(loanSummaryDto.getTotalLegalCostAmount()).orElse(BigDecimal.ZERO), BigDecimal.ZERO)) {
             loanBuilder.addAllExtraAmounts(List.of(
                     LoanExtraAmount.newBuilder()
                             .setTotalAmount(protoMapperUtil.mapAmount(loanSummaryDto.getTotalLegalCostAmount()))

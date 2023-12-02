@@ -37,6 +37,8 @@ import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.Installmen
 import ir.rahgozin.loan.loaninterface.loanschedulerepayment.port.LoanScheduleRepaymentService;
 import ir.rahgozin.loan.loaninterface.onboarding.dto.AvailableProductDto;
 import ir.rahgozin.loan.loaninterface.onboarding.port.ProductOnboardingPort;
+import ir.rahgozin.loan.mobilebff.entity.BFFConfiguration;
+import ir.rahgozin.loan.mobilebff.exception.MobileExceptionErrorCodeEnum;
 import ir.rahgozin.loan.mobilebff.model.BannerAlert;
 import ir.rahgozin.loan.mobilebff.model.ProductHint;
 import ir.rahgozin.loan.mobilebff.entity.Hint;
@@ -293,6 +295,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
     @Override
     public LoanInitiateApplicationResponse getWhatIfDataList(LoanInitiateApplicationRequest request) {
+        validateAppVersion(request);
         String cif = SecurityUtils.getCif();
         String productId = protoMapperUtil.extractId(request.getLoanProductId());
         AvailableProductDto availableProduct = onboardingPort.getAvailableProduct(cif, productId);
@@ -1109,6 +1112,20 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 .setImage(imageAssetFactory.createIconPath(boxLogoPath))
                 .setActionUri(URI.newBuilder().setAbsoluteString(String.format(boxDeepLink, loanSummaryDto.getDisburseAccount())).build())
                 .build();
+    }
+
+    private void validateAppVersion(LoanInitiateApplicationRequest request) {
+        BFFConfiguration config = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.APP_MIN_SUPPORTED_VERSION);
+        if(Objects.nonNull(config)) {
+            String version = config.getValue();
+            List<Integer> versionFields = Arrays.stream(version.split("\\.")).map(String::trim).map(Integer::parseInt).collect(Collectors.toList());
+
+            if (request.getContext().getApp().getVersion().getMajor() < versionFields.get(0) ||
+                (request.getContext().getApp().getVersion().getMajor() == versionFields.get(0) &&
+                    request.getContext().getApp().getVersion().getMinor() < versionFields.get(1))) {
+                throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_APP_VERSION_IS_NOT_SUPPORTED);
+            }
+        }
     }
 
 }

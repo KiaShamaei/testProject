@@ -143,6 +143,15 @@
         </createTable>
     </changeSet>
 
+    <changeSet id="ADD_BFF_PRODUCT_PRIMARY_KEY" author="pouya">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <primaryKeyExists tableName="BFF_PRODUCT" />
+            </not>
+        </preConditions>
+        <addPrimaryKey tableName="BFF_PRODUCT" columnNames="ID" constraintName="PK_BFF_PRODUCT"/>
+    </changeSet>
+
     <changeSet author="z.khazaei" id="add_PRODUCT_ID_fk_constraint">
         <addForeignKeyConstraint baseColumnNames="PRODUCT_ID"
                                  baseTableName="BFF_PRODUCT_PROPERTY"
@@ -176,7 +185,7 @@
             <column name="VALUE" value="دریافت"/>
             <column name="GROUP_TYPE" value="GENERAL"/>
             <column name="VALUE_TYPE" value="GENERAL"/>
-            <column name="DESCRIPTION" value="عنوان کلید محصول"/>
+            <column name="DESCRIPTION" value="عنوان کلید محسول"/>
             <column name="CREATED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
             <column name="CREATED_DATE" valueDate="${now}"/>
             <column name="LAST_MODIFIED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
@@ -191,7 +200,7 @@
             <column name="VALUE" value="جزئیات"/>
             <column name="GROUP_TYPE" value="GENERAL"/>
             <column name="VALUE_TYPE" value="GENERAL"/>
-            <column name="DESCRIPTION" value="عنوان کلید محصول"/>
+            <column name="DESCRIPTION" value="عنوان کلید محسول"/>
             <column name="CREATED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
             <column name="CREATED_DATE" valueDate="${now}"/>
             <column name="LAST_MODIFIED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
@@ -206,7 +215,7 @@
             <column name="VALUE" value="راهنمای دریافت"/>
             <column name="GROUP_TYPE" value="GENERAL"/>
             <column name="VALUE_TYPE" value="GENERAL"/>
-            <column name="DESCRIPTION" value="عنوان کلید محصول"/>
+            <column name="DESCRIPTION" value="عنوان کلید محسول"/>
             <column name="CREATED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
             <column name="CREATED_DATE" valueDate="${now}"/>
             <column name="LAST_MODIFIED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
