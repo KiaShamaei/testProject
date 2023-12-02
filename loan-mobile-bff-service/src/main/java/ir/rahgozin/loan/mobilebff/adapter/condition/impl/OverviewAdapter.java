@@ -14,13 +14,13 @@ import solutions.saman.bluebank.LoanConditionSection;
 @RequiredArgsConstructor
 @Component
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class OverviewAdapterLoan implements LoanConditionSectionAdapter {
+public class OverviewAdapter implements LoanConditionSectionAdapter {
     final ConditionTemplateMapper conditionTemplateMapper;
 
     @Override
     public LoanConditionSection adapt(Object dto, String id) {
         LoanConditionSection.Builder loanConditionSectionBuilder = LoanConditionSection.newBuilder();
-        return loanConditionSectionBuilder.setId(String.valueOf(id))
+        return loanConditionSectionBuilder.setId(id)
             .setStateOverview(conditionTemplateMapper.toLoanConditionStatusOverview((OverviewDTO) dto)).build();
     }
 }

@@ -20,7 +20,7 @@ public class BannerAdapter implements LoanConditionSectionAdapter {
     @Override
     public LoanConditionSection adapt(Object dto, String id) {
         LoanConditionSection.Builder loanConditionSectionBuilder = LoanConditionSection.newBuilder();
-        return loanConditionSectionBuilder.setId(String.valueOf(id))
+        return loanConditionSectionBuilder.setId(id)
             .setBanner(loanBannerAdapter.adaptLoanBanner((BannerDTO) dto)).build();
     }
 }
