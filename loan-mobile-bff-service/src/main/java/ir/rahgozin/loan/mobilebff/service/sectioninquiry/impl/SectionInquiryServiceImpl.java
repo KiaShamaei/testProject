@@ -139,9 +139,7 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
             loanSummary = loanSummaryAdapter.adaptLoanSummary();
         }
         if (!canAccessLoanSummaryOverviewData || loanSummary.isPresent()) {
-            loanSummary.ifPresent(summary -> sectionBuilder.addItems(SectionItem.newBuilder()
-                .setLoanSummary(summary)
-                .build()));
+            sectionBuilder.addItems(SectionItem.newBuilder().setLoanSummary(loanSummary.orElse(LoanSummary.getDefaultInstance())));
             initializeSectionProperties(sectionBuilder, SectionType.LOAN_SUMMARY, null, sectionId);
             finalSections.add(sectionBuilder.build());
         }
