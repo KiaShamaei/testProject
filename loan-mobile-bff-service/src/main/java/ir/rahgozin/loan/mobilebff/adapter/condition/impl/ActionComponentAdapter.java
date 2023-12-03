@@ -21,7 +21,7 @@ public class ActionComponentAdapter implements LoanConditionSectionAdapter {
     @Override
     public LoanConditionSection adapt(Object dto, String id) {
         LoanConditionSection.Builder loanConditionSectionBuilder = LoanConditionSection.newBuilder();
-        return loanConditionSectionBuilder.setId(String.valueOf(id))
+        return loanConditionSectionBuilder.setId(id)
             .setActionComponent(conditionTemplateMapper.toLoanConditionActionComponent((ActionComponentDTO) dto, ICON_NAME)).build();
     }
 }
