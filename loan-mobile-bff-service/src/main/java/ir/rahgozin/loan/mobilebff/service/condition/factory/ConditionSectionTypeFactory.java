@@ -5,10 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
 import ir.rahgozin.loan.mobilebff.entity.condition.ConditionSection;
-import ir.rahgozin.loan.mobilebff.service.condition.dto.ActionComponentDTO;
-import ir.rahgozin.loan.mobilebff.service.condition.dto.FooterActionButtonDTO;
-import ir.rahgozin.loan.mobilebff.service.condition.dto.MarkdownDTO;
-import ir.rahgozin.loan.mobilebff.service.condition.dto.OverviewDTO;
+import ir.rahgozin.loan.mobilebff.service.condition.dto.*;
 import ir.rahgozin.loan.mobilebff.service.sectioninquiry.model.BannerDTO;
 
 public class ConditionSectionTypeFactory {
