@@ -19,6 +19,7 @@ import ir.rahgozin.loan.mobilebff.service.loaninquiry.adapter.LoanInquiryAdapter
 import ir.rahgozin.loan.mobilebff.service.loaninquiry.adapter.mapper.LoanInquiryMapper;
 import ir.rahgozin.loan.mobilebff.utils.ImageAssetFactory;
 import ir.rahgozin.loan.mobilebff.utils.MessageUtil;
+import ir.rahgozin.loan.mobilebff.utils.mapping.ByteStringUtil;
 import ir.rahgozin.loan.mobilebff.utils.mapping.ProtoMapperUtil;
 import ir.rahgozin.loan.mobilebff.utils.mapping.StringMapperUtil;
 import lombok.AccessLevel;
@@ -47,7 +48,7 @@ public class LoanInquiryAdapterImpl implements LoanInquiryAdapter {
 
     public ResponseContext buildResponseContext(@Nullable ByteString requestId) {
         ResponseContext.Builder builder = ResponseContext.newBuilder()
-                .setCorrelationId(ByteString.copyFrom(UUID.randomUUID().toString(), StandardCharsets.UTF_8));
+                .setCorrelationId(ByteStringUtil.map(UUID.randomUUID().toString()));
         if (Optional.ofNullable(requestId).isPresent()) {
             builder.setRequestId(requestId);
         }
