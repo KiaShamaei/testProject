@@ -27,7 +27,7 @@ public abstract class LoanProductMapper {
     protected StringMapperUtil stringMapperUtil;
 
 
-    @Mapping(target = "id", source = "productStatusDto.code", qualifiedByName = "mapId")
+    @Mapping(target = "id", source = "productStatusDto.code")
     @Mapping(target = "maximumAmount", source = "maximumAmount")
     @Mapping(target = "maximumInstallments", source = "productStatusDto.maxInstallmentCount")
     public abstract LoanProduct toLoanProduct(ProductStatusDto productStatusDto, BigDecimal maximumAmount);

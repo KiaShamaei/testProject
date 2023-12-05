@@ -106,7 +106,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         log.info("The header of template has been set...");
 
         return conditionTemplateAdapter.adaptLoanGetConditionTemplateResponse(loanConditionSections, conditionTemplateFooter.get(),
-            loanConditionTemplateHeader, buildResponseContext(ByteString.fromHex(requestId)));
+            loanConditionTemplateHeader, buildResponseContext(ByteStringUtil.map(requestId)));
     }
 
     private ProductStatusDto getProductStatusDto(LoanGetConditionTemplateRequest request, String cif) {
