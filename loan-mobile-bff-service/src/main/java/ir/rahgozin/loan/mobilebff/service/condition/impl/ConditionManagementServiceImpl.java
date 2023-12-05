@@ -2,6 +2,7 @@ package ir.rahgozin.loan.mobilebff.service.condition.impl;
 
 import com.google.protobuf.ByteString;
 import com.google.rpc.Status;
+import com.nimbusds.jose.util.ByteUtils;
 import ir.rahgozin.common.tokenmanager.SecurityUtils;
 import ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
@@ -106,7 +107,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         log.info("The header of template has been set...");
 
         return conditionTemplateAdapter.adaptLoanGetConditionTemplateResponse(loanConditionSections, conditionTemplateFooter.get(),
-            loanConditionTemplateHeader, buildResponseContext(ByteStringUtil.map(requestId)));
+            loanConditionTemplateHeader, buildResponseContext(ByteStringUtil.map((requestId))));
     }
 
     private ProductStatusDto getProductStatusDto(LoanGetConditionTemplateRequest request, String cif) {
