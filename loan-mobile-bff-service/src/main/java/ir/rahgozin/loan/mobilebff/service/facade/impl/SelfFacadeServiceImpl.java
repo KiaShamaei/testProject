@@ -448,7 +448,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         createLoanApplicationCommand.setLoanTermTenor(new TenorDto(TenorCode.MONTH, createLoanApplicationCommand.numberOfRepayments));
         GetLoanApplicationDto loanApplicationDto = loanOriginationService.createLoanApplication(requestId, createLoanApplicationCommand);
         return LoanRegisterApplicationResponse.newBuilder()
-                .setContext(buildResponseContext(ByteString.copyFrom(requestId, StandardCharsets.UTF_8)))
+                .setContext(buildResponseContext(ByteStringUtil.map(requestId)))
                 .setLoanApplication(buildLoanApplication(loanApplicationDto))
                 .build();
     }
@@ -465,7 +465,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         GetLoanApplicationDto loanApplicationDto = loanOriginationService.signLoanApplication(signCommand);
         return LoanSignContractResponse.newBuilder()
                 .setLoanApplication(buildLoanApplication(loanApplicationDto))
-                .setContext(buildResponseContext(ByteString.copyFrom(requestId, StandardCharsets.UTF_8)))
+                .setContext(buildResponseContext(ByteStringUtil.map(requestId)))
                 .build();
     }
 
@@ -487,7 +487,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
         return ContractGetTermsResponse.newBuilder()
                 .setDownloadUri(URI.newBuilder().setAbsoluteString(downloadLink).build())
-                .setContext(buildResponseContext(ByteString.copyFrom(requestId, StandardCharsets.UTF_8)))
+                .setContext(buildResponseContext(ByteStringUtil.map(requestId)))
                 .build();
     }
 
@@ -497,7 +497,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         DraftContractDto draftContractDto = loanOriginationService.createContractDraft(createContractDraftCommand);
         return LoanGetSignatureDataResponse.newBuilder()
                 .setMessageDigest(GeneralTypeUtils.base64StringToByteArray(draftContractDto.getHash()))
-                .setContext(buildResponseContext(ByteString.copyFromUtf8(requestId)))
+                .setContext(buildResponseContext(ByteStringUtil.map(requestId)))
                 .build();
     }
 
@@ -567,7 +567,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
     private ResponseContext buildResponseContext(@Nullable ByteString requestId) {
         ResponseContext.Builder builder = ResponseContext.newBuilder()
-                .setCorrelationId(ByteString.copyFrom(UUID.randomUUID().toString(), StandardCharsets.UTF_8));
+                .setCorrelationId(ByteStringUtil.map(UUID.randomUUID().toString()));
         if (Optional.ofNullable(requestId).isPresent()) {
             builder.setRequestId(requestId);
         }

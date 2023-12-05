@@ -23,6 +23,7 @@ import ir.rahgozin.loan.mobilebff.service.condition.mapper.ConditionTemplateMapp
 import ir.rahgozin.loan.mobilebff.service.product.ProductService;
 import ir.rahgozin.loan.mobilebff.service.product.ProductStatusService;
 import ir.rahgozin.loan.mobilebff.service.productgraylist.ProductGrayListManagementService;
+import ir.rahgozin.loan.mobilebff.utils.mapping.ByteStringUtil;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -169,7 +170,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
 
     private ResponseContext buildResponseContext(@Nullable ByteString requestId) {
         ResponseContext.Builder builder = ResponseContext.newBuilder()
-            .setCorrelationId(ByteString.copyFrom(UUID.randomUUID().toString(), StandardCharsets.UTF_8))
+            .setCorrelationId(ByteStringUtil.map(UUID.randomUUID().toString()))
             .setStatus(Status.newBuilder().setCode(0).build());
         Optional.ofNullable(requestId).ifPresent(builder::setRequestId);
         return builder.build();
