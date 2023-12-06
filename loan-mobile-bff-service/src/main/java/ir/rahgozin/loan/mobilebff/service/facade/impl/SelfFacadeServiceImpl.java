@@ -319,8 +319,8 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                                 .addAllHints(buildAllHints(availableProduct, whatifDto))
                                 .addAllPrincipalCustomizations(whatifDto.getLoanSchedules().stream()
                                         .map(whatifItem -> {
-                                            var customizationPrincipal = mapper.toLoanApplicationCustomizationPrincipal(whatifItem, whatifDto.getSettlementFullyGrantMonth(), whatifDto.getDisburseFee());
-                                            customizationPrincipal = fillDiscountAmountsAndHints(whatifItem, whatifDto.getSettlementFullyGrantMonth(), whatifDto.getDisburseFee(), customizationPrincipal.toBuilder());
+                                            var customizationPrincipal = mapper.toLoanApplicationCustomizationPrincipal(whatifItem, whatifDto.getSettlementFullyGrantMonth());
+                                            customizationPrincipal = fillDiscountAmountsAndHints(whatifItem, whatifDto.getSettlementFullyGrantMonth(), customizationPrincipal.toBuilder());
                                             return customizationPrincipal;
                                         }).collect(Collectors.toList()))
                                 .build()))
@@ -1067,12 +1067,12 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         return CurrentDateUtils.getCurrentLocalDate().isAfter(nextRepaymentDueDate.plusDays(nextUnpaidInstallment.getGracePeriod()));
     }
 
-    private LoanApplicationCustomizationPrincipal fillDiscountAmountsAndHints(GetWhatifDto.WhatifItem whatifItem, Integer settlementFullyGrantMonth, BigDecimal disburseFee,
+    private LoanApplicationCustomizationPrincipal fillDiscountAmountsAndHints(GetWhatifDto.WhatifItem whatifItem, Integer settlementFullyGrantMonth,
                                                                               LoanApplicationCustomizationPrincipal.Builder builder) {
         IntStream.range(0, builder.getCasesList().size()).forEach(i -> {
             LoanApplicationCustomizationCase.Builder caseBuilder = builder.getCases(i).toBuilder();
             GetWhatifDto.WhatifRepaymentOptions option = whatifItem.getRepaymentOptions().get(i);
-            BigDecimal feeAmount = whatifItem.getLoanAmount().multiply(disburseFee);
+            BigDecimal feeAmount = option.getDisburseFeeAmount();
             if (!BigDecimalUtils.isZero(feeAmount)) {
                 caseBuilder.setFeeAmount(protoMapperUtil.mapAmount(feeAmount));
             }
