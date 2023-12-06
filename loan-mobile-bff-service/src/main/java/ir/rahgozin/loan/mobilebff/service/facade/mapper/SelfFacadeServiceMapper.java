@@ -84,8 +84,7 @@ public abstract class SelfFacadeServiceMapper {
     @Mapping(target = "principalAmount", source = "whatifItem.loanAmount")
     @Mapping(target = "casesList", source = "whatifItem.repaymentOptions")
     public abstract LoanApplicationCustomizationPrincipal toLoanApplicationCustomizationPrincipal(GetWhatifDto.WhatifItem whatifItem,
-                                                                                                  Integer settlementFullyGrantMonth,
-                                                                                                  BigDecimal disburseFee);
+                                                                                                  Integer settlementFullyGrantMonth);
 
     @Mapping(target = "loanApplicationReference", source = "request.loanApplicationId")
     @Mapping(target = "deviceId", expression = "java(org.springframework.util.Base64Utils.encodeToString(request.getContext().getApp().getDeviceId().toByteArray()))")
