@@ -1073,8 +1073,12 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
             LoanApplicationCustomizationCase.Builder caseBuilder = builder.getCases(i).toBuilder();
             GetWhatifDto.WhatifRepaymentOptions option = whatifItem.getRepaymentOptions().get(i);
             BigDecimal feeAmount = option.getDisburseFeeAmount();
+            BigDecimal interestRate = option.getInterestRate();
             if (!BigDecimalUtils.isZero(feeAmount)) {
                 caseBuilder.setFeeAmount(protoMapperUtil.mapAmount(feeAmount));
+            }
+            if (!BigDecimalUtils.isZero(interestRate)) {
+                caseBuilder.setInterestRate(protoMapperUtil.mapPercent(interestRate));
             }
             if (!settlementFullyGrantMonth.equals(0)) {
                 if (option.getNumberOfRepayments() <= settlementFullyGrantMonth) {
