@@ -1,6 +1,7 @@
 package ir.rahgozin.loan.mobilebff.adapter.condition.impl;
 
 import ir.rahgozin.loan.mobilebff.adapter.condition.LoanConditionSectionAdapter;
+import ir.rahgozin.loan.mobilebff.adapter.condition.model.LoanConditionSectionAdapterDTO;
 import ir.rahgozin.loan.mobilebff.service.condition.dto.ActionComponentDTO;
 import ir.rahgozin.loan.mobilebff.service.condition.mapper.ConditionTemplateMapper;
 import lombok.AccessLevel;
@@ -19,9 +20,10 @@ public class ActionComponentAdapter implements LoanConditionSectionAdapter {
     static final String ICON_NAME = "icon";
 
     @Override
-    public LoanConditionSection adapt(Object dto, String id) {
+    public LoanConditionSection adapt(LoanConditionSectionAdapterDTO dto) {
         LoanConditionSection.Builder loanConditionSectionBuilder = LoanConditionSection.newBuilder();
-        return loanConditionSectionBuilder.setId(id)
-            .setActionComponent(conditionTemplateMapper.toLoanConditionActionComponent((ActionComponentDTO) dto, ICON_NAME)).build();
+        return loanConditionSectionBuilder.setId(dto.getSectionId())
+            .setConditionSectionChildId(dto.getSectionChileId())
+            .setActionComponent(conditionTemplateMapper.toLoanConditionActionComponent((ActionComponentDTO) dto.getObject(), ICON_NAME)).build();
     }
 }
