@@ -25,8 +25,8 @@ public class ConditionTemplateSectionServiceImpl implements ConditionTemplateSec
 
     @Override
     public List<ConditionTemplateSection> getTemplateSections(ConditionTemplate template) {
-        List<ConditionTemplateSection> sectionList = repository.findByConditionTemplate(template);
-        return Optional.of(sectionList)
+        List<ConditionTemplateSection> templateSectionList = repository.findByConditionTemplate(template);
+        return Optional.of(templateSectionList)
             .filter(list -> !list.isEmpty())
             .orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_SECTION_FOR_TEMPLATE_NOT_FOUND));
     }

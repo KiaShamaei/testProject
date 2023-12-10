@@ -16,6 +16,7 @@ import ir.rahgozin.loan.mobilebff.entity.condition.ConditionSection;
 import ir.rahgozin.loan.mobilebff.entity.condition.ConditionTemplate;
 import ir.rahgozin.loan.mobilebff.entity.condition.ConditionTemplateSection;
 import ir.rahgozin.loan.mobilebff.service.condition.ConditionManagementService;
+import ir.rahgozin.loan.mobilebff.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.mobilebff.service.condition.ConditionTemplateSectionService;
 import ir.rahgozin.loan.mobilebff.service.condition.factory.ConditionSectionTypeFactory;
 import ir.rahgozin.loan.mobilebff.service.condition.mapper.ConditionTemplateMapper;
@@ -88,7 +89,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         List<AdaptedResult<?>> adaptedResults = conditionSections.stream()
             .map(conditionSection -> {
                 Object dto = ConditionSectionTypeFactory.createDTO(conditionSection.getContent(), conditionSection.getType());
-                return new AdaptedResult<>(conditionSectionStrategy.adapt(buildAdapterDto(conditionSection, dto)));
+                return new AdaptedResult<>(conditionSectionStrategy.adapt(buildAdapterDto(conditionSection, dto, template)));
             })
             .filter(adaptedResult -> adaptedResult.getResult() != null)
             .collect(Collectors.toList());
@@ -117,10 +118,17 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         });
     }
 
-    private LoanConditionSectionAdapterDTO buildAdapterDto(ConditionSection conditionSection, Object dto) {
+    private LoanConditionSectionAdapterDTO buildAdapterDto(ConditionSection conditionSection, Object dto, ConditionTemplate template) {
         return LoanConditionSectionAdapterDTO.builder().sectionChileId(Optional.ofNullable(conditionSection.getConditionSectionChild()).isEmpty()
                 ? "" : String.valueOf(conditionSection.getConditionSectionChild().getId()))
-            .sectionId(String.valueOf(conditionSection.getId())).object(dto).build();
+            .sectionId(String.valueOf(conditionSection.getId())).object(dto)
+            .bundle(generateConditionSectionBundle(template)).build();
+    }
+
+    private Map<ConditionSectionBundle, Object> generateConditionSectionBundle(ConditionTemplate template) {
+        Map<ConditionSectionBundle, Object> note = new HashMap<>();
+        note.put(ConditionSectionBundle.TEMPLATE_STATE, template.getState());
+        return note;
     }
 
     private ProductStatusDto getProductStatusDto(LoanGetConditionTemplateRequest request, String cif) {

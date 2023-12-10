@@ -1,8 +1,11 @@
 package ir.rahgozin.loan.mobilebff.adapter.condition.model;
 
+import ir.rahgozin.loan.mobilebff.service.condition.ConditionSectionBundle;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.util.Map;
 
 @Getter
 @Setter
@@ -24,4 +27,9 @@ public class LoanConditionSectionAdapterDTO {
      * this field must be passed to the method, it is the id of another record in the condition section data model
      */
     String sectionChileId;
+
+    /**
+     * to hold extra data which are passed dynamically at runtime and can vary from different situations
+     */
+    Map<ConditionSectionBundle, Object> bundle;
 }
