@@ -2,7 +2,6 @@ package ir.rahgozin.loan.mobilebff.service.condition.impl;
 
 import com.google.protobuf.ByteString;
 import com.google.rpc.Status;
-import com.nimbusds.jose.util.ByteUtils;
 import ir.rahgozin.common.tokenmanager.SecurityUtils;
 import ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
@@ -11,6 +10,7 @@ import ir.rahgozin.loan.loaninterface.loanorigination.port.LoanOriginationServic
 import ir.rahgozin.loan.loaninterface.onboarding.dto.ProductStatusDto;
 import ir.rahgozin.loan.loaninterface.onboarding.port.ProductOnboardingPort;
 import ir.rahgozin.loan.mobilebff.adapter.condition.ConditionTemplateAdapter;
+import ir.rahgozin.loan.mobilebff.adapter.condition.model.LoanConditionSectionAdapterDTO;
 import ir.rahgozin.loan.mobilebff.entity.Product;
 import ir.rahgozin.loan.mobilebff.entity.condition.ConditionSection;
 import ir.rahgozin.loan.mobilebff.entity.condition.ConditionTemplate;
@@ -18,9 +18,9 @@ import ir.rahgozin.loan.mobilebff.entity.condition.ConditionTemplateSection;
 import ir.rahgozin.loan.mobilebff.service.condition.ConditionManagementService;
 import ir.rahgozin.loan.mobilebff.service.condition.ConditionTemplateSectionService;
 import ir.rahgozin.loan.mobilebff.service.condition.dto.FooterActionButtonDTO;
-import ir.rahgozin.loan.mobilebff.service.condition.strategy.ConditionSectionStrategy;
 import ir.rahgozin.loan.mobilebff.service.condition.factory.ConditionSectionTypeFactory;
 import ir.rahgozin.loan.mobilebff.service.condition.mapper.ConditionTemplateMapper;
+import ir.rahgozin.loan.mobilebff.service.condition.strategy.ConditionSectionStrategy;
 import ir.rahgozin.loan.mobilebff.service.product.ProductService;
 import ir.rahgozin.loan.mobilebff.service.product.ProductStatusService;
 import ir.rahgozin.loan.mobilebff.service.productgraylist.ProductGrayListManagementService;
@@ -38,7 +38,6 @@ import solutions.saman.bluebank.services.LoanGetConditionTemplateRequest;
 import solutions.saman.bluebank.services.LoanGetConditionTemplateResponse;
 
 import javax.annotation.Nullable;
-import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
@@ -94,8 +93,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
                     conditionTemplateFooter.set(conditionTemplateAdapter.adaptConditionTemplateFooter(footerActionButtonDTO));
                     return null;
                 }
-                return conditionSectionStrategy.adapt(dto, Optional.ofNullable(conditionSection.getConditionSectionChild()).isEmpty() ?
-                    String.valueOf(conditionSection.getId()) : String.valueOf(conditionSection.getConditionSectionChild().getId()));
+                return conditionSectionStrategy.adapt(buildAdapterDto(conditionSection, dto));
             })
             .filter(Objects::nonNull)
             .collect(Collectors.toList());
@@ -108,6 +106,12 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
 
         return conditionTemplateAdapter.adaptLoanGetConditionTemplateResponse(loanConditionSections, conditionTemplateFooter.get(),
             loanConditionTemplateHeader, buildResponseContext(ByteStringUtil.map((requestId))));
+    }
+
+    private LoanConditionSectionAdapterDTO buildAdapterDto(ConditionSection conditionSection, Object dto) {
+        return LoanConditionSectionAdapterDTO.builder().sectionChileId(Optional.ofNullable(conditionSection.getConditionSectionChild()).isEmpty()
+                ? "" : String.valueOf(conditionSection.getConditionSectionChild().getId()))
+            .sectionId(String.valueOf(conditionSection.getId())).object(dto).build();
     }
 
     private ProductStatusDto getProductStatusDto(LoanGetConditionTemplateRequest request, String cif) {

@@ -1,6 +1,7 @@
 package ir.rahgozin.loan.mobilebff.adapter.condition.impl;
 
 import ir.rahgozin.loan.mobilebff.adapter.condition.LoanConditionSectionAdapter;
+import ir.rahgozin.loan.mobilebff.adapter.condition.model.LoanConditionSectionAdapterDTO;
 import ir.rahgozin.loan.mobilebff.service.condition.dto.OverviewDTO;
 import ir.rahgozin.loan.mobilebff.service.condition.mapper.ConditionTemplateMapper;
 import lombok.AccessLevel;
@@ -18,9 +19,10 @@ public class OverviewAdapter implements LoanConditionSectionAdapter {
     final ConditionTemplateMapper conditionTemplateMapper;
 
     @Override
-    public LoanConditionSection adapt(Object dto, String id) {
+    public LoanConditionSection adapt(LoanConditionSectionAdapterDTO dto) {
         LoanConditionSection.Builder loanConditionSectionBuilder = LoanConditionSection.newBuilder();
-        return loanConditionSectionBuilder.setId(id)
-            .setStateOverview(conditionTemplateMapper.toLoanConditionStatusOverview((OverviewDTO) dto)).build();
+        return loanConditionSectionBuilder.setId(dto.getSectionId())
+            .setConditionSectionChildId(dto.getSectionChileId())
+            .setStateOverview(conditionTemplateMapper.toLoanConditionStatusOverview((OverviewDTO) dto.getObject())).build();
     }
 }
