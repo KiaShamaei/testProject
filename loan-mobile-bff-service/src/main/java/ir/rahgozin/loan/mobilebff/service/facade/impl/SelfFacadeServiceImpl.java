@@ -297,7 +297,12 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     public LoanInitiateApplicationResponse getWhatIfDataList(LoanInitiateApplicationRequest request) {
         validateAppVersion(request);
         String cif = SecurityUtils.getCif();
-        String productId = protoMapperUtil.extractId(request.getLoanProductId());
+        String productId;
+        if (request.getLoanProductId().contains("/")) {
+            productId = protoMapperUtil.extractId(request.getLoanProductId());
+        } else {
+            productId = request.getLoanProductId();
+        }
         AvailableProductDto availableProduct = onboardingPort.getAvailableProduct(cif, productId);
         List<String> visibleProductCodes = productService.getVisibleBannerProductCodes().stream().map(Product::getCode).toList();
 
