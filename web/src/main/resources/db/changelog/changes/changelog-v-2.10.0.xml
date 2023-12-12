@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <property name="now" value="sysdate" dbms="oracle"/>
+    <property name="now" value="CURRENT_TIMESTAMP()" dbms="h2"/>
+
+    <changeSet id="add_MIN_SUPPORTED_VERSION_to_BFF_PRODUCT" author="Hanieh">
+        <addColumn tableName="BFF_PRODUCT">
+            <column name="MIN_SUPPORTED_VERSION" type="VARCHAR2(255 CHAR)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="insert_UPDATE_REQUIRED_ACTION_TITLE_into_BFF_CONFIGURATION" author="Hanieh">
+        <insert tableName="BFF_CONFIGURATION">
+            <column name="id" valueSequenceNext="BFF_CONFIGURATION_SEQUENCE"/>
+            <column name="KEY" value="UPDATE_REQUIRED_ACTION_TITLE"/>
+            <column name="VALUE" value="به‌روز رسانی"/>
+            <column name="GROUP_TYPE" value="GENERAL"/>
+            <column name="VALUE_TYPE" value="GENERAL"/>
+            <column name="DESCRIPTION" value="عنوان کلید محصول"/>
+            <column name="CREATED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
+            <column name="CREATED_DATE" valueDate="${now}"/>
+            <column name="LAST_MODIFIED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
+            <column name="LAST_MODIFIED_DATE" valueDate="${now}"/>
+        </insert>
+    </changeSet>
+    <changeSet id="insert_LOAN_SUMMARY_OVERVIEW_DATA_ACCESS_FLAG_into_BFF_CONFIGURATION" author="b.bazghale">
+        <insert tableName="BFF_CONFIGURATION">
+            <column name="id" valueSequenceNext="BFF_CONFIGURATION_SEQUENCE"/>
+            <column name="KEY" value="CAN_ACCESS_LOAN_SUMMARY_OVERVIEW_DATA"/>
+            <column name="VALUE" value="true"/>
+            <column name="GROUP_TYPE" value="GENERAL"/>
+            <column name="VALUE_TYPE" value="GENERAL"/>
+            <column name="DESCRIPTION" value="فیچر فلگ وام های من"/>
+            <column name="CREATED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
+            <column name="CREATED_DATE" valueDate="${now}"/>
+            <column name="LAST_MODIFIED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
+            <column name="LAST_MODIFIED_DATE" valueDate="${now}"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="delete_product_available_card_with_zero_max_amount_action_title_from_BFF_CONFIGURATION" author="m.mirdar">
+        <delete tableName="BFF_CONFIGURATION">
+            <where>KEY='PRODUCT_AVAILABLE_CARD_WITH_ZERO_MAX_AMOUNT_ACTION_TITLE'</where>
+        </delete>
+    </changeSet>
+
+    <changeSet id="update_product_not_available_card_action_title_into_BFF_CONFIGURATION" author="m.mirdar">
+        <update tableName="BFF_CONFIGURATION">
+            <column name="VALUE" value="راهنما"/>
+            <where>KEY='PRODUCT_NOT_AVAILABLE_CARD_ACTION_TITLE'</where>
+        </update>
+    </changeSet>
+
+    <changeSet id="update_product_available_card_action_title_into_BFF_CONFIGURATION" author="m.mirdar">
+        <update tableName="BFF_CONFIGURATION">
+            <column name="VALUE" value="درخواست"/>
+            <where>KEY='PRODUCT_AVAILABLE_CARD_ACTION_TITLE'</where>
+        </update>
+    </changeSet>
+
+    <changeSet id="add_GRAY_LIST_CHECKING_TYPE_to_BFF_PRODUCT" author="m.mirdar">
+        <addColumn tableName="BFF_PRODUCT">
+            <column name="GRAY_LIST_CHECKING_TYPE" type="VARCHAR2(60 CHAR)" defaultValue="NONE"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="create_BFF_PRODUCT_GRAY_LIST_table" author="m.mirdar">
+        <createTable tableName="BFF_PRODUCT_GRAY_LIST">
+            <column name="ID" type="NUMBER(19, 0)">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="SYS_C0015161"/>
+            </column>
+            <column name="CIF" type="VARCHAR2(60 CHAR)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="PRODUCT_GRAY_LIST" type="CLOB"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="add_BFF_PRODUCT_GRAY_LIST_SEQUENCE" author="m.mirdar">
+        <createSequence cacheSize="20"
+                        incrementBy="1"
+                        maxValue="9223372036854775807"
+                        minValue="1"
+                        ordered="true"
+                        sequenceName="BFF_PRODUCT_GRAY_LIST_SEQUENCE"
+                        startValue="1"/>
+    </changeSet>
+
+    <changeSet id="insert_secondary_product_available_and_not_available_card_title_into_BFF_CONFIGURATION" author="m.mirdar">
+        <insert tableName="BFF_CONFIGURATION">
+            <column name="id" valueSequenceNext="BFF_CONFIGURATION_SEQUENCE"/>
+            <column name="KEY" value="SECONDARY_PRODUCT_AVAILABLE_AND_NOT_AVAILABLE_CARD_TITLE "/>
+            <column name="VALUE" value="مشاهده شرایط دریافت"/>
+            <column name="GROUP_TYPE" value="GENERAL"/>
+            <column name="VALUE_TYPE" value="GENERAL"/>
+            <column name="DESCRIPTION" value="عنوان کلید محصول third-party"/>
+            <column name="CREATED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
+            <column name="CREATED_DATE" valueDate="${now}"/>
+            <column name="LAST_MODIFIED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
+            <column name="LAST_MODIFIED_DATE" valueDate="${now}"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="rename_BFF_BANNER_IMAGE_PATH" author="b.bazghale">
+        <renameColumn
+                tableName="BFF_BANNER"
+                oldColumnName="IMAGE_PATH"
+                newColumnName="BACKGROUND_VALUE"/>
+    </changeSet>
+
+    <changeSet id="add_BFF_BANNER_BACKGROUND_TYPE" author="b.bazghale">
+        <addColumn tableName="BFF_BANNER">
+            <column name="BACKGROUND_TYPE" type="VARCHAR2(255 CHAR)"/>
+        </addColumn>
+    </changeSet>
+
+    <!--***********************************Condition Page Data Models************************************************-->
+    <changeSet id="CREATE_TABLE_BFF_CONDITION_SECTION" author="h.yousefi">
+        <createTable tableName="BFF_CONDITION_SECTION">
+            <column name="ID" type="NUMERIC(10,0)">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="PK_BFF_CONDITION_SECTION"/>
+            </column>
+            <column name="CONTENT" type="CLOB">
+                <constraints nullable="false"/>
+            </column>
+            <column name="TYPE" type="VARCHAR2(255 char)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CHILD_ID" type="NUMERIC(10,0)">
+                <constraints nullable="true" foreignKeyName="FK_BFF_CONDITION_SECTION_BFF_CONDITION_SECTION"
+                             references="BFF_CONDITION_SECTION(ID)"/>
+            </column>
+            <column name="CREATED_BY" type="NUMBER(19, 0)"/>
+            <column name="LAST_MODIFIED_BY" type="NUMBER(19, 0)"/>
+            <column name="CREATED_DATE" type="TIMESTAMP(6)"/>
+            <column name="LAST_MODIFIED_DATE" type="TIMESTAMP(6)"/>
+            <column name="CREATED_BY_UN" type="varchar2(255)"/>
+            <column name="LAST_MODIFIED_BY_UN" type="varchar2(255)"/>
+        </createTable>
+
+    </changeSet>
+    <changeSet id="CREATE_TABLE_BFF_CONDITION_SECTION_SEQUENCE" author="h.yousefi">
+        <createSequence cacheSize="20"
+                        incrementBy="1"
+                        maxValue="9999999999"
+                        minValue="1"
+                        ordered="true"
+                        sequenceName="BFF_CONDITION_SECTION_SEQUENCE"
+                        startValue="1"/>
+    </changeSet>
+    <!--*************************************************************************************************************-->
+    <changeSet id="CREATE_TABLE_BFF_CONDITION_TEMPLATE" author="h.yousefi">
+        <createTable tableName="BFF_CONDITION_TEMPLATE">
+            <column name="ID" type="NUMERIC(10,0)">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="PK_BFF_CONDITION_TEMPLATE"/>
+            </column>
+            <column name="CODE" type="VARCHAR2(255 char)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="TITLE" type="VARCHAR2(255 char)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DESCRIPTION" type="VARCHAR2(1000 char)"/>
+
+            <column name="TYPE" type="VARCHAR2(100 char)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="STATE" type="VARCHAR2(255 char)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="CREATED_BY" type="NUMBER(19, 0)"/>
+            <column name="LAST_MODIFIED_BY" type="NUMBER(19, 0)"/>
+            <column name="CREATED_DATE" type="TIMESTAMP(6)"/>
+            <column name="LAST_MODIFIED_DATE" type="TIMESTAMP(6)"/>
+            <column name="CREATED_BY_UN" type="varchar2(255)"/>
+            <column name="LAST_MODIFIED_BY_UN" type="varchar2(255)"/>
+
+        </createTable>
+        <addUniqueConstraint
+                columnNames="CODE"
+                constraintName="UQ_BFF_CONDITION_TEMPLATE_CODE"
+                tableName="BFF_CONDITION_TEMPLATE"
+                validate="true"/>
+
+    </changeSet>
+    <changeSet id="CREATE_TABLE_BFF_CONDITION_TEMPLATE_SEQUENCE" author="h.yousefi">
+        <createSequence cacheSize="20"
+                        incrementBy="1"
+                        maxValue="9999999999"
+                        minValue="1"
+                        ordered="true"
+                        sequenceName="BFF_CONDITION_TEMPLATE_SEQUENCE"
+                        startValue="1"/>
+    </changeSet>
+    <!--*************************************************************************************************************-->
+    <changeSet id="CREATE_TABLE_BFF_CONDITION_TEMPLATE_PRODUCT" author="h.yousefi">
+        <createTable tableName="BFF_CONDITION_TEMPLATE_PRODUCT">
+            <column name="ID" type="NUMERIC(10,0)">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="PK_BFF_CONDITION_TEMPLATE_PRODUCT"/>
+            </column>
+            <column name="PRODUCT_ID" type="NUMBER(20)">
+                <constraints nullable="false" foreignKeyName="FK_BFF_PRODUCT_BFF_CONDITION_TEMPLATE_PRODUCT"
+                             references="BFF_PRODUCT(ID)"/>
+            </column>
+            <column name="CONDITION_TEMPLATE_ID" type="NUMERIC(10,0)">
+                <constraints nullable="false" foreignKeyName="FK_BFF_CONDITION_TEMPLATE_BFF_CONDITION_TEMPLATE_PRODUCT"
+                             references="BFF_CONDITION_TEMPLATE(ID)"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet id="CREATE_TABLE_BFF_CONDITION_TEMPLATE_PRODUCT_SEQUENCE" author="h.yousefi">
+        <createSequence cacheSize="20"
+                        incrementBy="1"
+                        maxValue="9999999999"
+                        minValue="1"
+                        ordered="true"
+                        sequenceName="BFF_CONDITION_TEMPLATE_PRODUCT_SEQUENCE"
+                        startValue="1"/>
+    </changeSet>
+    <!--*************************************************************************************************************-->
+    <changeSet id="CREATE_TABLE_BFF_CONDITION_TEMPLATE_SECTION" author="h.yousefi">
+        <createTable tableName="BFF_CONDITION_TEMPLATE_SECTION">
+            <column name="ID" type="NUMERIC(10,0)">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="PK_BFF_CONDITION_TEMPLATE_SECTION"/>
+            </column>
+            <column name="CONDITION_TEMPLATE_ID" type="NUMERIC(10,0)">
+                <constraints nullable="false"
+                             foreignKeyName="FK_BFF_CONDITION_TEMPLATE_PRODUCT_BFF_CONDITION_TEMPLATE_SECTION"
+                             references="BFF_CONDITION_TEMPLATE(ID)"/>
+            </column>
+            <column name="CONDITION_SECTION_ID" type="NUMERIC(10,0)">
+                <constraints nullable="false" foreignKeyName="FK_BFF_CONDITION_SECTION_BFF_CONDITION_TEMPLATE_SECTION"
+                             references="BFF_CONDITION_SECTION(ID)"/>
+            </column>
+            <column name="PRIORITY" type="NUMBER(5,0)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="VISIBLE" type="NUMBER(1,0)" defaultValue="0">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet id="CREATE_TABLE_BFF_CONDITION_TEMPLATE_SECTION_SEQUENCE" author="h.yousefi">
+        <createSequence cacheSize="20"
+                        incrementBy="1"
+                        maxValue="9999999999"
+                        minValue="1"
+                        ordered="true"
+                        sequenceName="BFF_CONDITION_TEMPLATE_SECTION_SEQUENCE"
+                        startValue="1"/>
+    </changeSet>
+</databaseChangeLog>

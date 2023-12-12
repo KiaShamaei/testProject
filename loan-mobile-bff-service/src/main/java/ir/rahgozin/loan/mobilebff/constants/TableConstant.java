@@ -10,4 +10,9 @@ public class TableConstant {
     public static final String BFF_SECTION = "BFF_SECTION";
     public static final String BFF_SECTION_ITEM = "BFF_SECTION_ITEM";
     public static final String BFF_BANNER = "BFF_BANNER";
+    public static final String BFF_CONDITION_SECTION = "BFF_CONDITION_SECTION";
+    public static final String BFF_CONDITION_TEMPLATE_PRODUCT = "BFF_CONDITION_TEMPLATE_PRODUCT";
+    public static final String BFF_CONDITION_TEMPLATE_SECTION = "BFF_CONDITION_TEMPLATE_SECTION";
+    public static final String BFF_CONDITION_TEMPLATE = "BFF_CONDITION_TEMPLATE";
+    public static final String BFF_PRODUCT_GRAY_LIST = "BFF_PRODUCT_GRAY_LIST";
 }

@@ -7,8 +7,9 @@ public enum BFFConfigurationEnum {
     LOYALTY_CARD_IMAGE(Set.of(ConfigGroupType.GENERAL)),
     LOYALTY_CARD_TITLE(Set.of(ConfigGroupType.GENERAL)),
     PRODUCT_BANNER_TITLE(Set.of(ConfigGroupType.GENERAL)),
+    UPDATE_REQUIRED_ACTION_TITLE(Set.of(ConfigGroupType.GENERAL)),
     PRODUCT_AVAILABLE_CARD_ACTION_TITLE(Set.of(ConfigGroupType.GENERAL)),
-    PRODUCT_AVAILABLE_CARD_WITH_ZERO_MAX_AMOUNT_ACTION_TITLE(Set.of(ConfigGroupType.GENERAL)),
+    SECONDARY_PRODUCT_AVAILABLE_AND_NOT_AVAILABLE_CARD_TITLE(Set.of(ConfigGroupType.GENERAL)),
     PRODUCT_NOT_AVAILABLE_CARD_ACTION_TITLE(Set.of(ConfigGroupType.GENERAL)),
     PRODUCT_CARD_IMAGE_PATH(Set.of(ConfigGroupType.GENERAL)),
     LOYALTY_CARD_DEEP_LINK(Set.of(ConfigGroupType.GENERAL)),
@@ -21,7 +22,8 @@ public enum BFFConfigurationEnum {
     BOX_INFO_TITLE(Set.of(ConfigGroupType.GENERAL)),
     BOX_INFO_DEEP_LINK(Set.of(ConfigGroupType.GENERAL)),
     BOX_LOGO_PATH(Set.of(ConfigGroupType.GENERAL)),
-    APP_MIN_SUPPORTED_VERSION(Set.of(ConfigGroupType.GENERAL))
+    APP_MIN_SUPPORTED_VERSION(Set.of(ConfigGroupType.GENERAL)),
+    CAN_ACCESS_LOAN_SUMMARY_OVERVIEW_DATA(Set.of(ConfigGroupType.GENERAL))
     ;
 
     private final Set<ConfigGroupType> eligibleGroupTypes;

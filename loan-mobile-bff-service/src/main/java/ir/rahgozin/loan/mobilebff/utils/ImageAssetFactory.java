@@ -154,18 +154,17 @@ public class ImageAssetFactory {
         }
     }
 
-    @Named("generateBannerImage")
-    public ImageAsset generateBannerImage(String bucketName) {
+    @Named("generateBannerOrIconImage")
+    public ImageAsset generateBannerOrIconImage(String bucketName, String imageName) {
         try {
             return ImageAsset.newBuilder()
 
                 .setBaseUri(URI.newBuilder().setAbsoluteString(requestUtil.getAbsoluteDownloadURI().toString()).build())
-
                 .setSvgRelativePath(
-                    getNativeUrl(IMAGES_BUCKET_NAME, bucketName, null,
+                    getNativeUrl(IMAGES_BUCKET_NAME, bucketName, imageName,
                         "svg"))
                 .setPdfRelativePath(
-                    getNativeUrl(IMAGES_BUCKET_NAME, bucketName, null,
+                    getNativeUrl(IMAGES_BUCKET_NAME, bucketName, imageName,
                         "pdf"))
                 .build();
         } catch (Exception e) {

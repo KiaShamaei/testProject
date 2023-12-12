@@ -25,7 +25,7 @@ public enum MessageKey {
     LOAN_GREETING_WORD("loan.greeting.word"),
 
     // loan application
-    LONA_APPLICATION_NOT_FOUND("loan.application.notfound"),
+    LOAN_APPLICATION_NOT_FOUND("loan.application.notfound"),
     LOAN_APPLICATION_CANCEL_ALERT("loan.application.cancel.alert"),
     LOAN_APPLICATION_STATUS_WAITING_FOR_INQUIRY("loan.application.status.waiting.for.inquiry"),
     LOAN_APPLICATION_INQUIRY_WAITING("loan.application.inquiry.waiting"),
@@ -43,6 +43,36 @@ public enum MessageKey {
     LOAN_APPLICATION_ESTABLISHED("loan.application.status.established"),
     LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH_MESSAGE("loan.application.disbursement.waiting"),
     LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH("loan.application.status.waiting.for.established"),
+
+    // *** redesign
+    PRIMARY_PRODUCT_REQUIRED_UPDATE("primary.product.required.update"),
+    LOAN_SUMMARY_TITLE("loan.summary.title"),
+    LOAN_SUMMARY_SUBTITLE_FOR_ARREARS("loan.summary.subtitle.for.arrears"),
+    LOAN_SUMMARY_SUBTITLE_FOR_REMAINING_DAYS("loan.summary.subtitle.for.remaining.days"),
+    LOAN_SUMMARY_SUBTITLE_FOR_TODAY("loan.summary.subtitle.for.today"),
+    LOAN_SUMMARY_ALERT_MESSAGE("loan.summary.alert.message"),
+    PRIMARY_LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH_TO_ACCOUNT_V2("primary.loan.application.status.waiting.for.establish.to.account.v2"),
+    PRIMARY_LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH_TO_BOX_V2("primary.loan.application.status.waiting.for.establish.to.box.v2"),
+    PRIMARY_LOAN_APPLICATION_STATUS_WAITING_FOR_SIGN_V2("primary.loan.application.status.waiting.for.sign.v2"),
+    PRIMARY_LOAN_APPLICATION_STATUS_WAITING_FOR_INQUIRY_V2("primary.loan.application.status.waiting.for.inquiry.v2"),
+    PRIMARY_LOAN_APPLICATION_STATUS_INQUIRY_REJECTED_V2("primary.loan.application.status.inquiry.rejected.v2"),
+    PRIMARY_LOAN_APPLICATION_STATUS_INQUIRY_EXPIRED_V2("primary.loan.application.status.inquiry.expired.v2"),
+    PRIMARY_LOAN_APPLICATION_STATUS_EXPIRED_V2("primary.loan.application.status.expired.v2"),
+    PRIMARY_LOAN_APPLICATION_STATUS_CANCELED_V2("primary.loan.application.status.canceled.v2"),
+    PRIMARY_LOAN_APPLICATION_ESTABLISHED_V2("primary.loan.application.status.established.v2"),
+    SECONDARY_PRODUCT_REQUIRED_UPDATE("secondary.product.required.update"),
+    SECONDARY_LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH_TO_ACCOUNT_V2("secondary.loan.application.status.waiting.for.establish.to.account.v2"),
+    SECONDARY_LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH_TO_BOX_V2("secondary.loan.application.status.waiting.for.establish.to.box.v2"),
+    SECONDARY_LOAN_APPLICATION_STATUS_WAITING_FOR_SIGN_V2("secondary.loan.application.status.waiting.for.sign.v2"),
+    SECONDARY_LOAN_APPLICATION_STATUS_WAITING_FOR_INQUIRY_V2("secondary.loan.application.status.waiting.for.inquiry.v2"),
+    SECONDARY_LOAN_APPLICATION_STATUS_INQUIRY_REJECTED_V2("secondary.loan.application.status.inquiry.rejected.v2"),
+    SECONDARY_LOAN_APPLICATION_STATUS_INQUIRY_EXPIRED_V2("secondary.loan.application.status.inquiry.expired.v2"),
+    SECONDARY_LOAN_APPLICATION_STATUS_EXPIRED_V2("secondary.loan.application.status.expired.v2"),
+    SECONDARY_LOAN_APPLICATION_STATUS_CANCELED_V2("secondary.loan.application.status.canceled.v2"),
+    SECONDARY_LOAN_APPLICATION_ESTABLISHED_V2("secondary.loan.application.status.established.v2"),
+    // *** redesign
+
+
     LOAN_APPLICATION_SAMAT_INQUIRY_FAILED("loan.application.samat.inquiry.failed.message"),
     LOAN_APPLICATION_BOUNCED_CHEQUE_INQUIRY_FAILED("loan.application.bounced.cheque.inquiry.failed.message"),
     LOAN_APPLICATION_SCORING_FAILED("loan.application.scoring.inquiry.failed.message"),
@@ -67,7 +97,10 @@ public enum MessageKey {
     LOAN_ALERT_SUCCESS("loan.alert.success"),
     LOAN_ALERT_INFO("loan.alert.info"),
     LOAN_ALERT_WARNING("loan.alert.warning"),
-    LOAN_ALERT_DANGER("loan.alert.danger");
+    LOAN_ALERT_DANGER("loan.alert.danger"),
+    LOAN_EXTRA_AMOUNT_TITLE("loan.extra.amount.title"),
+    LOAN_EXTRA_AMOUNT_SUB_TITLE("loan.extra.amount.sub.title"),
+    ;
 
     final String key;
 
