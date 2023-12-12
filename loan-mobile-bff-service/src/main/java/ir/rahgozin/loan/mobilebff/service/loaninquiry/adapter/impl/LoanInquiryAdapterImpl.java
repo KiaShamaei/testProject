@@ -108,7 +108,7 @@ public class LoanInquiryAdapterImpl implements LoanInquiryAdapter {
         loanBuilder
                 .setAutoPaymentProfile(fillAutoRepaymentProfile(loanSummaryDto))
                 .setStatus(LocalizedLoanStatus.newBuilder().setRawValue(solutions.saman.bluebank.LoanStatus.LOAN_STATUS_ACTIVE)
-                        .setLocalizedDescription(buildLoanDescription(loanSummaryDto))
+                        .setLocalizedDescription(buildLoanDescription(loanSummaryDto.getInstallmentSummaryDto()))
                         .build())
                 .setRepresentations(AccountExternalRepresentation.newBuilder()
                         .build())
@@ -161,21 +161,15 @@ public class LoanInquiryAdapterImpl implements LoanInquiryAdapter {
         return loanExtraAmountStatus;
     }
 
-    private String buildLoanDescription(LoanSummaryDto loanSummaryDto) {
-        if (loanSummaryDto.getNextRepaymentDate().isBefore(CurrentDateUtils.getCurrentLocalDate())) { //Loan repayment due date has passed
-            return MessageUtil.getMessage(MessageKey.LOAN_STATUS_ARREARS_STAGE);
-
-        } else if (loanSummaryDto.getNextRepaymentDate().isEqual(CurrentDateUtils.getCurrentLocalDate())) { //Loan repayment due date is today
-            return MessageUtil.getMessage(MessageKey.LOAN_STATUS_DUE_DATE_HAS_ARRIVED);
-
-        } else { //Loan repayment due date has not arrived
-            if (loanSummaryDto.getAutomaticRepaymentStatus() == AutomaticRepaymentStatus.AUTOMATIC) {
-                return MessageUtil.getMessage(MessageKey.LOAN_STATUS_AUTOMATIC_REPAYMENT)
-                        + " " + protoMapperUtil.mapDateTime(loanSummaryDto.getNextRepaymentDate()).getFormattedDate().getRelativeDayDistance();
-            } else {
-                return MessageUtil.getMessage(MessageKey.LOAN_STATUS_MANUAL_REPAYMENT)
-                        + " " + protoMapperUtil.mapDateTime(loanSummaryDto.getNextRepaymentDate()).getFormattedDate().getRelativeDayDistance();
-            }
+    private String buildLoanDescription(InstallmentSummaryDto installmentSummaryDto) {
+        if (installmentSummaryDto.getArrearsDays() == 0 && installmentSummaryDto.getRemainingDays() == 0) {
+            return MessageUtil.getMessage(MessageKey.LOAN_SUMMARY_SUBTITLE_FOR_TODAY);
+        } else if (installmentSummaryDto.getArrearsDays() > 0) {
+            return String.format(MessageUtil.getMessage(MessageKey.LOAN_SUMMARY_SUBTITLE_FOR_ARREARS),
+                    NumberUtil.getFarsiNumber(String.valueOf(installmentSummaryDto.getArrearsDays())));
+        } else {
+            return String.format(MessageUtil.getMessage(MessageKey.LOAN_SUMMARY_SUBTITLE_FOR_REMAINING_DAYS),
+                    NumberUtil.getFarsiNumber(String.valueOf(installmentSummaryDto.getRemainingDays())));
         }
     }
 
