@@ -4,6 +4,7 @@ import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.GetLoanApplicati
 import ir.rahgozin.loan.mobilebff.entity.condition.ConditionTemplate;
 import ir.rahgozin.loan.mobilebff.model.dto.LoanActionButton;
 import ir.rahgozin.loan.mobilebff.service.condition.dto.ActionComponentDTO;
+import ir.rahgozin.loan.mobilebff.service.condition.dto.FooterActionButtonDTO;
 import ir.rahgozin.loan.mobilebff.service.condition.dto.MarkdownDTO;
 import ir.rahgozin.loan.mobilebff.service.condition.dto.OverviewDTO;
 import ir.rahgozin.loan.mobilebff.utils.ImageAssetFactory;
@@ -32,6 +33,13 @@ public abstract class ConditionTemplateMapper {
     @Mapping(expression = "java(toActionButtonStyle(button.style))", target = "style")
     @Mapping(target = "actionUri", expression = "java(toURI(button.absoluteAddress))")
     public abstract List<solutions.saman.presentation.ActionButton> toLoanActionButtonList(List<LoanActionButton> button);
+
+    @SuppressWarnings({"UnusedDeclaration"})
+    public LoanConditionTemplateFooter toFooterActionButton(FooterActionButtonDTO footerActionButtonDTO) {
+        List<solutions.saman.presentation.ActionButton> actionButtons = toLoanActionButtonList(footerActionButtonDTO.getActionButtons());
+        LoanConditionTemplateFooter.Builder loanConditionTemplateFooterBuilder = LoanConditionTemplateFooter.newBuilder();
+        return loanConditionTemplateFooterBuilder.addAllActionButtons(actionButtons).build();
+    }
 
     @SuppressWarnings({"UnusedDeclaration"})
     @Mapping(source = "button.title", target = "title")

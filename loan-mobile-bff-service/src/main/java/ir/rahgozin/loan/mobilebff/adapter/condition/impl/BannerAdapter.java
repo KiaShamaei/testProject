@@ -15,7 +15,7 @@ import solutions.saman.bluebank.LoanConditionSection;
 @RequiredArgsConstructor
 @Component
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class BannerAdapter implements LoanConditionSectionAdapter {
+public class BannerAdapter implements LoanConditionSectionAdapter<LoanConditionSection> {
     final LoanBannerAdapter loanBannerAdapter;
 
     @Override
