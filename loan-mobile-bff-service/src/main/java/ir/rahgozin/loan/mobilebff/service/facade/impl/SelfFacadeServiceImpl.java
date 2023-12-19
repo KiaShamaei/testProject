@@ -23,7 +23,7 @@ import ir.rahgozin.loan.loaninterface.establishment.model.enumuration.AutoRepaym
 import ir.rahgozin.loan.loaninterface.establishment.model.enumuration.AutomaticRepaymentStatus;
 import ir.rahgozin.loan.loaninterface.establishment.model.enumuration.DisburseTypeEnum;
 import ir.rahgozin.loan.loaninterface.establishment.port.LoanEstablishmentService;
-import ir.rahgozin.loan.loaninterface.externalservice.port.AccountPort;
+import ir.rahgozin.loan.loaninterface.externalservice.account.port.AccountPort;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.command.CreateContractDownloadLinkCommand;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.command.CreateContractDraftCommand;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.command.CreateLoanApplicationCommand;

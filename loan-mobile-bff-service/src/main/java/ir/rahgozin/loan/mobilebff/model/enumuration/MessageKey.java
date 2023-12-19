@@ -100,6 +100,8 @@ public enum MessageKey {
     LOAN_ALERT_DANGER("loan.alert.danger"),
     LOAN_EXTRA_AMOUNT_TITLE("loan.extra.amount.title"),
     LOAN_EXTRA_AMOUNT_SUB_TITLE("loan.extra.amount.sub.title"),
+    LOAN_CONDITION_CREDIT_STATE_DESCRIPTION("description"),
+    LOAN_CONDITION_CREDIT_STATE_BADGE("badge"),
     ;
 
     final String key;
