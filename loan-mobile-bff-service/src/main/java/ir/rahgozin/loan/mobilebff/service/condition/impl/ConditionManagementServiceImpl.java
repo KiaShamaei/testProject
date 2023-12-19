@@ -17,9 +17,9 @@ import ir.rahgozin.loan.mobilebff.entity.condition.ConditionTemplate;
 import ir.rahgozin.loan.mobilebff.entity.condition.ConditionTemplateSection;
 import ir.rahgozin.loan.mobilebff.service.condition.ConditionManagementService;
 import ir.rahgozin.loan.mobilebff.service.condition.ConditionTemplateSectionService;
-import ir.rahgozin.loan.mobilebff.service.condition.dto.FooterActionButtonDTO;
 import ir.rahgozin.loan.mobilebff.service.condition.factory.ConditionSectionTypeFactory;
 import ir.rahgozin.loan.mobilebff.service.condition.mapper.ConditionTemplateMapper;
+import ir.rahgozin.loan.mobilebff.service.condition.strategy.AdaptedResult;
 import ir.rahgozin.loan.mobilebff.service.condition.strategy.ConditionSectionStrategy;
 import ir.rahgozin.loan.mobilebff.service.product.ProductService;
 import ir.rahgozin.loan.mobilebff.service.product.ProductStatusService;
@@ -85,27 +85,36 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
 
         AtomicReference<LoanConditionTemplateFooter> conditionTemplateFooter = new AtomicReference<>(LoanConditionTemplateFooter.newBuilder().build());
 
-        List<LoanConditionSection> loanConditionSections = conditionSections.stream()
+        List<AdaptedResult<?>> adaptedResults = conditionSections.stream()
             .map(conditionSection -> {
                 Object dto = ConditionSectionTypeFactory.createDTO(conditionSection.getContent(), conditionSection.getType());
-                if (dto instanceof FooterActionButtonDTO footerActionButtonDTO) {
-                    log.info("Footer template info {} ", footerActionButtonDTO.getActionButtons().stream().toList());
-                    conditionTemplateFooter.set(conditionTemplateAdapter.adaptConditionTemplateFooter(footerActionButtonDTO));
-                    return null;
-                }
-                return conditionSectionStrategy.adapt(buildAdapterDto(conditionSection, dto));
+                return new AdaptedResult<>(conditionSectionStrategy.adapt(buildAdapterDto(conditionSection, dto)));
             })
-            .filter(Objects::nonNull)
+            .filter(adaptedResult -> adaptedResult.getResult() != null)
             .collect(Collectors.toList());
-
-        log.info("The footer of the template has been set...");
         log.info("Deserializing Json value into DTO is completed");
+
+        List<LoanConditionSection> loanConditionSections = new ArrayList<>();
+        List<LoanConditionTemplateFooter> loanConditionTemplateFooters = new ArrayList<>();
+        setSectionAndFooter(adaptedResults, loanConditionSections, loanConditionTemplateFooters);
 
         LoanConditionTemplateHeader loanConditionTemplateHeader = setConditionTemplateHeader(productStatusDto, template);
         log.info("The header of template has been set...");
 
         return conditionTemplateAdapter.adaptLoanGetConditionTemplateResponse(loanConditionSections, conditionTemplateFooter.get(),
             loanConditionTemplateHeader, buildResponseContext(ByteStringUtil.map((requestId))));
+    }
+
+    private void setSectionAndFooter(List<AdaptedResult<?>> adaptedResults, List<LoanConditionSection> loanConditionSections, List<LoanConditionTemplateFooter> loanConditionTemplateFooters) {
+        adaptedResults.forEach(adaptedResult -> {
+            if (adaptedResult.getResult() instanceof LoanConditionSection) {
+                loanConditionSections.add((LoanConditionSection) adaptedResult.getResult());
+                log.info("The section of the template has been set...");
+            } else if (adaptedResult.getResult() instanceof LoanConditionTemplateFooter) {
+                loanConditionTemplateFooters.add((LoanConditionTemplateFooter) adaptedResult.getResult());
+                log.info("The footer of the template has been set...");
+            }
+        });
     }
 
     private LoanConditionSectionAdapterDTO buildAdapterDto(ConditionSection conditionSection, Object dto) {

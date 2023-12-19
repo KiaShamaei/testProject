@@ -15,7 +15,7 @@ import solutions.saman.bluebank.LoanConditionSection;
 @RequiredArgsConstructor
 @Component
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class ActionComponentAdapter implements LoanConditionSectionAdapter {
+public class ActionComponentAdapter implements LoanConditionSectionAdapter<LoanConditionSection> {
     final ConditionTemplateMapper conditionTemplateMapper;
     static final String ICON_NAME = "icon";
 

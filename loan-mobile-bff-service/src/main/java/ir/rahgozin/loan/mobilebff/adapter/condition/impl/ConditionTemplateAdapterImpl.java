@@ -1,15 +1,16 @@
 package ir.rahgozin.loan.mobilebff.adapter.condition.impl;
 
 import ir.rahgozin.loan.mobilebff.adapter.condition.ConditionTemplateAdapter;
-import ir.rahgozin.loan.mobilebff.service.condition.dto.FooterActionButtonDTO;
-import ir.rahgozin.loan.mobilebff.service.condition.mapper.ConditionTemplateMapper;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Component;
 import solutions.saman.base.ResponseContext;
-import solutions.saman.bluebank.*;
+import solutions.saman.bluebank.LoanConditionSection;
+import solutions.saman.bluebank.LoanConditionTemplate;
+import solutions.saman.bluebank.LoanConditionTemplateFooter;
+import solutions.saman.bluebank.LoanConditionTemplateHeader;
 import solutions.saman.bluebank.services.LoanGetConditionTemplateResponse;
 
 import java.util.List;
@@ -20,8 +21,6 @@ import java.util.List;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class ConditionTemplateAdapterImpl implements ConditionTemplateAdapter {
 
-    final ConditionTemplateMapper conditionTemplateMapper;
-
     @Override
     public LoanConditionTemplateHeader adaptConditionTemplateHeader(String title, String description) {
         return LoanConditionTemplateHeader.newBuilder().setTitle(title)
@@ -31,12 +30,6 @@ public class ConditionTemplateAdapterImpl implements ConditionTemplateAdapter {
     @Override
     public LoanConditionTemplateHeader adaptConditionTemplateHeader(String productName) {
         return LoanConditionTemplateHeader.newBuilder().setTitle(productName).build();
-    }
-
-    @Override
-    public LoanConditionTemplateFooter adaptConditionTemplateFooter(FooterActionButtonDTO footerActionButtonDTO) {
-        LoanConditionTemplateFooter.Builder loanConditionTemplateFooterBuilder = LoanConditionTemplateFooter.newBuilder();
-        return loanConditionTemplateFooterBuilder.addAllActionButtons(conditionTemplateMapper.toLoanActionButtonList(footerActionButtonDTO.getActionButtons())).build();
     }
 
     @Override
