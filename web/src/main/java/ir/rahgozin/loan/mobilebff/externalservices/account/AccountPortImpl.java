@@ -2,8 +2,8 @@ package ir.rahgozin.loan.mobilebff.externalservices.account;
 
 import ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
-import ir.rahgozin.loan.loaninterface.externalservice.model.GetAccountInfoDto;
-import ir.rahgozin.loan.loaninterface.externalservice.port.AccountPort;
+import ir.rahgozin.loan.loaninterface.externalservice.account.model.GetAccountInfoDto;
+import ir.rahgozin.loan.loaninterface.externalservice.account.port.AccountPort;
 import ir.rahgozin.loan.mobilebff.externalservices.account.client.AccountFeign;
 import ir.rahgozin.loan.mobilebff.externalservices.account.model.Account;
 import ir.rahgozin.loan.mobilebff.externalservices.account.model.RedisRequest;

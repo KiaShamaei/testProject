@@ -26,6 +26,7 @@ address:
   loanConfig: ${LOAN_ORIGINATION_ADDRESS}
   loanSummary: ${LOAN_ORIGINATION_ADDRESS}
   loanSchedule: ${LOAN_ORIGINATION_ADDRESS}
+  creditEngine: ${CREDIT_ENGINE}
 
 debug: true
 logging:
