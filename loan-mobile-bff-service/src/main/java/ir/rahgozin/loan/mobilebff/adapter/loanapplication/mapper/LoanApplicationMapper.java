@@ -42,7 +42,7 @@ public abstract class LoanApplicationMapper {
 
 
     @Named("toLoanProduct")
-    @Mapping(target = "id", source = "loanApplicationDto.creditProductCode", qualifiedByName = "mapId")
+    @Mapping(target = "id", source = "loanApplicationDto.creditProductCode")
     @Mapping(target = "name", source = "loanApplicationDto.creditProductName")
     @Mapping(target = "type", source = "loanLayoutType")
     @Mapping(target = "image", expression = "java(imageAssetFactory.generateLoanProductImage(cardPath, loanApplicationDto.getCreditProductCode()))")

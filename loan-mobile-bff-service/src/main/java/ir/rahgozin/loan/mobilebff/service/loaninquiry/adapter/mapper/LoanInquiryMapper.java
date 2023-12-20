@@ -48,7 +48,7 @@ public abstract class LoanInquiryMapper {
     public abstract LoanDates mapLoanDates(LoanSummaryDto loanSummaryDto);
 
     @Named("toLoanProduct")
-    @Mapping(target = "id", source = "loanSummaryDto.creditProductCode", qualifiedByName = "mapId")
+    @Mapping(target = "id", source = "loanSummaryDto.creditProductCode")
     @Mapping(target = "name", source = "loanSummaryDto.creditProductName")
     @Mapping(target = "type", source = "loanLayoutType")
     @Mapping(target = "penaltyRate", source = "penaltyRate")
