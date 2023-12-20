@@ -17,8 +17,10 @@ public class OverviewDTO {
 
     @Getter
     @Setter
-    @RequiredArgsConstructor
-    public class LoanConditionStep {
+    @FieldDefaults(level = AccessLevel.PRIVATE)
+    @AllArgsConstructor
+    @NoArgsConstructor
+    public static class LoanConditionStep {
         String title;
         String description;
         StepStatus status;
