@@ -35,9 +35,11 @@ public class Product {
     @Column(name = "HINT_PROFILE_ID", nullable = false)
     Long hintProfileId;
 
+    //TODO: rename visibleInLoanList
     @Column(name = "VISIBLE_IN_LOAN_LIST", nullable = false)
     Boolean visibleInLoanList;
 
+    //TODO: rename visibleBanner
     @Column(name = "VISIBLE_BANNER", nullable = false)
     Boolean visibleBanner;
 
