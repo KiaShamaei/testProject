@@ -82,13 +82,13 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
                     initializeSectionProperties(section, activeSection.getType(), activeSection.getTitle(), activeSection.getId());
                     if (!CollectionUtils.isEmpty(visibleProductsWithActionSection)) {
                         visibleProductsWithActionSection.forEach(visibleProduct -> {
-                            //todo change visibleInLoanList field name
-                            if (visibleProduct.isVisibleInLoanList()) {
-                                loanApplicationDtoList.stream().filter(loanApplication ->
-                                    visibleProduct.getCode().equals(loanApplication.getCreditProductCode())).findFirst().ifPresent(loanApplicationDto ->
-                                    section.addItems(SectionItem.newBuilder()
-                                        .setLoanApplication(loanApplicationAdapter.adaptLoanApplication(loanApplicationDto, activeSection.getType())).build()));
-
+                            Optional<GetLoanApplicationDto> visibleLoanApplicationDto = loanApplicationDtoList.stream()
+                                .filter(loanApplication -> visibleProduct.getCode().equals(loanApplication.getCreditProductCode()))
+                                .filter(loanApplication -> visibleProduct.isVisibleInLoanList())
+                                .findFirst();
+                            if (visibleLoanApplicationDto.isPresent()) {
+                                section.addItems(SectionItem.newBuilder().setLoanApplication(loanApplicationAdapter
+                                    .adaptLoanApplication(visibleLoanApplicationDto.get(), activeSection.getType())).build());
                             } else if (visibleProduct.isVisibleBanner()) {
                                 visibleProductStatusList.stream().filter(product ->
                                     visibleProduct.getCode().equals(product.getCode())).findFirst()
