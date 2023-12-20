@@ -89,7 +89,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         List<AdaptedResult<?>> adaptedResults = conditionSections.stream()
             .map(conditionSection -> {
                 Object dto = ConditionSectionTypeFactory.createDTO(conditionSection.getContent(), conditionSection.getType());
-                return new AdaptedResult<>(conditionSectionStrategy.adapt(buildAdapterDto(conditionSection, dto)));
+                return new AdaptedResult<>(conditionSectionStrategy.adapt(buildAdapterDto(conditionSection, dto, template)));
             })
             .filter(adaptedResult -> adaptedResult.getResult() != null)
             .collect(Collectors.toList());
