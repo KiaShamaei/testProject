@@ -6,7 +6,9 @@ import org.springframework.http.HttpStatus;
 
 @Getter
 public enum MobileExceptionErrorCodeEnum implements ErrorCodeEnumInterface {
-    ERROR_APP_VERSION_IS_NOT_SUPPORTED(HttpStatus.INTERNAL_SERVER_ERROR, "error.msg.mobile.invalid.app.version", "010-00007");
+    ERROR_APP_VERSION_IS_NOT_SUPPORTED(HttpStatus.INTERNAL_SERVER_ERROR, "error.msg.mobile.invalid.app.version", "010-00007"),
+    ERROR_CLASS_TYPE_NOT_MATCH(HttpStatus.INTERNAL_SERVER_ERROR, "unhandled_error", "010-00008"),
+    ;
 
     private HttpStatus httpStatus;
     private String errorName;
