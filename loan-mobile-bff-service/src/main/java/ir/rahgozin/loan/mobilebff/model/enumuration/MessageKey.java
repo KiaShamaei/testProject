@@ -29,7 +29,7 @@ public enum MessageKey {
     LOAN_APPLICATION_CANCEL_ALERT("loan.application.cancel.alert"),
     LOAN_APPLICATION_STATUS_WAITING_FOR_INQUIRY("loan.application.status.waiting.for.inquiry"),
     LOAN_APPLICATION_INQUIRY_WAITING("loan.application.inquiry.waiting"),
-    LONA_APPLICATION_SETTLED_STATUS("loan.application.status.settled"),
+    LOAN_APPLICATION_SETTLED_STATUS("loan.application.status.settled"),
     LOAN_APPLICATION_EXPIRED_ALERT("loan.application.expired.alert"),
     LOAN_APPLICATION_STATUS_APPLICATION_EXPIRED("loan.application.status.application.expired"),
     LOAN_APPLICATION_STATUS_APPLICATION_CANCELED("loan.application.status.application.canceled"),
@@ -70,6 +70,8 @@ public enum MessageKey {
     SECONDARY_LOAN_APPLICATION_STATUS_EXPIRED_V2("secondary.loan.application.status.expired.v2"),
     SECONDARY_LOAN_APPLICATION_STATUS_CANCELED_V2("secondary.loan.application.status.canceled.v2"),
     SECONDARY_LOAN_APPLICATION_ESTABLISHED_V2("secondary.loan.application.status.established.v2"),
+    ARCHIVED_LOAN_APPLICATION_STATUS_CANCELED("archived.loan.application.status.canceled"),
+    ARCHIVED_LOAN_APPLICATION_STATUS_EXPIRED("archived.loan.application.status.expired"),
     // *** redesign
 
 

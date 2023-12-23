@@ -1,4 +1,4 @@
-package ir.rahgozin.loan.mobilebff.service.loaninquiry.adapter.mapper;
+package ir.rahgozin.loan.mobilebff.adapter.loan.mapper;
 
 import ir.rahgozin.loan.common.utils.BigDecimalUtils;
 import ir.rahgozin.loan.loaninterface.config.model.enumuration.LoanLayoutType;
@@ -13,7 +13,7 @@ import solutions.saman.bluebank.*;
 import java.math.BigDecimal;
 
 @Mapper(config = MapstructConfig.class)
-public abstract class LoanInquiryMapper {
+public abstract class LoanMapper {
 
     @Autowired
     protected ProtoMapperUtil protoMapperUtil;

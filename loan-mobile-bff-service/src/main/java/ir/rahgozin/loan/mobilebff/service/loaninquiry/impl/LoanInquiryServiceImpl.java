@@ -6,8 +6,9 @@ import ir.rahgozin.loan.loaninterface.establishment.model.dto.LoanSummaryDto;
 import ir.rahgozin.loan.loaninterface.establishment.port.LoanEstablishmentService;
 import ir.rahgozin.loan.mobilebff.entity.Product;
 import ir.rahgozin.loan.mobilebff.service.loaninquiry.LoanInquiryService;
-import ir.rahgozin.loan.mobilebff.service.loaninquiry.adapter.LoanInquiryAdapter;
+import ir.rahgozin.loan.mobilebff.adapter.loan.LoanAdapter;
 import ir.rahgozin.loan.mobilebff.service.product.ProductService;
+import ir.rahgozin.loan.mobilebff.utils.mapping.ProtoMapperUtil;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -15,17 +16,20 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 import solutions.saman.bluebank.services.LoanListActiveRequest;
 import solutions.saman.bluebank.services.LoanListActiveResponse;
+import solutions.saman.bluebank.services.LoanListArchiveRequest;
+import solutions.saman.bluebank.services.LoanListArchiveResponse;
 
 import java.util.*;
 
 @Service
-@Log4j2(topic = "service")
+@Log4j2
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class LoanInquiryServiceImpl implements LoanInquiryService {
     LoanEstablishmentService loanEstablishmentService;
     ProductService productService;
-    LoanInquiryAdapter loanInquiryAdapter;
+    LoanAdapter loanAdapter;
+    ProtoMapperUtil protoMapperUtil;
 
     @Override
     public LoanListActiveResponse activeLoanInquiry(LoanListActiveRequest request) {
@@ -37,9 +41,21 @@ public class LoanInquiryServiceImpl implements LoanInquiryService {
                 .toList();
         LoanListActiveResponse.Builder responseBuilder = LoanListActiveResponse.newBuilder();
         if (!loanSummaryDtoList.isEmpty()) {
-            loanSummaryDtoList.forEach(loanSummaryDto -> responseBuilder.addLoans(loanInquiryAdapter.buildEstablishedLoan(loanSummaryDto, getLayoutType(loanSummaryDto))));
+            loanSummaryDtoList.forEach(loanSummaryDto -> responseBuilder.addLoans(loanAdapter.buildEstablishedLoan(loanSummaryDto, getLayoutType(loanSummaryDto))));
         }
-        return responseBuilder.setContext(loanInquiryAdapter.buildResponseContext(request.getContext().getRequestId())).build();
+        return responseBuilder.setContext(protoMapperUtil.buildResponseContext(request.getContext().getRequestId())).build();
+    }
+
+    @Override
+    public LoanListArchiveResponse archivedLoanInquiry(LoanListArchiveRequest request) {
+        String cif = SecurityUtils.getCif();
+        List<LoanSummaryDto> archivedLoanSummaryList = loanEstablishmentService.getArchivedLoanSummaryByCif(cif).stream()
+                .sorted(Comparator.comparing(LoanSummaryDto::getDisburseDate).reversed()).toList();
+        LoanListArchiveResponse.Builder responseBuilder = LoanListArchiveResponse.newBuilder();
+        if (!archivedLoanSummaryList.isEmpty()) {
+            archivedLoanSummaryList.forEach(loanSummaryDto -> responseBuilder.addLoans(loanAdapter.buildArchivedLoan(loanSummaryDto, getLayoutType(loanSummaryDto))));
+        }
+        return responseBuilder.setContext(protoMapperUtil.buildResponseContext(request.getContext().getRequestId())).build();
     }
 
     private LoanLayoutType getLayoutType(LoanSummaryDto summaryDto) {
