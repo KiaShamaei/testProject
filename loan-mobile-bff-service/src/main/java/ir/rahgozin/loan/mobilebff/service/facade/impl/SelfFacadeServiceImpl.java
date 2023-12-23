@@ -414,7 +414,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                             .setAmount(protoMapperUtil.mapAmount(installment.getRepaymentAmount().subtract(installment.getTotalNotGracedPenaltyAmount())))
                             .setRemainingAmount(protoMapperUtil.mapAmount(installment.getUnpaidRepaymentAmount()))
                             .setRepaymentAmount(protoMapperUtil.mapAmount(aggregatedUnpaidRepaymentAmount.get().subtract(aggregatedUnpaidPenaltyAmount.get()).subtract(aggregatedUnpaidExtraPenaltyAmount.get())))
-                            .setActualRepaymentAmount(protoMapperUtil.mapAmount(aggregatedUnpaidRepaymentAmount.get()))
+                            .setActualRepaymentAmount(protoMapperUtil.mapAmount(aggregatedUnpaidRepaymentAmount.get().add(repaymentDto.getTotalUnpaidLegalCostAmount())))
                             .build())
                     .setDates(LoanInstallmentDates.newBuilder()
                             .setDueDate(protoMapperUtil.mapDateTime(installment.getDueDate()))
