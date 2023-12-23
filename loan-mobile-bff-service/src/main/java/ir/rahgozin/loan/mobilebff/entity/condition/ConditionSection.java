@@ -43,6 +43,8 @@ public class ConditionSection extends BaseFullAuditable {
         BANNER,
         /*Component type */
         COMPONENT,
+        /*States of loan application workflow */
+        LOAN_APPLICATION_PROCESS,
         /*Call to Action*/
         FOOTER_ACTION_BUTTON
     }
