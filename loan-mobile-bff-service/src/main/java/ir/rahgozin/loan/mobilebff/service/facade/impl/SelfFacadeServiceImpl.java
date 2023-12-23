@@ -74,7 +74,6 @@ import solutions.saman.bluebank.services.*;
 
 import javax.annotation.Nullable;
 import java.math.BigDecimal;
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
@@ -883,7 +882,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     private Loan buildSettledLoan(GetLoanApplicationDto loanApplicationDto, LoanSummaryDto loanSummaryDto) {
         Loan.Builder builder = mapper.mapLoan(loanApplicationDto, loanSummaryDto, getLayoutType(loanApplicationDto, loanSummaryDto)).toBuilder()
                 .setStatus(LocalizedLoanStatus.newBuilder().setRawValue(LoanStatus.LOAN_STATUS_MATURED)
-                        .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LONA_APPLICATION_SETTLED_STATUS)).build());
+                        .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_SETTLED_STATUS)).build());
          if (loanSummaryDto.getDisburseType() == DisburseTypeEnum.LOAN_BOX) {
              builder.setDisbursementInfo(buildDisburseInfo(loanSummaryDto));
          }
@@ -891,31 +890,6 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         builder.addAllExtraAmounts(List.of(addAllExtraAmountsToLoan(loanSummaryDto)));
         return builder.setContractNumber(loanApplicationDto.getLoanApplicationReference().concat("/").concat(loanSummaryDto.getLoanAccountNumber()))
                 .build();
-    }
-
-    private LoanExtraAmount addAllExtraAmountsToLoan(LoanSummaryDto loanSummaryDto) {
-        BigDecimal totalLegalCostAmount = Optional.ofNullable(loanSummaryDto.getTotalLegalCostAmount()).orElse(BigDecimal.ZERO);
-        BigDecimal totalUnpaidCostAmount = Optional.ofNullable(loanSummaryDto.getTotalUnPaidLegalCostAmount()).orElse(BigDecimal.ZERO);
-        return LoanExtraAmount.newBuilder()
-                .setTotalAmount(protoMapperUtil.mapAmount(totalLegalCostAmount))
-                .setTotalRemainingAmount(protoMapperUtil.mapAmount(totalUnpaidCostAmount))
-                .setExtraAmountStatus(toExtraAmountStatus(totalLegalCostAmount, totalUnpaidCostAmount))
-                .setTitle(MessageUtil.getMessage(MessageKey.LOAN_EXTRA_AMOUNT_TITLE))
-                .setSubTitle(MessageUtil.getMessage(MessageKey.LOAN_EXTRA_AMOUNT_SUB_TITLE))
-                .build();
-    }
-
-    private LoanExtraAmountStatus toExtraAmountStatus(BigDecimal totalLegalCost,
-                                                     BigDecimal totalUnpaidLegalCost) {
-        LoanExtraAmountStatus loanExtraAmountStatus = null;
-        if (totalUnpaidLegalCost.equals(BigDecimal.ZERO)) {
-            loanExtraAmountStatus = LoanExtraAmountStatus.LOAN_EXTRA_AMOUNT_STATUS_REPAID;
-        } else if (totalLegalCost.compareTo(totalUnpaidLegalCost) == 0) {
-            loanExtraAmountStatus = LoanExtraAmountStatus.LOAN_EXTRA_AMOUNT_STATUS_NOT_REPAID;
-        } else if (totalLegalCost.compareTo(totalUnpaidLegalCost) > 0) {
-            loanExtraAmountStatus = LoanExtraAmountStatus.LOAN_EXTRA_AMOUNT_STATUS_PARTIALLY_REPAID;
-        }
-        return loanExtraAmountStatus;
     }
 
     private Loan buildEstablishedLoan(GetLoanApplicationDto loanApplicationDto, LoanSummaryDto loanSummaryDto) {
@@ -968,6 +942,31 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 .build();
 
         return loanBuilder.build();
+    }
+
+    private LoanExtraAmount addAllExtraAmountsToLoan(LoanSummaryDto loanSummaryDto) {
+        BigDecimal totalLegalCostAmount = Optional.ofNullable(loanSummaryDto.getTotalLegalCostAmount()).orElse(BigDecimal.ZERO);
+        BigDecimal totalUnpaidCostAmount = Optional.ofNullable(loanSummaryDto.getTotalUnPaidLegalCostAmount()).orElse(BigDecimal.ZERO);
+        return LoanExtraAmount.newBuilder()
+                .setTotalAmount(protoMapperUtil.mapAmount(totalLegalCostAmount))
+                .setTotalRemainingAmount(protoMapperUtil.mapAmount(totalUnpaidCostAmount))
+                .setExtraAmountStatus(toExtraAmountStatus(totalLegalCostAmount, totalUnpaidCostAmount))
+                .setTitle(MessageUtil.getMessage(MessageKey.LOAN_EXTRA_AMOUNT_TITLE))
+                .setSubTitle(MessageUtil.getMessage(MessageKey.LOAN_EXTRA_AMOUNT_SUB_TITLE))
+                .build();
+    }
+
+    private LoanExtraAmountStatus toExtraAmountStatus(BigDecimal totalLegalCost,
+                                                      BigDecimal totalUnpaidLegalCost) {
+        LoanExtraAmountStatus loanExtraAmountStatus = null;
+        if (totalUnpaidLegalCost.equals(BigDecimal.ZERO)) {
+            loanExtraAmountStatus = LoanExtraAmountStatus.LOAN_EXTRA_AMOUNT_STATUS_REPAID;
+        } else if (totalLegalCost.compareTo(totalUnpaidLegalCost) == 0) {
+            loanExtraAmountStatus = LoanExtraAmountStatus.LOAN_EXTRA_AMOUNT_STATUS_NOT_REPAID;
+        } else if (totalLegalCost.compareTo(totalUnpaidLegalCost) > 0) {
+            loanExtraAmountStatus = LoanExtraAmountStatus.LOAN_EXTRA_AMOUNT_STATUS_PARTIALLY_REPAID;
+        }
+        return loanExtraAmountStatus;
     }
 
     private String buildLoanDescription(LoanSummaryDto loanSummaryDto) {

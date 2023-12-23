@@ -1,6 +1,7 @@
 package ir.rahgozin.loan.mobilebff.controller.rpc.loanapplication;
 
 import ir.rahgozin.loan.mobilebff.service.facade.SelfFacadeService;
+import ir.rahgozin.loan.mobilebff.service.loanapplicationinquiry.LoanApplicationInquiryService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.web.bind.annotation.*;
@@ -13,6 +14,7 @@ import solutions.saman.bluebank.services.*;
 public class LoanApplicationController {
 
     private final SelfFacadeService loanService;
+    private final LoanApplicationInquiryService loanApplicationInquiryService;
 
     @PostMapping("register")
     public LoanRegisterApplicationResponse registerLoan(@RequestHeader("x-request-id") String requestId,
@@ -46,6 +48,11 @@ public class LoanApplicationController {
     public LoanInitiateApplicationResponse getWhatIf(@RequestBody LoanInitiateApplicationRequest request) {
         log.info("getWhatIf, productCode={}", request.getLoanProductId());
         return loanService.getWhatIfDataList(request);
+    }
+
+    @PostMapping("list/archive")
+    public LoanApplicationListArchiveResponse getAllArchiveList(@RequestBody LoanApplicationListArchiveRequest request) {
+        return loanApplicationInquiryService.archiveLoanApplicationInquiry(request);
     }
 
 }

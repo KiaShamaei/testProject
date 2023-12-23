@@ -1,10 +1,7 @@
-package ir.rahgozin.loan.mobilebff.service.loaninquiry.adapter.impl;
+package ir.rahgozin.loan.mobilebff.adapter.loan.impl;
 
 import com.blubank.commons.types.types.BluAccountNumber;
 import com.blubank.commons.types.util.NumberUtil;
-import com.google.protobuf.ByteString;
-import com.google.rpc.Status;
-import ir.rahgozin.common.dateutils.CurrentDateUtils;
 import ir.rahgozin.loan.common.utils.BigDecimalUtils;
 import ir.rahgozin.loan.loaninterface.config.model.enumuration.LoanLayoutType;
 import ir.rahgozin.loan.loaninterface.establishment.model.dto.InstallmentSummaryDto;
@@ -15,11 +12,10 @@ import ir.rahgozin.loan.loaninterface.establishment.model.enumuration.DisburseTy
 import ir.rahgozin.loan.mobilebff.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
 import ir.rahgozin.loan.mobilebff.service.configuration.BFFConfigurationService;
-import ir.rahgozin.loan.mobilebff.service.loaninquiry.adapter.LoanInquiryAdapter;
-import ir.rahgozin.loan.mobilebff.service.loaninquiry.adapter.mapper.LoanInquiryMapper;
+import ir.rahgozin.loan.mobilebff.adapter.loan.LoanAdapter;
+import ir.rahgozin.loan.mobilebff.adapter.loan.mapper.LoanMapper;
 import ir.rahgozin.loan.mobilebff.utils.ImageAssetFactory;
 import ir.rahgozin.loan.mobilebff.utils.MessageUtil;
-import ir.rahgozin.loan.mobilebff.utils.mapping.ByteStringUtil;
 import ir.rahgozin.loan.mobilebff.utils.mapping.ProtoMapperUtil;
 import ir.rahgozin.loan.mobilebff.utils.mapping.StringMapperUtil;
 import lombok.AccessLevel;
@@ -27,34 +23,21 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
-import solutions.saman.base.ResponseContext;
 import solutions.saman.base.URI;
 import solutions.saman.bluebank.*;
 
-import javax.annotation.Nullable;
 import java.math.BigDecimal;
-import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 @Log4j2
 @RequiredArgsConstructor
 @Service
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class LoanInquiryAdapterImpl implements LoanInquiryAdapter {
-    final LoanInquiryMapper mapper;
+public class LoanAdapterImpl implements LoanAdapter {
+    final LoanMapper mapper;
     final ImageAssetFactory imageAssetFactory;
     final ProtoMapperUtil protoMapperUtil;
     final BFFConfigurationService bffConfigurationService;
-
-    public ResponseContext buildResponseContext(@Nullable ByteString requestId) {
-        ResponseContext.Builder builder = ResponseContext.newBuilder()
-                .setCorrelationId(ByteStringUtil.map(UUID.randomUUID().toString()));
-        if (Optional.ofNullable(requestId).isPresent()) {
-            builder.setRequestId(requestId);
-        }
-        builder.setStatus(Status.newBuilder().setCode(0).build());
-        return builder.build();
-    }
 
     public Loan buildEstablishedLoan(LoanSummaryDto loanSummaryDto, LoanLayoutType loanLayoutType) {
         Loan.Builder loanBuilder = mapper.mapLoan(loanSummaryDto, loanLayoutType, getLoanProductImageBucketPath()).toBuilder();
@@ -82,17 +65,7 @@ public class LoanInquiryAdapterImpl implements LoanInquiryAdapter {
         }
 
         if (BigDecimalUtils.notEqual(Optional.ofNullable(loanSummaryDto.getTotalLegalCostAmount()).orElse(BigDecimal.ZERO), BigDecimal.ZERO)) {
-            loanBuilder.addAllExtraAmounts(List.of(
-                    LoanExtraAmount.newBuilder()
-                            .setTotalAmount(protoMapperUtil.mapAmount(loanSummaryDto.getTotalLegalCostAmount()))
-                            .setTotalRemainingAmount(protoMapperUtil.mapAmount(Objects.isNull(loanSummaryDto.getTotalUnPaidLegalCostAmount())
-                                    || loanSummaryDto.getTotalUnPaidLegalCostAmount().equals(BigDecimal.ZERO) ? BigDecimal.ZERO : loanSummaryDto.getTotalUnPaidLegalCostAmount()))
-                            .setExtraAmountStatus(toExtraAmountStatus(loanSummaryDto.getTotalLegalCostAmount(),
-                                    loanSummaryDto.getTotalUnPaidLegalCostAmount()))
-                            .setTitle(MessageUtil.getMessage(MessageKey.LOAN_EXTRA_AMOUNT_TITLE))
-                            .setSubTitle(MessageUtil.getMessage(MessageKey.LOAN_EXTRA_AMOUNT_SUB_TITLE))
-                            .build()
-            ));
+            loanBuilder.addAllExtraAmounts(List.of(addAllExtraAmountsToLoan(loanSummaryDto)));
         }
 
         if (loanSummaryDto.getAutomaticRepaymentStatus() == AutomaticRepaymentStatus.MANUAL) {
@@ -121,6 +94,45 @@ public class LoanInquiryAdapterImpl implements LoanInquiryAdapter {
         return loanBuilder.build();
     }
 
+    @Override
+    public Loan buildArchivedLoan(LoanSummaryDto loanSummaryDto, LoanLayoutType loanLayoutType) {
+        Loan.Builder builder = mapper.mapLoan(loanSummaryDto, loanLayoutType, getLoanProductImageBucketPath()).toBuilder()
+                .setStatus(LocalizedLoanStatus.newBuilder().setRawValue(LoanStatus.LOAN_STATUS_MATURED)
+                        .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_SETTLED_STATUS)).build());
+        if (loanSummaryDto.getDisburseType() == DisburseTypeEnum.LOAN_BOX) {
+            builder.setDisbursementInfo(buildDisburseInfo(loanSummaryDto));
+        }
+
+        builder.addAllExtraAmounts(List.of(addAllExtraAmountsToLoan(loanSummaryDto)));
+        return builder.setContractNumber(loanSummaryDto.getLoanApplicationReference().concat("/").concat(loanSummaryDto.getLoanAccountNumber()))
+                .build();
+    }
+
+    private LoanExtraAmount addAllExtraAmountsToLoan(LoanSummaryDto loanSummaryDto) {
+        BigDecimal totalLegalCostAmount = Optional.ofNullable(loanSummaryDto.getTotalLegalCostAmount()).orElse(BigDecimal.ZERO);
+        BigDecimal totalUnpaidCostAmount = Optional.ofNullable(loanSummaryDto.getTotalUnPaidLegalCostAmount()).orElse(BigDecimal.ZERO);
+        return LoanExtraAmount.newBuilder()
+                .setTotalAmount(protoMapperUtil.mapAmount(totalLegalCostAmount))
+                .setTotalRemainingAmount(protoMapperUtil.mapAmount(totalUnpaidCostAmount))
+                .setExtraAmountStatus(toExtraAmountStatus(totalLegalCostAmount, totalUnpaidCostAmount))
+                .setTitle(MessageUtil.getMessage(MessageKey.LOAN_EXTRA_AMOUNT_TITLE))
+                .setSubTitle(MessageUtil.getMessage(MessageKey.LOAN_EXTRA_AMOUNT_SUB_TITLE))
+                .build();
+    }
+
+    private LoanExtraAmountStatus toExtraAmountStatus(BigDecimal totalLegalCost,
+                                                     BigDecimal totalUnpaidLegalCost) {
+        LoanExtraAmountStatus loanExtraAmountStatus = null;
+        if (totalUnpaidLegalCost.equals(BigDecimal.ZERO)) {
+            loanExtraAmountStatus = LoanExtraAmountStatus.LOAN_EXTRA_AMOUNT_STATUS_REPAID;
+        } else if (totalLegalCost.compareTo(totalUnpaidLegalCost) == 0) {
+            loanExtraAmountStatus = LoanExtraAmountStatus.LOAN_EXTRA_AMOUNT_STATUS_NOT_REPAID;
+        } else if (totalLegalCost.compareTo(totalUnpaidLegalCost) > 0) {
+            loanExtraAmountStatus = LoanExtraAmountStatus.LOAN_EXTRA_AMOUNT_STATUS_PARTIALLY_REPAID;
+        }
+        return loanExtraAmountStatus;
+    }
+
     private LoanAlert generateLoanAlert(InstallmentSummaryDto installmentSummaryDto) {
         LoanAlertLevel loanSummaryAlertLevel;
         String loanSummaryAlertMessage;
@@ -146,19 +158,6 @@ public class LoanInquiryAdapterImpl implements LoanInquiryAdapter {
                 .setImage(imageAssetFactory.createIconPath(boxLogoPath))
                 .setActionUri(URI.newBuilder().setAbsoluteString(String.format(boxDeepLink, loanSummaryDto.getDisburseAccount())).build())
                 .build();
-    }
-
-    private LoanExtraAmountStatus toExtraAmountStatus(BigDecimal totalLegalCost,
-                                                      BigDecimal totalUnpaidLegalCost) {
-        LoanExtraAmountStatus loanExtraAmountStatus = null;
-        if (totalUnpaidLegalCost.equals(BigDecimal.ZERO)) {
-            loanExtraAmountStatus = LoanExtraAmountStatus.LOAN_EXTRA_AMOUNT_STATUS_REPAID;
-        } else if (totalLegalCost.compareTo(totalUnpaidLegalCost) == 0) {
-            loanExtraAmountStatus = LoanExtraAmountStatus.LOAN_EXTRA_AMOUNT_STATUS_NOT_REPAID;
-        } else if (totalLegalCost.compareTo(totalUnpaidLegalCost) > 0) {
-            loanExtraAmountStatus = LoanExtraAmountStatus.LOAN_EXTRA_AMOUNT_STATUS_PARTIALLY_REPAID;
-        }
-        return loanExtraAmountStatus;
     }
 
     private String buildLoanDescription(InstallmentSummaryDto installmentSummaryDto) {

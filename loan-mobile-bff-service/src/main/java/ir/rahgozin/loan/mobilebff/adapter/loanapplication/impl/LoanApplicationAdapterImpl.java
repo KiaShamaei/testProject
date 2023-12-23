@@ -229,6 +229,10 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
     }
 
     private LoanApplication buildExpiredLoanApplication(GetLoanApplicationDto loanApplicationDto, SectionType sectionType) {
+        String statusLocalizedDescription = Objects.isNull(sectionType)
+                ? MessageUtil.getMessage(MessageKey.ARCHIVED_LOAN_APPLICATION_STATUS_EXPIRED)
+                : sectionType.equals(SectionType.PRIMARY) ? MessageUtil.getMessage(MessageKey.PRIMARY_LOAN_APPLICATION_STATUS_EXPIRED_V2)
+                : MessageUtil.getMessage(MessageKey.SECONDARY_LOAN_APPLICATION_STATUS_EXPIRED_V2);
         return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto), globalAppInfo.getProductCardBaseImagePath()).toBuilder()
             .setCurrentStep(LoanApplicationStep.newBuilder()
                 .setAlert(LoanApplicationStepAlert.newBuilder()
@@ -237,9 +241,7 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
             .setStatus(LocalizedLoanApplicationStatus
                 .newBuilder()
                 .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_EXPIRED)
-                .setLocalizedDescription(MessageUtil.getMessage(sectionType.equals(SectionType.PRIMARY)
-                        ? MessageKey.PRIMARY_LOAN_APPLICATION_STATUS_EXPIRED_V2
-                        : MessageKey.SECONDARY_LOAN_APPLICATION_STATUS_EXPIRED_V2))
+                .setLocalizedDescription(statusLocalizedDescription)
                 .build())
             .setPrincipalAmount(protoMapperUtil.mapAmount(Optional.ofNullable(loanApplicationDto.getLoanPrincipalAmount())
                 .orElse(BigDecimal.ZERO)))
@@ -247,9 +249,10 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
     }
 
     private LoanApplication buildCanceledLoanApplication(GetLoanApplicationDto loanApplicationDto, SectionType sectionType) {
-        String appCancelMessage = MessageUtil.getMessage(sectionType.equals(SectionType.PRIMARY)
-                ? MessageKey.PRIMARY_LOAN_APPLICATION_STATUS_CANCELED_V2
-                : MessageKey.SECONDARY_LOAN_APPLICATION_STATUS_CANCELED_V2);
+        String statusLocalizedDescription = Objects.isNull(sectionType)
+                ? MessageUtil.getMessage(MessageKey.ARCHIVED_LOAN_APPLICATION_STATUS_CANCELED)
+                : sectionType.equals(SectionType.PRIMARY) ? MessageUtil.getMessage(MessageKey.PRIMARY_LOAN_APPLICATION_STATUS_CANCELED_V2)
+                : MessageUtil.getMessage(MessageKey.SECONDARY_LOAN_APPLICATION_STATUS_CANCELED_V2);
         return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto), globalAppInfo.getProductCardBaseImagePath()).toBuilder()
             .setCurrentStep(LoanApplicationStep.newBuilder()
                 .setAlert(LoanApplicationStepAlert.newBuilder()
@@ -258,7 +261,7 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
             .setStatus(LocalizedLoanApplicationStatus
                 .newBuilder()
                 .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_WITHDRAWN)
-                .setLocalizedDescription(appCancelMessage)
+                .setLocalizedDescription(statusLocalizedDescription)
                 .build())
             .setPrincipalAmount(protoMapperUtil.mapAmount(Optional.ofNullable(loanApplicationDto.getLoanPrincipalAmount())
                 .orElse(BigDecimal.ZERO)))
@@ -346,7 +349,7 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
     private Loan buildSettledLoan(GetLoanApplicationDto loanApplicationDto, LoanSummaryDto loanSummaryDto) {
         Loan.Builder builder = mapper.mapLoan(loanApplicationDto, loanSummaryDto, getLayoutType(loanApplicationDto, loanSummaryDto), globalAppInfo.getProductCardBaseImagePath()).toBuilder()
             .setStatus(LocalizedLoanStatus.newBuilder().setRawValue(LoanStatus.LOAN_STATUS_MATURED)
-                .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LONA_APPLICATION_SETTLED_STATUS)).build());
+                .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_SETTLED_STATUS)).build());
         if (loanSummaryDto.getDisburseType() == DisburseTypeEnum.LOAN_BOX) {
             builder.setDisbursementInfo(buildDisburseInfo(loanSummaryDto));
         }

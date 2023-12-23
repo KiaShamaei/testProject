@@ -5,22 +5,33 @@ import com.blubank.commons.types.types.BAmount;
 import com.blubank.commons.types.types.BDateTime;
 import com.blubank.commons.types.types.BTimestamp;
 import com.blubank.commons.types.types.BluAccountNumber;
+import com.google.protobuf.ByteString;
+import com.google.rpc.Status;
 import com.ibm.icu.number.NumberFormatter;
 import com.ibm.icu.text.RuleBasedNumberFormat;
 import com.ibm.icu.util.MeasureUnit;
 import ir.rahgozin.common.dateutils.ZoneUtils;
 import ir.rahgozin.loan.common.utils.BigDecimalUtils;
+import ir.rahgozin.loan.loaninterface.establishment.model.dto.LoanSummaryDto;
+import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
+import ir.rahgozin.loan.mobilebff.utils.MessageUtil;
 import org.mapstruct.Mapper;
 import org.mapstruct.Named;
 import org.springframework.context.i18n.LocaleContextHolder;
 import solutions.saman.base.Amount;
 import solutions.saman.base.DateTime;
 import solutions.saman.base.Percent;
+import solutions.saman.base.ResponseContext;
 import solutions.saman.bluebank.AccountNumber;
+import solutions.saman.bluebank.LoanExtraAmount;
+import solutions.saman.bluebank.LoanExtraAmountStatus;
 
+import javax.annotation.Nullable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZonedDateTime;
+import java.util.Optional;
+import java.util.UUID;
 
 @Mapper(componentModel = "spring")
 public abstract class ProtoMapperUtil {
@@ -72,4 +83,13 @@ public abstract class ProtoMapperUtil {
         return new BluAccountNumber(accountNumber).toProto();
     }
 
+    public ResponseContext buildResponseContext(@Nullable ByteString requestId) {
+        ResponseContext.Builder builder = ResponseContext.newBuilder()
+                .setCorrelationId(ByteStringUtil.map(UUID.randomUUID().toString()));
+        if (Optional.ofNullable(requestId).isPresent()) {
+            builder.setRequestId(requestId);
+        }
+        builder.setStatus(Status.newBuilder().setCode(0).build());
+        return builder.build();
+    }
 }
