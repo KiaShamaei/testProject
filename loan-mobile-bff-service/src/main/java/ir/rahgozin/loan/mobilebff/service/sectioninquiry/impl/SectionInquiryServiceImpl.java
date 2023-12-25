@@ -81,7 +81,10 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
                 case PRIMARY, SECONDARY -> {
                     initializeSectionProperties(section, activeSection.getType(), activeSection.getTitle(), activeSection.getId());
                     if (!CollectionUtils.isEmpty(visibleProductsWithActionSection)) {
-                        visibleProductsWithActionSection.forEach(visibleProduct -> {
+                        visibleProductsWithActionSection.stream()
+                                // todo remove this filter and optimize active section filtering
+                                .filter(product -> product.getSectionItem().getSection().getId().equals(activeSection.getId()))
+                                .forEach(visibleProduct -> {
                             Optional<GetLoanApplicationDto> visibleLoanApplicationDto = loanApplicationDtoList.stream()
                                 .filter(loanApplication -> visibleProduct.getCode().equals(loanApplication.getCreditProductCode()))
                                 .filter(loanApplication -> visibleProduct.isVisibleInLoanList())
