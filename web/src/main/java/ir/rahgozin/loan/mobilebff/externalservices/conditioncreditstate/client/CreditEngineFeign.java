@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 @FeignClient(value = "creditEngineClient", url = "${address.creditEngine}", configuration = SelFeignConfiguration.class)
 public interface CreditEngineFeign {
-    @GetMapping()
+    @GetMapping("blu/ResponseCreditEngine")
     CreditEngineResponseDto getConditionCreditState(@RequestParam(value = "cif") String cif,
                                                     @RequestParam(value = "productCode") String productCode);
 }
