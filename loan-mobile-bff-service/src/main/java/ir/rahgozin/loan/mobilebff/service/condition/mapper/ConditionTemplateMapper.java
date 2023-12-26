@@ -3,10 +3,7 @@ package ir.rahgozin.loan.mobilebff.service.condition.mapper;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.mobilebff.entity.condition.ConditionTemplate;
 import ir.rahgozin.loan.mobilebff.model.dto.LoanActionButton;
-import ir.rahgozin.loan.mobilebff.service.condition.dto.ActionComponentDTO;
-import ir.rahgozin.loan.mobilebff.service.condition.dto.FooterActionButtonDTO;
-import ir.rahgozin.loan.mobilebff.service.condition.dto.MarkdownDTO;
-import ir.rahgozin.loan.mobilebff.service.condition.dto.OverviewDTO;
+import ir.rahgozin.loan.mobilebff.service.condition.dto.*;
 import ir.rahgozin.loan.mobilebff.utils.ImageAssetFactory;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -106,4 +103,10 @@ public abstract class ConditionTemplateMapper {
     @Mapping(expression = "java(toLoanActionButton(actionComponentDTO.getButtonAction()))", target = "action")
     public abstract LoanConditionActionComponent toLoanConditionActionComponent(ActionComponentDTO actionComponentDTO, String iconName);
 
+    @SuppressWarnings({"UnusedDeclaration"})
+    @Mapping(source = "applicationProcessDTO.explanation", target = "explanation")
+    @Mapping(target = "image", expression = "java(imageAssetFactory.generateBannerOrIconImage(applicationProcessDTO.getImage(),iconName))")
+    @Mapping(target = "sectionImage", expression = "java(imageAssetFactory.generateBannerOrIconImage(applicationProcessDTO.getSectionImage(),iconName))")
+    @Mapping(expression = "java(toLoanActionButton(applicationProcessDTO.getButtonAction()))", target = "actionButtons")
+    public abstract LoanApplicationProcess toLoanApplicationProcess(ApplicationProcessDTO applicationProcessDTO, String iconName);
 }

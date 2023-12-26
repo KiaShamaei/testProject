@@ -18,6 +18,7 @@ public class ConditionSectionStrategy<T> implements LoanConditionSectionAdapter<
     final BannerAdapter bannerAdapter;
     final ConditionTemplateAdapter footerAdapter;
     final FooterActionButtonAdapter footerActionButtonAdapter;
+    final ApplicationProcessAdapter applicationProcessAdapter;
 
     @Override
     public T adapt(LoanConditionSectionAdapterDTO dto) {
@@ -27,6 +28,7 @@ public class ConditionSectionStrategy<T> implements LoanConditionSectionAdapter<
             case "OverviewDTO" -> (T) overviewAdapter.adapt(dto);
             case "BannerDTO" -> (T) bannerAdapter.adapt(dto);
             case "ActionComponentDTO" -> (T) actionComponentAdapter.adapt(dto);
+            case "ApplicationProcessDTO" -> (T) applicationProcessAdapter.adapt(dto);
             case "FooterActionButtonDTO" -> (T) footerActionButtonAdapter.adapt(dto);
             default -> throw new UnsupportedOperationException("Unsupported DTO type {} " + dto.getObject().getClass());
         };

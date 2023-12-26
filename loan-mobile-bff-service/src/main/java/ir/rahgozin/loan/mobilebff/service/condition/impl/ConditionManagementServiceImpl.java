@@ -70,7 +70,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         log.info("The product that the template of it has been fetched is {}", product.getCode());
 
         Set<ConditionTemplate> templates = product.getConditionTemplates();
-        log.info("For the Product Code {} there are these templates {}", product.getCode(), templates.stream().map(ConditionTemplate::getCode).collect(Collectors.toList()));
+        log.debug("For the Product Code {} there are these templates {}", product.getCode(), templates.stream().map(ConditionTemplate::getCode).collect(Collectors.toList()));
 
         ProductStatusDto productStatusDto = getProductStatusDto(request, cif);
         log.info("Status of Product Code {} is {}", productStatusDto.getCode(), productStatusDto.getProductStatus().name());
@@ -78,18 +78,24 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         ConditionTemplate.State templateState = getTemplateState(getLoanApplicationDto, product, productStatusDto);
         log.info("The state of the template has been determined {}", templateState.name());
 
-        ConditionTemplate template = getConditionTemplate(product, templates, templateState);
+        Long sectionChildId = request.getLoanConditionTemplateQuery().getConditionSectionId().isBlank() ? null : Long.valueOf(request.getLoanConditionTemplateQuery().getConditionSectionId());
+
+        ConditionTemplate template = getConditionTemplate(product, templates, templateState, sectionChildId);
         log.info("Template is opted, template code {}", template.getCode());
 
         List<ConditionSection> conditionSections = getConditionSectionsOfTemplate(template);
         log.info("Sections of templates, section ids {}", conditionSections.stream().map(ConditionSection::getId).collect(Collectors.toList()));
 
-        AtomicReference<LoanConditionTemplateFooter> conditionTemplateFooter = new AtomicReference<>(LoanConditionTemplateFooter.newBuilder().build());
+        if (Objects.nonNull(sectionChildId) && conditionSections.stream().noneMatch(conditionSection -> conditionSection.getId().equals(sectionChildId))) {
+            throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_SECTION_FOR_TEMPLATE_NOT_FOUND);
+        }
 
+        AtomicReference<LoanConditionTemplateFooter> conditionTemplateFooter = new AtomicReference<>(LoanConditionTemplateFooter.newBuilder().build());
         List<AdaptedResult<?>> adaptedResults = conditionSections.stream()
             .map(conditionSection -> {
                 Object dto = ConditionSectionTypeFactory.createDTO(conditionSection.getContent(), conditionSection.getType());
-                return new AdaptedResult<>(conditionSectionStrategy.adapt(buildAdapterDto(conditionSection, dto, template)));
+                LoanConditionSectionAdapterDTO loanConditionSectionAdapterDTO = buildAdapterDto(conditionSection, dto, template, getLoanApplicationDto);
+                return new AdaptedResult<>(conditionSectionStrategy.adapt(loanConditionSectionAdapterDTO));
             })
             .filter(adaptedResult -> adaptedResult.getResult() != null)
             .collect(Collectors.toList());
@@ -118,16 +124,22 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         });
     }
 
-    private LoanConditionSectionAdapterDTO buildAdapterDto(ConditionSection conditionSection, Object dto, ConditionTemplate template) {
-        return LoanConditionSectionAdapterDTO.builder().sectionChileId(Optional.ofNullable(conditionSection.getConditionSectionChild()).isEmpty()
-                ? "" : String.valueOf(conditionSection.getConditionSectionChild().getId()))
-            .sectionId(String.valueOf(conditionSection.getId())).object(dto)
-            .bundle(generateConditionSectionBundle(template)).build();
+    private LoanConditionSectionAdapterDTO buildAdapterDto(ConditionSection conditionSection, Object dto, ConditionTemplate template,
+                                                           Optional<GetLoanApplicationDto> loanApplicationDto) {
+        return LoanConditionSectionAdapterDTO.builder()
+            .sectionChileId(Optional.ofNullable(conditionSection.getConditionSectionChild())
+                .map(child -> String.valueOf(child.getId()))
+                .orElse(""))
+            .sectionId(String.valueOf(conditionSection.getId()))
+            .object(dto)
+            .bundle(generateConditionSectionBundle(template, loanApplicationDto))
+            .build();
     }
 
-    private Map<ConditionSectionBundle, Object> generateConditionSectionBundle(ConditionTemplate template) {
+    private Map<ConditionSectionBundle, Object> generateConditionSectionBundle(ConditionTemplate template, Optional<GetLoanApplicationDto> loanApplicationDto) {
         Map<ConditionSectionBundle, Object> note = new HashMap<>();
         note.put(ConditionSectionBundle.TEMPLATE_STATE, template.getState());
+        loanApplicationDto.ifPresent(dto -> note.put(ConditionSectionBundle.LOAN_APPLICATION_PROCESS, dto));
         return note;
     }
 
@@ -147,8 +159,12 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         return conditionSections;
     }
 
-    private ConditionTemplate getConditionTemplate(Product product, Set<ConditionTemplate> templates, ConditionTemplate.State templateState) {
-        List<ConditionTemplate> filteredTemplate = templates.stream().filter(productTemplate -> productTemplate.getState().equals(templateState)).toList();
+    private ConditionTemplate getConditionTemplate(Product product, Set<ConditionTemplate> templates, ConditionTemplate.State templateState, Long sectionChildId) {
+        List<ConditionTemplate> filteredTemplate = templates.stream()
+            .filter(template -> template.getState().equals(templateState))
+            .filter(conditionTemplate -> sectionChildId == null ? conditionTemplate.getType().equals(ConditionTemplate.Type.MAIN) :
+                conditionTemplate.getType().equals(ConditionTemplate.Type.BOTTOM_SHEET))
+            .toList();
 
         if (filteredTemplate.size() != 1) {
             log.info("Either no template was found or more than one of the found for the Product {}", product.getCode());

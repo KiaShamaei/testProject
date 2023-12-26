@@ -26,10 +26,9 @@ public class OverviewAdapter implements LoanConditionSectionAdapter<LoanConditio
 
     @Override
     public LoanConditionSection adapt(LoanConditionSectionAdapterDTO dto) {
-        if (!(dto.getObject() instanceof OverviewDTO)) {
+        if (!(dto.getObject() instanceof OverviewDTO overviewDTO)) {
             throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_CLASS_TYPE_NOT_MATCH);
         }
-        OverviewDTO overviewDTO = (OverviewDTO) dto.getObject();
         updateSectionStepsStatus(overviewDTO.getLoanConditionSteps(), Objects.toString(dto.getBundle().get(ConditionSectionBundle.TEMPLATE_STATE)));
         LoanConditionSection.Builder loanConditionSectionBuilder = LoanConditionSection.newBuilder();
         return loanConditionSectionBuilder.setId(dto.getSectionId())
