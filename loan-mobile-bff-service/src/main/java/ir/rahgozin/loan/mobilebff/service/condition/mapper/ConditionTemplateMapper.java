@@ -55,8 +55,8 @@ public abstract class ConditionTemplateMapper {
     @ValueMapping(target = "ACTION_BUTTON_STYLE_TEXT", source = "TEXT")
     @ValueMapping(target = "ACTION_BUTTON_STYLE_PRIMARY", source = "PRIMARY")
     @ValueMapping(target = "ACTION_BUTTON_STYLE_SECONDARY", source = "SECONDARY")
-    @ValueMapping(target = "ACTION_BUTTON_STYLE_SECONDARY", source = "TERTIARY")
-    @ValueMapping(target = "ACTION_BUTTON_STYLE_SECONDARY", source = "DESTRUCTIVE")
+    @ValueMapping(target = "ACTION_BUTTON_STYLE_TERTIARY", source = "TERTIARY")
+    @ValueMapping(target = "ACTION_BUTTON_STYLE_DESTRUCTIVE", source = "DESTRUCTIVE")
     @ValueMapping(source = MappingConstants.ANY_UNMAPPED, target = "ACTION_BUTTON_STYLE_UNSPECIFIED")
     public abstract ActionButtonStyle toActionButtonStyle(LoanActionButton.LoanActionButtonStyle loanActionButtonStyle);
 
@@ -105,8 +105,8 @@ public abstract class ConditionTemplateMapper {
 
     @SuppressWarnings({"UnusedDeclaration"})
     @Mapping(source = "applicationProcessDTO.explanation", target = "explanation")
-    @Mapping(target = "image", expression = "java(imageAssetFactory.generateBannerOrIconImage(applicationProcessDTO.getImage(),iconName))")
-    @Mapping(target = "sectionImage", expression = "java(imageAssetFactory.generateBannerOrIconImage(applicationProcessDTO.getSectionImage(),iconName))")
+    @Mapping(target = "image", expression = "java(imageAssetFactory.generateBannerOrIconImage(bucketName, applicationProcessDTO.getImage()))")
+    @Mapping(target = "sectionImage", expression = "java(imageAssetFactory.generateBannerOrIconImage(bucketName, applicationProcessDTO.getSectionImage()))")
     @Mapping(expression = "java(toLoanActionButton(applicationProcessDTO.getButtonAction()))", target = "actionButtons")
-    public abstract LoanApplicationProcess toLoanApplicationProcess(ApplicationProcessDTO applicationProcessDTO, String iconName);
+    public abstract LoanApplicationProcess toLoanApplicationProcess(ApplicationProcessDTO applicationProcessDTO, String bucketName);
 }

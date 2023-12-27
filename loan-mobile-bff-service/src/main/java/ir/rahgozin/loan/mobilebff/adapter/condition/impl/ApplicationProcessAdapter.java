@@ -26,7 +26,7 @@ import static ir.rahgozin.loan.mobilebff.model.enumuration.SectionType.PRIMARY;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class ApplicationProcessAdapter implements LoanConditionSectionAdapter<LoanConditionSection> {
     final ConditionTemplateMapper conditionTemplateMapper;
-    static final String ICON_NAME = "icon";
+    static final String BUCKET_NAME = "loan/condition";
     final LoanApplicationAdapter loanApplicationAdapter;
 
     @Override
@@ -39,6 +39,6 @@ public class ApplicationProcessAdapter implements LoanConditionSectionAdapter<Lo
 
         return loanConditionSectionBuilder.setId(dto.getSectionId())
             .setConditionSectionChildId(dto.getSectionChileId())
-            .setApplicationProcess(conditionTemplateMapper.toLoanApplicationProcess(processDTO, ICON_NAME)).build();
+            .setApplicationProcess(conditionTemplateMapper.toLoanApplicationProcess(processDTO, BUCKET_NAME)).build();
     }
 }

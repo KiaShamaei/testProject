@@ -35,10 +35,9 @@ import solutions.saman.bluebank.LoanSummary;
 import solutions.saman.bluebank.SectionItem;
 import solutions.saman.bluebank.services.GetSectionsResponse;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
+
 
 @Service
 @Log4j2
@@ -65,12 +64,16 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
         GetSectionsResponse.Builder getSectionsResponse = GetSectionsResponse.newBuilder();
 
         List<Section> activeSections = sectionService.getActiveSections();
-        List<Product> visibleProductsWithActionSection = productService.getAllVisibleProductsByActiveSectionTypes(List.of(SectionType.PRIMARY, SectionType.SECONDARY));
-        List<String> visibleProductCodes = visibleProductsWithActionSection.stream().map(Product::getCode).toList();
+        List<Product> activeVisibleProducts = productService.getAllVisibleProductsByActiveSectionTypes(List.of(SectionType.PRIMARY, SectionType.SECONDARY));
+        Map<Long, List<Product>> activeProductsBySection = activeVisibleProducts.stream()
+                .collect(Collectors.groupingBy(product -> product.getSectionItem().getSection().getId()));
+
+        List<String> activeVisibleProductCodes = activeVisibleProducts.stream().map(Product::getCode).toList();
 
         List<GetLoanApplicationDto> loanApplicationDtoList = loanOriginationService.getInProgressLoanApplicationsByCif(cif)
-            .stream().filter(loanApplicationDto -> visibleProductCodes.contains(loanApplicationDto.getCreditProductCode())).toList();
-        List<ProductStatusDto> visibleProductStatusList = onboardingPort.getProductStatus(cif, visibleProductCodes);
+            .stream().filter(loanApplicationDto -> activeVisibleProductCodes.contains(loanApplicationDto.getCreditProductCode())).toList();
+
+        List<ProductStatusDto> visibleProductStatusList = onboardingPort.getProductStatus(cif, activeVisibleProductCodes);
 
         List<solutions.saman.bluebank.Section> finalSections = new ArrayList<>();
 
@@ -80,11 +83,8 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
                 case BANNER -> initializeBannerSection(activeSection.getTitle(), activeSection.getId(), section, finalSections);
                 case PRIMARY, SECONDARY -> {
                     initializeSectionProperties(section, activeSection.getType(), activeSection.getTitle(), activeSection.getId());
-                    if (!CollectionUtils.isEmpty(visibleProductsWithActionSection)) {
-                        visibleProductsWithActionSection.stream()
-                                // todo remove this filter and optimize active section filtering
-                                .filter(product -> product.getSectionItem().getSection().getId().equals(activeSection.getId()))
-                                .forEach(visibleProduct -> {
+                    if (!CollectionUtils.isEmpty(activeProductsBySection.get(activeSection.getId()))) {
+                        activeProductsBySection.get(activeSection.getId()).forEach(visibleProduct -> {
                             Optional<GetLoanApplicationDto> visibleLoanApplicationDto = loanApplicationDtoList.stream()
                                 .filter(loanApplication -> visibleProduct.getCode().equals(loanApplication.getCreditProductCode()))
                                 .filter(loanApplication -> visibleProduct.isVisibleInLoanList())

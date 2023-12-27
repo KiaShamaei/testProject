@@ -19,6 +19,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
+import solutions.saman.base.URI;
 import solutions.saman.bluebank.*;
 
 import java.math.BigDecimal;
@@ -46,6 +47,7 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
 
         LoanProductAction loanProductAction = LoanProductAction.newBuilder()
                 .setTitle(bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.PRODUCT_NOT_AVAILABLE_CARD_ACTION_TITLE).getStringValue())
+                .setActionUri(URI.newBuilder().setAbsoluteString(getProductActionUri(product)).build())
                 .setEnabled(false)
                 .build();
         loanProductBuilder.setAction(loanProductAction);
@@ -62,6 +64,7 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
         LoanProductAction loanProductAction = LoanProductAction.newBuilder()
                 .setTitle(bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.PRODUCT_AVAILABLE_CARD_ACTION_TITLE).getStringValue())
                 .setEnabled(true)
+                .setActionUri(URI.newBuilder().setAbsoluteString(getProductActionUri(product)).build())
                 .build();
         loanProductBuilder.setAction(loanProductAction);
         return loanProductBuilder.build();
@@ -73,8 +76,10 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
         LoanProduct.Builder loanProductBuilder = loanProductBuilderMapper.toLoanProduct(productStatusDto, productStatusDto.getMaxAmount()).toBuilder();
         String productBannerImagePath = bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.PRODUCT_CARD_IMAGE_PATH).getStringValue();
         loanProductBuilder.setIcon(imageAssetFactory.generateLoanProductImage(productBannerImagePath.concat("/whitelist-list"), productStatusDto.getCode()));
+        String updateRequiredActionUri = bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.UPDATE_REQUIRED_PRODUCT_ACTION_URI).getStringValue();
         LoanProductAction loanProductAction = LoanProductAction.newBuilder()
                 .setTitle(bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.UPDATE_REQUIRED_ACTION_TITLE).getStringValue())
+                .setActionUri(URI.newBuilder().setAbsoluteString(updateRequiredActionUri).build())
                 .setEnabled(true)
                 .build();
         loanProductBuilder.setAction(loanProductAction);
@@ -122,6 +127,11 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
             case INTEREST -> setLoanProductPropertyValueForInterestType(loanProductProperty, productStatusDto.getInterestRate(), productProperty.getValue());
         }
         return loanProductProperty.build();
+    }
+
+    private String getProductActionUri(Product product) {
+        return Optional.ofNullable(product.getActionUri())
+                .orElseGet(() -> bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.DEFAULT_PRODUCT_ACTION_URI).getStringValue().concat(product.getCode()));
     }
 
 }
