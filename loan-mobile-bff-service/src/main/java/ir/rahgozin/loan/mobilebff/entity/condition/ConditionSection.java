@@ -17,7 +17,7 @@ import javax.persistence.*;
 public class ConditionSection extends BaseFullAuditable {
 
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "id_Sequence")
-    @SequenceGenerator(name = "id_Sequence", sequenceName = "BFF_CONDITION_SECTION", allocationSize = 1)
+    @SequenceGenerator(name = "id_Sequence", sequenceName = "BFF_CONDITION_SECTION_SEQUENCE", allocationSize = 1)
     @Column(updatable = false, nullable = false)
     @Id
     Long id;
