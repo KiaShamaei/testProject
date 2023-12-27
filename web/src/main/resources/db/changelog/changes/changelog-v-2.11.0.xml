@@ -28,4 +28,39 @@
                 newDataType="varchar2(255 char)"
                 tableName="BFF_HINT"/>
     </changeSet>
+
+    <changeSet id="ADD_ACTION_URI_BFF_PRODUCT" author="pouya">
+        <addColumn tableName="BFF_PRODUCT">
+            <column name="ACTION_URI" type="VARCHAR2(255 CHAR)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="insert-BFF_CONFIGURATION_UPDATE_REQUIRED_PRODUCT_ACTION_URI_AND_DEFAULT_PRODUCT_ACTION_URI" author="pouya">
+        <insert tableName="BFF_CONFIGURATION">
+            <column name="ID" valueSequenceNext="BFF_CONFIGURATION_SEQUENCE"/>
+            <column name="KEY" value="UPDATE_REQUIRED_PRODUCT_ACTION_URI"/>
+            <column name="VALUE" value="internal://app/show-dialog/app-update?update-uri=https://blubank.com/download/&amp;type=APP_UPDATE_DIALOG_TYPE_MANDATORY"/>
+            <column name="DESCRIPTION" value="update required deeplink"/>
+            <column name="VALUE_TYPE" value="GENERAL"/>
+            <column name="GROUP_TYPE" value="GENERAL"/>
+            <column name="CREATED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
+            <column name="CREATED_DATE" valueDate="${now}"/>
+            <column name="LAST_MODIFIED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
+            <column name="LAST_MODIFIED_DATE" valueDate="${now}"/>
+        </insert>
+
+        <insert tableName="BFF_CONFIGURATION">
+            <column name="ID" valueSequenceNext="BFF_CONFIGURATION_SEQUENCE"/>
+            <column name="KEY" value="DEFAULT_PRODUCT_ACTION_URI"/>
+            <column name="VALUE" value="blubank://app/navigate?page=loan/condition/sections&amp;product_id="/>
+            <column name="DESCRIPTION" value="default product deeplink"/>
+            <column name="VALUE_TYPE" value="GENERAL"/>
+            <column name="GROUP_TYPE" value="GENERAL"/>
+            <column name="CREATED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
+            <column name="CREATED_DATE" valueDate="${now}"/>
+            <column name="LAST_MODIFIED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
+            <column name="LAST_MODIFIED_DATE" valueDate="${now}"/>
+        </insert>
+    </changeSet>
+
 </databaseChangeLog>

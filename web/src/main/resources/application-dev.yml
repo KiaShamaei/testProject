@@ -1,6 +1,6 @@
 async.enabled: true
 spring:
-  liquibase.enabled: false
+  liquibase.enabled: true
   datasource:
     url: jdbc:oracle:thin:@172.17.5.52:1521/cbstest
     username: loan
@@ -21,12 +21,12 @@ spring:
 
 address:
 #  loanOrigination: http://sit.sdb247.com:30080/loan
-  loanOrigination: http://localhost:8083
-  loanOnboarding: http://localhost:8083
+  loanOrigination: http://sit.sdb247.com:30080/loan
+  loanOnboarding: http://sit.sdb247.com:30080/loan
   account: http://sit.sdb247.com:30080/account
-  loanConfig: http://localhost:8083
-  loanSummary: http://localhost:8083
-  loanSchedule: http://localhost:8083
+  loanConfig: http://sit.sdb247.com:30080/loan
+  loanSummary: http://sit.sdb247.com:30080/loan
+  loanSchedule: http://sit.sdb247.com:30080/loan
   iam: http://sit.sdb247.com:30080/iam/oauth2/token
   creditEngine: http://sit.sdb247.com:30080/credit-engine-api
 

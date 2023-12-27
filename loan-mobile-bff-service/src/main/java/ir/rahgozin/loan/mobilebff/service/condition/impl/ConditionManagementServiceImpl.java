@@ -90,7 +90,6 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
             throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_SECTION_FOR_TEMPLATE_NOT_FOUND);
         }
 
-        AtomicReference<LoanConditionTemplateFooter> conditionTemplateFooter = new AtomicReference<>(LoanConditionTemplateFooter.newBuilder().build());
         List<AdaptedResult<?>> adaptedResults = conditionSections.stream()
             .map(conditionSection -> {
                 Object dto = ConditionSectionTypeFactory.createDTO(conditionSection.getContent(), conditionSection.getType());
@@ -102,13 +101,19 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         log.info("Deserializing Json value into DTO is completed");
 
         List<LoanConditionSection> loanConditionSections = new ArrayList<>();
+        // todo list of action buttons instead of footers
         List<LoanConditionTemplateFooter> loanConditionTemplateFooters = new ArrayList<>();
         setSectionAndFooter(adaptedResults, loanConditionSections, loanConditionTemplateFooters);
 
         LoanConditionTemplateHeader loanConditionTemplateHeader = setConditionTemplateHeader(productStatusDto, template);
         log.info("The header of template has been set...");
 
-        return conditionTemplateAdapter.adaptLoanGetConditionTemplateResponse(loanConditionSections, conditionTemplateFooter.get(),
+        LoanConditionTemplateFooter conditionTemplateFooter = LoanConditionTemplateFooter.newBuilder()
+                .addAllActionButtons(loanConditionTemplateFooters.stream()
+                        .flatMap(loanConditionTemplateFooter -> loanConditionTemplateFooter.getActionButtonsList().stream()).toList())
+                .build();
+
+        return conditionTemplateAdapter.adaptLoanGetConditionTemplateResponse(loanConditionSections, conditionTemplateFooter,
             loanConditionTemplateHeader, buildResponseContext(ByteStringUtil.map((requestId))));
     }
 

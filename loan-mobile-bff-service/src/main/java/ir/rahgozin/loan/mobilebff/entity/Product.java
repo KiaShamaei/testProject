@@ -77,6 +77,9 @@ public class Product {
     @Enumerated(EnumType.STRING)
     GrayListCheckingType grayListCheckingType = GrayListCheckingType.NONE;
 
+    @Column(name = "ACTION_URI")
+    String actionUri;
+
     public boolean isVisibleBanner(){
         return visibleBanner;
     }
