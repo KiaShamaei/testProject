@@ -18,6 +18,7 @@ import solutions.saman.bluebank.LoanConditionSection;
 
 import java.util.Optional;
 
+import static ir.rahgozin.loan.mobilebff.constants.ConditionConstant.BUCKET_NAME;
 import static ir.rahgozin.loan.mobilebff.model.enumuration.SectionType.PRIMARY;
 
 @Log4j2
@@ -26,7 +27,6 @@ import static ir.rahgozin.loan.mobilebff.model.enumuration.SectionType.PRIMARY;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class ApplicationProcessAdapter implements LoanConditionSectionAdapter<LoanConditionSection> {
     final ConditionTemplateMapper conditionTemplateMapper;
-    static final String BUCKET_NAME = "loan/condition";
     final LoanApplicationAdapter loanApplicationAdapter;
 
     @Override
