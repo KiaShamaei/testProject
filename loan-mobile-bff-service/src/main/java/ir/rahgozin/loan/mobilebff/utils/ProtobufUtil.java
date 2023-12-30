@@ -2,12 +2,17 @@ package ir.rahgozin.loan.mobilebff.utils;
 
 import com.google.protobuf.Descriptors;
 import com.google.protobuf.GeneratedMessageV3;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 
 import java.util.Arrays;
 
+
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ProtobufUtil {
 
+    @SuppressWarnings("unchecked")
     public static <T> T getFieldValue(GeneratedMessageV3 message, String fieldName) {
         Descriptors.FieldDescriptor fieldDescriptor = message.getDescriptorForType().findFieldByName(fieldName);
         return (T) message.getField(fieldDescriptor);
@@ -47,6 +52,7 @@ public final class ProtobufUtil {
             return this;
         }
 
+        @SuppressWarnings("unchecked")
         public <T> T get() {
             return (T) currentObject;
         }
