@@ -70,7 +70,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         log.info("The product that the template of it has been fetched is {}", product.getCode());
 
         Set<ConditionTemplate> templates = product.getConditionTemplates();
-        log.debug("For the Product Code {} there are these templates {}", product.getCode(), templates.stream().map(ConditionTemplate::getCode).collect(Collectors.toList()));
+        log.debug("For the Product Code {} there are these templates {}", product.getCode(), templates.stream().map(ConditionTemplate::getCode).toList());
 
         ProductStatusDto productStatusDto = getProductStatusDto(request, cif);
         log.info("Status of Product Code {} is {}", productStatusDto.getCode(), productStatusDto.getProductStatus().name());
@@ -84,12 +84,11 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         log.info("Template is opted, template code {}", template.getCode());
 
         List<ConditionSection> conditionSections = getConditionSectionsOfTemplate(template);
-        log.info("Sections of templates, section ids {}", conditionSections.stream().map(ConditionSection::getId).collect(Collectors.toList()));
+        log.info("Sections of templates, section ids {}", conditionSections.stream().map(ConditionSection::getId).toList());
 
         if (Objects.nonNull(sectionChildId) && conditionSections.stream().noneMatch(conditionSection -> conditionSection.getId().equals(sectionChildId))) {
             throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_SECTION_FOR_TEMPLATE_NOT_FOUND);
         }
-
         List<AdaptedResult<?>> adaptedResults = conditionSections.stream()
             .map(conditionSection -> {
                 Object dto = ConditionSectionTypeFactory.createDTO(conditionSection.getContent(), conditionSection.getType());
@@ -101,29 +100,23 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         log.info("Deserializing Json value into DTO is completed");
 
         List<LoanConditionSection> loanConditionSections = new ArrayList<>();
-        // todo list of action buttons instead of footers
-        List<LoanConditionTemplateFooter> loanConditionTemplateFooters = new ArrayList<>();
-        setSectionAndFooter(adaptedResults, loanConditionSections, loanConditionTemplateFooters);
+        AtomicReference<LoanConditionTemplateFooter> conditionTemplateFooter = new AtomicReference<>(LoanConditionTemplateFooter.newBuilder().build());
+        setSectionAndFooter(adaptedResults, loanConditionSections, conditionTemplateFooter);
 
         LoanConditionTemplateHeader loanConditionTemplateHeader = setConditionTemplateHeader(productStatusDto, template);
         log.info("The header of template has been set...");
 
-        LoanConditionTemplateFooter conditionTemplateFooter = LoanConditionTemplateFooter.newBuilder()
-                .addAllActionButtons(loanConditionTemplateFooters.stream()
-                        .flatMap(loanConditionTemplateFooter -> loanConditionTemplateFooter.getActionButtonsList().stream()).toList())
-                .build();
-
-        return conditionTemplateAdapter.adaptLoanGetConditionTemplateResponse(loanConditionSections, conditionTemplateFooter,
+        return conditionTemplateAdapter.adaptLoanGetConditionTemplateResponse(loanConditionSections, conditionTemplateFooter.get(),
             loanConditionTemplateHeader, buildResponseContext(ByteStringUtil.map((requestId))));
     }
 
-    private void setSectionAndFooter(List<AdaptedResult<?>> adaptedResults, List<LoanConditionSection> loanConditionSections, List<LoanConditionTemplateFooter> loanConditionTemplateFooters) {
+    private void setSectionAndFooter(List<AdaptedResult<?>> adaptedResults, List<LoanConditionSection> loanConditionSections, AtomicReference<LoanConditionTemplateFooter> loanConditionTemplateFooter) {
         adaptedResults.forEach(adaptedResult -> {
             if (adaptedResult.getResult() instanceof LoanConditionSection) {
                 loanConditionSections.add((LoanConditionSection) adaptedResult.getResult());
                 log.info("The section of the template has been set...");
             } else if (adaptedResult.getResult() instanceof LoanConditionTemplateFooter) {
-                loanConditionTemplateFooters.add((LoanConditionTemplateFooter) adaptedResult.getResult());
+                loanConditionTemplateFooter.set((LoanConditionTemplateFooter) adaptedResult.getResult());
                 log.info("The footer of the template has been set...");
             }
         });
