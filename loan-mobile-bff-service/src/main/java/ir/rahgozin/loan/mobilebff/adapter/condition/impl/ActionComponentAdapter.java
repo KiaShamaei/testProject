@@ -11,19 +11,21 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Component;
 import solutions.saman.bluebank.LoanConditionSection;
 
+import static ir.rahgozin.loan.mobilebff.constants.ConditionConstant.BUCKET_NAME;
+
+
 @Log4j2
 @RequiredArgsConstructor
 @Component
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class ActionComponentAdapter implements LoanConditionSectionAdapter<LoanConditionSection> {
     final ConditionTemplateMapper conditionTemplateMapper;
-    static final String ICON_NAME = "icon";
 
     @Override
     public LoanConditionSection adapt(LoanConditionSectionAdapterDTO dto) {
         LoanConditionSection.Builder loanConditionSectionBuilder = LoanConditionSection.newBuilder();
         return loanConditionSectionBuilder.setId(dto.getSectionId())
             .setConditionSectionChildId(dto.getSectionChileId())
-            .setActionComponent(conditionTemplateMapper.toLoanConditionActionComponent((ActionComponentDTO) dto.getObject(), ICON_NAME)).build();
+            .setActionComponent(conditionTemplateMapper.toLoanConditionActionComponent((ActionComponentDTO) dto.getObject(), BUCKET_NAME)).build();
     }
 }
