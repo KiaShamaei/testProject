@@ -98,7 +98,7 @@ public abstract class ConditionTemplateMapper {
 
     @SuppressWarnings({"UnusedDeclaration"})
     @Mapping(source = "actionComponentDTO.title", target = "title")
-    @Mapping(source = "actionComponentDTO.title", target = "description")
+    @Mapping(source = "actionComponentDTO.description", target = "description")
     @Mapping(target = "iconImage", expression = "java(imageAssetFactory.generateBannerOrIconImage(bucketName,actionComponentDTO.getIconPath()))")
     @Mapping(expression = "java(toLoanActionButton(actionComponentDTO.getButtonAction()))", target = "action")
     public abstract LoanConditionActionComponent toLoanConditionActionComponent(ActionComponentDTO actionComponentDTO, String bucketName);
