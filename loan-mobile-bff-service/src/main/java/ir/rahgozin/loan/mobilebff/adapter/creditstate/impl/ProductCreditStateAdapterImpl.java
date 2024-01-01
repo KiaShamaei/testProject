@@ -1,7 +1,5 @@
 package ir.rahgozin.loan.mobilebff.adapter.creditstate.impl;
 
-import com.google.protobuf.ByteString;
-import com.google.rpc.Status;
 import ir.rahgozin.loan.loaninterface.externalservice.creditengine.model.CreditEngineResponseDto;
 import ir.rahgozin.loan.loaninterface.externalservice.creditengine.model.CreditStateScoreDto;
 import ir.rahgozin.loan.mobilebff.adapter.creditstate.ProductCreditStateAdapter;
@@ -21,14 +19,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
-import solutions.saman.base.ResponseContext;
 import solutions.saman.bluebank.*;
 import solutions.saman.presentation.ImageAsset;
-
-import javax.annotation.Nullable;
-import java.nio.charset.StandardCharsets;
-import java.util.Optional;
-import java.util.UUID;
 
 @Log4j2
 @RequiredArgsConstructor
@@ -40,16 +32,6 @@ public class ProductCreditStateAdapterImpl implements ProductCreditStateAdapter 
     final ProductCreditStateMapper productCreditStateMapper;
     final BFFConfigurationService bffConfigurationService;
     final ProductService productService;
-
-    public ResponseContext buildResponseContext(@Nullable ByteString requestId) {
-        ResponseContext.Builder builder = ResponseContext.newBuilder()
-                .setCorrelationId(ByteString.copyFrom(UUID.randomUUID().toString(), StandardCharsets.UTF_8));
-        if (Optional.ofNullable(requestId).isPresent()) {
-            builder.setRequestId(requestId);
-        }
-        builder.setStatus(Status.newBuilder().setCode(0).build());
-        return builder.build();
-    }
 
     @Override
     public LoanProductCreditStateAchievement buildLoanProductCreditStateAchievement(CreditEngineResponseDto responseDto, String productCode) {

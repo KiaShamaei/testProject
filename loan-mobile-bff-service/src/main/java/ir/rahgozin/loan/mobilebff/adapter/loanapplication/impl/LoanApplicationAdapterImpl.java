@@ -14,6 +14,7 @@ import ir.rahgozin.loan.loaninterface.externalservice.account.port.AccountPort;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.mobilebff.adapter.loanapplication.LoanApplicationAdapter;
 import ir.rahgozin.loan.mobilebff.adapter.loanapplication.mapper.LoanApplicationMapper;
+import ir.rahgozin.loan.mobilebff.model.dto.LoanActionButton;
 import ir.rahgozin.loan.mobilebff.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.mobilebff.model.enumuration.InquiryResultErrorKeysEnum;
 import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
@@ -33,6 +34,9 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import solutions.saman.base.URI;
 import solutions.saman.bluebank.*;
+import solutions.saman.presentation.ActionButton;
+import solutions.saman.presentation.ActionButtonSize;
+import solutions.saman.presentation.ActionButtonStyle;
 
 import java.math.BigDecimal;
 import java.util.*;
@@ -163,7 +167,13 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
             if (scoringInquiryKey.isPresent()) {
                 String descriptionLink = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.SCORING_DESCRIPTION_LINK).getValue();
                 if (StringUtils.isNotBlank(descriptionLink)) {
-                    stepBuilder.setCreditScoreHelpLink(URI.newBuilder().setAbsoluteString(descriptionLink).build());
+                    LoanActionButton button = new LoanActionButton();
+                    button.setSize(LoanActionButton.LoanActionButtonSize.MEDIUM);
+                    button.setStyle(LoanActionButton.LoanActionButtonStyle.TEXT);
+                    button.setTitle(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_WHAT_IS_CREDIT_SCORE_ACTION_BUTTON_TITLE));
+                    button.setDisabled(false);
+                    button.setAbsoluteAddress(descriptionLink);
+                    stepBuilder.setHelpLinkAction(mapper.toLoanActionButton(button));
                 }
                 message = MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_SCORING_FAILED);
             } else {

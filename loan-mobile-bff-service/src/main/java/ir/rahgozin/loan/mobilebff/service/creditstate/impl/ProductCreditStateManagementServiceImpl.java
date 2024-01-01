@@ -5,6 +5,7 @@ import ir.rahgozin.loan.loaninterface.externalservice.creditengine.model.CreditE
 import ir.rahgozin.loan.loaninterface.externalservice.creditengine.port.CreditEnginePort;
 import ir.rahgozin.loan.mobilebff.service.creditstate.ProductCreditStateManagementService;
 import ir.rahgozin.loan.mobilebff.adapter.creditstate.ProductCreditStateAdapter;
+import ir.rahgozin.loan.mobilebff.utils.mapping.ProtoMapperUtil;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -21,6 +22,7 @@ import solutions.saman.bluebank.services.GetLoanProductCreditStateResponse;
 public class ProductCreditStateManagementServiceImpl implements ProductCreditStateManagementService {
     final CreditEnginePort conditionCreditStatePort;
     final ProductCreditStateAdapter adapter;
+    final ProtoMapperUtil protoMapperUtil;
 
     @Override
     public GetLoanProductCreditStateResponse getConditionCreditState(GetLoanProductCreditStateRequest request) {
@@ -32,7 +34,7 @@ public class ProductCreditStateManagementServiceImpl implements ProductCreditSta
         } else {
             responseBuilder.setLoanProductCreditState(LoanProductCreditState.newBuilder().setAchievement(adapter.buildLoanProductCreditStateAchievement(responseDto, request.getLoanProductCreditStateQuery().getProductId())));
         }
-        return responseBuilder.setContext(adapter.buildResponseContext(request.getContext().getRequestId())).build();
+        return responseBuilder.setContext(protoMapperUtil.buildResponseContext(request.getContext().getRequestId())).build();
     }
 
     private boolean isInformPage(CreditEngineResponseDto responseDto) {
