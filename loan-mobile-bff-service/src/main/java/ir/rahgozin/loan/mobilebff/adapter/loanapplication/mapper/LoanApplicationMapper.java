@@ -6,13 +6,17 @@ import ir.rahgozin.loan.loaninterface.establishment.model.dto.LoanSummaryDto;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.mobilebff.config.MapstructConfig;
 import ir.rahgozin.loan.mobilebff.model.ProductHint;
+import ir.rahgozin.loan.mobilebff.model.dto.LoanActionButton;
 import ir.rahgozin.loan.mobilebff.utils.ImageAssetFactory;
 import ir.rahgozin.loan.mobilebff.utils.ProtoMathUtil;
 import ir.rahgozin.loan.mobilebff.utils.mapping.ProtoMapperUtil;
 import ir.rahgozin.loan.mobilebff.utils.mapping.StringMapperUtil;
 import org.mapstruct.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import solutions.saman.base.URI;
 import solutions.saman.bluebank.*;
+import solutions.saman.presentation.ActionButtonSize;
+import solutions.saman.presentation.ActionButtonStyle;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -76,4 +80,31 @@ public abstract class LoanApplicationMapper {
             .build();
     }
 
+    @SuppressWarnings({"UnusedDeclaration"})
+    @Mapping(source = "button.title", target = "title")
+    @Mapping(source = "button.disabled", target = "disabled")
+    @Mapping(expression = "java(toActionButtonSize(button.getSize()))", target = "size")
+    @Mapping(expression = "java(toActionButtonStyle(button.getStyle()))", target = "style")
+    @Mapping(target = "actionUri", expression = "java(toURI(button.getAbsoluteAddress()))")
+    public abstract solutions.saman.presentation.ActionButton toLoanActionButton(LoanActionButton button);
+
+    @SuppressWarnings({"UnusedDeclaration"})
+    public URI toURI(String absoluteAddress) {
+        return URI.newBuilder().setAbsoluteString(absoluteAddress).build();
+    }
+
+    @SuppressWarnings({"UnusedDeclaration"})
+    @ValueMapping(target = "ACTION_BUTTON_STYLE_TEXT", source = "TEXT")
+    @ValueMapping(target = "ACTION_BUTTON_STYLE_PRIMARY", source = "PRIMARY")
+    @ValueMapping(target = "ACTION_BUTTON_STYLE_SECONDARY", source = "SECONDARY")
+    @ValueMapping(target = "ACTION_BUTTON_STYLE_SECONDARY", source = "TERTIARY")
+    @ValueMapping(target = "ACTION_BUTTON_STYLE_SECONDARY", source = "DESTRUCTIVE")
+    @ValueMapping(source = MappingConstants.ANY_UNMAPPED, target = "ACTION_BUTTON_STYLE_UNSPECIFIED")
+    public abstract ActionButtonStyle toActionButtonStyle(LoanActionButton.LoanActionButtonStyle loanActionButtonStyle);
+
+    @SuppressWarnings({"UnusedDeclaration"})
+    @ValueMapping(target = "ACTION_BUTTON_SIZE_UNSPECIFIED", source = MappingConstants.ANY_UNMAPPED)
+    @ValueMapping(target = "ACTION_BUTTON_SIZE_SMALL", source = "SMALL")
+    @ValueMapping(target = "ACTION_BUTTON_SIZE_MEDIUM", source = "MEDIUM")
+    public abstract ActionButtonSize toActionButtonSize(LoanActionButton.LoanActionButtonSize loanActionButtonSize);
 }

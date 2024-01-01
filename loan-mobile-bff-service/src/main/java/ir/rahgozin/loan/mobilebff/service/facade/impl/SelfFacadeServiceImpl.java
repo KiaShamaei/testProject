@@ -138,7 +138,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         loanApplicationDtoList.forEach(loanApplicationDto ->
                addLoanOrLoanApplication(responseBuilder, loanApplicationDto, loanDtoMap.get(loanApplicationDto.getLoanApplicationReference()))
         );
-        return responseBuilder.setContext(buildResponseContext(null)).build();
+        return responseBuilder.setContext(protoMapperUtil.buildResponseContext(null)).build();
     }
 
     @Override
@@ -156,7 +156,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
         LoanListAllResponse.Builder responseBuilder = LoanListAllResponse.newBuilder();
         addLoanOrLoanApplication(responseBuilder, loanApplicationDto, loanDto);
-        return responseBuilder.setContext(buildResponseContext(null)).build();
+        return responseBuilder.setContext(protoMapperUtil.buildResponseContext(null)).build();
     }
 
     @Override
@@ -176,7 +176,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
         LoanListAllResponse.Builder responseBuilder = LoanListAllResponse.newBuilder();
         addLoanOrLoanApplication(responseBuilder, loanApplicationDto, loanDto.orElse(null));
-        return responseBuilder.setContext(buildResponseContext(null)).build();
+        return responseBuilder.setContext(protoMapperUtil.buildResponseContext(null)).build();
     }
 
     private void addLoanOrLoanApplication(LoanListAllResponse.Builder builder,
@@ -216,7 +216,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
             .toList());
 
         return LoanListProductsResponse.newBuilder()
-                .setContext(buildResponseContext(request.getContext().getRequestId()))
+                .setContext(protoMapperUtil.buildResponseContext(request.getContext().getRequestId()))
                 .addAllLoanProducts(loanProducts)
                 .build();
     }
@@ -288,7 +288,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
             .build()).build());
 
         return LoanCancelApplicationResponse.newBuilder().setLoanApplication(loanApplication.build())
-            .setContext(buildResponseContext(ByteStringUtil.map(requestId)))
+            .setContext(protoMapperUtil.buildResponseContext(ByteStringUtil.map(requestId)))
             .build();
     }
 
@@ -338,7 +338,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         }
 
         return LoanInitiateApplicationResponse.newBuilder()
-                .setContext(buildResponseContext(request.getContext().getRequestId()))
+                .setContext(protoMapperUtil.buildResponseContext(request.getContext().getRequestId()))
                 .setLoanApplication(loanApplication)
                 .build();
     }
@@ -364,7 +364,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
         return LoanInquiryApplicationResponse.newBuilder()
                 .setLoanApplication(loanApplication.build())
-                .setContext(buildResponseContext(ByteStringUtil.map(requestId)))
+                .setContext(protoMapperUtil.buildResponseContext(ByteStringUtil.map(requestId)))
                 .build();
     }
 
@@ -439,7 +439,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 .findFirst()
                 .ifPresent(nextUnpaidInstallment -> response.setAlert(generateAlertBanner(repaymentDto, nextUnpaidInstallment)));
 
-        return response.setContext(buildResponseContext(request.getContext().getRequestId())).build();
+        return response.setContext(protoMapperUtil.buildResponseContext(request.getContext().getRequestId())).build();
     }
 
     @Override
@@ -452,7 +452,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         createLoanApplicationCommand.setLoanTermTenor(new TenorDto(TenorCode.MONTH, createLoanApplicationCommand.numberOfRepayments));
         GetLoanApplicationDto loanApplicationDto = loanOriginationService.createLoanApplication(requestId, createLoanApplicationCommand);
         return LoanRegisterApplicationResponse.newBuilder()
-                .setContext(buildResponseContext(ByteStringUtil.map(requestId)))
+                .setContext(protoMapperUtil.buildResponseContext(ByteStringUtil.map(requestId)))
                 .setLoanApplication(buildLoanApplication(loanApplicationDto))
                 .build();
     }
@@ -469,7 +469,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         GetLoanApplicationDto loanApplicationDto = loanOriginationService.signLoanApplication(signCommand);
         return LoanSignContractResponse.newBuilder()
                 .setLoanApplication(buildLoanApplication(loanApplicationDto))
-                .setContext(buildResponseContext(ByteStringUtil.map(requestId)))
+                .setContext(protoMapperUtil.buildResponseContext(ByteStringUtil.map(requestId)))
                 .build();
     }
 
@@ -491,7 +491,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
         return ContractGetTermsResponse.newBuilder()
                 .setDownloadUri(URI.newBuilder().setAbsoluteString(downloadLink).build())
-                .setContext(buildResponseContext(ByteStringUtil.map(requestId)))
+                .setContext(protoMapperUtil.buildResponseContext(ByteStringUtil.map(requestId)))
                 .build();
     }
 
@@ -501,7 +501,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         DraftContractDto draftContractDto = loanOriginationService.createContractDraft(createContractDraftCommand);
         return LoanGetSignatureDataResponse.newBuilder()
                 .setMessageDigest(GeneralTypeUtils.base64StringToByteArray(draftContractDto.getHash()))
-                .setContext(buildResponseContext(ByteStringUtil.map(requestId)))
+                .setContext(protoMapperUtil.buildResponseContext(ByteStringUtil.map(requestId)))
                 .build();
     }
 
@@ -569,19 +569,9 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         return getCustomerFullName(cif) + " " + MessageUtil.getMessage(MessageKey.LOAN_GREETING_WORD);
     }
 
-    private ResponseContext buildResponseContext(@Nullable ByteString requestId) {
-        ResponseContext.Builder builder = ResponseContext.newBuilder()
-                .setCorrelationId(ByteStringUtil.map(UUID.randomUUID().toString()));
-        if (Optional.ofNullable(requestId).isPresent()) {
-            builder.setRequestId(requestId);
-        }
-        builder.setStatus(Status.newBuilder().setCode(0).build());
-        return builder.build();
-    }
-
     private LoanInitiateApplicationResponse buildAlertResponse(ErrorMessageKey alertMessage, ByteString requestId) {
         return LoanInitiateApplicationResponse.newBuilder()
-                .setContext(buildResponseContext(requestId))
+                .setContext(protoMapperUtil.buildResponseContext(requestId))
                 .setLoanApplication(LoanApplication.newBuilder()
                         .setCurrentStep(LoanApplicationStep.newBuilder()
                                  .setAlert(LoanApplicationStepAlert.newBuilder()

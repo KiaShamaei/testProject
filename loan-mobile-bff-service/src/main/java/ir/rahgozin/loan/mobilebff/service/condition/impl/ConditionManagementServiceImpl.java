@@ -26,6 +26,7 @@ import ir.rahgozin.loan.mobilebff.service.product.ProductService;
 import ir.rahgozin.loan.mobilebff.service.product.ProductStatusService;
 import ir.rahgozin.loan.mobilebff.service.productgraylist.ProductGrayListManagementService;
 import ir.rahgozin.loan.mobilebff.utils.mapping.ByteStringUtil;
+import ir.rahgozin.loan.mobilebff.utils.mapping.ProtoMapperUtil;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -59,6 +60,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
     final ProductOnboardingPort productOnboardingPort;
     final ProductStatusService productStatusService;
     final ConditionSectionStrategy conditionSectionStrategy;
+    final ProtoMapperUtil protoMapperUtil;
 
     @Override
     public LoanGetConditionTemplateResponse getConditionTemplate(String requestId, LoanGetConditionTemplateRequest request) {
@@ -109,7 +111,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         log.info("The header of template has been set...");
 
         return conditionTemplateAdapter.adaptLoanGetConditionTemplateResponse(loanConditionSections, conditionTemplateFooter.get(),
-            loanConditionTemplateHeader, buildResponseContext(ByteStringUtil.map((requestId))));
+            loanConditionTemplateHeader, protoMapperUtil.buildResponseContext(ByteStringUtil.map((requestId))));
     }
 
     private void setSectionAndFooter(List<AdaptedResult<?>> adaptedResults, List<LoanConditionSection> loanConditionSections, List<LoanConditionTemplateFooter> loanConditionTemplateFooters) {
@@ -204,13 +206,5 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
             case MAIN -> conditionTemplateAdapter.adaptConditionTemplateHeader(productStatusDto.getName());
             case BOTTOM_SHEET -> conditionTemplateAdapter.adaptConditionTemplateHeader(template.getTitle(), template.getDescription());
         };
-    }
-
-    private ResponseContext buildResponseContext(@Nullable ByteString requestId) {
-        ResponseContext.Builder builder = ResponseContext.newBuilder()
-            .setCorrelationId(ByteStringUtil.map(UUID.randomUUID().toString()))
-            .setStatus(Status.newBuilder().setCode(0).build());
-        Optional.ofNullable(requestId).ifPresent(builder::setRequestId);
-        return builder.build();
     }
 }

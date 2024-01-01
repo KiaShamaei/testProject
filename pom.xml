@@ -105,7 +105,7 @@
         <dependency>
             <groupId>com.samanpr.blu</groupId>
             <artifactId>protobuf-lib</artifactId>
-            <version>1.215</version>
+            <version>1.228</version>
         </dependency>
         <dependency>
             <groupId>org.springframework.cloud</groupId>
@@ -907,7 +907,7 @@
     <repositories>
         <repository>
             <id>protobuf</id>
-            <url>https://repo-nx.bluteam.ir/repository/protobuf-artifacts</url>
+            <url>https://repo-nx.bluteam.ir/repository/misc-artifacts</url>
         </repository>
         <repository>
             <id>jcenter</id>
@@ -915,7 +915,7 @@
         </repository>
         <repository>
             <id>protobuf-repo</id>
-            <url>https://repo-nx.bluteam.ir/repository/protobuf-artifacts</url>
+            <url>https://repo-nx.bluteam.ir/repository/misc-artifacts</url>
         </repository>
         <repository>
             <id>maven2</id>
