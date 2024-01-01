@@ -47,16 +47,16 @@ public class OverviewDTO {
 
         private Integer order;
 
-        public boolean isSameStep(String step) {
-            return this.order.equals(StepState.valueOf(step).getOrder());
+        public boolean isSameStep(StepState step) {
+            return this.order.equals(step.getOrder());
         }
 
-        public boolean isBeforeStep(String step) {
-            return this.order < StepState.valueOf(step).getOrder();
+        public boolean isBeforeStep(StepState step) {
+            return this.order < step.getOrder();
         }
 
-        public boolean isAfterStep(String step) {
-            return this.order > StepState.valueOf(step).getOrder();
+        public boolean isAfterStep(StepState step) {
+            return this.order > step.getOrder();
         }
     }
 }

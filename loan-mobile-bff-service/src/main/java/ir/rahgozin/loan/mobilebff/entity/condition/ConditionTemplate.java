@@ -58,6 +58,7 @@ public class ConditionTemplate extends BaseFullAuditable {
         BOTTOM_SHEET
     }
 
+    // todo remove unnecessary states
     public enum State {
         // Product State
         GRAY_LIST,

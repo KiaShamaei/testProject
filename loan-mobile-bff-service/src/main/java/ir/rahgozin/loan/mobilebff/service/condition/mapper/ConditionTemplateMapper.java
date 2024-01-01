@@ -109,4 +109,14 @@ public abstract class ConditionTemplateMapper {
     @Mapping(target = "sectionImage", expression = "java(imageAssetFactory.generateBannerOrIconImage(bucketName, applicationProcessDTO.getSectionImage()))")
     @Mapping(expression = "java(toLoanActionButton(applicationProcessDTO.getButtonAction()))", target = "actionButtons")
     public abstract LoanApplicationProcess toLoanApplicationProcess(ApplicationProcessDTO applicationProcessDTO, String bucketName);
+
+    @ValueMapping(target = "GRAY_LIST", source = "GRAY_LIST")
+    @ValueMapping(target = "WHITE_LIST", source = "WHITE_LIST")
+    @ValueMapping(target = "WAITING_FOR_INQUIRY", source = "WAITING_FOR_INQUIRY")
+    @ValueMapping(target = "WAITING_FOR_INQUIRY", source = "INQUIRY_EXPIRED")
+    @ValueMapping(target = "WAITING_FOR_INQUIRY", source = "INQUIRY_REJECTED")
+    @ValueMapping(target = "WAITING_FOR_SIGN", source = "WAITING_FOR_SIGN")
+    @ValueMapping(target = "WAITING_FOR_ESTABLISH", source = "WAITING_FOR_ESTABLISH")
+    @ValueMapping(target = MappingConstants.THROW_EXCEPTION, source = MappingConstants.ANY_UNMAPPED)
+    public abstract OverviewDTO.StepState mapOverviewStepState(ConditionTemplate.State conditionTemplateState);
 }
