@@ -107,6 +107,6 @@ public abstract class ConditionTemplateMapper {
     @Mapping(source = "applicationProcessDTO.explanation", target = "explanation")
     @Mapping(target = "image", expression = "java(imageAssetFactory.generateBannerOrIconImage(bucketName, applicationProcessDTO.getImage()))")
     @Mapping(target = "sectionImage", expression = "java(imageAssetFactory.generateBannerOrIconImage(bucketName, applicationProcessDTO.getSectionImage()))")
-    @Mapping(expression = "java(toLoanActionButton(applicationProcessDTO.getButtonAction()))", target = "actionButtons")
+    @Mapping(expression = "java(toLoanActionButton(applicationProcessDTO.getButtonAction()))", target = "actionButton")
     public abstract LoanApplicationProcess toLoanApplicationProcess(ApplicationProcessDTO applicationProcessDTO, String bucketName);
 }

@@ -105,7 +105,7 @@
         <dependency>
             <groupId>com.samanpr.blu</groupId>
             <artifactId>protobuf-lib</artifactId>
-            <version>1.215</version>
+            <version>1.228</version>
         </dependency>
         <dependency>
             <groupId>org.springframework.cloud</groupId>
@@ -131,7 +131,7 @@
         <dependency>
             <groupId>ir.rahgozin.loan</groupId>
             <artifactId>common</artifactId>
-            <version>1.0.19</version>
+            <version>1.0.22</version>
         </dependency>
     </dependencies>
     <build>
@@ -209,7 +209,7 @@
             <dependency>
                 <groupId>ir.rahgozin.loan</groupId>
                 <artifactId>loan-interface</artifactId>
-                <version>1.0.21</version>
+                <version>1.0.22</version>
             </dependency>
             <dependency>
                 <groupId>org.springframework.boot</groupId>
