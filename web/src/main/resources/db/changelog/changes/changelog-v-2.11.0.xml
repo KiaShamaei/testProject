@@ -39,7 +39,7 @@
         <insert tableName="BFF_CONFIGURATION">
             <column name="ID" valueSequenceNext="BFF_CONFIGURATION_SEQUENCE"/>
             <column name="KEY" value="UPDATE_REQUIRED_PRODUCT_ACTION_URI"/>
-            <column name="VALUE" value="internal://app/show-dialog/app-update?update-uri=https://blubank.com/download/&amp;type=APP_UPDATE_DIALOG_TYPE_MANDATORY"/>
+            <column name="VALUE" value="blubank://app/navigate?page=settings/update"/>
             <column name="DESCRIPTION" value="update required deeplink"/>
             <column name="VALUE_TYPE" value="GENERAL"/>
             <column name="GROUP_TYPE" value="GENERAL"/>
