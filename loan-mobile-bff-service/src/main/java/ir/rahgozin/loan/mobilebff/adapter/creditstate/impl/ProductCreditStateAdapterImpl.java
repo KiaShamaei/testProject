@@ -64,6 +64,11 @@ public class ProductCreditStateAdapterImpl implements ProductCreditStateAdapter 
                         .reason(responseDto.getState().getReason())
                         .key(MessageKey.LOAN_CONDITION_CREDIT_STATE_DESCRIPTION)
                         .build()))
+                .setTitle(MessageUtil.getMessage(CreditMessageTemplateDto.builder()
+                        .status(responseDto.getState().getStatus().toString())
+                        .reason(responseDto.getState().getReason())
+                        .key(MessageKey.LOAN_CONDITION_CREDIT_STATE_TITLE)
+                        .build()))
                 .setIcon(image)
                 .build();
     }
@@ -77,13 +82,13 @@ public class ProductCreditStateAdapterImpl implements ProductCreditStateAdapter 
     }
 
     private void setBadge(LoanProductCreditStateAchievement.Builder loanProductCreditStateAchievementBuilder, CreditStateScoreDto creditStateScoreDto) {
-        CreditStateBadgeStatus creditStateBadgeStatus = creditStateScoreDto.getStatus().equals(CreditEngineResponseDto.CreditStateScoreStatus.COMPLETED)
+        LoanProductCreditStateBadgeStatus loanProductCreditStateBadgeStatus = creditStateScoreDto.getStatus().equals(CreditEngineResponseDto.CreditStateScoreStatus.COMPLETED)
                 && creditStateScoreDto.getReason().equals("step_pass")
-                ? CreditStateBadgeStatus.CREDIT_STATE_BADGE_STATUS_COMPLETED
-                : CreditStateBadgeStatus.CREDIT_STATE_BADGE_STATUS_IN_PROGRESS;
+                ? LoanProductCreditStateBadgeStatus.LOAN_PRODUCT_CREDIT_STATE_BADGE_STATUS_COMPLETED
+                : LoanProductCreditStateBadgeStatus.LOAN_PRODUCT_CREDIT_STATE_BADGE_STATUS_IN_PROGRESS;
         LoanBadgeStatus.Builder badgeStatus = LoanBadgeStatus.newBuilder();
         badgeStatus
-                .setScoreStatus(creditStateBadgeStatus)
+                .setScoreStatus(loanProductCreditStateBadgeStatus)
                 .setText(createMessage(creditStateScoreDto.getStatus().toString(), creditStateScoreDto.getReason(), MessageKey.LOAN_CONDITION_CREDIT_STATE_BADGE))
                 .build();
         loanProductCreditStateAchievementBuilder.setBadgeStatus(badgeStatus);
