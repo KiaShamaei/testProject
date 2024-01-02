@@ -34,9 +34,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import solutions.saman.base.URI;
 import solutions.saman.bluebank.*;
-import solutions.saman.presentation.ActionButton;
-import solutions.saman.presentation.ActionButtonSize;
-import solutions.saman.presentation.ActionButtonStyle;
+
 
 import java.math.BigDecimal;
 import java.util.*;
@@ -72,8 +70,7 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
             case APPLICATION_CANCELED:
                 return buildCanceledLoanApplication(loanApplicationDto, sectionType);
             case WAITING_FOR_ESTABLISH:
-                loanSummaryDto = loanEstablishmentService.getLoanSummaryByReferenceNumber(loanApplicationDto.getLoanApplicationReference());
-                return buildWaitingForEstablishedLoanApplication(loanApplicationDto, loanSummaryDto.orElseThrow(), sectionType);
+                return buildWaitingForEstablishedLoanApplication(loanApplicationDto, sectionType);
             case ESTABLISHED:
                 loanSummaryDto = loanEstablishmentService.getLoanSummaryByReferenceNumber(loanApplicationDto.getLoanApplicationReference());
                 if (loanSummaryDto.orElseThrow().getStatus() == LoanSummaryDto.Status.CANCELED) {
@@ -284,22 +281,8 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
         return summaryDto.getRepaymentParticipates().contains(LoanSummaryDto.RepaymentParticipate.SELF);
     }
 
-    private LoanApplication buildWaitingForEstablishedLoanApplication(GetLoanApplicationDto loanApplicationDto,
-                                                                      LoanSummaryDto loanSummaryDto, SectionType sectionType) {
-        String localizedDescription = "";
-        if (loanSummaryDto.getDisburseType().equals(DisburseTypeEnum.SAVING_ACCOUNT) || loanSummaryDto.getDisburseType().equals(DisburseTypeEnum.GL_ACCOUNT)) {
-            if (sectionType.equals(SectionType.PRIMARY)) {
-                localizedDescription = MessageUtil.getMessage(MessageKey.PRIMARY_LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH_TO_ACCOUNT_V2);
-            } else if (sectionType.equals(SectionType.SECONDARY)) {
-                localizedDescription = MessageUtil.getMessage(MessageKey.SECONDARY_LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH_TO_ACCOUNT_V2);
-            }
-        } else if (loanSummaryDto.getDisburseType().equals(DisburseTypeEnum.LOAN_BOX)) {
-            if (sectionType.equals(SectionType.PRIMARY)) {
-                localizedDescription = MessageUtil.getMessage(MessageKey.PRIMARY_LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH_TO_BOX_V2);
-            } else if (sectionType.equals(SectionType.SECONDARY)) {
-                localizedDescription = MessageUtil.getMessage(MessageKey.SECONDARY_LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH_TO_BOX_V2);
-            }
-        }
+    private LoanApplication buildWaitingForEstablishedLoanApplication(GetLoanApplicationDto loanApplicationDto, SectionType sectionType) {
+        String localizedDescription  = MessageUtil.getMessage(MessageKey.PRIMARY_LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH);
         return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto), globalAppInfo.getProductCardBaseImagePath()).toBuilder()
             .setCurrentStep(LoanApplicationStep.newBuilder()
                 .setDisbursementWaiting(LoanApplicationStepDisbursementWaiting.newBuilder()
