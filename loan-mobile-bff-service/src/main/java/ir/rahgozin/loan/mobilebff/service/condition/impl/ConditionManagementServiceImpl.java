@@ -1,7 +1,5 @@
 package ir.rahgozin.loan.mobilebff.service.condition.impl;
 
-import com.google.protobuf.ByteString;
-import com.google.rpc.Status;
 import ir.rahgozin.common.tokenmanager.SecurityUtils;
 import ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
@@ -32,14 +30,12 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
-import solutions.saman.base.ResponseContext;
 import solutions.saman.bluebank.LoanConditionSection;
 import solutions.saman.bluebank.LoanConditionTemplateFooter;
 import solutions.saman.bluebank.LoanConditionTemplateHeader;
 import solutions.saman.bluebank.services.LoanGetConditionTemplateRequest;
 import solutions.saman.bluebank.services.LoanGetConditionTemplateResponse;
 
-import javax.annotation.Nullable;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
@@ -83,7 +79,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         Long sectionChildId = request.getLoanConditionTemplateQuery().getConditionSectionId().isBlank() ? null : Long.valueOf(request.getLoanConditionTemplateQuery().getConditionSectionId());
 
         ConditionTemplate template = getConditionTemplate(product, templates, templateState, sectionChildId);
-        log.info("Template is opted, template code {}", template.getCode());
+        log.info("Template is opted, template id {}, code {}", template.getId(), template.getCode());
 
         List<ConditionSection> conditionSections = getConditionSectionsOfTemplate(template);
         log.info("Sections of templates, section ids {}", conditionSections.stream().map(ConditionSection::getId).toList());
@@ -195,6 +191,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         }
         return Optional.ofNullable(Optional.of(request.getLoanConditionTemplateQuery().getLoanApplicationId())
             .map(loanOriginationService::getLoanApplicationByReference)
+            .filter(getLoanApplicationDto -> Boolean.TRUE == ConditionTemplate.isValidStateByName(getLoanApplicationDto.getLoanApplicationStatus().name()))
             .orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_APPLICATION_NOT_FOUND)
             ));
     }

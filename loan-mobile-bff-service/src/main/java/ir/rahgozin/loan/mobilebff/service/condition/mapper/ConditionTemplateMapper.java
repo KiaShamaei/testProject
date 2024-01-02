@@ -22,6 +22,12 @@ public abstract class ConditionTemplateMapper {
     @Autowired
     protected ImageAssetFactory imageAssetFactory;
 
+    @ValueMapping(target = "WAITING_FOR_INQUIRY", source = "WAITING_FOR_INQUIRY")
+    @ValueMapping(target = "WAITING_FOR_SIGN", source = "WAITING_FOR_SIGN")
+    @ValueMapping(target = "INQUIRY_EXPIRED", source = "INQUIRY_EXPIRED")
+    @ValueMapping(target = "INQUIRY_REJECTED", source = "INQUIRY_REJECTED")
+    @ValueMapping(target = "WAITING_FOR_ESTABLISH", source = "WAITING_FOR_ESTABLISH")
+    @ValueMapping(target = MappingConstants.THROW_EXCEPTION, source = MappingConstants.ANY_UNMAPPED)
     public abstract ConditionTemplate.State toTemplateState(GetLoanApplicationDto.Status status);
 
     @Mapping(source = "button.title", target = "title")
