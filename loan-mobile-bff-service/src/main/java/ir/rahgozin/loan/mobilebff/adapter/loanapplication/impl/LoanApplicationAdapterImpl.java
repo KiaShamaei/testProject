@@ -91,6 +91,7 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
             .setCurrentStep(LoanApplicationStep.newBuilder()
                 .setInquiryWaiting(LoanApplicationStepInquiryWaiting.newBuilder()
                     .setMessage(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_WAITING))
+                    .setMessageMarkdown(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_WAITING))
                     .build())
                 .build())
             .setStatus(LocalizedLoanApplicationStatus.newBuilder()
@@ -225,6 +226,7 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
             .setLocalizedDescription(inquiryExpiredMessage));
         String message = MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_EXPIRED_MESSAGE);
         stepBuilder.setMessage(message);
+        stepBuilder.setMessageMarkdown(message);
         stepBuilder.setInquiryAvailable(true);
         return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto), globalAppInfo.getProductCardBaseImagePath()).toBuilder()
             .setCurrentStep(LoanApplicationStep.newBuilder().setInquiryResult(stepBuilder))
