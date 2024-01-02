@@ -9,6 +9,8 @@ import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 
 import javax.persistence.*;
+import java.util.Arrays;
+import java.util.EnumSet;
 import java.util.Set;
 
 import static ir.rahgozin.loan.mobilebff.constants.TableConstant.BFF_CONDITION_TEMPLATE_PRODUCT;
@@ -58,22 +60,28 @@ public class ConditionTemplate extends BaseFullAuditable {
         BOTTOM_SHEET
     }
 
-    // todo remove unnecessary states
     public enum State {
         // Product State
         GRAY_LIST,
         WHITE_LIST,
-
         /*Loan Application State*/
         WAITING_FOR_INQUIRY,
-        WAITING_FOR_COLLATERAL,
-        WAITING_FOR_APPROVE,
         WAITING_FOR_SIGN,
-        APPLICATION_CANCELED,
         INQUIRY_EXPIRED,
         INQUIRY_REJECTED,
-        APPLICATION_EXPIRED,
-        WAITING_FOR_ESTABLISH,
-        ESTABLISHED
+        WAITING_FOR_ESTABLISH
     }
+
+    private static final EnumSet<State> ALL_STATES = EnumSet.allOf(State.class);
+
+    @SuppressWarnings({"UnusedDeclaration"})
+    public static boolean isValidState(State state) {
+        return ALL_STATES.contains(state);
+    }
+
+    public static boolean isValidStateByName(String stateName) {
+        return Arrays.stream(State.values())
+            .anyMatch(state -> state.name().trim().toUpperCase().equals(stateName));
+    }
+
 }

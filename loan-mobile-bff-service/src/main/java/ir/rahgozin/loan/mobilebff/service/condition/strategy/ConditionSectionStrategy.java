@@ -22,7 +22,7 @@ public class ConditionSectionStrategy<T> implements LoanConditionSectionAdapter<
 
     @Override
     public T adapt(LoanConditionSectionAdapterDTO dto) {
-        log.info("Adaption is started on dto class by type {}", 8);
+        log.info("Adaption is started on dto class by type {}", dto.getObject().getClass());
         return switch (dto.getObject().getClass().getSimpleName()) {
             case "MarkdownDTO" -> (T) markdownAdapter.adapt(dto);
             case "OverviewDTO" -> (T) overviewAdapter.adapt(dto);
