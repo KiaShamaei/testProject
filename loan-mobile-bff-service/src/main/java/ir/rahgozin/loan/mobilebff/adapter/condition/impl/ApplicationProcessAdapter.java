@@ -14,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Component;
+import solutions.saman.bluebank.LoanApplicationProcess;
 import solutions.saman.bluebank.LoanConditionSection;
 
 import java.util.Optional;
@@ -36,9 +37,12 @@ public class ApplicationProcessAdapter implements LoanConditionSectionAdapter<Lo
         GetLoanApplicationDto loanApplicationDto = (GetLoanApplicationDto) Optional.ofNullable(dto.getBundle().get(ConditionSectionBundle.LOAN_APPLICATION_PROCESS))
             .orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_APPLICATION_NOT_FOUND));
         processDTO.setLoanApplication(loanApplicationAdapter.adaptLoanApplication(loanApplicationDto, PRIMARY));
-
+        LoanApplicationProcess.Builder loanApplicationProcess = conditionTemplateMapper.toLoanApplicationProcess(processDTO, BUCKET_NAME).toBuilder();
+        if (processDTO.getButtonAction() != null) {
+            loanApplicationProcess.setActionButton(conditionTemplateMapper.toLoanActionButton(processDTO.getButtonAction()));
+        }
         return loanConditionSectionBuilder.setId(dto.getSectionId())
             .setConditionSectionChildId(dto.getSectionChileId())
-            .setApplicationProcess(conditionTemplateMapper.toLoanApplicationProcess(processDTO, BUCKET_NAME)).build();
+            .setApplicationProcess(loanApplicationProcess.build()).build();
     }
 }

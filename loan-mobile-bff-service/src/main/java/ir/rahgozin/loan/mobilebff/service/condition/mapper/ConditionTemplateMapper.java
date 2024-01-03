@@ -5,10 +5,7 @@ import ir.rahgozin.loan.mobilebff.entity.condition.ConditionTemplate;
 import ir.rahgozin.loan.mobilebff.model.dto.LoanActionButton;
 import ir.rahgozin.loan.mobilebff.service.condition.dto.*;
 import ir.rahgozin.loan.mobilebff.utils.ImageAssetFactory;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.MappingConstants;
-import org.mapstruct.ValueMapping;
+import org.mapstruct.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import solutions.saman.base.URI;
 import solutions.saman.bluebank.*;
@@ -30,16 +27,10 @@ public abstract class ConditionTemplateMapper {
     @ValueMapping(target = MappingConstants.THROW_EXCEPTION, source = MappingConstants.ANY_UNMAPPED)
     public abstract ConditionTemplate.State toTemplateState(GetLoanApplicationDto.Status status);
 
-    @Mapping(source = "button.title", target = "title")
-    @Mapping(source = "button.disabled", target = "disabled")
-    @Mapping(source = "button.size", target = "size")
-    @Mapping(expression = "java(toActionButtonStyle(button.style))", target = "style")
-    @Mapping(target = "actionUri", expression = "java(toURI(button.absoluteAddress))")
-    public abstract List<solutions.saman.presentation.ActionButton> toLoanActionButtonList(List<LoanActionButton> button);
-
     @SuppressWarnings({"UnusedDeclaration"})
     public LoanConditionTemplateFooter toFooterActionButton(FooterActionButtonDTO footerActionButtonDTO) {
-        List<solutions.saman.presentation.ActionButton> actionButtons = toLoanActionButtonList(footerActionButtonDTO.getActionButtons());
+        List<solutions.saman.presentation.ActionButton> actionButtons = footerActionButtonDTO.getActionButtons().stream()
+                .map(this::toLoanActionButton).toList();
         LoanConditionTemplateFooter.Builder loanConditionTemplateFooterBuilder = LoanConditionTemplateFooter.newBuilder();
         return loanConditionTemplateFooterBuilder.addAllActionButtons(actionButtons).build();
     }
@@ -113,7 +104,6 @@ public abstract class ConditionTemplateMapper {
     @Mapping(source = "applicationProcessDTO.explanation", target = "explanation")
     @Mapping(target = "image", expression = "java(imageAssetFactory.generateBannerOrIconImage(bucketName, applicationProcessDTO.getImage()))")
     @Mapping(target = "sectionImage", expression = "java(imageAssetFactory.generateBannerOrIconImage(bucketName, applicationProcessDTO.getSectionImage()))")
-    @Mapping(expression = "java(toLoanActionButton(applicationProcessDTO.getButtonAction()))", target = "actionButton")
     public abstract LoanApplicationProcess toLoanApplicationProcess(ApplicationProcessDTO applicationProcessDTO, String bucketName);
 
     @ValueMapping(target = "GRAY_LIST", source = "GRAY_LIST")
