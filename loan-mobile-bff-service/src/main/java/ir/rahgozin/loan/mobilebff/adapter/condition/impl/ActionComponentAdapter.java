@@ -11,8 +11,6 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Component;
 import solutions.saman.bluebank.LoanConditionSection;
 
-import static ir.rahgozin.loan.mobilebff.constants.ConditionConstant.BUCKET_NAME;
-
 
 @Log4j2
 @RequiredArgsConstructor
@@ -26,6 +24,6 @@ public class ActionComponentAdapter implements LoanConditionSectionAdapter<LoanC
         LoanConditionSection.Builder loanConditionSectionBuilder = LoanConditionSection.newBuilder();
         return loanConditionSectionBuilder.setId(dto.getSectionId())
             .setConditionSectionChildId(dto.getSectionChileId())
-            .setActionComponent(conditionTemplateMapper.toLoanConditionActionComponent((ActionComponentDTO) dto.getObject(), BUCKET_NAME)).build();
+            .setActionComponent(conditionTemplateMapper.toLoanConditionActionComponent((ActionComponentDTO) dto.getObject())).build();
     }
 }

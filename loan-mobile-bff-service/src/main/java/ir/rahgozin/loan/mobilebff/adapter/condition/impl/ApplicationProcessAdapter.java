@@ -19,7 +19,6 @@ import solutions.saman.bluebank.LoanConditionSection;
 
 import java.util.Optional;
 
-import static ir.rahgozin.loan.mobilebff.constants.ConditionConstant.BUCKET_NAME;
 import static ir.rahgozin.loan.mobilebff.model.enumuration.SectionType.PRIMARY;
 
 @Log4j2
@@ -37,7 +36,7 @@ public class ApplicationProcessAdapter implements LoanConditionSectionAdapter<Lo
         GetLoanApplicationDto loanApplicationDto = (GetLoanApplicationDto) Optional.ofNullable(dto.getBundle().get(ConditionSectionBundle.LOAN_APPLICATION_PROCESS))
             .orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_APPLICATION_NOT_FOUND));
         processDTO.setLoanApplication(loanApplicationAdapter.adaptLoanApplication(loanApplicationDto, PRIMARY));
-        LoanApplicationProcess.Builder loanApplicationProcess = conditionTemplateMapper.toLoanApplicationProcess(processDTO, BUCKET_NAME).toBuilder();
+        LoanApplicationProcess.Builder loanApplicationProcess = conditionTemplateMapper.toLoanApplicationProcess(processDTO).toBuilder();
         if (processDTO.getButtonAction() != null) {
             loanApplicationProcess.setActionButton(conditionTemplateMapper.toLoanActionButton(processDTO.getButtonAction()));
         }

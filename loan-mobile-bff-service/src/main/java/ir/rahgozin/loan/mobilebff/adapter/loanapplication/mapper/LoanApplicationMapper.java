@@ -52,10 +52,9 @@ public abstract class LoanApplicationMapper {
     @Mapping(target = "id", source = "loanApplicationDto.creditProductCode")
     @Mapping(target = "name", source = "loanApplicationDto.creditProductName")
     @Mapping(target = "type", source = "loanLayoutType")
-    @Mapping(target = "image", expression = "java(imageAssetFactory.generateLoanProductImage(cardPath, loanApplicationDto.getCreditProductCode()))")
-    @Mapping(target = "icon", expression = "java(imageAssetFactory.generateLoanProductImage(cardPath, loanApplicationDto.getCreditProductCode()))")
-    public abstract LoanProduct toLoanProduct(GetLoanApplicationDto loanApplicationDto, LoanLayoutType loanLayoutType, BigDecimal penaltyRate,
-                                              String cardPath);
+    @Mapping(target = "image", expression = "java(imageAssetFactory.createImagePath(cardPath.concat(loanApplicationDto.getCreditProductCode()), loanApplicationDto.getCreditProductCode()))")
+    @Mapping(target = "icon", expression = "java(imageAssetFactory.createImagePath(cardPath.concat(loanApplicationDto.getCreditProductCode()), loanApplicationDto.getCreditProductCode()))")
+    public abstract LoanProduct toLoanProduct(GetLoanApplicationDto loanApplicationDto, LoanLayoutType loanLayoutType, BigDecimal penaltyRate, String cardPath);
 
     @ValueMapping(target = "LOAN_PRODUCT_TYPE_REGULAR", source = "REGULAR")
     @ValueMapping(target = "LOAN_PRODUCT_TYPE_DELEGATED", source = "DELEGATED")

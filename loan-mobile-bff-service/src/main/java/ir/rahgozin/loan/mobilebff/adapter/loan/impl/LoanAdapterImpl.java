@@ -14,6 +14,7 @@ import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
 import ir.rahgozin.loan.mobilebff.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.mobilebff.adapter.loan.LoanAdapter;
 import ir.rahgozin.loan.mobilebff.adapter.loan.mapper.LoanMapper;
+import ir.rahgozin.loan.mobilebff.utils.GlobalAppInfo;
 import ir.rahgozin.loan.mobilebff.utils.ImageAssetFactory;
 import ir.rahgozin.loan.mobilebff.utils.MessageUtil;
 import ir.rahgozin.loan.mobilebff.utils.mapping.ProtoMapperUtil;
@@ -36,11 +37,12 @@ import java.util.*;
 public class LoanAdapterImpl implements LoanAdapter {
     final LoanMapper mapper;
     final ImageAssetFactory imageAssetFactory;
+    final GlobalAppInfo globalAppInfo;
     final ProtoMapperUtil protoMapperUtil;
     final BFFConfigurationService bffConfigurationService;
 
     public Loan buildEstablishedLoan(LoanSummaryDto loanSummaryDto, LoanLayoutType loanLayoutType) {
-        Loan.Builder loanBuilder = mapper.mapLoan(loanSummaryDto, loanLayoutType, getLoanProductImageBucketPath()).toBuilder();
+        Loan.Builder loanBuilder = mapper.mapLoan(loanSummaryDto, loanLayoutType, globalAppInfo.getWhiteListProductImagePath()).toBuilder();
         int partialId = loanSummaryDto.getHasPartialPaid() ? 1 : 0;
         List<LoanAggregatedInstallment> loanAggregatedInstallments;
         if (loanSummaryDto.getHasPartialPaid()) {
@@ -96,7 +98,7 @@ public class LoanAdapterImpl implements LoanAdapter {
 
     @Override
     public Loan buildArchivedLoan(LoanSummaryDto loanSummaryDto, LoanLayoutType loanLayoutType) {
-        Loan.Builder builder = mapper.mapLoan(loanSummaryDto, loanLayoutType, getLoanProductImageBucketPath()).toBuilder()
+        Loan.Builder builder = mapper.mapLoan(loanSummaryDto, loanLayoutType, globalAppInfo.getWhiteListProductImagePath()).toBuilder()
                 .setStatus(LocalizedLoanStatus.newBuilder().setRawValue(LoanStatus.LOAN_STATUS_MATURED)
                         .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_SETTLED_STATUS)).build());
         if (loanSummaryDto.getDisburseType() == DisburseTypeEnum.LOAN_BOX) {
@@ -182,11 +184,5 @@ public class LoanAdapterImpl implements LoanAdapter {
                     .build());
         }
         return autoRepaymentProfile.build();
-    }
-
-    public String getLoanProductImageBucketPath() {
-        String imageBasePath = bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.PRODUCT_CARD_IMAGE_PATH).getStringValue();
-        String bucketName = "/white-list";
-        return imageBasePath.concat(bucketName);
     }
 }

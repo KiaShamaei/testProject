@@ -1,5 +1,8 @@
 package ir.rahgozin.loan.mobilebff.constants;
 
 public class ConditionConstant {
-    public static final String BUCKET_NAME = "loan/condition";
+    public static final String LOAN_AVAILABLE = "Loan_Available";
+    public static final String LOAN_WAITING = "Loan_Waiting";
+    public static final String LOAN_NOT_AVAILABLE = "Loan_Not_Available";
+
 }

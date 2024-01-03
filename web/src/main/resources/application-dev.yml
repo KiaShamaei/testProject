@@ -64,3 +64,9 @@ application:
       downloadAddress: https://dl-sit.sdb247.com
       downloadPort: 443
       downloadExpiration: 36000
+    minioPath:
+      productCard: ${PRODUCT_CARD_IMAGE_PATH:products/}
+      whiteListProduct: ${WHITE_LIST_PRODUCT_IMAGE_PATH:products/white-list/}
+      grayListProduct: ${GRAY_LIST_PRODUCT_IMAGE_PATH:products/gray-list/}
+      creditState: ${CREDIT_STATE_IMAGE_PATH:credit-states/}
+      loanApplicationProcesses: ${LOAN_APPLICATION_PROCESSES_IMAGE_PATH:loan-application-processes/}

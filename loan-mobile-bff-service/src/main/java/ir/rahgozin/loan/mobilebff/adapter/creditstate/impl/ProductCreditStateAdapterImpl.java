@@ -5,12 +5,11 @@ import ir.rahgozin.loan.loaninterface.externalservice.creditengine.model.CreditS
 import ir.rahgozin.loan.mobilebff.adapter.creditstate.ProductCreditStateAdapter;
 import ir.rahgozin.loan.mobilebff.adapter.creditstate.mapper.ProductCreditStateMapper;
 import ir.rahgozin.loan.mobilebff.entity.Hint;
-import ir.rahgozin.loan.mobilebff.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.mobilebff.model.enumuration.HintTypeEnum;
 import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
 import ir.rahgozin.loan.mobilebff.service.creditstate.dto.CreditMessageTemplateDto;
-import ir.rahgozin.loan.mobilebff.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.mobilebff.service.product.ProductService;
+import ir.rahgozin.loan.mobilebff.utils.GlobalAppInfo;
 import ir.rahgozin.loan.mobilebff.utils.ImageAssetFactory;
 import ir.rahgozin.loan.mobilebff.utils.MessageUtil;
 import ir.rahgozin.loan.mobilebff.utils.mapping.ProtoMapperUtil;
@@ -21,6 +20,7 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 import solutions.saman.bluebank.*;
 import solutions.saman.presentation.ImageAsset;
+import ir.rahgozin.loan.mobilebff.constants.ConditionConstant;
 
 @Log4j2
 @RequiredArgsConstructor
@@ -28,9 +28,9 @@ import solutions.saman.presentation.ImageAsset;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class ProductCreditStateAdapterImpl implements ProductCreditStateAdapter {
     final ImageAssetFactory imageAssetFactory;
+    final GlobalAppInfo globalAppInfo;
     final ProtoMapperUtil protoMapperUtil;
     final ProductCreditStateMapper productCreditStateMapper;
-    final BFFConfigurationService bffConfigurationService;
     final ProductService productService;
 
     @Override
@@ -48,16 +48,15 @@ public class ProductCreditStateAdapterImpl implements ProductCreditStateAdapter 
     @Override
     public LoanProductCreditStateInform buildLoanProductCreditStateInform(CreditEngineResponseDto responseDto) {
         LoanProductCreditStateInform.Builder loanProductCreditStateInformBuilder = LoanProductCreditStateInform.newBuilder();
-        String conditionCreditStateImagePath = bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.CONDITION_CREDIT_STATE_IMAGE_PATH).getStringValue();
         String imageName;
         if (responseDto.getState().getStatus().equals(CreditEngineResponseDto.CreditStateScoreStatus.COMPLETED)) {
-            imageName = "loan_available";
+            imageName = ConditionConstant.LOAN_AVAILABLE;
         } else if (responseDto.getState().getStatus().equals(CreditEngineResponseDto.CreditStateScoreStatus.WAITING)) {
-            imageName = "loan_waiting";
+            imageName = ConditionConstant.LOAN_WAITING;
         } else {
-            imageName = "loan_not_available";
+            imageName = ConditionConstant.LOAN_NOT_AVAILABLE;
         }
-        ImageAsset image = imageAssetFactory.generateBannerOrIconImage(conditionCreditStateImagePath, imageName);
+        ImageAsset image = imageAssetFactory.createImagePath(globalAppInfo.getCreditStateImagePath().concat(imageName), imageName);
         return loanProductCreditStateInformBuilder
                 .setDescription(MessageUtil.getMessage(CreditMessageTemplateDto.builder()
                         .status(responseDto.getState().getStatus().toString())
