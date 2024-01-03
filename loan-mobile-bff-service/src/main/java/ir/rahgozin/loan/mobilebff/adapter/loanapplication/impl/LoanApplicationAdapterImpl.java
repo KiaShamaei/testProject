@@ -85,6 +85,7 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
         return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto), globalAppInfo.getProductCardBaseImagePath()).toBuilder()
             .setCurrentStep(LoanApplicationStep.newBuilder()
                 .setInquiryWaiting(LoanApplicationStepInquiryWaiting.newBuilder()
+                    .setRequestTime(protoMapperUtil.mapDateTime(loanApplicationDto.getLoanApplicationDate()))
                     .setMessage(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_WAITING))
                     .setMessageMarkdown(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_WAITING))
                     .build())

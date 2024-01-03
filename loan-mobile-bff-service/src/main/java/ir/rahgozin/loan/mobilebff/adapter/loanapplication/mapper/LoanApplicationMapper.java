@@ -34,6 +34,7 @@ public abstract class LoanApplicationMapper {
     @Autowired
     protected StringMapperUtil stringMapperUtil;
 
+    @Mapping(target = "principalAmount", source = "getLoanApplicationDto.loanPrincipalAmount")
     @Mapping(target = "id", source = "getLoanApplicationDto.loanApplicationReference")
     @Mapping(target = "product", expression = "java(toLoanProduct(getLoanApplicationDto, loanLayoutType, null,cardPath))")
     public abstract LoanApplication toLoanApplication(GetLoanApplicationDto getLoanApplicationDto, LoanLayoutType loanLayoutType, String cardPath);
