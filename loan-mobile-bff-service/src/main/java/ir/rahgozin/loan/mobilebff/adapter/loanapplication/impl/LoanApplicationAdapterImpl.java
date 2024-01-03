@@ -15,9 +15,7 @@ import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.GetLoanApplicati
 import ir.rahgozin.loan.mobilebff.adapter.loanapplication.LoanApplicationAdapter;
 import ir.rahgozin.loan.mobilebff.adapter.loanapplication.mapper.LoanApplicationMapper;
 import ir.rahgozin.loan.mobilebff.model.dto.LoanActionButton;
-import ir.rahgozin.loan.mobilebff.model.enumuration.BFFConfigurationEnum;
-import ir.rahgozin.loan.mobilebff.model.enumuration.InquiryResultErrorKeysEnum;
-import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
+import ir.rahgozin.loan.mobilebff.model.enumuration.*;
 import ir.rahgozin.loan.mobilebff.model.enumuration.SectionType;
 import ir.rahgozin.loan.mobilebff.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.mobilebff.service.product.ProductService;
@@ -283,6 +281,10 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
 
     private LoanApplication buildWaitingForEstablishedLoanApplication(GetLoanApplicationDto loanApplicationDto, SectionType sectionType) {
         String localizedDescription  = MessageUtil.getMessage(MessageKey.PRIMARY_LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH);
+        LoanHint loanHint = productService.getProductHints(loanApplicationDto.getCreditProductCode())
+                .stream().filter(hint -> hint.getType() == HintTypeEnum.WAITING_FOR_ESTABLISH).findFirst()
+                .map(mapper::mapLoanHint)
+                .orElse(LoanHint.getDefaultInstance());
         return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto), globalAppInfo.getProductCardBaseImagePath()).toBuilder()
             .setCurrentStep(LoanApplicationStep.newBuilder()
                 .setDisbursementWaiting(LoanApplicationStepDisbursementWaiting.newBuilder()
@@ -291,6 +293,7 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
                     .setPrincipalAmount(protoMapperUtil.mapAmount(loanApplicationDto.getLoanPrincipalAmount()))
                     .setAutoPaymentEnabled(true)
                     .setContractNumber(loanApplicationDto.getLoanApplicationReference().concat("/"))
+                    .setHint(loanHint)
                     .build())
                 .build())
             .setStatus(LocalizedLoanApplicationStatus
