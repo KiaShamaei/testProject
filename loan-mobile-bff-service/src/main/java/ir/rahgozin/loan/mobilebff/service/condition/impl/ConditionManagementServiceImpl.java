@@ -90,7 +90,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         }
         List<AdaptedResult<?>> adaptedResults = conditionSections.stream()
             .map(conditionSection -> {
-                Map<ConditionSectionBundle, Object> bundle = generateConditionSectionBundle(productStatusDto, template, getLoanApplicationDto);
+                Map<ConditionSectionBundle, Object> bundle = generateConditionSectionBundle(productStatusDto, template, getLoanApplicationDto, conditionSection);
                 Object dto = conditionSectionTypeFactory.createDTO(conditionSection, bundle);
                 LoanConditionSectionAdapterDTO loanConditionSectionAdapterDTO = buildAdapterDto(conditionSection, dto, bundle);
                 return new AdaptedResult<>(conditionSectionStrategy.adapt(loanConditionSectionAdapterDTO));
@@ -133,10 +133,13 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
             .build();
     }
 
-    private Map<ConditionSectionBundle, Object> generateConditionSectionBundle(ProductStatusDto productStatusDto, ConditionTemplate template, Optional<GetLoanApplicationDto> loanApplicationDto) {
+    private Map<ConditionSectionBundle, Object> generateConditionSectionBundle(ProductStatusDto productStatusDto,
+                                                                               ConditionTemplate template, Optional<GetLoanApplicationDto> loanApplicationDto,
+                                                                               ConditionSection conditionSection) {
         Map<ConditionSectionBundle, Object> note = new HashMap<>();
         note.put(ConditionSectionBundle.TEMPLATE_STATE, template.getState());
         note.put(ConditionSectionBundle.PRODUCT, productStatusDto);
+        note.put(ConditionSectionBundle.CONDITION_SECTION, conditionSection);
         loanApplicationDto.ifPresent(dto -> note.put(ConditionSectionBundle.LOAN_APPLICATION, dto));
         return note;
     }

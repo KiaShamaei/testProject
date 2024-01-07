@@ -8,7 +8,8 @@ import lombok.RequiredArgsConstructor;
 public enum ConditionSectionBundle {
     TEMPLATE_STATE("templateSate"),
     LOAN_APPLICATION("loanApplication"),
-    PRODUCT("product")
+    PRODUCT("product"),
+    CONDITION_SECTION("conditionSection")
     ;
 
     final String placeholderName;
