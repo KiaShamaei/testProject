@@ -69,4 +69,31 @@
         </addColumn>
     </changeSet>
 
+    <changeSet id="add_SECTION_ITEM_ID_CONSTRAINTS_to_BFF_PRODUCT" author="b.bazghale">
+        <addUniqueConstraint
+                tableName="BFF_PRODUCT"
+                columnNames="SECTION_ITEM_ID"
+                constraintName="BFF_PRODUCT_SECTION_ITEM_ID_UNIQ_CONST"
+                validate="true"/>
+        <addNotNullConstraint
+                tableName="BFF_PRODUCT"
+                columnDataType="NUMBER(3, 0)"
+                columnName="SECTION_ITEM_ID"
+                constraintName="BFF_PRODUCT_SECTION_ITEM_ID_NULLABLE_CONST"
+                validate="true"/>
+    </changeSet>
+
+    <changeSet id="add_SECTION_ITEM_ID_CONSTRAINTS_to_BFF_BANNER" author="b.bazghale">
+        <addUniqueConstraint
+                tableName="BFF_BANNER"
+                columnNames="SECTION_ITEM_ID"
+                constraintName="BFF_BANNER_SECTION_ITEM_ID_UNIQ_CONST"
+                validate="true"/>
+        <addNotNullConstraint
+                tableName="BFF_BANNER"
+                columnDataType="NUMBER(3, 0)"
+                columnName="SECTION_ITEM_ID"
+                constraintName="BFF_BANNER_SECTION_ITEM_ID_NULLABLE_CONST"
+                validate="true"/>
+    </changeSet>
 </databaseChangeLog>
