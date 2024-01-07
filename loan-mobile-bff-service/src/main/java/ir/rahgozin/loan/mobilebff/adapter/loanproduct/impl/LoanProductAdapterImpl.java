@@ -15,6 +15,7 @@ import ir.rahgozin.loan.mobilebff.service.product.ProductService;
 import ir.rahgozin.loan.mobilebff.utils.GlobalAppInfo;
 import ir.rahgozin.loan.mobilebff.utils.ImageAssetFactory;
 import ir.rahgozin.loan.mobilebff.utils.MessageUtil;
+import ir.rahgozin.loan.mobilebff.utils.PlaceHolderUtil;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -34,6 +35,7 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
     final LoanProductMapper loanProductBuilderMapper;
     final BFFConfigurationService bffConfigurationService;
     final ProductService productService;
+    final PlaceHolderUtil placeHolderUtil;
     final ImageAssetFactory imageAssetFactory;
     final GlobalAppInfo globalAppInfo;
 
@@ -127,8 +129,9 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
     }
 
     private String getProductActionUri(Product product) {
-        return Optional.ofNullable(product.getActionUri())
-                .orElseGet(() -> bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.DEFAULT_PRODUCT_ACTION_URI).getStringValue().concat(product.getCode()));
+        String text = Optional.ofNullable(product.getActionUri())
+                .orElseGet(() -> bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.DEFAULT_PRODUCT_ACTION_URI).getStringValue());
+        return placeHolderUtil.render(text, Map.of("product", product));
     }
 
 }

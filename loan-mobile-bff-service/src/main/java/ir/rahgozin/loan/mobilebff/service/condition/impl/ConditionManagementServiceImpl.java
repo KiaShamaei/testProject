@@ -56,6 +56,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
     final ProductOnboardingPort productOnboardingPort;
     final ProductStatusService productStatusService;
     final ConditionSectionStrategy conditionSectionStrategy;
+    final ConditionSectionTypeFactory conditionSectionTypeFactory;
     final ProtoMapperUtil protoMapperUtil;
 
     @Override
@@ -89,8 +90,9 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         }
         List<AdaptedResult<?>> adaptedResults = conditionSections.stream()
             .map(conditionSection -> {
-                Object dto = ConditionSectionTypeFactory.createDTO(conditionSection.getContent(), conditionSection.getType());
-                LoanConditionSectionAdapterDTO loanConditionSectionAdapterDTO = buildAdapterDto(conditionSection, dto, template, getLoanApplicationDto);
+                Map<ConditionSectionBundle, Object> bundle = generateConditionSectionBundle(productStatusDto, template, getLoanApplicationDto, conditionSection);
+                Object dto = conditionSectionTypeFactory.createDTO(conditionSection, bundle);
+                LoanConditionSectionAdapterDTO loanConditionSectionAdapterDTO = buildAdapterDto(conditionSection, dto, bundle);
                 return new AdaptedResult<>(conditionSectionStrategy.adapt(loanConditionSectionAdapterDTO));
             })
             .filter(adaptedResult -> adaptedResult.getResult() != null)
@@ -120,22 +122,25 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         });
     }
 
-    private LoanConditionSectionAdapterDTO buildAdapterDto(ConditionSection conditionSection, Object dto, ConditionTemplate template,
-                                                           Optional<GetLoanApplicationDto> loanApplicationDto) {
+    private LoanConditionSectionAdapterDTO buildAdapterDto(ConditionSection conditionSection, Object dto, Map<ConditionSectionBundle, Object> bundle) {
         return LoanConditionSectionAdapterDTO.builder()
             .sectionChileId(Optional.ofNullable(conditionSection.getConditionSectionChild())
                 .map(child -> String.valueOf(child.getId()))
                 .orElse(""))
             .sectionId(String.valueOf(conditionSection.getId()))
             .object(dto)
-            .bundle(generateConditionSectionBundle(template, loanApplicationDto))
+            .bundle(bundle)
             .build();
     }
 
-    private Map<ConditionSectionBundle, Object> generateConditionSectionBundle(ConditionTemplate template, Optional<GetLoanApplicationDto> loanApplicationDto) {
+    private Map<ConditionSectionBundle, Object> generateConditionSectionBundle(ProductStatusDto productStatusDto,
+                                                                               ConditionTemplate template, Optional<GetLoanApplicationDto> loanApplicationDto,
+                                                                               ConditionSection conditionSection) {
         Map<ConditionSectionBundle, Object> note = new HashMap<>();
         note.put(ConditionSectionBundle.TEMPLATE_STATE, template.getState());
-        loanApplicationDto.ifPresent(dto -> note.put(ConditionSectionBundle.LOAN_APPLICATION_PROCESS, dto));
+        note.put(ConditionSectionBundle.PRODUCT, productStatusDto);
+        note.put(ConditionSectionBundle.CONDITION_SECTION, conditionSection);
+        loanApplicationDto.ifPresent(dto -> note.put(ConditionSectionBundle.LOAN_APPLICATION, dto));
         return note;
     }
 

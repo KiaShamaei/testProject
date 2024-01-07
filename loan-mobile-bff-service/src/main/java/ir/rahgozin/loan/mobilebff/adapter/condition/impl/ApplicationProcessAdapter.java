@@ -33,7 +33,7 @@ public class ApplicationProcessAdapter implements LoanConditionSectionAdapter<Lo
     public LoanConditionSection adapt(LoanConditionSectionAdapterDTO dto) {
         LoanConditionSection.Builder loanConditionSectionBuilder = LoanConditionSection.newBuilder();
         ApplicationProcessDTO processDTO = (ApplicationProcessDTO) dto.getObject();
-        GetLoanApplicationDto loanApplicationDto = (GetLoanApplicationDto) Optional.ofNullable(dto.getBundle().get(ConditionSectionBundle.LOAN_APPLICATION_PROCESS))
+        GetLoanApplicationDto loanApplicationDto = (GetLoanApplicationDto) Optional.ofNullable(dto.getBundle().get(ConditionSectionBundle.LOAN_APPLICATION))
             .orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_APPLICATION_NOT_FOUND));
         processDTO.setLoanApplication(loanApplicationAdapter.adaptLoanApplication(loanApplicationDto, PRIMARY));
         LoanApplicationProcess.Builder loanApplicationProcess = conditionTemplateMapper.toLoanApplicationProcess(processDTO).toBuilder();

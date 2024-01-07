@@ -34,6 +34,9 @@ public class ConditionSection extends BaseFullAuditable {
     @JoinColumn(name = "CHILD_ID", referencedColumnName = "ID")
     ConditionSection conditionSectionChild;
 
+    @Column(name = "HAS_PLACEHOLDER")
+    Boolean hasPlaceHolder = false;
+
     public enum Type {
         /*Text with markdown*/
         MARKDOWN,
