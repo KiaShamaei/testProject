@@ -32,7 +32,7 @@
         <spring-boot.version>2.6.6</spring-boot.version>
         <h2.version>1.4.200</h2.version>
         <spring-cloud.version>2021.0.1</spring-cloud.version>
-        <org.mapstruct.version>1.4.2.Final</org.mapstruct.version>
+        <org.mapstruct.version>1.5.1.Final</org.mapstruct.version>
         <maven-site-plugin.version>4.0.0-M11</maven-site-plugin.version>
         <java-jwt.version>3.10.3</java-jwt.version>
         <sentry.version>1.7.30</sentry.version>
@@ -105,7 +105,7 @@
         <dependency>
             <groupId>com.samanpr.blu</groupId>
             <artifactId>protobuf-lib</artifactId>
-            <version>1.215</version>
+            <version>1.231</version>
         </dependency>
         <dependency>
             <groupId>org.springframework.cloud</groupId>
@@ -131,7 +131,7 @@
         <dependency>
             <groupId>ir.rahgozin.loan</groupId>
             <artifactId>common</artifactId>
-            <version>1.0.19</version>
+            <version>1.0.22</version>
         </dependency>
     </dependencies>
     <build>
@@ -209,7 +209,7 @@
             <dependency>
                 <groupId>ir.rahgozin.loan</groupId>
                 <artifactId>loan-interface</artifactId>
-                <version>1.0.21</version>
+                <version>1.0.22</version>
             </dependency>
             <dependency>
                 <groupId>org.springframework.boot</groupId>
@@ -907,7 +907,7 @@
     <repositories>
         <repository>
             <id>protobuf</id>
-            <url>https://repo-nx.bluteam.ir/repository/protobuf-artifacts</url>
+            <url>https://repo-nx.bluteam.ir/repository/misc-artifacts</url>
         </repository>
         <repository>
             <id>jcenter</id>
@@ -915,7 +915,7 @@
         </repository>
         <repository>
             <id>protobuf-repo</id>
-            <url>https://repo-nx.bluteam.ir/repository/protobuf-artifacts</url>
+            <url>https://repo-nx.bluteam.ir/repository/misc-artifacts</url>
         </repository>
         <repository>
             <id>maven2</id>

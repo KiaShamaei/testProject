@@ -14,9 +14,8 @@ import ir.rahgozin.loan.loaninterface.externalservice.account.port.AccountPort;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.mobilebff.adapter.loanapplication.LoanApplicationAdapter;
 import ir.rahgozin.loan.mobilebff.adapter.loanapplication.mapper.LoanApplicationMapper;
-import ir.rahgozin.loan.mobilebff.model.enumuration.BFFConfigurationEnum;
-import ir.rahgozin.loan.mobilebff.model.enumuration.InquiryResultErrorKeysEnum;
-import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
+import ir.rahgozin.loan.mobilebff.model.dto.LoanActionButton;
+import ir.rahgozin.loan.mobilebff.model.enumuration.*;
 import ir.rahgozin.loan.mobilebff.model.enumuration.SectionType;
 import ir.rahgozin.loan.mobilebff.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.mobilebff.service.product.ProductService;
@@ -33,6 +32,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import solutions.saman.base.URI;
 import solutions.saman.bluebank.*;
+
 
 import java.math.BigDecimal;
 import java.util.*;
@@ -68,8 +68,7 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
             case APPLICATION_CANCELED:
                 return buildCanceledLoanApplication(loanApplicationDto, sectionType);
             case WAITING_FOR_ESTABLISH:
-                loanSummaryDto = loanEstablishmentService.getLoanSummaryByReferenceNumber(loanApplicationDto.getLoanApplicationReference());
-                return buildWaitingForEstablishedLoanApplication(loanApplicationDto, loanSummaryDto.orElseThrow(), sectionType);
+                return buildWaitingForEstablishedLoanApplication(loanApplicationDto, sectionType);
             case ESTABLISHED:
                 loanSummaryDto = loanEstablishmentService.getLoanSummaryByReferenceNumber(loanApplicationDto.getLoanApplicationReference());
                 if (loanSummaryDto.orElseThrow().getStatus() == LoanSummaryDto.Status.CANCELED) {
@@ -86,7 +85,9 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
         return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto), globalAppInfo.getProductCardBaseImagePath()).toBuilder()
             .setCurrentStep(LoanApplicationStep.newBuilder()
                 .setInquiryWaiting(LoanApplicationStepInquiryWaiting.newBuilder()
+                    .setRequestTime(protoMapperUtil.mapDateTime(loanApplicationDto.getLoanApplicationDate()))
                     .setMessage(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_WAITING))
+                    .setMessageMarkdown(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_WAITING))
                     .build())
                 .build())
             .setStatus(LocalizedLoanApplicationStatus.newBuilder()
@@ -163,7 +164,13 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
             if (scoringInquiryKey.isPresent()) {
                 String descriptionLink = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.SCORING_DESCRIPTION_LINK).getValue();
                 if (StringUtils.isNotBlank(descriptionLink)) {
-                    stepBuilder.setCreditScoreHelpLink(URI.newBuilder().setAbsoluteString(descriptionLink).build());
+                    LoanActionButton button = new LoanActionButton();
+                    button.setSize(LoanActionButton.LoanActionButtonSize.MEDIUM);
+                    button.setStyle(LoanActionButton.LoanActionButtonStyle.TEXT);
+                    button.setTitle(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_WHAT_IS_CREDIT_SCORE_ACTION_BUTTON_TITLE));
+                    button.setDisabled(false);
+                    button.setAbsoluteAddress(descriptionLink);
+                    stepBuilder.setHelpLinkAction(mapper.toLoanActionButton(button));
                 }
                 message = MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_SCORING_FAILED);
             } else {
@@ -215,6 +222,7 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
             .setLocalizedDescription(inquiryExpiredMessage));
         String message = MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_EXPIRED_MESSAGE);
         stepBuilder.setMessage(message);
+        stepBuilder.setMessageMarkdown(message);
         stepBuilder.setInquiryAvailable(true);
         return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto), globalAppInfo.getProductCardBaseImagePath()).toBuilder()
             .setCurrentStep(LoanApplicationStep.newBuilder().setInquiryResult(stepBuilder))
@@ -272,22 +280,12 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
         return summaryDto.getRepaymentParticipates().contains(LoanSummaryDto.RepaymentParticipate.SELF);
     }
 
-    private LoanApplication buildWaitingForEstablishedLoanApplication(GetLoanApplicationDto loanApplicationDto,
-                                                                      LoanSummaryDto loanSummaryDto, SectionType sectionType) {
-        String localizedDescription = "";
-        if (loanSummaryDto.getDisburseType().equals(DisburseTypeEnum.SAVING_ACCOUNT) || loanSummaryDto.getDisburseType().equals(DisburseTypeEnum.GL_ACCOUNT)) {
-            if (sectionType.equals(SectionType.PRIMARY)) {
-                localizedDescription = MessageUtil.getMessage(MessageKey.PRIMARY_LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH_TO_ACCOUNT_V2);
-            } else if (sectionType.equals(SectionType.SECONDARY)) {
-                localizedDescription = MessageUtil.getMessage(MessageKey.SECONDARY_LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH_TO_ACCOUNT_V2);
-            }
-        } else if (loanSummaryDto.getDisburseType().equals(DisburseTypeEnum.LOAN_BOX)) {
-            if (sectionType.equals(SectionType.PRIMARY)) {
-                localizedDescription = MessageUtil.getMessage(MessageKey.PRIMARY_LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH_TO_BOX_V2);
-            } else if (sectionType.equals(SectionType.SECONDARY)) {
-                localizedDescription = MessageUtil.getMessage(MessageKey.SECONDARY_LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH_TO_BOX_V2);
-            }
-        }
+    private LoanApplication buildWaitingForEstablishedLoanApplication(GetLoanApplicationDto loanApplicationDto, SectionType sectionType) {
+        String localizedDescription  = MessageUtil.getMessage(MessageKey.PRIMARY_LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH);
+        LoanHint loanHint = productService.getProductHints(loanApplicationDto.getCreditProductCode())
+                .stream().filter(hint -> hint.getType() == HintTypeEnum.WAITING_FOR_ESTABLISH).findFirst()
+                .map(mapper::mapLoanHint)
+                .orElse(LoanHint.getDefaultInstance());
         return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto), globalAppInfo.getProductCardBaseImagePath()).toBuilder()
             .setCurrentStep(LoanApplicationStep.newBuilder()
                 .setDisbursementWaiting(LoanApplicationStepDisbursementWaiting.newBuilder()
@@ -296,6 +294,7 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
                     .setPrincipalAmount(protoMapperUtil.mapAmount(loanApplicationDto.getLoanPrincipalAmount()))
                     .setAutoPaymentEnabled(true)
                     .setContractNumber(loanApplicationDto.getLoanApplicationReference().concat("/"))
+                    .setHint(loanHint)
                     .build())
                 .build())
             .setStatus(LocalizedLoanApplicationStatus

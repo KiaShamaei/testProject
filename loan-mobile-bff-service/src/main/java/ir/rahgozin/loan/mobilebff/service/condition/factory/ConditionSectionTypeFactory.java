@@ -15,6 +15,7 @@ public class ConditionSectionTypeFactory {
             case OVERVIEW -> mapToDto(content, OverviewDTO.class);
             case BANNER -> mapToDto(content, BannerDTO.class);
             case COMPONENT -> mapToDto(content, ActionComponentDTO.class);
+            case LOAN_APPLICATION_PROCESS -> mapToDto(content, ApplicationProcessDTO.class);
             case FOOTER_ACTION_BUTTON -> mapToDto(content, FooterActionButtonDTO.class);
         };
     }

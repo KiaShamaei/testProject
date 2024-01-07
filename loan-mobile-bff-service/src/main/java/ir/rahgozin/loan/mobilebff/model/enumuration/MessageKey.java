@@ -43,6 +43,7 @@ public enum MessageKey {
     LOAN_APPLICATION_ESTABLISHED("loan.application.status.established"),
     LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH_MESSAGE("loan.application.disbursement.waiting"),
     LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH("loan.application.status.waiting.for.established"),
+    LOAN_APPLICATION_WHAT_IS_CREDIT_SCORE_ACTION_BUTTON_TITLE("loan.application.what.is.credit.score.action.button.title"),
 
     // *** redesign
     PRIMARY_PRODUCT_REQUIRED_UPDATE("primary.product.required.update"),
@@ -51,8 +52,7 @@ public enum MessageKey {
     LOAN_SUMMARY_SUBTITLE_FOR_REMAINING_DAYS("loan.summary.subtitle.for.remaining.days"),
     LOAN_SUMMARY_SUBTITLE_FOR_TODAY("loan.summary.subtitle.for.today"),
     LOAN_SUMMARY_ALERT_MESSAGE("loan.summary.alert.message"),
-    PRIMARY_LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH_TO_ACCOUNT_V2("primary.loan.application.status.waiting.for.establish.to.account.v2"),
-    PRIMARY_LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH_TO_BOX_V2("primary.loan.application.status.waiting.for.establish.to.box.v2"),
+    PRIMARY_LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH("primary.loan.application.status.waiting.for.establish"),
     PRIMARY_LOAN_APPLICATION_STATUS_WAITING_FOR_SIGN_V2("primary.loan.application.status.waiting.for.sign.v2"),
     PRIMARY_LOAN_APPLICATION_STATUS_WAITING_FOR_INQUIRY_V2("primary.loan.application.status.waiting.for.inquiry.v2"),
     PRIMARY_LOAN_APPLICATION_STATUS_INQUIRY_REJECTED_V2("primary.loan.application.status.inquiry.rejected.v2"),
@@ -61,8 +61,7 @@ public enum MessageKey {
     PRIMARY_LOAN_APPLICATION_STATUS_CANCELED_V2("primary.loan.application.status.canceled.v2"),
     PRIMARY_LOAN_APPLICATION_ESTABLISHED_V2("primary.loan.application.status.established.v2"),
     SECONDARY_PRODUCT_REQUIRED_UPDATE("secondary.product.required.update"),
-    SECONDARY_LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH_TO_ACCOUNT_V2("secondary.loan.application.status.waiting.for.establish.to.account.v2"),
-    SECONDARY_LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH_TO_BOX_V2("secondary.loan.application.status.waiting.for.establish.to.box.v2"),
+    SECONDARY_LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH("secondary.loan.application.status.waiting.for.establish"),
     SECONDARY_LOAN_APPLICATION_STATUS_WAITING_FOR_SIGN_V2("secondary.loan.application.status.waiting.for.sign.v2"),
     SECONDARY_LOAN_APPLICATION_STATUS_WAITING_FOR_INQUIRY_V2("secondary.loan.application.status.waiting.for.inquiry.v2"),
     SECONDARY_LOAN_APPLICATION_STATUS_INQUIRY_REJECTED_V2("secondary.loan.application.status.inquiry.rejected.v2"),
@@ -104,6 +103,7 @@ public enum MessageKey {
     LOAN_EXTRA_AMOUNT_SUB_TITLE("loan.extra.amount.sub.title"),
     LOAN_CONDITION_CREDIT_STATE_DESCRIPTION("description"),
     LOAN_CONDITION_CREDIT_STATE_BADGE("badge"),
+    LOAN_CONDITION_CREDIT_STATE_TITLE("title"),
     ;
 
     final String key;

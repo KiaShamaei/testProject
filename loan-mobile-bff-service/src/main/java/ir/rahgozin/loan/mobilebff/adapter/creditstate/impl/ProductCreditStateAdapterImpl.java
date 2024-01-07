@@ -1,7 +1,5 @@
 package ir.rahgozin.loan.mobilebff.adapter.creditstate.impl;
 
-import com.google.protobuf.ByteString;
-import com.google.rpc.Status;
 import ir.rahgozin.loan.loaninterface.externalservice.creditengine.model.CreditEngineResponseDto;
 import ir.rahgozin.loan.loaninterface.externalservice.creditengine.model.CreditStateScoreDto;
 import ir.rahgozin.loan.mobilebff.adapter.creditstate.ProductCreditStateAdapter;
@@ -21,14 +19,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
-import solutions.saman.base.ResponseContext;
 import solutions.saman.bluebank.*;
 import solutions.saman.presentation.ImageAsset;
-
-import javax.annotation.Nullable;
-import java.nio.charset.StandardCharsets;
-import java.util.Optional;
-import java.util.UUID;
 
 @Log4j2
 @RequiredArgsConstructor
@@ -40,16 +32,6 @@ public class ProductCreditStateAdapterImpl implements ProductCreditStateAdapter 
     final ProductCreditStateMapper productCreditStateMapper;
     final BFFConfigurationService bffConfigurationService;
     final ProductService productService;
-
-    public ResponseContext buildResponseContext(@Nullable ByteString requestId) {
-        ResponseContext.Builder builder = ResponseContext.newBuilder()
-                .setCorrelationId(ByteString.copyFrom(UUID.randomUUID().toString(), StandardCharsets.UTF_8));
-        if (Optional.ofNullable(requestId).isPresent()) {
-            builder.setRequestId(requestId);
-        }
-        builder.setStatus(Status.newBuilder().setCode(0).build());
-        return builder.build();
-    }
 
     @Override
     public LoanProductCreditStateAchievement buildLoanProductCreditStateAchievement(CreditEngineResponseDto responseDto, String productCode) {
@@ -82,6 +64,11 @@ public class ProductCreditStateAdapterImpl implements ProductCreditStateAdapter 
                         .reason(responseDto.getState().getReason())
                         .key(MessageKey.LOAN_CONDITION_CREDIT_STATE_DESCRIPTION)
                         .build()))
+                .setTitle(MessageUtil.getMessage(CreditMessageTemplateDto.builder()
+                        .status(responseDto.getState().getStatus().toString())
+                        .reason(responseDto.getState().getReason())
+                        .key(MessageKey.LOAN_CONDITION_CREDIT_STATE_TITLE)
+                        .build()))
                 .setIcon(image)
                 .build();
     }
@@ -95,13 +82,13 @@ public class ProductCreditStateAdapterImpl implements ProductCreditStateAdapter 
     }
 
     private void setBadge(LoanProductCreditStateAchievement.Builder loanProductCreditStateAchievementBuilder, CreditStateScoreDto creditStateScoreDto) {
-        CreditStateBadgeStatus creditStateBadgeStatus = creditStateScoreDto.getStatus().equals(CreditEngineResponseDto.CreditStateScoreStatus.COMPLETED)
+        LoanProductCreditStateBadgeStatus loanProductCreditStateBadgeStatus = creditStateScoreDto.getStatus().equals(CreditEngineResponseDto.CreditStateScoreStatus.COMPLETED)
                 && creditStateScoreDto.getReason().equals("step_pass")
-                ? CreditStateBadgeStatus.CREDIT_STATE_BADGE_STATUS_COMPLETED
-                : CreditStateBadgeStatus.CREDIT_STATE_BADGE_STATUS_IN_PROGRESS;
+                ? LoanProductCreditStateBadgeStatus.LOAN_PRODUCT_CREDIT_STATE_BADGE_STATUS_COMPLETED
+                : LoanProductCreditStateBadgeStatus.LOAN_PRODUCT_CREDIT_STATE_BADGE_STATUS_IN_PROGRESS;
         LoanBadgeStatus.Builder badgeStatus = LoanBadgeStatus.newBuilder();
         badgeStatus
-                .setScoreStatus(creditStateBadgeStatus)
+                .setScoreStatus(loanProductCreditStateBadgeStatus)
                 .setText(createMessage(creditStateScoreDto.getStatus().toString(), creditStateScoreDto.getReason(), MessageKey.LOAN_CONDITION_CREDIT_STATE_BADGE))
                 .build();
         loanProductCreditStateAchievementBuilder.setBadgeStatus(badgeStatus);

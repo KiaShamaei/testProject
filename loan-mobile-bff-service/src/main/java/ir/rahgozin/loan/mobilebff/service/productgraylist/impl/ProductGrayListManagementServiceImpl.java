@@ -16,6 +16,7 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Objects;
 
 @Service
 @Log4j2
@@ -37,6 +38,7 @@ public class ProductGrayListManagementServiceImpl implements ProductGrayListMana
         }
 
         if (visibleProduct.getSectionItem().getSection().getType() == SectionType.SECONDARY
+            && Objects.nonNull(availableVisibleProduct.getMaxAmount())
             && BigDecimalUtils.isZero(availableVisibleProduct.getMaxAmount())
             && availableVisibleProduct.getIsAssigned()) {
             return false;

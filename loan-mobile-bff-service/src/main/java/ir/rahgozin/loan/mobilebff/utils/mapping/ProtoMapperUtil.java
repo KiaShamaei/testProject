@@ -85,11 +85,9 @@ public abstract class ProtoMapperUtil {
 
     public ResponseContext buildResponseContext(@Nullable ByteString requestId) {
         ResponseContext.Builder builder = ResponseContext.newBuilder()
-                .setCorrelationId(ByteStringUtil.map(UUID.randomUUID().toString()));
-        if (Optional.ofNullable(requestId).isPresent()) {
-            builder.setRequestId(requestId);
-        }
-        builder.setStatus(Status.newBuilder().setCode(0).build());
+                .setCorrelationId(ByteStringUtil.map(UUID.randomUUID().toString()))
+                .setStatus(Status.newBuilder().setCode(0).build());
+        Optional.ofNullable(requestId).ifPresent(builder::setRequestId);
         return builder.build();
     }
 }

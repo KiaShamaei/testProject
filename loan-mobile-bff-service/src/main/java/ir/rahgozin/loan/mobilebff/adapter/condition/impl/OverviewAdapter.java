@@ -3,6 +3,7 @@ package ir.rahgozin.loan.mobilebff.adapter.condition.impl;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
 import ir.rahgozin.loan.mobilebff.adapter.condition.LoanConditionSectionAdapter;
 import ir.rahgozin.loan.mobilebff.adapter.condition.model.LoanConditionSectionAdapterDTO;
+import ir.rahgozin.loan.mobilebff.entity.condition.ConditionTemplate;
 import ir.rahgozin.loan.mobilebff.exception.MobileExceptionErrorCodeEnum;
 import ir.rahgozin.loan.mobilebff.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.mobilebff.service.condition.dto.OverviewDTO;
@@ -15,7 +16,6 @@ import org.springframework.stereotype.Component;
 import solutions.saman.bluebank.LoanConditionSection;
 
 import java.util.List;
-import java.util.Objects;
 
 @Log4j2
 @RequiredArgsConstructor
@@ -26,26 +26,26 @@ public class OverviewAdapter implements LoanConditionSectionAdapter<LoanConditio
 
     @Override
     public LoanConditionSection adapt(LoanConditionSectionAdapterDTO dto) {
-        if (!(dto.getObject() instanceof OverviewDTO)) {
+        if (!(dto.getObject() instanceof OverviewDTO overviewDTO)) {
             throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_CLASS_TYPE_NOT_MATCH);
         }
-        OverviewDTO overviewDTO = (OverviewDTO) dto.getObject();
-        updateSectionStepsStatus(overviewDTO.getLoanConditionSteps(), Objects.toString(dto.getBundle().get(ConditionSectionBundle.TEMPLATE_STATE)));
+        updateSectionStepsStatus(overviewDTO.getLoanConditionSteps(), (ConditionTemplate.State) dto.getBundle().get(ConditionSectionBundle.TEMPLATE_STATE));
         LoanConditionSection.Builder loanConditionSectionBuilder = LoanConditionSection.newBuilder();
         return loanConditionSectionBuilder.setId(dto.getSectionId())
             .setConditionSectionChildId(dto.getSectionChileId())
             .setStateOverview(conditionTemplateMapper.toLoanConditionStatusOverview(overviewDTO)).build();
     }
 
-    private void updateSectionStepsStatus(List<OverviewDTO.LoanConditionStep> loanConditionSteps, String templateStateName) {
+    private void updateSectionStepsStatus(List<OverviewDTO.LoanConditionStep> loanConditionSteps, ConditionTemplate.State templateState) {
+        OverviewDTO.StepState stepState = conditionTemplateMapper.mapOverviewStepState(templateState);
         loanConditionSteps.forEach(loanConditionStep -> {
-                if (loanConditionStep.getName().isBeforeStep(templateStateName)) {
+                if (loanConditionStep.getName().isBeforeStep(stepState)) {
                     loanConditionStep.setStatus(OverviewDTO.StepStatus.DONE);
                 }
-                if (loanConditionStep.getName().isSameStep(templateStateName)) {
+                if (loanConditionStep.getName().isSameStep(stepState)) {
                     loanConditionStep.setStatus(OverviewDTO.StepStatus.IN_PROGRESS);
                 }
-                if (loanConditionStep.getName().isAfterStep(templateStateName)) {
+                if (loanConditionStep.getName().isAfterStep(stepState)) {
                     loanConditionStep.setStatus(OverviewDTO.StepStatus.NOT_INITIATED);
                 }
             }
