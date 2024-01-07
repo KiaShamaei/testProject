@@ -52,8 +52,8 @@ public abstract class LoanMapper {
     @Mapping(target = "name", source = "loanSummaryDto.creditProductName")
     @Mapping(target = "type", source = "loanLayoutType")
     @Mapping(target = "penaltyRate", source = "penaltyRate")
-    @Mapping(target = "image", expression = "java(imageAssetFactory.generateLoanProductImage(bucketPath, loanSummaryDto.getCreditProductCode()))")
-    @Mapping(target = "icon", expression = "java(imageAssetFactory.generateLoanProductImage(bucketPath, loanSummaryDto.getCreditProductCode()))")
+    @Mapping(target = "image", expression = "java(imageAssetFactory.createImagePath(bucketPath.concat(loanSummaryDto.getCreditProductCode()), loanSummaryDto.getCreditProductCode()))")
+    @Mapping(target = "icon", expression = "java(imageAssetFactory.createImagePath(bucketPath.concat(loanSummaryDto.getCreditProductCode()), loanSummaryDto.getCreditProductCode()))")
     public abstract LoanProduct toLoanProduct(LoanSummaryDto loanSummaryDto, LoanLayoutType loanLayoutType, BigDecimal penaltyRate, String bucketPath);
 
     @ValueMapping(target = "LOAN_PRODUCT_TYPE_REGULAR", source = "REGULAR")

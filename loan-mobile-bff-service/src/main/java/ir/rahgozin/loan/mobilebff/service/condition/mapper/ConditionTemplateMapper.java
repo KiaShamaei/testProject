@@ -4,6 +4,7 @@ import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.GetLoanApplicati
 import ir.rahgozin.loan.mobilebff.entity.condition.ConditionTemplate;
 import ir.rahgozin.loan.mobilebff.model.dto.LoanActionButton;
 import ir.rahgozin.loan.mobilebff.service.condition.dto.*;
+import ir.rahgozin.loan.mobilebff.utils.GlobalAppInfo;
 import ir.rahgozin.loan.mobilebff.utils.ImageAssetFactory;
 import org.mapstruct.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,6 +19,8 @@ import java.util.List;
 public abstract class ConditionTemplateMapper {
     @Autowired
     protected ImageAssetFactory imageAssetFactory;
+    @Autowired
+    protected GlobalAppInfo globalAppInfo;
 
     @ValueMapping(target = "WAITING_FOR_INQUIRY", source = "WAITING_FOR_INQUIRY")
     @ValueMapping(target = "WAITING_FOR_SIGN", source = "WAITING_FOR_SIGN")
@@ -96,15 +99,15 @@ public abstract class ConditionTemplateMapper {
     @SuppressWarnings({"UnusedDeclaration"})
     @Mapping(source = "actionComponentDTO.title", target = "title")
     @Mapping(source = "actionComponentDTO.description", target = "description")
-    @Mapping(target = "iconImage", expression = "java(imageAssetFactory.generateBannerOrIconImage(bucketName,actionComponentDTO.getIconPath()))")
+    @Mapping(target = "iconImage", expression = "java(imageAssetFactory.createImagePath(actionComponentDTO.getIconPath(), actionComponentDTO.getIconPath()))")
     @Mapping(expression = "java(toLoanActionButton(actionComponentDTO.getButtonAction()))", target = "action")
-    public abstract LoanConditionActionComponent toLoanConditionActionComponent(ActionComponentDTO actionComponentDTO, String bucketName);
+    public abstract LoanConditionActionComponent toLoanConditionActionComponent(ActionComponentDTO actionComponentDTO);
 
     @SuppressWarnings({"UnusedDeclaration"})
     @Mapping(source = "applicationProcessDTO.explanation", target = "explanation")
-    @Mapping(target = "image", expression = "java(imageAssetFactory.generateBannerOrIconImage(bucketName, applicationProcessDTO.getImage()))")
-    @Mapping(target = "sectionImage", expression = "java(imageAssetFactory.generateBannerOrIconImage(bucketName, applicationProcessDTO.getSectionImage()))")
-    public abstract LoanApplicationProcess toLoanApplicationProcess(ApplicationProcessDTO applicationProcessDTO, String bucketName);
+    @Mapping(target = "image", expression = "java(imageAssetFactory.createImagePath(globalAppInfo.getLoanApplicationProcessesImagePath().concat(applicationProcessDTO.getImage()), applicationProcessDTO.getImage()))")
+    @Mapping(target = "sectionImage", expression = "java(imageAssetFactory.createImagePath(globalAppInfo.getLoanApplicationProcessesImagePath().concat(applicationProcessDTO.getSectionImage()), applicationProcessDTO.getSectionImage()))")
+    public abstract LoanApplicationProcess toLoanApplicationProcess(ApplicationProcessDTO applicationProcessDTO);
 
     @ValueMapping(target = "GRAY_LIST", source = "GRAY_LIST")
     @ValueMapping(target = "WHITE_LIST", source = "WHITE_LIST")

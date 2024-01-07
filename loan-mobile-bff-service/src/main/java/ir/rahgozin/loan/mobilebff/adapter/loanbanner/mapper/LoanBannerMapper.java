@@ -20,8 +20,8 @@ public abstract class LoanBannerMapper {
     public abstract BannerDTO.BackgroundType toBannerDTOBackgroundType(Banner.BackgroundType backgroundType);
 
     @Mapping(target = "title", source = "bannerDTO.title")
-    @Mapping(target = "icon", expression = "java(imageAssetFactory.generateBannerOrIconImage(bannerDTO.getIconPath(),iconName))")
+    @Mapping(target = "icon", expression = "java(imageAssetFactory.createIconPath(bannerDTO.getIconPath()))")
     @Mapping(target = "link", expression = "java(URI.newBuilder().setAbsoluteString(bannerDTO.getDeepLink()).build())")
-    public abstract LoanBanner toLoanBanner(BannerDTO bannerDTO, String iconName);
+    public abstract LoanBanner toLoanBanner(BannerDTO bannerDTO);
 
 }

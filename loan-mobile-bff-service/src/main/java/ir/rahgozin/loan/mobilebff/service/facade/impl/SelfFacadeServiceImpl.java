@@ -6,7 +6,6 @@ import com.blubank.commons.types.util.NumberUtil;
 import com.google.common.base.Splitter;
 import com.google.protobuf.ByteString;
 import com.google.protobuf.Duration;
-import com.google.rpc.Status;
 import com.ibm.icu.number.NumberFormatter;
 import com.ibm.icu.text.ListFormatter;
 import ir.rahgozin.common.dateutils.CurrentDateUtils;
@@ -67,7 +66,6 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
-import solutions.saman.base.ResponseContext;
 import solutions.saman.base.URI;
 import solutions.saman.bluebank.*;
 import solutions.saman.bluebank.services.*;
@@ -240,7 +238,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 log.info("Cif:{} Is Eligible To Have Loyalty Banner Card With Red Color.", cif);
                 LoanProductAction loanProductAction = buildLoanProductActionForLoyaltyBanner(bannerActionTitle, bannerDeepLink);
                 LoanProduct loanProduct = mapper.toLoanProduct(bannerTitle, new BigDecimal(interestRate), new BigDecimal(maximumAmount),
-                        Integer.valueOf(maximumInstallments), BannerColorEnum.RED);
+                        Integer.valueOf(maximumInstallments));
                 loanProducts.add(loanProduct.toBuilder().setAction(loanProductAction).build());
             }
         }

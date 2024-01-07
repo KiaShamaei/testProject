@@ -90,7 +90,7 @@ public class LoanSummaryAdapterImpl implements LoanSummaryAdapter {
     //    TODO: consider a configuration for limitation number
     private List<ImageAsset> getProductIcons(List<String> creditProductCodes) {
         return creditProductCodes.stream().limit(4)
-            .map(creditProductCode -> imageAssetFactory.generateLoanProductImage(globalAppInfo
-                .getProductCardBaseImagePath(), creditProductCode)).collect(Collectors.toList());
+            .map(creditProductCode -> imageAssetFactory.createImagePath(globalAppInfo
+                .getProductCardBaseImagePath().concat(creditProductCode), creditProductCode)).collect(Collectors.toList());
     }
 }

@@ -12,6 +12,7 @@ import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
 import ir.rahgozin.loan.mobilebff.model.enumuration.SectionType;
 import ir.rahgozin.loan.mobilebff.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.mobilebff.service.product.ProductService;
+import ir.rahgozin.loan.mobilebff.utils.GlobalAppInfo;
 import ir.rahgozin.loan.mobilebff.utils.ImageAssetFactory;
 import ir.rahgozin.loan.mobilebff.utils.MessageUtil;
 import lombok.AccessLevel;
@@ -34,6 +35,7 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
     final BFFConfigurationService bffConfigurationService;
     final ProductService productService;
     final ImageAssetFactory imageAssetFactory;
+    final GlobalAppInfo globalAppInfo;
 
     @Override
     public LoanProduct adaptGrayListLoanProduct(ProductStatusDto productStatusDto, Product product) {
@@ -41,10 +43,7 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
         LoanProduct.Builder loanProductBuilder = loanProductBuilderMapper.toLoanProduct(productStatusDto, productStatusDto.getMaxProductAmount()).toBuilder();
         addLoanProductProperties(product, loanProductBuilder, productStatusDto);
         setProductHint(loanProductBuilder, productStatusDto.getCode());
-
-        String productBannerImagePath = bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.PRODUCT_CARD_IMAGE_PATH).getStringValue();
-        loanProductBuilder.setIcon(imageAssetFactory.generateLoanProductImage(productBannerImagePath.concat("/gray-list"), productStatusDto.getCode()));
-
+        loanProductBuilder.setIcon(imageAssetFactory.createImagePath(globalAppInfo.getGrayListProductImagePath().concat(productStatusDto.getCode()), productStatusDto.getCode()));
         LoanProductAction loanProductAction = LoanProductAction.newBuilder()
                 .setTitle(bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.PRODUCT_NOT_AVAILABLE_CARD_ACTION_TITLE).getStringValue())
                 .setActionUri(URI.newBuilder().setAbsoluteString(getProductActionUri(product)).build())
@@ -59,8 +58,7 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
         LoanProduct.Builder loanProductBuilder = loanProductBuilderMapper.toLoanProduct(productStatusDto, productStatusDto.getMaxAmount()).toBuilder();
         addLoanProductProperties(product, loanProductBuilder, productStatusDto);
         setProductHint(loanProductBuilder, productStatusDto.getCode());
-        String productBannerImagePath = bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.PRODUCT_CARD_IMAGE_PATH).getStringValue();
-        loanProductBuilder.setIcon(imageAssetFactory.generateLoanProductImage(productBannerImagePath.concat("/whitelist-list"), productStatusDto.getCode()));
+        loanProductBuilder.setIcon(imageAssetFactory.createImagePath(globalAppInfo.getWhiteListProductImagePath().concat(productStatusDto.getCode()), productStatusDto.getCode()));
         LoanProductAction loanProductAction = LoanProductAction.newBuilder()
                 .setTitle(bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.PRODUCT_AVAILABLE_CARD_ACTION_TITLE).getStringValue())
                 .setEnabled(true)
@@ -74,8 +72,7 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
     public LoanProduct adaptUpdateRequiredLoanProduct(ProductStatusDto productStatusDto, Product product) {
         SectionType sectionType = product.getSectionItem().getSection().getType();
         LoanProduct.Builder loanProductBuilder = loanProductBuilderMapper.toLoanProduct(productStatusDto, productStatusDto.getMaxAmount()).toBuilder();
-        String productBannerImagePath = bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.PRODUCT_CARD_IMAGE_PATH).getStringValue();
-        loanProductBuilder.setIcon(imageAssetFactory.generateLoanProductImage(productBannerImagePath.concat("/whitelist-list"), productStatusDto.getCode()));
+        loanProductBuilder.setIcon(imageAssetFactory.createImagePath(globalAppInfo.getWhiteListProductImagePath().concat(productStatusDto.getCode()), productStatusDto.getCode()));
         String updateRequiredActionUri = bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.UPDATE_REQUIRED_PRODUCT_ACTION_URI).getStringValue();
         LoanProductAction loanProductAction = LoanProductAction.newBuilder()
                 .setTitle(bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.UPDATE_REQUIRED_ACTION_TITLE).getStringValue())
