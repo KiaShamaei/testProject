@@ -52,7 +52,8 @@ public class AccountPortImpl implements AccountPort {
             for (Account.RedisAccountValue accountValueInquiryResult : accountValueInquiryResults) {
                 if (accountValueInquiryResult.getStatus()
                         && (accountValueInquiryResult.getProduct().equals("SAVINGS_SHORT_TERM")
-                        || accountValueInquiryResult.getProduct().equals("LEGAL_SAVINGS_SHORT_TERM"))) {
+                        || accountValueInquiryResult.getProduct().equals("LEGAL_SAVINGS_SHORT_TERM")
+                        || accountValueInquiryResult.getProduct().equals("SAVINGS_QARZ_AL_HASNA"))) {
                     return Optional.of(accountValueInquiryResult);
                 }
             }
