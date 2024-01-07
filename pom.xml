@@ -96,6 +96,7 @@
         <testcontainers.redis-junit-jupiter.version>1.4.6</testcontainers.redis-junit-jupiter.version>
         <wiremock.version>2.27.2</wiremock.version>
         <properties-maven-plugin.version>1.1.0</properties-maven-plugin.version>
+        <jinjava.version>2.7.1</jinjava.version>
     </properties>
     <modules>
         <module>web</module>
@@ -901,6 +902,12 @@
                 <groupId>commons-lang</groupId>
                 <artifactId>commons-lang</artifactId>
                 <version>${commons-lang.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.hubspot.jinjava</groupId>
+                <artifactId>jinjava</artifactId>
+                <version>${jinjava.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

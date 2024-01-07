@@ -52,7 +52,7 @@
         <insert tableName="BFF_CONFIGURATION">
             <column name="ID" valueSequenceNext="BFF_CONFIGURATION_SEQUENCE"/>
             <column name="KEY" value="DEFAULT_PRODUCT_ACTION_URI"/>
-            <column name="VALUE" value="blubank://app/navigate?page=loan/condition/sections&amp;product_id="/>
+            <column name="VALUE" value="blubank://app/navigate?page=loan/condition/sections&amp;product_id={{ product.id }}"/>
             <column name="DESCRIPTION" value="default product deeplink"/>
             <column name="VALUE_TYPE" value="GENERAL"/>
             <column name="GROUP_TYPE" value="GENERAL"/>
@@ -61,6 +61,12 @@
             <column name="LAST_MODIFIED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
             <column name="LAST_MODIFIED_DATE" valueDate="${now}"/>
         </insert>
+    </changeSet>
+
+    <changeSet id="ADD_HAS_PLACEHOLDER_TO_CONDITION_SECTION" author="pouya">
+        <addColumn tableName="BFF_CONDITION_SECTION">
+            <column name="HAS_PLACEHOLDER"  type="NUMBER(1, 0)"/>
+        </addColumn>
     </changeSet>
 
 </databaseChangeLog>

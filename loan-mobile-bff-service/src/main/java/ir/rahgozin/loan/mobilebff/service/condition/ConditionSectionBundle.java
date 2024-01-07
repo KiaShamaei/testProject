@@ -1,7 +1,16 @@
 package ir.rahgozin.loan.mobilebff.service.condition;
 
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
+@Getter
+@RequiredArgsConstructor
 public enum ConditionSectionBundle {
-    TEMPLATE_STATE,
-    LOAN_APPLICATION_PROCESS,
+    TEMPLATE_STATE("templateSate"),
+    LOAN_APPLICATION("loanApplication"),
+    PRODUCT("product")
     ;
+
+    final String placeholderName;
+
 }
