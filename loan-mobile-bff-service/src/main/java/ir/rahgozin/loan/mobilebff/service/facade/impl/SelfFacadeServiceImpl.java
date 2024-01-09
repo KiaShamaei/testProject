@@ -1089,9 +1089,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
             if (!BigDecimalUtils.isZero(feeAmount)) {
                 caseBuilder.setFeeAmount(protoMapperUtil.mapAmount(feeAmount));
             }
-            if (!BigDecimalUtils.isZero(interestRate)) {
-                caseBuilder.setInterestRate(protoMapperUtil.mapPercent(interestRate));
-            }
+            caseBuilder.setInterestRate(protoMapperUtil.mapPercent(interestRate));
             if (!settlementFullyGrantMonth.equals(0)) {
                 if (option.getNumberOfRepayments() <= settlementFullyGrantMonth) {
                     caseBuilder.setDiscountAmount(protoMapperUtil.mapAmount(option.getLoanInterestAmount()));

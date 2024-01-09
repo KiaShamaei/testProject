@@ -91,6 +91,6 @@ public class LoanSummaryAdapterImpl implements LoanSummaryAdapter {
     private List<ImageAsset> getProductIcons(List<String> creditProductCodes) {
         return creditProductCodes.stream().limit(4)
             .map(creditProductCode -> imageAssetFactory.createImagePath(globalAppInfo
-                .getProductCardBaseImagePath().concat(creditProductCode), creditProductCode)).collect(Collectors.toList());
+                .getWhiteListProductImagePath().concat(creditProductCode), creditProductCode)).collect(Collectors.toList());
     }
 }
