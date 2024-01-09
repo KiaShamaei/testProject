@@ -59,13 +59,12 @@ public interface ProductCreditStateMapper {
                 return HintTypeEnum.CREDIT_STATE_COMPLETED;
             case "2_step_passed_current_step_pass":
             case "1_step_passed_current_step_pass":
+            case "0_step_passed_current_step_pass":
                 return HintTypeEnum.CREDIT_STATE_CURRENT_STATE_PASS;
             case "2_step_passed_current_step_not_pass":
             case "1_step_passed_current_step_not_pass":
-                return HintTypeEnum.CREDIT_STATE_CURRENT_STATE_NOT_PASS;
-            case "0_step_passed_current_step_pass":
             case "0_step_passed_current_step_not_pass":
-                return HintTypeEnum.CREDIT_STATE_0_STATE_PASSED;
+                return HintTypeEnum.CREDIT_STATE_CURRENT_STATE_NOT_PASS;
         }
         throw new IllegalStateException("wrong reason.");
     }
