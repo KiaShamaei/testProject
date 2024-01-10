@@ -4,6 +4,7 @@ import ir.rahgozin.loan.common.utils.BigDecimalUtils;
 import ir.rahgozin.loan.loaninterface.config.model.enumuration.LoanLayoutType;
 import ir.rahgozin.loan.loaninterface.establishment.model.dto.LoanSummaryDto;
 import ir.rahgozin.loan.mobilebff.config.MapstructConfig;
+import ir.rahgozin.loan.mobilebff.model.BannerAlert;
 import ir.rahgozin.loan.mobilebff.utils.ImageAssetFactory;
 import ir.rahgozin.loan.mobilebff.utils.mapping.ProtoMapperUtil;
 import org.mapstruct.*;
@@ -60,4 +61,6 @@ public abstract class LoanMapper {
     @ValueMapping(target = "LOAN_PRODUCT_TYPE_DELEGATED", source = "DELEGATED")
     @ValueMapping(source = MappingConstants.ANY_UNMAPPED, target = "LOAN_PRODUCT_TYPE_UNSPECIFIED")
     public abstract LoanProductType mapLoanProductType(LoanLayoutType layoutType);
+
+    public abstract LoanAlert toLoanAlert(BannerAlert bannerAlert);
 }

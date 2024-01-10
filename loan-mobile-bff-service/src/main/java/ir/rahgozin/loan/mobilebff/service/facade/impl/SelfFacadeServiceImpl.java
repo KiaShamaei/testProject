@@ -1,5 +1,6 @@
 package ir.rahgozin.loan.mobilebff.service.facade.impl;
 
+import com.blubank.commons.types.types.BDateTime;
 import com.blubank.commons.types.types.BDecimalValue;
 import com.blubank.commons.types.types.BluAccountNumber;
 import com.blubank.commons.types.util.NumberUtil;
@@ -987,10 +988,10 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         } else { //Loan repayment due date has not arrived
             if (loanSummaryDto.getAutomaticRepaymentStatus() == AutomaticRepaymentStatus.AUTOMATIC) {
                 return MessageUtil.getMessage(MessageKey.LOAN_STATUS_AUTOMATIC_REPAYMENT)
-                        + " " + protoMapperUtil.mapDateTime(loanSummaryDto.getNextRepaymentDate()).getFormattedDate().getRelativeDayDistance();
+                        + " " + BDateTime.fromProto(protoMapperUtil.mapDateTime(loanSummaryDto.getNextRepaymentDate()), LocaleContextHolder.getLocale()).getDateFormatted().getRelativeFullFormatted();
             } else {
                 return MessageUtil.getMessage(MessageKey.LOAN_STATUS_MANUAL_REPAYMENT)
-                        + " " + protoMapperUtil.mapDateTime(loanSummaryDto.getNextRepaymentDate()).getFormattedDate().getRelativeDayDistance();
+                        + " " + BDateTime.fromProto(protoMapperUtil.mapDateTime(loanSummaryDto.getNextRepaymentDate()), LocaleContextHolder.getLocale()).getDateFormatted().getRelativeFullFormatted();
             }
         }
     }
@@ -1032,10 +1033,10 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         if (showSuccessBanner(repayments)) {
             var ordinalPersianNumber = "";
             if (repayments.getSettlementFullyGrantMonth() == 1) {
-                ordinalPersianNumber = MessageUtil.getMessage(MessageKey.LOAN_ALERT_SUCCESS_BEFORE_FIRST_REPAYMENT_WORD);
+                ordinalPersianNumber = MessageUtil.getMessage(MessageKey.NUMBER_ONE_PERSIAN_ORDINAL);
             } else {
                 ordinalPersianNumber = stringMapperUtil.formatToCardinalNumber(repayments.getSettlementFullyGrantMonth())
-                        .concat(MessageUtil.getMessage(MessageKey.LOAN_ALERT_SUCCESS_BEFORE_OTHER_REPAYMENT_WORD));
+                        .concat(MessageUtil.getMessage(MessageKey.PERSIAN_ORDINAL_SUFFIX_FOR_NUMBERS_THAN_ONE));
             }
             bannerAlert = bannerAlertBuilder.message(MessageKey.LOAN_ALERT_SUCCESS).addParams(ordinalPersianNumber).success();
         } else if (showInfoBanner(nextUnpaidInstallment.getDueDate())) {

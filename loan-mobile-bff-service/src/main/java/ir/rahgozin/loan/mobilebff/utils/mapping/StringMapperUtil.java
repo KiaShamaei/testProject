@@ -36,4 +36,12 @@ public class StringMapperUtil {
         RuleBasedNumberFormat numberFormat = new RuleBasedNumberFormat(LocaleContextHolder.getLocale(), RuleBasedNumberFormat.SPELLOUT);
         return numberFormat.format(number, "%spellout-cardinal");
     }
+
+    public String generatePersianOrdinalNumber(int number) {
+        if (number == 1) {
+            return MessageUtil.getMessage(MessageKey.NUMBER_ONE_PERSIAN_ORDINAL);
+        } else {
+            return formatToCardinalNumber(number).concat(MessageUtil.getMessage(MessageKey.PERSIAN_ORDINAL_SUFFIX_FOR_NUMBERS_THAN_ONE));
+        }
+    }
 }
