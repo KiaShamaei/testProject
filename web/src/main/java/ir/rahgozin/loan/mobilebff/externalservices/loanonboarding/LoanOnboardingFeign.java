@@ -21,8 +21,8 @@ public interface LoanOnboardingFeign {
                                             @RequestParam(value = "productCodes") List<String> productCodes);
 
     @GetMapping("api/v1/products/whatif")
-    GetWhatifDto getWhatif(@RequestBody AvailableProductDto availableProductDto,
-                           @RequestParam(value = "cif", required = true) String cif);
+    GetWhatifDto getWhatif(@RequestBody String productCode,
+                           @RequestParam(value = "cif") String cif);
 
     @PostMapping("api/v1/products/{productCode}/validate")
     void validateProduct(@PathVariable String productCode,

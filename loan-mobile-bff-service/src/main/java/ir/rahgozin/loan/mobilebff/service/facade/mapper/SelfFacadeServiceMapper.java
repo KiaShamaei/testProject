@@ -10,7 +10,7 @@ import ir.rahgozin.loan.loaninterface.loanorigination.model.command.CreateLoanAp
 import ir.rahgozin.loan.loaninterface.loanorigination.model.command.SignLoanApplicationCommand;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.GetWhatifDto;
-import ir.rahgozin.loan.loaninterface.onboarding.dto.AvailableProductDto;
+import ir.rahgozin.loan.loaninterface.onboarding.dto.ProductStatusDto;
 import ir.rahgozin.loan.mobilebff.config.MapstructConfig;
 import ir.rahgozin.loan.mobilebff.model.BannerAlert;
 import ir.rahgozin.loan.mobilebff.model.ProductHint;
@@ -57,11 +57,11 @@ public abstract class SelfFacadeServiceMapper {
     @Mapping(target = "numberOfRepayments", source = "request.loanCustomization.installments")
     public abstract CreateLoanApplicationCommand toCreateLoanApplicationCommand(String cif, LoanRegisterApplicationRequest request);
 
-    @Mapping(target = "id", source = "availableProduct.code", qualifiedByName = "mapId")
-    @Mapping(target = "maximumAmount", source = "availableProduct.maxAmount")
-    @Mapping(target = "maximumInstallments", source = "availableProduct.maxInstallmentCount")
+    @Mapping(target = "id", source = "productStatusDto.code", qualifiedByName = "mapId")
+    @Mapping(target = "maximumAmount", source = "productStatusDto.maxAmount")
+    @Mapping(target = "maximumInstallments", source = "productStatusDto.maxInstallmentCount")
     @Mapping(target = "image", expression = "java(imageAssetFactory.createImagePath(globalAppInfo.getProductCardBaseImagePath().concat(BannerColorEnum.BLUE.getBannerColor()), BannerColorEnum.BLUE.getBannerColor()))")
-    public abstract LoanProduct toLoanProduct(AvailableProductDto availableProduct, BannerColorEnum bannerColorEnum);
+    public abstract LoanProduct toLoanProduct(ProductStatusDto productStatusDto, BannerColorEnum bannerColorEnum);
 
     @Mapping(target = "name", source = "title")
     @Mapping(target = "maximumAmount", source = "maximumAmount")

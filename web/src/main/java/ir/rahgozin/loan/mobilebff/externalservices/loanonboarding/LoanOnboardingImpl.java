@@ -30,8 +30,8 @@ public class LoanOnboardingImpl implements ProductOnboardingPort {
     }
 
     @Override
-    public GetWhatifDto getWhatif(AvailableProductDto availableProductDto, String cif) {
-        return loanOnboardingFeign.getWhatif(availableProductDto, cif);
+    public GetWhatifDto getWhatIf(String productCode, String cif) {
+        return loanOnboardingFeign.getWhatif(productCode, cif);
     }
 
     @Override
