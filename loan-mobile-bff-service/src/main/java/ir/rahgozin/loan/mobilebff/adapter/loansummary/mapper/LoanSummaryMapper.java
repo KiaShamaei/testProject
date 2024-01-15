@@ -1,13 +1,12 @@
 package ir.rahgozin.loan.mobilebff.adapter.loansummary.mapper;
 
 import ir.rahgozin.loan.mobilebff.config.MapstructConfig;
-import ir.rahgozin.loan.mobilebff.adapter.loansummary.dto.LoanSummaryDto;
+import ir.rahgozin.loan.mobilebff.model.BannerAlert;
 import org.mapstruct.Mapper;
-import org.mapstruct.MappingTarget;
-import solutions.saman.bluebank.LoanAlertLevel;
+import solutions.saman.bluebank.LoanAlert;
 
 @Mapper(config = MapstructConfig.class)
 public interface LoanSummaryMapper {
-    void initializeLoanSummaryDto(@MappingTarget LoanSummaryDto loanSummaryDto, String subtitle,
-                                  String alertMessage, LoanAlertLevel alertLevel);
+
+    LoanAlert toLoanAlert(BannerAlert bannerAlert);
 }
