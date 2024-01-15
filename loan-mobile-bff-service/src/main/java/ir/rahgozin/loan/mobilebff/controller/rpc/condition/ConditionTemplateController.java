@@ -6,11 +6,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.web.bind.annotation.*;
-import solutions.saman.bluebank.LoanConditionTemplateQuery;
 import solutions.saman.bluebank.services.LoanGetConditionTemplateRequest;
 import solutions.saman.bluebank.services.LoanGetConditionTemplateResponse;
-
-import java.util.Optional;
 
 @RestController
 @RequiredArgsConstructor
@@ -28,20 +25,4 @@ public class ConditionTemplateController {
             request.getLoanConditionTemplateQuery().getProductId());
         return service.getConditionTemplate(requestId, request);
     }
-
-
-    @GetMapping("/get/{product-id}")
-    public LoanGetConditionTemplateResponse mockTest(@RequestHeader("x-request-id") String requestId, @PathVariable(name = "product-id") String productCode
-        , @RequestParam(value = "ref-no", required = false) String loanReferenceNumber
-        , @RequestParam(value = "child-id", required = false) String conditionSectionId) {
-        LoanConditionTemplateQuery.Builder builder = LoanConditionTemplateQuery.newBuilder();
-
-        Optional.ofNullable(loanReferenceNumber).ifPresent(builder::setLoanApplicationId);
-        Optional.ofNullable(conditionSectionId).ifPresent(builder::setConditionSectionId);
-
-        builder.setProductId(productCode).build();
-
-        return service.getConditionTemplate(requestId, LoanGetConditionTemplateRequest.newBuilder().setLoanConditionTemplateQuery(builder).build());
-    }
-
 }

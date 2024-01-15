@@ -65,7 +65,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         String cif = SecurityUtils.getCif();
         Optional<GetLoanApplicationDto> getLoanApplicationDto = getLoanApplicationDTO(request);
 
-        Product product = productService.getByCode(request.getLoanConditionTemplateQuery().getProductId());
+        Product product = productService.getByCode(getLoanApplicationDto.isPresent() ? getLoanApplicationDto.get().getCreditProductCode() : request.getLoanConditionTemplateQuery().getProductId());
         log.info("The product that the template of it has been fetched is {}", product.getCode());
 
         Set<ConditionTemplate> templates = product.getConditionTemplates();
@@ -136,7 +136,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
     private Map<ConditionSectionBundle, Object> generateConditionSectionBundle(ProductStatusDto productStatusDto,
                                                                                ConditionTemplate template, Optional<GetLoanApplicationDto> loanApplicationDto,
                                                                                ConditionSection conditionSection) {
-        Map<ConditionSectionBundle, Object> note = new HashMap<>();
+        Map<ConditionSectionBundle, Object> note = new EnumMap<>(ConditionSectionBundle.class);
         note.put(ConditionSectionBundle.TEMPLATE_STATE, template.getState());
         note.put(ConditionSectionBundle.PRODUCT, productStatusDto);
         note.put(ConditionSectionBundle.CONDITION_SECTION, conditionSection);
