@@ -1,5 +1,6 @@
 package ir.rahgozin.loan.mobilebff.adapter.loan.impl;
 
+import com.blubank.commons.types.types.BDateTime;
 import com.blubank.commons.types.types.BluAccountNumber;
 import com.blubank.commons.types.util.NumberUtil;
 import ir.rahgozin.loan.common.utils.BigDecimalUtils;
@@ -11,6 +12,7 @@ import ir.rahgozin.loan.loaninterface.establishment.model.enumuration.AutomaticR
 import ir.rahgozin.loan.loaninterface.establishment.model.enumuration.DisburseTypeEnum;
 import ir.rahgozin.loan.mobilebff.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
+import ir.rahgozin.loan.mobilebff.service.banneralert.BannerAlertService;
 import ir.rahgozin.loan.mobilebff.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.mobilebff.adapter.loan.LoanAdapter;
 import ir.rahgozin.loan.mobilebff.adapter.loan.mapper.LoanMapper;
@@ -23,6 +25,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import solutions.saman.base.URI;
 import solutions.saman.bluebank.*;
@@ -40,6 +43,7 @@ public class LoanAdapterImpl implements LoanAdapter {
     final GlobalAppInfo globalAppInfo;
     final ProtoMapperUtil protoMapperUtil;
     final BFFConfigurationService bffConfigurationService;
+    final BannerAlertService bannerAlertService;
 
     public Loan buildEstablishedLoan(LoanSummaryDto loanSummaryDto, LoanLayoutType loanLayoutType) {
         Loan.Builder loanBuilder = mapper.mapLoan(loanSummaryDto, loanLayoutType, globalAppInfo.getWhiteListProductImagePath()).toBuilder();
@@ -136,19 +140,7 @@ public class LoanAdapterImpl implements LoanAdapter {
     }
 
     private LoanAlert generateLoanAlert(InstallmentSummaryDto installmentSummaryDto) {
-        LoanAlertLevel loanSummaryAlertLevel;
-        String loanSummaryAlertMessage;
-
-        if (installmentSummaryDto.getArrearsDays() > 0) {
-            loanSummaryAlertMessage = NumberUtil.getFarsiNumber(String.valueOf(installmentSummaryDto.getArrearsDays()))
-                    .concat(MessageUtil.getMessage(MessageKey.LOAN_SUMMARY_ALERT_MESSAGE));
-            loanSummaryAlertLevel = installmentSummaryDto.isHasGracePeriod() ? LoanAlertLevel.LOAN_ALERT_LEVEL_WARNING
-                    : LoanAlertLevel.LOAN_ALERT_LEVEL_DANGER;
-        } else {
-            loanSummaryAlertMessage = String.format(MessageUtil.getMessage(MessageKey.LOAN_SUMMARY_SUBTITLE_FOR_REMAINING_DAYS), installmentSummaryDto.getRemainingDays());
-            loanSummaryAlertLevel = LoanAlertLevel.LOAN_ALERT_LEVEL_SUCCESS;
-        }
-        return LoanAlert.newBuilder().setLevel(loanSummaryAlertLevel).setMessage(loanSummaryAlertMessage).build();
+        return Optional.ofNullable(bannerAlertService.generateBannerAlert(installmentSummaryDto)).map(mapper::toLoanAlert).orElse(LoanAlert.getDefaultInstance());
     }
 
     private LoanDisbursementInfo buildDisburseInfo(LoanSummaryDto loanSummaryDto) {
@@ -163,14 +155,12 @@ public class LoanAdapterImpl implements LoanAdapter {
     }
 
     private String buildLoanDescription(InstallmentSummaryDto installmentSummaryDto) {
-        if (installmentSummaryDto.getArrearsDays() == 0 && installmentSummaryDto.getRemainingDays() == 0) {
-            return MessageUtil.getMessage(MessageKey.LOAN_SUMMARY_SUBTITLE_FOR_TODAY);
-        } else if (installmentSummaryDto.getArrearsDays() > 0) {
-            return String.format(MessageUtil.getMessage(MessageKey.LOAN_SUMMARY_SUBTITLE_FOR_ARREARS),
-                    NumberUtil.getFarsiNumber(String.valueOf(installmentSummaryDto.getArrearsDays())));
-        } else {
+        if (installmentSummaryDto.getArrearsDays() == 0) {
             return String.format(MessageUtil.getMessage(MessageKey.LOAN_SUMMARY_SUBTITLE_FOR_REMAINING_DAYS),
-                    NumberUtil.getFarsiNumber(String.valueOf(installmentSummaryDto.getRemainingDays())));
+                BDateTime.fromProto(protoMapperUtil.mapDateTime(installmentSummaryDto.getNextRepaymentDate()), LocaleContextHolder.getLocale()).getDateFormatted().getRelativeFullFormatted());
+        } else {
+            return String.format(MessageUtil.getMessage(MessageKey.LOAN_SUMMARY_SUBTITLE_FOR_ARREARS),
+                NumberUtil.getFarsiNumber(String.valueOf(installmentSummaryDto.getArrearsDays())));
         }
     }
 

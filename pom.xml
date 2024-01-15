@@ -210,7 +210,7 @@
             <dependency>
                 <groupId>ir.rahgozin.loan</groupId>
                 <artifactId>loan-interface</artifactId>
-                <version>1.0.22</version>
+                <version>1.0.24</version>
             </dependency>
             <dependency>
                 <groupId>org.springframework.boot</groupId>
@@ -931,6 +931,13 @@
         <repository>
             <id>Blu-Repo</id>
             <url>http://172.17.3.166:8081/repository/maven-releases/</url>
+            <releases>
+                <enabled>true</enabled>
+            </releases>
+        </repository>
+        <repository>
+            <id>misc-Repo</id>
+            <url>https://repo-nx.bluteam.ir/repository/misc-artifacts</url>
             <releases>
                 <enabled>true</enabled>
             </releases>

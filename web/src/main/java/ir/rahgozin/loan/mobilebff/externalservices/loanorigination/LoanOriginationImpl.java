@@ -3,6 +3,7 @@ package ir.rahgozin.loan.mobilebff.externalservices.loanorigination;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.command.*;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.DraftContractDto;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.GetLoanApplicationDto;
+import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.SchedulePlanDTO;
 import ir.rahgozin.loan.loaninterface.loanorigination.port.LoanOriginationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -73,5 +74,10 @@ public class LoanOriginationImpl implements LoanOriginationService {
     @Override
     public String createCustomerContractDownloadLink(CreateContractDownloadLinkCommand createContractDownloadLinkCommand) {
         return loanOriginationFeign.createOrGetCustomerContract(createContractDownloadLinkCommand.getLoanApplicationRef(), createContractDownloadLinkCommand);
+    }
+
+    @Override
+    public SchedulePlanDTO createSchedulePlans(CreateSchedulePlanCommand createSchedulePlanCommand) {
+        return null;
     }
 }

@@ -1,24 +1,26 @@
 package ir.rahgozin.loan.mobilebff.adapter.loansummary.impl;
 
+import com.blubank.commons.types.types.BDateTime;
 import com.blubank.commons.types.util.NumberUtil;
 import ir.rahgozin.common.tokenmanager.SecurityUtils;
 import ir.rahgozin.loan.loaninterface.establishment.model.dto.InstallmentSummaryDto;
 import ir.rahgozin.loan.loaninterface.establishment.model.dto.LoanSummaryOverviewDto;
 import ir.rahgozin.loan.loaninterface.establishment.port.LoanEstablishmentService;
 import ir.rahgozin.loan.mobilebff.adapter.loansummary.LoanSummaryAdapter;
-import ir.rahgozin.loan.mobilebff.adapter.loansummary.dto.LoanSummaryDto;
 import ir.rahgozin.loan.mobilebff.adapter.loansummary.mapper.LoanSummaryMapper;
 import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
+import ir.rahgozin.loan.mobilebff.service.banneralert.BannerAlertService;
 import ir.rahgozin.loan.mobilebff.utils.GlobalAppInfo;
 import ir.rahgozin.loan.mobilebff.utils.ImageAssetFactory;
 import ir.rahgozin.loan.mobilebff.utils.MessageUtil;
+import ir.rahgozin.loan.mobilebff.utils.mapping.ProtoMapperUtil;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import solutions.saman.bluebank.LoanAlert;
-import solutions.saman.bluebank.LoanAlertLevel;
 import solutions.saman.bluebank.LoanSummary;
 import solutions.saman.presentation.ImageAsset;
 
@@ -36,55 +38,42 @@ public class LoanSummaryAdapterImpl implements LoanSummaryAdapter {
     final LoanEstablishmentService loanEstablishmentService;
     final ImageAssetFactory imageAssetFactory;
     final GlobalAppInfo globalAppInfo;
+    final BannerAlertService bannerAlertService;
+    final ProtoMapperUtil protoMapperUtil;
 
     @Override
     public Optional<LoanSummary> adaptLoanSummary() {
         String cif = SecurityUtils.getCif();
         LoanSummaryOverviewDto loanSummaryOverviewDto = loanEstablishmentService.getLoanSummaryOverviewByCif(cif);
         if (Objects.nonNull(loanSummaryOverviewDto) && loanSummaryOverviewDto.getInProgressLoansCount() > 0) {
-            LoanSummaryDto loanSummaryDto = generateLoanSummaryDto(loanSummaryOverviewDto);
-            LoanSummary.Builder loanSummaryBuilder = LoanSummary.newBuilder();
-            loanSummaryBuilder
-                .setSubtitle(loanSummaryDto.getSubtitle())
-                .setTitle(loanSummaryDto.getTitle())
-                .addAllIcons(loanSummaryDto.getProductIcons());
-
-            if (Objects.nonNull(loanSummaryDto.getAlertLevel()) && Objects.nonNull(loanSummaryDto.getAlertMessage())) {
-                loanSummaryBuilder.setAlert(LoanAlert.newBuilder().setLevel(loanSummaryDto.getAlertLevel())
-                    .setMessage(loanSummaryDto.getAlertMessage()).build()).build();
-            }
-            return Optional.of(loanSummaryBuilder.build());
+            return Optional.of(generateLoanSummary(loanSummaryOverviewDto));
         }
         return Optional.empty();
     }
 
-    private LoanSummaryDto generateLoanSummaryDto(LoanSummaryOverviewDto loanSummaryOverviewDto) {
-        LoanSummaryDto loanSummaryDto = new LoanSummaryDto();
-        loanSummaryDto.setTitle(String.format(MessageUtil.getMessage(MessageKey.LOAN_SUMMARY_TITLE),
-            NumberUtil.getFarsiNumber(String.valueOf(loanSummaryOverviewDto.getInProgressLoansCount()))));
-        loanSummaryDto.setProductIcons(getProductIcons(loanSummaryOverviewDto.getCreditProductCodes()));
+    private LoanSummary generateLoanSummary(LoanSummaryOverviewDto loanSummaryOverviewDto) {
+        loanSummaryOverviewDto.getInstallmentSummaryDto();
+        LoanSummary.Builder loanSummaryBuilder = LoanSummary.newBuilder();
+        return loanSummaryBuilder
+            .setTitle(String.format(MessageUtil.getMessage(MessageKey.LOAN_SUMMARY_TITLE), NumberUtil.getFarsiNumber(String.valueOf(loanSummaryOverviewDto.getInProgressLoansCount()))))
+            .setSubtitle(generateLoanSummarySubtitle(loanSummaryOverviewDto.getInstallmentSummaryDto()))
+            .addAllIcons(getProductIcons(loanSummaryOverviewDto.getCreditProductCodes()))
+            .setAlert(generateLoanSummaryAlert(loanSummaryOverviewDto.getInstallmentSummaryDto()))
+            .build();
+    }
 
-        InstallmentSummaryDto installmentSummaryDto = loanSummaryOverviewDto.getInstallmentSummaryDto();
-        LoanAlertLevel loanSummaryAlertLevel = null;
-        String loanSummaryAlertMessage = null;
-        String subtitle;
-
-        if (installmentSummaryDto.getArrearsDays() == 0 && installmentSummaryDto.getRemainingDays() == 0) {
-            subtitle = MessageUtil.getMessage(MessageKey.LOAN_SUMMARY_SUBTITLE_FOR_TODAY);
-        } else if (installmentSummaryDto.getArrearsDays() > 0) {
-            subtitle = String.format(MessageUtil.getMessage(MessageKey.LOAN_SUMMARY_SUBTITLE_FOR_ARREARS),
-                NumberUtil.getFarsiNumber(String.valueOf(installmentSummaryDto.getArrearsDays())));
-            loanSummaryAlertMessage = NumberUtil.getFarsiNumber(String.valueOf(installmentSummaryDto.getArrearsDays()))
-                .concat(MessageUtil.getMessage(MessageKey.LOAN_SUMMARY_ALERT_MESSAGE));
-            loanSummaryAlertLevel = installmentSummaryDto.isHasGracePeriod() ? LoanAlertLevel.LOAN_ALERT_LEVEL_WARNING
-                : LoanAlertLevel.LOAN_ALERT_LEVEL_DANGER;
+    private String generateLoanSummarySubtitle(InstallmentSummaryDto installmentSummaryDto) {
+        if (installmentSummaryDto.getArrearsDays() == 0) {
+            return String.format(MessageUtil.getMessage(MessageKey.LOAN_SUMMARY_SUBTITLE_FOR_REMAINING_DAYS),
+                BDateTime.fromProto(protoMapperUtil.mapDateTime(installmentSummaryDto.getNextRepaymentDate()), LocaleContextHolder.getLocale()).getDateFormatted().getRelativeFullFormatted());
         } else {
-            subtitle = String.format(MessageUtil.getMessage(MessageKey.LOAN_SUMMARY_SUBTITLE_FOR_REMAINING_DAYS),
-                NumberUtil.getFarsiNumber(String.valueOf(installmentSummaryDto.getRemainingDays())));
+            return String.format(MessageUtil.getMessage(MessageKey.LOAN_SUMMARY_SUBTITLE_FOR_ARREARS),
+                NumberUtil.getFarsiNumber(String.valueOf(installmentSummaryDto.getArrearsDays())));
         }
+    }
 
-        loanSummaryMapper.initializeLoanSummaryDto(loanSummaryDto, subtitle, loanSummaryAlertMessage, loanSummaryAlertLevel);
-        return loanSummaryDto;
+    private LoanAlert generateLoanSummaryAlert(InstallmentSummaryDto installmentSummaryDto) {
+        return Optional.ofNullable(bannerAlertService.generateBannerAlert(installmentSummaryDto)).map(loanSummaryMapper::toLoanAlert).orElse(LoanAlert.getDefaultInstance());
     }
 
     //    TODO: consider a configuration for limitation number

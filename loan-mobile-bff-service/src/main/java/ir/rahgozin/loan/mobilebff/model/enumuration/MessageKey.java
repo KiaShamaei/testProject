@@ -50,8 +50,7 @@ public enum MessageKey {
     LOAN_SUMMARY_TITLE("loan.summary.title"),
     LOAN_SUMMARY_SUBTITLE_FOR_ARREARS("loan.summary.subtitle.for.arrears"),
     LOAN_SUMMARY_SUBTITLE_FOR_REMAINING_DAYS("loan.summary.subtitle.for.remaining.days"),
-    LOAN_SUMMARY_SUBTITLE_FOR_TODAY("loan.summary.subtitle.for.today"),
-    LOAN_SUMMARY_ALERT_MESSAGE("loan.summary.alert.message"),
+    OVERDUE_INSTALLMENT_ALERT_MESSAGE("overdue.installment.alert.message"),
     PRIMARY_LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH("primary.loan.application.status.waiting.for.establish"),
     PRIMARY_LOAN_APPLICATION_STATUS_WAITING_FOR_SIGN_V2("primary.loan.application.status.waiting.for.sign.v2"),
     PRIMARY_LOAN_APPLICATION_STATUS_WAITING_FOR_INQUIRY_V2("primary.loan.application.status.waiting.for.inquiry.v2"),
@@ -93,8 +92,8 @@ public enum MessageKey {
 
 
     //loan alert banner
-    LOAN_ALERT_SUCCESS_BEFORE_FIRST_REPAYMENT_WORD("loan.alert.success.before.first.repayment.word"),
-    LOAN_ALERT_SUCCESS_BEFORE_OTHER_REPAYMENT_WORD("loan.alert.success.before.other.repayments.word"),
+    NUMBER_ONE_PERSIAN_ORDINAL("number.one.persian.ordinal"),
+    PERSIAN_ORDINAL_SUFFIX_FOR_NUMBERS_THAN_ONE("persian.ordinal.suffix.for.numbers.than.one"),
     LOAN_ALERT_SUCCESS("loan.alert.success"),
     LOAN_ALERT_INFO("loan.alert.info"),
     LOAN_ALERT_WARNING("loan.alert.warning"),
