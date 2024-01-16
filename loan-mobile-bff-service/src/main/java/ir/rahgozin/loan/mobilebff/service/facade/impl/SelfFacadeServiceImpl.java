@@ -608,7 +608,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
     private List<LoanApplicationStepCustomizeProductHint> buildAllHints(ProductStatusDto productStatusDto) {
         List<Hint> hints = productService.getProductHints(productStatusDto.getCode());
-        return hints.stream().map(hint -> generateHint(hint, productStatusDto)).collect(Collectors.toList());
+        return hints.stream().filter(hint -> getWhatIfHintTypes().contains(hint.getType())).map(hint -> generateHint(hint, productStatusDto)).collect(Collectors.toList());
     }
 
     private LoanApplicationStepCustomizeProductHint generateHint(Hint hintEntity, ProductStatusDto productStatusDto) {
@@ -633,8 +633,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
             case LESS_FEE -> productHintBuilder.generalPosition().addPlaceHolders(hintEntity.getMessage());
             case FEE_NOTE -> productHintBuilder.feeNotePosition();
             case CONFIRMATION -> productHintBuilder.confirmationPosition();
-            case HOME_PAGE -> productHintBuilder.generalPosition();
-            default -> productHintBuilder.generalPosition();
+            default -> throw new IllegalArgumentException("Unexpected enum constant: " + hintEntity.getType());
         }
 
         productHint = switch (hintEntity.getAlertLevel()) {
@@ -1152,6 +1151,10 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_APP_VERSION_IS_NOT_SUPPORTED);
             }
         }
+    }
+
+    private List<HintTypeEnum> getWhatIfHintTypes() {
+        return List.of(HintTypeEnum.PRODUCT_DESC, HintTypeEnum.LESS_FEE, HintTypeEnum.FEE_NOTE, HintTypeEnum.CONFIRMATION);
     }
 
 }
