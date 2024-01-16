@@ -50,6 +50,7 @@ public class LoanInquiryServiceImpl implements LoanInquiryService {
     public LoanListArchiveResponse archivedLoanInquiry(LoanListArchiveRequest request) {
         String cif = SecurityUtils.getCif();
         List<LoanSummaryDto> archivedLoanSummaryList = loanEstablishmentService.getArchivedLoanSummaryByCif(cif).stream()
+                .filter(loanSummaryDto -> Objects.nonNull(loanSummaryDto.getDisburseDate()))
                 .sorted(Comparator.comparing(LoanSummaryDto::getDisburseDate).reversed()).toList();
         LoanListArchiveResponse.Builder responseBuilder = LoanListArchiveResponse.newBuilder();
         if (!archivedLoanSummaryList.isEmpty()) {
