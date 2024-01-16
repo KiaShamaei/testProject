@@ -41,11 +41,11 @@ public class BannerAlertServiceImpl implements BannerAlertService {
         } else {
             if (showWarningBanner(installmentSummaryDto.isInGracePeriod())) {
                 return bannerAlertBuilder.message(MessageKey.OVERDUE_INSTALLMENT_ALERT_MESSAGE)
-                    .addParams(new BDecimalValue(String.valueOf(installmentSummaryDto.getNextRepaymentNumber()), LocaleContextHolder.getLocale()).getLocalizedDescription())
+                    .addParams(new BDecimalValue(String.valueOf(installmentSummaryDto.getArrearsDays()), LocaleContextHolder.getLocale()).getLocalizedDescription())
                     .warning();
             } else if (showDangerBanner(installmentSummaryDto.isInGracePeriod())) {
                 return bannerAlertBuilder.message(MessageKey.OVERDUE_INSTALLMENT_ALERT_MESSAGE)
-                    .addParams(new BDecimalValue(String.valueOf(installmentSummaryDto.getNextRepaymentNumber()), LocaleContextHolder.getLocale()).getLocalizedDescription())
+                    .addParams(new BDecimalValue(String.valueOf(installmentSummaryDto.getArrearsDays()), LocaleContextHolder.getLocale()).getLocalizedDescription())
                     .danger();
             }
         }
