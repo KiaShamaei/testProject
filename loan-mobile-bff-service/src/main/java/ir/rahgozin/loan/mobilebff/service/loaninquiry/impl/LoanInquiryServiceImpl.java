@@ -50,11 +50,13 @@ public class LoanInquiryServiceImpl implements LoanInquiryService {
     public LoanListArchiveResponse archivedLoanInquiry(LoanListArchiveRequest request) {
         String cif = SecurityUtils.getCif();
         List<LoanSummaryDto> archivedLoanSummaryList = loanEstablishmentService.getArchivedLoanSummaryByCif(cif).stream()
-                .filter(loanSummaryDto -> Objects.nonNull(loanSummaryDto.getDisburseDate()))
-                .sorted(Comparator.comparing(LoanSummaryDto::getDisburseDate).reversed()).toList();
+                .filter(loanSummaryDto -> Objects.nonNull(loanSummaryDto.getDisburseDate())).toList();
         LoanListArchiveResponse.Builder responseBuilder = LoanListArchiveResponse.newBuilder();
         if (!archivedLoanSummaryList.isEmpty()) {
-            archivedLoanSummaryList.forEach(loanSummaryDto -> responseBuilder.addLoans(loanAdapter.buildArchivedLoan(loanSummaryDto, getLayoutType(loanSummaryDto))));
+            List<LoanSummaryDto> sortedArchivedLoanSummaryList = archivedLoanSummaryList.stream().filter(loanSummaryDto -> loanSummaryDto.getStatus()
+                    .equals(LoanSummaryDto.Status.SETTLED)).sorted(Comparator.comparing(LoanSummaryDto::getDisburseDate)
+                    .reversed()).toList();
+            sortedArchivedLoanSummaryList.forEach(loanSummaryDto -> responseBuilder.addLoans(loanAdapter.buildArchivedLoan(loanSummaryDto, getLayoutType(loanSummaryDto))));
         }
         return responseBuilder.setContext(protoMapperUtil.buildResponseContext(request.getContext().getRequestId())).build();
     }
