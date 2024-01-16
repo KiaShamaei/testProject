@@ -403,10 +403,12 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
             response.setLoanInstallments(response.getLoanInstallmentsCount() - 1, lastInstallment);
         }
 
-        repaymentDto.getRepayments().stream()
-                .filter(installment -> installment.getStatus() != InstallmentDto.Status.PAID)
-                .findFirst()
-                .ifPresent(nextUnpaidInstallment -> response.setAlert(generateAlertBanner(repaymentDto, nextUnpaidInstallment)));
+        if (getLayoutType(repaymentDto.getCreditProductCode(), repaymentDto.getRepaymentParticipates()) == LoanLayoutType.REGULAR) {
+            repaymentDto.getRepayments().stream()
+                    .filter(installment -> installment.getStatus() != InstallmentDto.Status.PAID)
+                    .findFirst()
+                    .ifPresent(nextUnpaidInstallment -> response.setAlert(generateAlertBanner(repaymentDto, nextUnpaidInstallment)));
+        }
 
         return response.setContext(protoMapperUtil.buildResponseContext(request.getContext().getRequestId())).build();
     }
@@ -996,6 +998,13 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                         + " " + BDateTime.fromProto(protoMapperUtil.mapDateTime(loanSummaryDto.getNextRepaymentDate()), LocaleContextHolder.getLocale()).getDateFormatted().getRelativeFullFormatted();
             }
         }
+    }
+
+    private LoanLayoutType getLayoutType(String productCode, List<GetInstallmentsDto.RepaymentParticipate> repaymentParticipates) {
+        return (CollectionUtils.isEmpty(repaymentParticipates))
+                ? productService.getByCode(productCode).getInstallmentLayoutType()
+                : repaymentParticipates.contains(GetInstallmentsDto.RepaymentParticipate.SELF)
+                ? LoanLayoutType.REGULAR : LoanLayoutType.DELEGATED;
     }
 
     private LoanLayoutType getLayoutType(GetLoanApplicationDto getLoanApplicationDto) {
