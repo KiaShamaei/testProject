@@ -84,19 +84,18 @@ public class LoanAdapterImpl implements LoanAdapter {
         if (loanSummaryDto.getDisburseType().equals(DisburseTypeEnum.LOAN_BOX)) {
             loanBuilder.setDisbursementInfo(buildDisburseInfo(loanSummaryDto));
         }
-        loanBuilder
-                .setAutoPaymentProfile(fillAutoRepaymentProfile(loanSummaryDto))
-                .setStatus(LocalizedLoanStatus.newBuilder().setRawValue(solutions.saman.bluebank.LoanStatus.LOAN_STATUS_ACTIVE)
+        loanBuilder.setAutoPaymentProfile(fillAutoRepaymentProfile(loanSummaryDto))
+                .setStatus(LocalizedLoanStatus.newBuilder().setRawValue(LoanStatus.LOAN_STATUS_ACTIVE)
                         .setLocalizedDescription(buildLoanDescription(loanSummaryDto.getInstallmentSummaryDto()))
                         .build())
                 .setRepresentations(AccountExternalRepresentation.newBuilder()
                         .build())
                 .addAllLoanInstallmentAggregations(loanAggregatedInstallments)
                 .setContractNumber(loanSummaryDto.getLoanApplicationReference().concat("/").concat(loanSummaryDto.getLoanAccountNumber()))
-                .setAutoPaymentIntervalText(StringMapperUtil.formatToOrdinalDate(loanSummaryDto.getDisburseDate()))
-                .setLoanAlert(generateLoanAlert(loanSummaryDto.getInstallmentSummaryDto()))
-                .build();
-
+                .setAutoPaymentIntervalText(StringMapperUtil.formatToOrdinalDate(loanSummaryDto.getDisburseDate()));
+        bannerAlertService.generateBannerAlert(loanSummaryDto.getInstallmentSummaryDto())
+            .map(mapper::toLoanAlert)
+            .ifPresent(loanBuilder::setLoanAlert);
         return loanBuilder.build();
     }
 
@@ -137,10 +136,6 @@ public class LoanAdapterImpl implements LoanAdapter {
             loanExtraAmountStatus = LoanExtraAmountStatus.LOAN_EXTRA_AMOUNT_STATUS_PARTIALLY_REPAID;
         }
         return loanExtraAmountStatus;
-    }
-
-    private LoanAlert generateLoanAlert(InstallmentSummaryDto installmentSummaryDto) {
-        return Optional.ofNullable(bannerAlertService.generateBannerAlert(installmentSummaryDto)).map(mapper::toLoanAlert).orElse(LoanAlert.getDefaultInstance());
     }
 
     private LoanDisbursementInfo buildDisburseInfo(LoanSummaryDto loanSummaryDto) {
