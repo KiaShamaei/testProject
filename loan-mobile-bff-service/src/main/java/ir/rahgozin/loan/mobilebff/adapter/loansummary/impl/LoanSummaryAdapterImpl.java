@@ -20,7 +20,6 @@ import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
-import solutions.saman.bluebank.LoanAlert;
 import solutions.saman.bluebank.LoanSummary;
 import solutions.saman.presentation.ImageAsset;
 
@@ -54,12 +53,13 @@ public class LoanSummaryAdapterImpl implements LoanSummaryAdapter {
     private LoanSummary generateLoanSummary(LoanSummaryOverviewDto loanSummaryOverviewDto) {
         loanSummaryOverviewDto.getInstallmentSummaryDto();
         LoanSummary.Builder loanSummaryBuilder = LoanSummary.newBuilder();
-        return loanSummaryBuilder
-            .setTitle(String.format(MessageUtil.getMessage(MessageKey.LOAN_SUMMARY_TITLE), NumberUtil.getFarsiNumber(String.valueOf(loanSummaryOverviewDto.getInProgressLoansCount()))))
-            .setSubtitle(generateLoanSummarySubtitle(loanSummaryOverviewDto.getInstallmentSummaryDto()))
-            .addAllIcons(getProductIcons(loanSummaryOverviewDto.getCreditProductCodes()))
-            .setAlert(generateLoanSummaryAlert(loanSummaryOverviewDto.getInstallmentSummaryDto()))
-            .build();
+        loanSummaryBuilder.setTitle(String.format(MessageUtil.getMessage(MessageKey.LOAN_SUMMARY_TITLE), NumberUtil.getFarsiNumber(String.valueOf(loanSummaryOverviewDto.getInProgressLoansCount()))))
+                .setSubtitle(generateLoanSummarySubtitle(loanSummaryOverviewDto.getInstallmentSummaryDto()))
+                .addAllIcons(getProductIcons(loanSummaryOverviewDto.getCreditProductCodes()));
+        bannerAlertService.generateBannerAlert(loanSummaryOverviewDto.getInstallmentSummaryDto())
+                .map(loanSummaryMapper::toLoanAlert)
+                .ifPresent(loanSummaryBuilder::setAlert);
+        return loanSummaryBuilder.build();
     }
 
     private String generateLoanSummarySubtitle(InstallmentSummaryDto installmentSummaryDto) {
@@ -70,10 +70,6 @@ public class LoanSummaryAdapterImpl implements LoanSummaryAdapter {
             return String.format(MessageUtil.getMessage(MessageKey.LOAN_SUMMARY_SUBTITLE_FOR_ARREARS),
                 NumberUtil.getFarsiNumber(String.valueOf(installmentSummaryDto.getArrearsDays())));
         }
-    }
-
-    private LoanAlert generateLoanSummaryAlert(InstallmentSummaryDto installmentSummaryDto) {
-        return Optional.ofNullable(bannerAlertService.generateBannerAlert(installmentSummaryDto)).map(loanSummaryMapper::toLoanAlert).orElse(LoanAlert.getDefaultInstance());
     }
 
     //    TODO: consider a configuration for limitation number

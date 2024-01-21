@@ -15,6 +15,7 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.Optional;
 
 @Service
 @Log4j2
@@ -25,31 +26,31 @@ public class BannerAlertServiceImpl implements BannerAlertService {
     final StringMapperUtil stringMapperUtil;
 
     @Override
-    public BannerAlert generateBannerAlert(InstallmentSummaryDto installmentSummaryDto) {
+    public Optional<BannerAlert> generateBannerAlert(InstallmentSummaryDto installmentSummaryDto) {
         BannerAlert.BannerAlertBuilder bannerAlertBuilder = BannerAlert.builder();
         if (installmentSummaryDto.getArrearsDays() == 0) {
             if (showSuccessBanner(installmentSummaryDto)) {
-                return bannerAlertBuilder.message(MessageKey.LOAN_ALERT_SUCCESS)
+                return Optional.of(bannerAlertBuilder.message(MessageKey.LOAN_ALERT_SUCCESS)
                     .addParams(stringMapperUtil.generatePersianOrdinalNumber(installmentSummaryDto.getSettlementFullyGrantMonth()))
-                    .success();
+                    .success());
             } else if (showInfoBanner(installmentSummaryDto.getNextRepaymentDate())) {
-                return bannerAlertBuilder.message(MessageKey.LOAN_ALERT_INFO)
+                return Optional.of(bannerAlertBuilder.message(MessageKey.LOAN_ALERT_INFO)
                     .addParams(stringMapperUtil.generatePersianOrdinalNumber(installmentSummaryDto.getNextRepaymentNumber()))
                     .addParams(StringMapperUtil.formatToLongFormattedDate(installmentSummaryDto.getNextRepaymentDate()))
-                    .info();
+                    .info());
             }
         } else {
             if (showWarningBanner(installmentSummaryDto.isInGracePeriod())) {
-                return bannerAlertBuilder.message(MessageKey.OVERDUE_INSTALLMENT_ALERT_MESSAGE)
+                return Optional.of(bannerAlertBuilder.message(MessageKey.OVERDUE_INSTALLMENT_ALERT_MESSAGE)
                     .addParams(new BDecimalValue(String.valueOf(installmentSummaryDto.getArrearsDays()), LocaleContextHolder.getLocale()).getLocalizedDescription())
-                    .warning();
+                    .warning());
             } else if (showDangerBanner(installmentSummaryDto.isInGracePeriod())) {
-                return bannerAlertBuilder.message(MessageKey.OVERDUE_INSTALLMENT_ALERT_MESSAGE)
+                return Optional.of(bannerAlertBuilder.message(MessageKey.OVERDUE_INSTALLMENT_ALERT_MESSAGE)
                     .addParams(new BDecimalValue(String.valueOf(installmentSummaryDto.getArrearsDays()), LocaleContextHolder.getLocale()).getLocalizedDescription())
-                    .danger();
+                    .danger());
             }
         }
-        return null;
+        return Optional.empty();
     }
 
     private boolean showSuccessBanner(InstallmentSummaryDto installmentSummaryDto) {
