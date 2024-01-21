@@ -112,7 +112,9 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
                             }
                         });
                     }
-                    finalSections.add(section.build());
+                    if (!CollectionUtils.isEmpty(section.getItemsList())) {
+                        finalSections.add(section.build());
+                    }
                 }
                 case LOAN_SUMMARY -> initializeLoanSummarySection(activeSection.getId(), section, finalSections);
             }
