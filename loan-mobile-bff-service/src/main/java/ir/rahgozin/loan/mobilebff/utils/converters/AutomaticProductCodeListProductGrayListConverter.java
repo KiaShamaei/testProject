@@ -7,6 +7,9 @@ import lombok.RequiredArgsConstructor;
 import javax.persistence.AttributeConverter;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 @RequiredArgsConstructor
 public class AutomaticProductCodeListProductGrayListConverter implements AttributeConverter<List<String>, String> {
@@ -23,6 +26,9 @@ public class AutomaticProductCodeListProductGrayListConverter implements Attribu
 
     @Override
     public List<String> convertToEntityAttribute(String dbData) {
-        return Arrays.asList(dbData.split(","));
+        return Optional.ofNullable(dbData)
+                .map(data -> Arrays.stream(data.split(","))
+                        .collect(Collectors.toList()))
+                .orElse(List.of());
     }
 }
