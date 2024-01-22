@@ -369,6 +369,10 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     @Override
     public LoanListInstallmentsResponse getListInstallments(LoanListInstallmentsRequest request) {
         String loanAccountNumber = request.getLoanInstallmentQuery().getAccountIdsList().get(0).getRawValue();
+        // todo performance consideration
+        LoanSummaryDto summaryDto = loanEstablishmentService.getLoanSummary(loanAccountNumber).orElseThrow(
+                () -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_APPLICATION_NOT_FOUND));
+        validateAccess(summaryDto);
         GetInstallmentsDto repaymentDto = loanScheduleRepaymentService.getInstallments(loanAccountNumber);
         LoanListInstallmentsResponse.Builder response = LoanListInstallmentsResponse.newBuilder();
 
@@ -1016,6 +1020,12 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
     private void validateAccess(GetLoanApplicationDto loanApplication) {
         if (!loanApplication.getCif().equals(SecurityUtils.getCif())) {
+            throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
+        }
+    }
+
+    private void validateAccess(LoanSummaryDto summaryDto) {
+        if (!summaryDto.getCif().equals(SecurityUtils.getCif())) {
             throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
         }
     }
