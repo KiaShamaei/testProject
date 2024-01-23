@@ -26,7 +26,7 @@ public class ProductGrayList {
     @Column(name = "CIF", nullable = false)
     String cif;
 
-    @Column(name = "PRODUCT_CODE_LIST")
+    @Column(name = "PRODUCT_GRAY_LIST")
     @Convert(converter = AutomaticProductCodeListProductGrayListConverter.class)
-    List<String> productCodeList;
+    List<String> productGrayList;
 }

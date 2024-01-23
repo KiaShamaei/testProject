@@ -28,7 +28,7 @@ public class ProductGrayListManagementServiceImpl implements ProductGrayListMana
     @Override
     public List<String> getGrayListedProductCodesByCif(String cif) {
         ProductGrayList productGrayList = productGrayListService.findAllByCif(cif);
-        return productGrayList.getProductCodeList();
+        return Objects.nonNull(productGrayList) ? productGrayList.getProductGrayList() : List.of();
     }
 
     public boolean isGrayList(Product visibleProduct, ProductStatusDto availableVisibleProduct, String cif) {
