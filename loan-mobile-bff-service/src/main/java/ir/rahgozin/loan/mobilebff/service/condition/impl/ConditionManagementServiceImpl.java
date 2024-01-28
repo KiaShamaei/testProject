@@ -63,7 +63,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
     public LoanGetConditionTemplateResponse getConditionTemplate(String requestId, LoanGetConditionTemplateRequest request) {
 
         String cif = SecurityUtils.getCif();
-        Optional<GetLoanApplicationDto> getLoanApplicationDto = getLoanApplicationDTO(request);
+        Optional<GetLoanApplicationDto> getLoanApplicationDto = getLoanApplicationDTO(request, cif);
 
         Product product = productService.getByCode(getLoanApplicationDto.isPresent() ? getLoanApplicationDto.get().getCreditProductCode() : request.getLoanConditionTemplateQuery().getProductId());
         log.info("The product that the template of it has been fetched is {}", product.getCode());
@@ -190,15 +190,21 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
             });
     }
 
-    private Optional<GetLoanApplicationDto> getLoanApplicationDTO(LoanGetConditionTemplateRequest request) {
+    private Optional<GetLoanApplicationDto> getLoanApplicationDTO(LoanGetConditionTemplateRequest request, String cif) {
         if (request.getLoanConditionTemplateQuery().getLoanApplicationId().isBlank()) {
             return Optional.empty();
         }
-        return Optional.ofNullable(Optional.of(request.getLoanConditionTemplateQuery().getLoanApplicationId())
+        Optional<GetLoanApplicationDto> loanApplication = Optional.ofNullable(Optional.of(request.getLoanConditionTemplateQuery().getLoanApplicationId())
             .map(loanOriginationService::getLoanApplicationByReference)
             .filter(getLoanApplicationDto -> Boolean.TRUE == ConditionTemplate.isValidStateByName(getLoanApplicationDto.getLoanApplicationStatus().name()))
             .orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_APPLICATION_NOT_FOUND)
             ));
+        loanApplication.ifPresent(getLoanApplicationDto -> {
+            if (!getLoanApplicationDto.getCif().equals(cif)) {
+                throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
+            }
+        });
+        return loanApplication;
     }
 
     private LoanConditionTemplateHeader setConditionTemplateHeader(ProductStatusDto productStatusDto, ConditionTemplate template) {
