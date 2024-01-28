@@ -36,13 +36,17 @@ public class LoanInquiryServiceImpl implements LoanInquiryService {
         String cif = SecurityUtils.getCif();
         List<String> visibleProductCodes = productService.getVisibleInListProductCodes().stream().map(Product::getCode).toList();
 
-        List<LoanSummaryDto> loanSummaryDtoList = loanEstablishmentService.getInProgressLoanSummaryByCif(cif).stream()
-                .filter(summaryDto -> hasSelfRepaymentParticipate(summaryDto) || visibleProductCodes.contains(summaryDto.getCreditProductCode()))
-                .toList();
-        LoanListActiveResponse.Builder responseBuilder = LoanListActiveResponse.newBuilder();
-        if (!loanSummaryDtoList.isEmpty()) {
-            loanSummaryDtoList.forEach(loanSummaryDto -> responseBuilder.addLoans(loanAdapter.buildEstablishedLoan(loanSummaryDto, getLayoutType(loanSummaryDto))));
+        List<LoanSummaryDto> loanSummaryDtoList;
+        if (!request.getLoanQuery().getIdsList().isEmpty() && Objects.nonNull(request.getLoanQuery().getIdsList().get(0))) {
+            Optional<LoanSummaryDto> loanSummaryOptional = loanEstablishmentService.getLoanSummary(request.getLoanQuery().getIdsList().get(0).getRawValue());
+            loanSummaryDtoList = loanSummaryOptional.map(List::of).orElse(List.of());
+        } else {
+            loanSummaryDtoList = loanEstablishmentService.getInProgressLoanSummaryByCif(cif);
         }
+        LoanListActiveResponse.Builder responseBuilder = LoanListActiveResponse.newBuilder();
+        loanSummaryDtoList.stream()
+                .filter(summaryDto -> hasSelfRepaymentParticipate(summaryDto) || visibleProductCodes.contains(summaryDto.getCreditProductCode()))
+                .forEach(loanSummaryDto -> responseBuilder.addLoans(loanAdapter.buildEstablishedLoan(loanSummaryDto, getLayoutType(loanSummaryDto))));
         return responseBuilder.setContext(protoMapperUtil.buildResponseContext(request.getContext().getRequestId())).build();
     }
 
