@@ -3,6 +3,8 @@ package ir.rahgozin.loan.mobilebff.adapter.loanproduct.impl;
 import ir.rahgozin.loan.loaninterface.onboarding.dto.ProductStatusDto;
 import ir.rahgozin.loan.mobilebff.adapter.loanproduct.LoanProductAdapter;
 import ir.rahgozin.loan.mobilebff.adapter.loanproduct.mapper.LoanProductMapper;
+import ir.rahgozin.loan.mobilebff.adapter.loanproduct.template.LoanProductTemplate;
+import ir.rahgozin.loan.mobilebff.constants.MessageConstant;
 import ir.rahgozin.loan.mobilebff.entity.Hint;
 import ir.rahgozin.loan.mobilebff.entity.Product;
 import ir.rahgozin.loan.mobilebff.entity.ProductProperty;
@@ -47,7 +49,11 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
         setProductHint(loanProductBuilder, productStatusDto.getCode());
         loanProductBuilder.setIcon(imageAssetFactory.createImagePath(globalAppInfo.getGrayListProductImagePath().concat(productStatusDto.getCode()), productStatusDto.getCode()));
         LoanProductAction loanProductAction = LoanProductAction.newBuilder()
-                .setTitle(bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.PRODUCT_NOT_AVAILABLE_CARD_ACTION_TITLE).getStringValue())
+                .setTitle(MessageUtil.getMessage(LoanProductTemplate.builder()
+                    .type(product.getSectionItem().getSection().getType().name())
+                    .status(MessageConstant.GRAY_LIST)
+                    .key(MessageConstant.TITLE)
+                    .build()))
                 .setActionUri(URI.newBuilder().setAbsoluteString(getProductActionUri(product)).build())
                 .setEnabled(false)
                 .build();
@@ -62,7 +68,11 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
         setProductHint(loanProductBuilder, productStatusDto.getCode());
         loanProductBuilder.setIcon(imageAssetFactory.createImagePath(globalAppInfo.getWhiteListProductImagePath().concat(productStatusDto.getCode()), productStatusDto.getCode()));
         LoanProductAction loanProductAction = LoanProductAction.newBuilder()
-                .setTitle(bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.PRODUCT_AVAILABLE_CARD_ACTION_TITLE).getStringValue())
+                .setTitle(MessageUtil.getMessage(LoanProductTemplate.builder()
+                    .type(product.getSectionItem().getSection().getType().name())
+                    .status(MessageConstant.WHITE_LIST)
+                    .key(MessageConstant.TITLE)
+                    .build()))
                 .setEnabled(true)
                 .setActionUri(URI.newBuilder().setAbsoluteString(getProductActionUri(product)).build())
                 .build();
@@ -77,7 +87,11 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
         loanProductBuilder.setIcon(imageAssetFactory.createImagePath(globalAppInfo.getWhiteListProductImagePath().concat(productStatusDto.getCode()), productStatusDto.getCode()));
         String updateRequiredActionUri = bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.UPDATE_REQUIRED_PRODUCT_ACTION_URI).getStringValue();
         LoanProductAction loanProductAction = LoanProductAction.newBuilder()
-                .setTitle(bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.UPDATE_REQUIRED_ACTION_TITLE).getStringValue())
+                .setTitle(MessageUtil.getMessage(LoanProductTemplate.builder()
+                    .type(product.getSectionItem().getSection().getType().name())
+                    .status(MessageConstant.UPDATE_REQUIRED)
+                    .key(MessageConstant.TITLE)
+                    .build()))
                 .setActionUri(URI.newBuilder().setAbsoluteString(updateRequiredActionUri).build())
                 .setEnabled(true)
                 .build();

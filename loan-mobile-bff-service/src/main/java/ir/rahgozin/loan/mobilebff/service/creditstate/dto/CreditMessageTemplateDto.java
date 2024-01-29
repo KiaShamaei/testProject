@@ -1,6 +1,5 @@
 package ir.rahgozin.loan.mobilebff.service.creditstate.dto;
 
-import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
 import ir.rahgozin.loan.mobilebff.utils.messagetemplate.MessageTemplateDto;
 import lombok.Builder;
 import lombok.Getter;
@@ -10,11 +9,11 @@ import lombok.Getter;
 public class CreditMessageTemplateDto implements MessageTemplateDto {
     private String status;
     private String reason;
-    private MessageKey key;
+    private String key;
 
     @Override
     public String message() {
-        return status.toLowerCase().concat(".").concat(reason).toLowerCase().concat(".").concat(key.getKey());
+        return status.toLowerCase().concat(".").concat(reason).toLowerCase().concat(".").concat(key);
     }
 
     @Override
