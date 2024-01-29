@@ -4,9 +4,10 @@ import ir.rahgozin.loan.loaninterface.externalservice.creditengine.model.CreditE
 import ir.rahgozin.loan.loaninterface.externalservice.creditengine.model.CreditStateScoreDto;
 import ir.rahgozin.loan.mobilebff.adapter.creditstate.ProductCreditStateAdapter;
 import ir.rahgozin.loan.mobilebff.adapter.creditstate.mapper.ProductCreditStateMapper;
+import ir.rahgozin.loan.mobilebff.constants.ConditionConstant;
+import ir.rahgozin.loan.mobilebff.constants.MessageConstant;
 import ir.rahgozin.loan.mobilebff.entity.Hint;
 import ir.rahgozin.loan.mobilebff.model.enumuration.HintTypeEnum;
-import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
 import ir.rahgozin.loan.mobilebff.service.creditstate.dto.CreditMessageTemplateDto;
 import ir.rahgozin.loan.mobilebff.service.product.ProductService;
 import ir.rahgozin.loan.mobilebff.utils.GlobalAppInfo;
@@ -18,9 +19,11 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
-import solutions.saman.bluebank.*;
+import solutions.saman.bluebank.LoanBadgeStatus;
+import solutions.saman.bluebank.LoanProductCreditStateAchievement;
+import solutions.saman.bluebank.LoanProductCreditStateBadgeStatus;
+import solutions.saman.bluebank.LoanProductCreditStateInform;
 import solutions.saman.presentation.ImageAsset;
-import ir.rahgozin.loan.mobilebff.constants.ConditionConstant;
 
 @Log4j2
 @RequiredArgsConstructor
@@ -40,7 +43,7 @@ public class ProductCreditStateAdapterImpl implements ProductCreditStateAdapter 
         setBadge(loanProductCreditStateAchievementBuilder, responseDto.getState());
         productCreditStateMapper.toLoanProductCreditStateAchievement(loanProductCreditStateAchievementBuilder, responseDto);
         return loanProductCreditStateAchievementBuilder
-                .setDescription(createMessage(responseDto.getState().getStatus().toString(), responseDto.getState().getReason(), MessageKey.LOAN_CONDITION_CREDIT_STATE_DESCRIPTION))
+                .setDescription(createMessage(responseDto.getState().getStatus().toString(), responseDto.getState().getReason(), MessageConstant.DESCRIPTION))
                 .setAvailableAmount(protoMapperUtil.mapAmount(responseDto.getAvailableAmount()))
                 .build();
     }
@@ -61,18 +64,18 @@ public class ProductCreditStateAdapterImpl implements ProductCreditStateAdapter 
                 .setDescription(MessageUtil.getMessage(CreditMessageTemplateDto.builder()
                         .status(responseDto.getState().getStatus().toString())
                         .reason(responseDto.getState().getReason())
-                        .key(MessageKey.LOAN_CONDITION_CREDIT_STATE_DESCRIPTION)
+                        .key(MessageConstant.DESCRIPTION)
                         .build()))
                 .setTitle(MessageUtil.getMessage(CreditMessageTemplateDto.builder()
                         .status(responseDto.getState().getStatus().toString())
                         .reason(responseDto.getState().getReason())
-                        .key(MessageKey.LOAN_CONDITION_CREDIT_STATE_TITLE)
+                        .key(MessageConstant.TITLE)
                         .build()))
                 .setIcon(image)
                 .build();
     }
 
-    private String createMessage(String stateStatus, String stateReason, MessageKey key) {
+    private String createMessage(String stateStatus, String stateReason, String key) {
         return MessageUtil.getMessage(CreditMessageTemplateDto.builder()
                 .status(stateStatus)
                 .reason(stateReason)
@@ -88,7 +91,7 @@ public class ProductCreditStateAdapterImpl implements ProductCreditStateAdapter 
         LoanBadgeStatus.Builder badgeStatus = LoanBadgeStatus.newBuilder();
         badgeStatus
                 .setScoreStatus(loanProductCreditStateBadgeStatus)
-                .setText(createMessage(creditStateScoreDto.getStatus().toString(), creditStateScoreDto.getReason(), MessageKey.LOAN_CONDITION_CREDIT_STATE_BADGE))
+                .setText(createMessage(creditStateScoreDto.getStatus().toString(), creditStateScoreDto.getReason(), MessageConstant.BADGE))
                 .build();
         loanProductCreditStateAchievementBuilder.setBadgeStatus(badgeStatus);
     }

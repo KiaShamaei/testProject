@@ -41,11 +41,9 @@ public class OverviewAdapter implements LoanConditionSectionAdapter<LoanConditio
         loanConditionSteps.forEach(loanConditionStep -> {
                 if (loanConditionStep.getName().isBeforeStep(stepState)) {
                     loanConditionStep.setStatus(OverviewDTO.StepStatus.DONE);
-                }
-                if (loanConditionStep.getName().isSameStep(stepState)) {
+                } else if (loanConditionStep.getName().isSameStep(stepState) && stepState.getOrder() > 1) {
                     loanConditionStep.setStatus(OverviewDTO.StepStatus.IN_PROGRESS);
-                }
-                if (loanConditionStep.getName().isAfterStep(stepState)) {
+                } else {
                     loanConditionStep.setStatus(OverviewDTO.StepStatus.NOT_INITIATED);
                 }
             }

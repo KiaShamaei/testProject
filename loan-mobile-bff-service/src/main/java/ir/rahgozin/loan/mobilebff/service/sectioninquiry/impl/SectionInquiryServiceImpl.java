@@ -17,6 +17,7 @@ import ir.rahgozin.loan.mobilebff.model.enumuration.SectionType;
 import ir.rahgozin.loan.mobilebff.service.app.AppManagementService;
 import ir.rahgozin.loan.mobilebff.service.banner.BannerService;
 import ir.rahgozin.loan.mobilebff.service.configuration.BFFConfigurationService;
+import ir.rahgozin.loan.mobilebff.service.loanapplication.LoanApplicationValidationService;
 import ir.rahgozin.loan.mobilebff.service.product.ProductService;
 import ir.rahgozin.loan.mobilebff.service.product.ProductStatusService;
 import ir.rahgozin.loan.mobilebff.service.productgraylist.ProductGrayListManagementService;
@@ -57,6 +58,7 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
     final ProductGrayListManagementService productGrayListManagementService;
     final LoanBannerAdapter loanBannerAdapter;
     final ProductStatusService productStatusService;
+    final LoanApplicationValidationService loanApplicationValidationService;
 
     public GetSectionsResponse sectionInquiry(RequestContext context) {
         String appVersion = appManagementService.getVersionFormatted(context);
@@ -70,8 +72,9 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
 
         List<String> activeVisibleProductCodes = activeVisibleProducts.stream().map(Product::getCode).toList();
 
-        List<GetLoanApplicationDto> loanApplicationDtoList = loanOriginationService.getInProgressLoanApplicationsByCif(cif)
-            .stream().filter(loanApplicationDto -> activeVisibleProductCodes.contains(loanApplicationDto.getCreditProductCode())).toList();
+        List<GetLoanApplicationDto> loanApplicationDtoList = loanOriginationService.getInProgressLoanApplicationsByCif(cif).stream()
+                .filter(loanApplicationValidationService::hasValidStatus)
+                .filter(loanApplicationDto -> activeVisibleProductCodes.contains(loanApplicationDto.getCreditProductCode())).toList();
 
         List<ProductStatusDto> visibleProductStatusList = onboardingPort.getProductStatus(cif, activeVisibleProductCodes);
 
