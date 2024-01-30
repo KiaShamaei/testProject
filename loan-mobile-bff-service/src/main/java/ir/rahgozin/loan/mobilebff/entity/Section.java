@@ -9,14 +9,14 @@ import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 
 import javax.persistence.*;
-import java.util.List;
+import java.io.Serializable;
 
 @Getter
 @Setter
 @Entity
 @Table(name = TableConstant.BFF_SECTION)
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class Section {
+public class Section implements Serializable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "id_Sequence")
@@ -37,7 +37,4 @@ public class Section {
     @Column(name = "STATUS")
     @Enumerated(EnumType.STRING)
     SectionStatus status;
-
-    @OneToMany(fetch = FetchType.LAZY, mappedBy = "section")
-    List<SectionItem> sectionItems;
 }
