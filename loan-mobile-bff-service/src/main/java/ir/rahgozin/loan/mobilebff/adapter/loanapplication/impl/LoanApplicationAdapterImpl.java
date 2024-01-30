@@ -190,6 +190,7 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
         }
 
         stepBuilder.setMessage(Optional.ofNullable(message).orElse(""));
+        stepBuilder.setMessageMarkdown(Optional.ofNullable(message).orElse(""));
 
         if (loanApplicationDto.getLastInquiryDate().plusMinutes(configService.getInquiryCoolDownCuration().getValue()).isAfter(CurrentDateUtils.getCurrentZonedDateTime())) {
             stepBuilder.setInquiryAvailable(false);
