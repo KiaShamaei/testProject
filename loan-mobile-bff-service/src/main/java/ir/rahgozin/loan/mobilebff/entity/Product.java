@@ -1,5 +1,6 @@
 package ir.rahgozin.loan.mobilebff.entity;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import ir.rahgozin.loan.loaninterface.config.model.enumuration.LoanLayoutType;
 import ir.rahgozin.loan.mobilebff.constants.TableConstant;
 import ir.rahgozin.loan.mobilebff.entity.condition.ConditionTemplate;
@@ -9,6 +10,7 @@ import lombok.experimental.FieldDefaults;
 import org.hibernate.envers.NotAudited;
 
 import javax.persistence.*;
+import java.io.Serializable;
 import java.util.List;
 import java.util.Set;
 
@@ -21,7 +23,8 @@ import static ir.rahgozin.loan.mobilebff.constants.TableConstant.BFF_CONDITION_T
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @AllArgsConstructor
 @NoArgsConstructor
-public class Product {
+@ToString
+public class Product implements Serializable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "id_Sequence")
@@ -64,7 +67,7 @@ public class Product {
 
     @Column(name = "MIN_SUPPORTED_VERSION")
     String minSupportedVersion;
-
+    @JsonBackReference
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
         name = BFF_CONDITION_TEMPLATE_PRODUCT,
