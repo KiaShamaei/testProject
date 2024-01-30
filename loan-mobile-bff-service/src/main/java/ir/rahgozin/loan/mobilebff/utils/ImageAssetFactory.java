@@ -1,6 +1,7 @@
 package ir.rahgozin.loan.mobilebff.utils;
 
 import com.blubank.commons.types.types.BImageAsset;
+import com.blubank.commons.types.types.BImageAssetRasterRelativePath;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -26,6 +27,7 @@ public class ImageAssetFactory {
     private static final String PICTURE_DARK_PATH = "loan/picture/dark";
     private static final String svgFileType = "svg";
     private static final String pdfFileType = "pdf";
+    private static final String pngFileType = "png";
 
     RequestUtil requestUtil;
 
@@ -37,13 +39,13 @@ public class ImageAssetFactory {
     public ImageAsset createIconPath(String relativePath) {
         try {
             return ImageAsset.newBuilder()
-                .setBaseUri(
-                    URI.newBuilder().setAbsoluteString(requestUtil.getAbsoluteDownloadURI().toString()).build())
-                .setSvgRelativePath(
-                    getNativeUrl(IMAGES_BUCKET_NAME, ICON_PATH, relativePath, relativePath, svgFileType))
-                .setPdfRelativePath(
-                    getNativeUrl(IMAGES_BUCKET_NAME, ICON_PATH, relativePath, relativePath, pdfFileType))
-                .build();
+                    .setBaseUri(
+                            URI.newBuilder().setAbsoluteString(requestUtil.getAbsoluteDownloadURI().toString()).build())
+                    .setSvgRelativePath(
+                            getNativeUrl(IMAGES_BUCKET_NAME, ICON_PATH, relativePath, relativePath, svgFileType))
+                    .setPdfRelativePath(
+                            getNativeUrl(IMAGES_BUCKET_NAME, ICON_PATH, relativePath, relativePath, pdfFileType))
+                    .build();
         } catch (Exception e) {
             return ImageAsset.getDefaultInstance();
         }
@@ -58,18 +60,34 @@ public class ImageAssetFactory {
     public ImageAsset createImagePath(String relativePath, String fileName) {
         try {
             return BImageAsset.builder(requestUtil.getAbsoluteDownloadURI().toString())
-                .svgRelativePath(
-                    getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_LIGHT_PATH, relativePath, fileName, svgFileType))
-                .pdfRelativePath(
-                    getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_LIGHT_PATH, relativePath, fileName, pdfFileType))
-
-                .darkStyle(BImageAsset.builder(requestUtil.getAbsoluteDownloadURI().toString())
                     .svgRelativePath(
-                        getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_DARK_PATH, relativePath, fileName, svgFileType))
+                            getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_LIGHT_PATH, relativePath, fileName, svgFileType))
                     .pdfRelativePath(
-                        getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_DARK_PATH, relativePath, fileName, pdfFileType))
-                    .build().toProto())
-                .build().toProto();
+                            getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_LIGHT_PATH, relativePath, fileName, pdfFileType))
+                    .rasterRelativePath(BImageAssetRasterRelativePath.builder()
+                            .hdpi(getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_LIGHT_PATH, relativePath, fileName, pngFileType))
+                            .mdpi(getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_LIGHT_PATH, relativePath, fileName, pngFileType))
+                            .xhdpi(getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_LIGHT_PATH, relativePath, fileName, pngFileType))
+                            .xxhdpi(getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_LIGHT_PATH, relativePath, fileName, pngFileType))
+                            .xxxhdpi(getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_LIGHT_PATH, relativePath, fileName, pngFileType))
+                            .build()
+                    )
+
+                    .darkStyle(BImageAsset.builder(requestUtil.getAbsoluteDownloadURI().toString())
+                            .svgRelativePath(
+                                    getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_DARK_PATH, relativePath, fileName, svgFileType))
+                            .pdfRelativePath(
+                                    getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_DARK_PATH, relativePath, fileName, pdfFileType))
+                            .rasterRelativePath(BImageAssetRasterRelativePath.builder()
+                                    .hdpi(getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_DARK_PATH, relativePath, fileName, pngFileType))
+                                    .mdpi(getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_DARK_PATH, relativePath, fileName, pngFileType))
+                                    .xhdpi(getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_DARK_PATH, relativePath, fileName, pngFileType))
+                                    .xxhdpi(getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_DARK_PATH, relativePath, fileName, pngFileType))
+                                    .xxxhdpi(getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_DARK_PATH, relativePath, fileName, pngFileType))
+                                    .build()
+                            )
+                            .build().toProto())
+                    .build().toProto();
         } catch (Exception e) {
             return ImageAsset.getDefaultInstance();
         }
