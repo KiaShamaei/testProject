@@ -7,21 +7,6 @@
     <property name="now" value="sysdate" dbms="oracle"/>
     <property name="now" value="CURRENT_TIMESTAMP()" dbms="h2"/>
 
-    <changeSet id="insert-BFF_CONFIGURATION_credit-state-images-path" author="m.mirdar">
-        <insert tableName="BFF_CONFIGURATION">
-            <column name="ID" valueSequenceNext="BFF_CONFIGURATION_SEQUENCE"/>
-            <column name="KEY" value="CONDITION_CREDIT_STATE_IMAGE_PATH"/>
-            <column name="VALUE" value="loan/credit-state"/>
-            <column name="DESCRIPTION" value="آدرس عکس های credit state"/>
-            <column name="VALUE_TYPE" value="GENERAL"/>
-            <column name="GROUP_TYPE" value="GENERAL"/>
-            <column name="CREATED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
-            <column name="CREATED_DATE" valueDate="${now}"/>
-            <column name="LAST_MODIFIED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
-            <column name="LAST_MODIFIED_DATE" valueDate="${now}"/>
-        </insert>
-    </changeSet>
-
     <changeSet id="alter-BFF_HINT-change-hint-type-enum-size" author="m.mirdar">
         <modifyDataType
                 columnName="TYPE"
