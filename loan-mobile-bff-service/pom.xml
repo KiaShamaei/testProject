@@ -27,6 +27,10 @@
             <artifactId>loan-interface</artifactId>
         </dependency>
         <dependency>
+            <groupId>ir.rahgozin.loan</groupId>
+            <artifactId>cache-management</artifactId>
+        </dependency>
+        <dependency>
             <groupId>ir.rahgozin.common</groupId>
             <artifactId>token-manager</artifactId>
         </dependency>

@@ -1,5 +1,6 @@
 package ir.rahgozin.loan.mobilebff.service.section.impl;
 
+import ir.rahgozin.loan.mobilebff.config.cacheconfig.SectionCacheConfig;
 import ir.rahgozin.loan.mobilebff.entity.Section;
 import ir.rahgozin.loan.mobilebff.model.enumuration.SectionStatus;
 import ir.rahgozin.loan.mobilebff.model.enumuration.SectionType;
@@ -9,6 +10,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -27,6 +29,7 @@ public class SectionServiceImpl implements SectionService {
     }
 
     @Override
+    @Cacheable(value = SectionCacheConfig.SECTION_LISTS, key = "#root.methodName")
     public List<Section> getActiveSections() {
         return repository.findAllByStatusOrderByPriorityAsc(SectionStatus.ACTIVE);
     }

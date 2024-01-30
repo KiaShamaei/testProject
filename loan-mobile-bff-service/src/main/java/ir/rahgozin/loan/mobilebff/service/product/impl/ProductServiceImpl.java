@@ -2,6 +2,7 @@ package ir.rahgozin.loan.mobilebff.service.product.impl;
 
 import ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
+import ir.rahgozin.loan.mobilebff.config.cacheconfig.ProductCacheConfig;
 import ir.rahgozin.loan.mobilebff.entity.Hint;
 import ir.rahgozin.loan.mobilebff.entity.Product;
 import ir.rahgozin.loan.mobilebff.model.enumuration.SectionType;
@@ -12,6 +13,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -49,6 +51,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    @Cacheable(value = ProductCacheConfig.PRODUCT_LISTS, key = "#root.methodName")
     public List<Product> getAllVisibleProductsByActiveSectionTypes(List<SectionType> sectionTypes) {
         return repository.findAllVisibleProductsByActiveSectionTypes(sectionTypes);
     }
