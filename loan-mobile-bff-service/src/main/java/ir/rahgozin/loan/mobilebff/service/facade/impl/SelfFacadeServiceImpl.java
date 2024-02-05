@@ -150,6 +150,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 .orElseThrow(() -> new RuntimeException(MessageUtil.getMessage(MessageKey.LONA_ACCOUNT_NUMBER_NOT_FOUND)));   // todo change runtime exception
 
         GetLoanApplicationDto loanApplicationDto = loanOriginationService.getLoanApplicationByReference(loanDto.getLoanApplicationReference());
+        validateAccess(loanApplicationDto);
         if (!visibleProductCodes.contains(loanApplicationDto.getCreditProductCode())) {
             throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
         }
@@ -162,6 +163,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     @Override
     public LoanListAllResponse getCustomerLoanByLoanApplicationReference(String loanApplicationReference) {
         GetLoanApplicationDto loanApplicationDto = loanOriginationService.getLoanApplicationByReference(loanApplicationReference);
+        validateAccess(loanApplicationDto);
         if (!loanApplicationValidationService.hasValidStatus(loanApplicationDto)) {
             throw new RuntimeException(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_NOT_FOUND));
         }
@@ -275,7 +277,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     @Transactional
     public LoanCancelApplicationResponse cancelLoanApplication(String requestId, LoanCancelApplicationRequest request) {
         GetLoanApplicationDto getLoanApplicationDto = loanOriginationService.getLoanApplicationByReference(request.getLoanApplicationId());
-        validateAccess(getLoanApplicationDto, SecurityUtils.getCif());
+        validateAccess(getLoanApplicationDto);
         validateCustomerCanCancel(getLoanApplicationDto);
 
         GetLoanApplicationDto cancelDto = loanOriginationService.cancelLoanApplication(requestId, request.getLoanApplicationId());
@@ -349,7 +351,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     public LoanInquiryApplicationResponse reInquiryLoanApplication(String requestId, LoanInquiryApplicationRequest request) {
 
         GetLoanApplicationDto loanApplicationDto = loanOriginationService.getLoanApplicationByReference(request.getLoanApplicationId());
-        validateAccess(loanApplicationDto, SecurityUtils.getCif());
+        validateAccess(loanApplicationDto);
         GetLoanApplicationDto reInquiryDto = loanOriginationService.reInquiryLoanApplication(request.getLoanApplicationId());
 
         LoanApplication.Builder loanApplication = mapper.toLoanApplication(reInquiryDto, getLayoutType(loanApplicationDto)).toBuilder();
@@ -372,6 +374,10 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     @Override
     public LoanListInstallmentsResponse getListInstallments(LoanListInstallmentsRequest request) {
         String loanAccountNumber = request.getLoanInstallmentQuery().getAccountIdsList().get(0).getRawValue();
+        // todo performance consideration
+        LoanSummaryDto summaryDto = loanEstablishmentService.getLoanSummary(loanAccountNumber).orElseThrow(
+                () -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_APPLICATION_NOT_FOUND));
+        validateAccess(summaryDto);
         GetInstallmentsDto repaymentDto = loanScheduleRepaymentService.getInstallments(loanAccountNumber);
         LoanListInstallmentsResponse.Builder response = LoanListInstallmentsResponse.newBuilder();
 
@@ -432,7 +438,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     @Transactional
     public LoanSignContractResponse signContract(String requestId, LoanSignContractRequest request) {
         GetLoanApplicationDto getLoanApplicationDto = loanOriginationService.getLoanApplicationByReference(request.getLoanApplicationId());
-        validateAccess(getLoanApplicationDto, SecurityUtils.getCif());
+        validateAccess(getLoanApplicationDto);
         SignLoanApplicationCommand signCommand = mapper.mapSignLoanApplicationCommand(requestId, request);
         if (request.hasChallenge()) {
             signCommand.setSignature(Base64.getEncoder().encodeToString(request.getChallenge().getSignature().toByteArray()));
@@ -456,6 +462,8 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 .orElseThrow(() -> new RuntimeException(MessageUtil.getMessage(MessageKey.LOAN_CONTRACT_NO_SUCH_CONTENT_TYPE)));
 
         String loanApplicationRef = request.getContractNumber().split("/")[0];
+        GetLoanApplicationDto loanApplicationDto = loanOriginationService.getLoanApplicationByReference(loanApplicationRef);
+        validateAccess(loanApplicationDto);
         CreateContractDownloadLinkCommand command
                 = new CreateContractDownloadLinkCommand(loanApplicationRef, CreateContractDownloadLinkCommand.ReportType.valueOf(reportType.name()));
         String downloadLink = loanOriginationService.createCustomerContractDownloadLink(command);
@@ -469,6 +477,8 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     @Override
     public LoanGetSignatureDataResponse getPdfContractHash(String requestId, LoanGetSignatureDataRequest request) {
         CreateContractDraftCommand createContractDraftCommand = mapper.toCreateContractDraftCommand(requestId, request);
+        GetLoanApplicationDto loanApplicationDto = loanOriginationService.getLoanApplicationByReference(request.getLoanApplicationId());
+        validateAccess(loanApplicationDto);
         DraftContractDto draftContractDto = loanOriginationService.createContractDraft(createContractDraftCommand);
         return LoanGetSignatureDataResponse.newBuilder()
                 .setMessageDigest(GeneralTypeUtils.base64StringToByteArray(draftContractDto.getHash()))
@@ -1031,8 +1041,14 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         }
     }
 
-    private void validateAccess(GetLoanApplicationDto loanApplication, String cif) {
-        if (!loanApplication.getCif().equals(cif)) {
+    private void validateAccess(GetLoanApplicationDto loanApplication) {
+        if (!loanApplication.getCif().equals(SecurityUtils.getCif())) {
+            throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
+        }
+    }
+
+    private void validateAccess(LoanSummaryDto summaryDto) {
+        if (!summaryDto.getCif().equals(SecurityUtils.getCif())) {
             throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
         }
     }
