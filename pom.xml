@@ -23,7 +23,9 @@
         <maven.compiler.target>17</maven.compiler.target>
         <protobof.version>3.14.0</protobof.version>
         <spring.boot.version>2.6.8</spring.boot.version>
-        <cache.management.version>1.0.27</cache.management.version>
+        <cache.management.version>1.0.28</cache.management.version>
+        <common.version>1.0.28</common.version>
+        <loan.interface.version>1.0.28</loan.interface.version>
         <lombok.version>1.18.30</lombok.version>
         <log4j2.version>2.17.2</log4j2.version>
         <org.mapstruct.version>1.5.1.Final</org.mapstruct.version>
@@ -133,7 +135,7 @@
         <dependency>
             <groupId>ir.rahgozin.loan</groupId>
             <artifactId>common</artifactId>
-            <version>1.0.22</version>
+            <version>${common.version}</version>
         </dependency>
     </dependencies>
     <build>
@@ -211,7 +213,7 @@
             <dependency>
                 <groupId>ir.rahgozin.loan</groupId>
                 <artifactId>loan-interface</artifactId>
-                <version>1.0.25</version>
+                <version>${loan.interface.version}</version>
             </dependency>
             <dependency>
                 <groupId>ir.rahgozin.loan</groupId>
