@@ -97,7 +97,6 @@ public abstract class ConditionTemplateMapper {
     public abstract LoanConditionStepStatus toLoanConditionStepStatus(OverviewDTO.StepStatus status);
 
     @SuppressWarnings({"UnusedDeclaration"})
-    @Mapping(source = "actionComponentDTO.title", target = "title")
     @Mapping(source = "actionComponentDTO.description", target = "description")
     @Mapping(target = "iconImage", expression = "java(imageAssetFactory.createImagePath(actionComponentDTO.getIconPath(), actionComponentDTO.getIconPath()))")
     @Mapping(expression = "java(toLoanActionButton(actionComponentDTO.getButtonAction()))", target = "action")
