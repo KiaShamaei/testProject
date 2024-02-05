@@ -81,4 +81,18 @@
 <!--                constraintName="BFF_BANNER_SECTION_ITEM_ID_NULLABLE_CONST"-->
 <!--                validate="true"/>-->
 <!--    </changeSet>-->
+
+    <changeSet id="create_FK_BFF_SECTION_in_BFF_SECTION_ITEM" author="m.mirdar">
+        <addForeignKeyConstraint
+                baseColumnNames="SECTION_ID"
+                baseTableName="BFF_SECTION_ITEM"
+                constraintName="FK_BFF_SECTION_in_BFF_SECTION_ITEM"
+                deferrable="false"
+                initiallyDeferred="false"
+                onDelete="RESTRICT"
+                onUpdate="RESTRICT"
+                referencedColumnNames="ID"
+                referencedTableName="BFF_SECTION"
+                validate="true"/>
+    </changeSet>
 </databaseChangeLog>
