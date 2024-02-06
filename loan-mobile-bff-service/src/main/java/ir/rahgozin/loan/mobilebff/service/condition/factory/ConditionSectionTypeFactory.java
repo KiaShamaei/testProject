@@ -5,19 +5,35 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
 import ir.rahgozin.loan.mobilebff.entity.condition.ConditionSection;
-import ir.rahgozin.loan.mobilebff.service.condition.dto.ActionComponentDTO;
-import ir.rahgozin.loan.mobilebff.service.condition.dto.FooterActionButtonDTO;
-import ir.rahgozin.loan.mobilebff.service.condition.dto.MarkdownDTO;
-import ir.rahgozin.loan.mobilebff.service.condition.dto.OverviewDTO;
+import ir.rahgozin.loan.mobilebff.service.condition.ConditionSectionBundle;
+import ir.rahgozin.loan.mobilebff.service.condition.dto.*;
 import ir.rahgozin.loan.mobilebff.service.sectioninquiry.model.BannerDTO;
+import ir.rahgozin.loan.mobilebff.utils.PlaceHolderUtil;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
+import java.util.Map;
+import java.util.stream.Collectors;
+
+
+@Service
+@RequiredArgsConstructor
 public class ConditionSectionTypeFactory {
-    public static Object createDTO(String content, ConditionSection.Type type) {
-        return switch (type) {
+
+    final private PlaceHolderUtil placeHolderUtil;
+
+    public Object createDTO(ConditionSection conditionSection, Map<ConditionSectionBundle, Object> bundle) {
+        String content = conditionSection.getContent();
+        if (conditionSection.getHasPlaceHolder()) {
+            Map<String, Object> context = bundle.keySet().stream().collect(Collectors.toMap(ConditionSectionBundle::getPlaceholderName, bundle::get));
+            content = placeHolderUtil.render(conditionSection.getContent(), context);
+        }
+        return switch (conditionSection.getType()) {
             case MARKDOWN -> mapToDto(content, MarkdownDTO.class);
             case OVERVIEW -> mapToDto(content, OverviewDTO.class);
             case BANNER -> mapToDto(content, BannerDTO.class);
             case COMPONENT -> mapToDto(content, ActionComponentDTO.class);
+            case LOAN_APPLICATION_PROCESS -> mapToDto(content, ApplicationProcessDTO.class);
             case FOOTER_ACTION_BUTTON -> mapToDto(content, FooterActionButtonDTO.class);
         };
     }

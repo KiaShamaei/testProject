@@ -23,7 +23,10 @@
         <maven.compiler.target>17</maven.compiler.target>
         <protobof.version>3.14.0</protobof.version>
         <spring.boot.version>2.6.8</spring.boot.version>
-        <lombok.version>1.18.22</lombok.version>
+        <cache.management.version>1.0.29</cache.management.version>
+        <common.version>1.0.28</common.version>
+        <loan.interface.version>1.0.28</loan.interface.version>
+        <lombok.version>1.18.30</lombok.version>
         <log4j2.version>2.17.2</log4j2.version>
         <org.mapstruct.version>1.5.1.Final</org.mapstruct.version>
         <querydsl.version>5.0.0</querydsl.version>
@@ -32,7 +35,7 @@
         <spring-boot.version>2.6.6</spring-boot.version>
         <h2.version>1.4.200</h2.version>
         <spring-cloud.version>2021.0.1</spring-cloud.version>
-        <org.mapstruct.version>1.4.2.Final</org.mapstruct.version>
+        <org.mapstruct.version>1.5.1.Final</org.mapstruct.version>
         <maven-site-plugin.version>4.0.0-M11</maven-site-plugin.version>
         <java-jwt.version>3.10.3</java-jwt.version>
         <sentry.version>1.7.30</sentry.version>
@@ -96,6 +99,7 @@
         <testcontainers.redis-junit-jupiter.version>1.4.6</testcontainers.redis-junit-jupiter.version>
         <wiremock.version>2.27.2</wiremock.version>
         <properties-maven-plugin.version>1.1.0</properties-maven-plugin.version>
+        <jinjava.version>2.7.1</jinjava.version>
     </properties>
     <modules>
         <module>web</module>
@@ -105,7 +109,7 @@
         <dependency>
             <groupId>com.samanpr.blu</groupId>
             <artifactId>protobuf-lib</artifactId>
-            <version>1.201</version>
+            <version>1.238</version>
         </dependency>
         <dependency>
             <groupId>org.springframework.cloud</groupId>
@@ -131,7 +135,7 @@
         <dependency>
             <groupId>ir.rahgozin.loan</groupId>
             <artifactId>common</artifactId>
-            <version>1.0.18</version>
+            <version>${common.version}</version>
         </dependency>
     </dependencies>
     <build>
@@ -209,7 +213,12 @@
             <dependency>
                 <groupId>ir.rahgozin.loan</groupId>
                 <artifactId>loan-interface</artifactId>
-                <version>1.0.19</version>
+                <version>${loan.interface.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>ir.rahgozin.loan</groupId>
+                <artifactId>cache-management</artifactId>
+                <version>${cache.management.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.springframework.boot</groupId>
@@ -902,12 +911,18 @@
                 <artifactId>commons-lang</artifactId>
                 <version>${commons-lang.version}</version>
             </dependency>
+
+            <dependency>
+                <groupId>com.hubspot.jinjava</groupId>
+                <artifactId>jinjava</artifactId>
+                <version>${jinjava.version}</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
     <repositories>
         <repository>
             <id>protobuf</id>
-            <url>https://repo-nx.bluteam.ir/repository/protobuf-artifacts</url>
+            <url>https://repo-nx.bluteam.ir/repository/misc-artifacts</url>
         </repository>
         <repository>
             <id>jcenter</id>
@@ -915,7 +930,7 @@
         </repository>
         <repository>
             <id>protobuf-repo</id>
-            <url>https://repo-nx.bluteam.ir/repository/protobuf-artifacts</url>
+            <url>https://repo-nx.bluteam.ir/repository/misc-artifacts</url>
         </repository>
         <repository>
             <id>maven2</id>
@@ -924,6 +939,13 @@
         <repository>
             <id>Blu-Repo</id>
             <url>http://172.17.3.166:8081/repository/maven-releases/</url>
+            <releases>
+                <enabled>true</enabled>
+            </releases>
+        </repository>
+        <repository>
+            <id>misc-Repo</id>
+            <url>https://repo-nx.bluteam.ir/repository/misc-artifacts</url>
             <releases>
                 <enabled>true</enabled>
             </releases>

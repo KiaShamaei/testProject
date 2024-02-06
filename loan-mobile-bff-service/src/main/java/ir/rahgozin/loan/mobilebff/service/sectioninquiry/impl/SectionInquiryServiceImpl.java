@@ -17,6 +17,7 @@ import ir.rahgozin.loan.mobilebff.model.enumuration.SectionType;
 import ir.rahgozin.loan.mobilebff.service.app.AppManagementService;
 import ir.rahgozin.loan.mobilebff.service.banner.BannerService;
 import ir.rahgozin.loan.mobilebff.service.configuration.BFFConfigurationService;
+import ir.rahgozin.loan.mobilebff.service.loanapplication.LoanApplicationValidationService;
 import ir.rahgozin.loan.mobilebff.service.product.ProductService;
 import ir.rahgozin.loan.mobilebff.service.product.ProductStatusService;
 import ir.rahgozin.loan.mobilebff.service.productgraylist.ProductGrayListManagementService;
@@ -35,10 +36,9 @@ import solutions.saman.bluebank.LoanSummary;
 import solutions.saman.bluebank.SectionItem;
 import solutions.saman.bluebank.services.GetSectionsResponse;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
+
 
 @Service
 @Log4j2
@@ -58,6 +58,7 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
     final ProductGrayListManagementService productGrayListManagementService;
     final LoanBannerAdapter loanBannerAdapter;
     final ProductStatusService productStatusService;
+    final LoanApplicationValidationService loanApplicationValidationService;
 
     public GetSectionsResponse sectionInquiry(RequestContext context) {
         String appVersion = appManagementService.getVersionFormatted(context);
@@ -65,12 +66,17 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
         GetSectionsResponse.Builder getSectionsResponse = GetSectionsResponse.newBuilder();
 
         List<Section> activeSections = sectionService.getActiveSections();
-        List<Product> visibleProductsWithActionSection = productService.getAllVisibleProductsByActiveSectionTypes(List.of(SectionType.PRIMARY, SectionType.SECONDARY));
-        List<String> visibleProductCodes = visibleProductsWithActionSection.stream().map(Product::getCode).toList();
+        List<Product> activeVisibleProducts = productService.getAllVisibleProductsByActiveSectionTypes(List.of(SectionType.PRIMARY, SectionType.SECONDARY));
+        Map<Long, List<Product>> activeProductsBySection = activeVisibleProducts.stream()
+                .collect(Collectors.groupingBy(product -> product.getSectionItem().getSection().getId()));
 
-        List<GetLoanApplicationDto> loanApplicationDtoList = loanOriginationService.getInProgressLoanApplicationsByCif(cif)
-            .stream().filter(loanApplicationDto -> visibleProductCodes.contains(loanApplicationDto.getCreditProductCode())).toList();
-        List<ProductStatusDto> visibleProductStatusList = onboardingPort.getProductStatus(cif, visibleProductCodes);
+        List<String> activeVisibleProductCodes = activeVisibleProducts.stream().map(Product::getCode).toList();
+
+        List<GetLoanApplicationDto> loanApplicationDtoList = loanOriginationService.getInProgressLoanApplicationsByCif(cif).stream()
+                .filter(loanApplicationValidationService::hasValidStatus)
+                .filter(loanApplicationDto -> activeVisibleProductCodes.contains(loanApplicationDto.getCreditProductCode())).toList();
+
+        List<ProductStatusDto> visibleProductStatusList = onboardingPort.getProductStatus(cif, activeVisibleProductCodes);
 
         List<solutions.saman.bluebank.Section> finalSections = new ArrayList<>();
 
@@ -80,15 +86,15 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
                 case BANNER -> initializeBannerSection(activeSection.getTitle(), activeSection.getId(), section, finalSections);
                 case PRIMARY, SECONDARY -> {
                     initializeSectionProperties(section, activeSection.getType(), activeSection.getTitle(), activeSection.getId());
-                    if (!CollectionUtils.isEmpty(visibleProductsWithActionSection)) {
-                        visibleProductsWithActionSection.forEach(visibleProduct -> {
-                            //todo change visibleInLoanList field name
-                            if (visibleProduct.isVisibleInLoanList()) {
-                                loanApplicationDtoList.stream().filter(loanApplication ->
-                                    visibleProduct.getCode().equals(loanApplication.getCreditProductCode())).findFirst().ifPresent(loanApplicationDto ->
-                                    section.addItems(SectionItem.newBuilder()
-                                        .setLoanApplication(loanApplicationAdapter.adaptLoanApplication(loanApplicationDto, activeSection.getType())).build()));
-
+                    if (!CollectionUtils.isEmpty(activeProductsBySection.get(activeSection.getId()))) {
+                        activeProductsBySection.get(activeSection.getId()).forEach(visibleProduct -> {
+                            Optional<GetLoanApplicationDto> visibleLoanApplicationDto = loanApplicationDtoList.stream()
+                                .filter(loanApplication -> visibleProduct.getCode().equals(loanApplication.getCreditProductCode()))
+                                .filter(loanApplication -> visibleProduct.isVisibleInLoanList())
+                                .findFirst();
+                            if (visibleLoanApplicationDto.isPresent()) {
+                                section.addItems(SectionItem.newBuilder().setLoanApplication(loanApplicationAdapter
+                                    .adaptLoanApplication(visibleLoanApplicationDto.get(), activeSection.getType())).build());
                             } else if (visibleProduct.isVisibleBanner()) {
                                 visibleProductStatusList.stream().filter(product ->
                                     visibleProduct.getCode().equals(product.getCode())).findFirst()
@@ -109,7 +115,9 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
                             }
                         });
                     }
-                    finalSections.add(section.build());
+                    if (!CollectionUtils.isEmpty(section.getItemsList())) {
+                        finalSections.add(section.build());
+                    }
                 }
                 case LOAN_SUMMARY -> initializeLoanSummarySection(activeSection.getId(), section, finalSections);
             }
@@ -139,9 +147,7 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
             loanSummary = loanSummaryAdapter.adaptLoanSummary();
         }
         if (!canAccessLoanSummaryOverviewData || loanSummary.isPresent()) {
-            loanSummary.ifPresent(summary -> sectionBuilder.addItems(SectionItem.newBuilder()
-                .setLoanSummary(summary)
-                .build()));
+            sectionBuilder.addItems(SectionItem.newBuilder().setLoanSummary(loanSummary.orElse(LoanSummary.getDefaultInstance())));
             initializeSectionProperties(sectionBuilder, SectionType.LOAN_SUMMARY, null, sectionId);
             finalSections.add(sectionBuilder.build());
         }

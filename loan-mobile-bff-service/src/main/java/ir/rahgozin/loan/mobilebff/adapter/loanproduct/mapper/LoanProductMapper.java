@@ -27,14 +27,10 @@ public abstract class LoanProductMapper {
     protected StringMapperUtil stringMapperUtil;
 
 
-    @Mapping(target = "id", source = "productStatusDto.code", qualifiedByName = "mapId")
+    @Mapping(target = "id", source = "productStatusDto.code")
     @Mapping(target = "maximumAmount", source = "maximumAmount")
     @Mapping(target = "maximumInstallments", source = "productStatusDto.maxInstallmentCount")
     public abstract LoanProduct toLoanProduct(ProductStatusDto productStatusDto, BigDecimal maximumAmount);
-
-    @Mapping(target = "image", expression = "java(imageAssetFactory.generateLoanProductImage(cardPath, productCode))")
-    @Mapping(target = "icon", expression = "java(imageAssetFactory.generateLoanProductImage(cardPath, productCode))")
-    public abstract LoanProduct.Builder updateLoanProductBuilder(@MappingTarget LoanProduct.Builder loanProductBuilder, String cardPath, String productCode);
 
     @ValueMapping(target = "LOAN_PRODUCT_TYPE_REGULAR", source = "REGULAR")
     @ValueMapping(target = "LOAN_PRODUCT_TYPE_DELEGATED", source = "DELEGATED")

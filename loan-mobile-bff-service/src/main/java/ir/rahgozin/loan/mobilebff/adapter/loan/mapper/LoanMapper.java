@@ -1,9 +1,10 @@
-package ir.rahgozin.loan.mobilebff.service.loaninquiry.adapter.mapper;
+package ir.rahgozin.loan.mobilebff.adapter.loan.mapper;
 
 import ir.rahgozin.loan.common.utils.BigDecimalUtils;
 import ir.rahgozin.loan.loaninterface.config.model.enumuration.LoanLayoutType;
 import ir.rahgozin.loan.loaninterface.establishment.model.dto.LoanSummaryDto;
 import ir.rahgozin.loan.mobilebff.config.MapstructConfig;
+import ir.rahgozin.loan.mobilebff.model.BannerAlert;
 import ir.rahgozin.loan.mobilebff.utils.ImageAssetFactory;
 import ir.rahgozin.loan.mobilebff.utils.mapping.ProtoMapperUtil;
 import org.mapstruct.*;
@@ -13,7 +14,7 @@ import solutions.saman.bluebank.*;
 import java.math.BigDecimal;
 
 @Mapper(config = MapstructConfig.class)
-public abstract class LoanInquiryMapper {
+public abstract class LoanMapper {
 
     @Autowired
     protected ProtoMapperUtil protoMapperUtil;
@@ -48,16 +49,18 @@ public abstract class LoanInquiryMapper {
     public abstract LoanDates mapLoanDates(LoanSummaryDto loanSummaryDto);
 
     @Named("toLoanProduct")
-    @Mapping(target = "id", source = "loanSummaryDto.creditProductCode", qualifiedByName = "mapId")
+    @Mapping(target = "id", source = "loanSummaryDto.creditProductCode")
     @Mapping(target = "name", source = "loanSummaryDto.creditProductName")
     @Mapping(target = "type", source = "loanLayoutType")
     @Mapping(target = "penaltyRate", source = "penaltyRate")
-    @Mapping(target = "image", expression = "java(imageAssetFactory.generateLoanProductImage(bucketPath, loanSummaryDto.getCreditProductCode()))")
-    @Mapping(target = "icon", expression = "java(imageAssetFactory.generateLoanProductImage(bucketPath, loanSummaryDto.getCreditProductCode()))")
+    @Mapping(target = "image", expression = "java(imageAssetFactory.createImagePath(bucketPath.concat(loanSummaryDto.getCreditProductCode()), loanSummaryDto.getCreditProductCode()))")
+    @Mapping(target = "icon", expression = "java(imageAssetFactory.createImagePath(bucketPath.concat(loanSummaryDto.getCreditProductCode()), loanSummaryDto.getCreditProductCode()))")
     public abstract LoanProduct toLoanProduct(LoanSummaryDto loanSummaryDto, LoanLayoutType loanLayoutType, BigDecimal penaltyRate, String bucketPath);
 
     @ValueMapping(target = "LOAN_PRODUCT_TYPE_REGULAR", source = "REGULAR")
     @ValueMapping(target = "LOAN_PRODUCT_TYPE_DELEGATED", source = "DELEGATED")
     @ValueMapping(source = MappingConstants.ANY_UNMAPPED, target = "LOAN_PRODUCT_TYPE_UNSPECIFIED")
     public abstract LoanProductType mapLoanProductType(LoanLayoutType layoutType);
+
+    public abstract LoanAlert toLoanAlert(BannerAlert bannerAlert);
 }

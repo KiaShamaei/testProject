@@ -17,7 +17,7 @@ import javax.persistence.*;
 public class ConditionSection extends BaseFullAuditable {
 
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "id_Sequence")
-    @SequenceGenerator(name = "id_Sequence", sequenceName = "BFF_CONDITION_SECTION", allocationSize = 1)
+    @SequenceGenerator(name = "id_Sequence", sequenceName = "BFF_CONDITION_SECTION_SEQUENCE", allocationSize = 1)
     @Column(updatable = false, nullable = false)
     @Id
     Long id;
@@ -34,6 +34,9 @@ public class ConditionSection extends BaseFullAuditable {
     @JoinColumn(name = "CHILD_ID", referencedColumnName = "ID")
     ConditionSection conditionSectionChild;
 
+    @Column(name = "HAS_PLACEHOLDER")
+    Boolean hasPlaceHolder = false;
+
     public enum Type {
         /*Text with markdown*/
         MARKDOWN,
@@ -43,6 +46,8 @@ public class ConditionSection extends BaseFullAuditable {
         BANNER,
         /*Component type */
         COMPONENT,
+        /*States of loan application workflow */
+        LOAN_APPLICATION_PROCESS,
         /*Call to Action*/
         FOOTER_ACTION_BUTTON
     }

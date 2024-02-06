@@ -29,7 +29,7 @@ public enum MessageKey {
     LOAN_APPLICATION_CANCEL_ALERT("loan.application.cancel.alert"),
     LOAN_APPLICATION_STATUS_WAITING_FOR_INQUIRY("loan.application.status.waiting.for.inquiry"),
     LOAN_APPLICATION_INQUIRY_WAITING("loan.application.inquiry.waiting"),
-    LONA_APPLICATION_SETTLED_STATUS("loan.application.status.settled"),
+    LOAN_APPLICATION_SETTLED_STATUS("loan.application.status.settled"),
     LOAN_APPLICATION_EXPIRED_ALERT("loan.application.expired.alert"),
     LOAN_APPLICATION_STATUS_APPLICATION_EXPIRED("loan.application.status.application.expired"),
     LOAN_APPLICATION_STATUS_APPLICATION_CANCELED("loan.application.status.application.canceled"),
@@ -43,16 +43,15 @@ public enum MessageKey {
     LOAN_APPLICATION_ESTABLISHED("loan.application.status.established"),
     LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH_MESSAGE("loan.application.disbursement.waiting"),
     LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH("loan.application.status.waiting.for.established"),
+    LOAN_APPLICATION_WHAT_IS_CREDIT_SCORE_ACTION_BUTTON_TITLE("loan.application.what.is.credit.score.action.button.title"),
 
     // *** redesign
     PRIMARY_PRODUCT_REQUIRED_UPDATE("primary.product.required.update"),
     LOAN_SUMMARY_TITLE("loan.summary.title"),
     LOAN_SUMMARY_SUBTITLE_FOR_ARREARS("loan.summary.subtitle.for.arrears"),
     LOAN_SUMMARY_SUBTITLE_FOR_REMAINING_DAYS("loan.summary.subtitle.for.remaining.days"),
-    LOAN_SUMMARY_SUBTITLE_FOR_TODAY("loan.summary.subtitle.for.today"),
-    LOAN_SUMMARY_ALERT_MESSAGE("loan.summary.alert.message"),
-    PRIMARY_LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH_TO_ACCOUNT_V2("primary.loan.application.status.waiting.for.establish.to.account.v2"),
-    PRIMARY_LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH_TO_BOX_V2("primary.loan.application.status.waiting.for.establish.to.box.v2"),
+    OVERDUE_INSTALLMENT_ALERT_MESSAGE("overdue.installment.alert.message"),
+    PRIMARY_LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH("primary.loan.application.status.waiting.for.establish"),
     PRIMARY_LOAN_APPLICATION_STATUS_WAITING_FOR_SIGN_V2("primary.loan.application.status.waiting.for.sign.v2"),
     PRIMARY_LOAN_APPLICATION_STATUS_WAITING_FOR_INQUIRY_V2("primary.loan.application.status.waiting.for.inquiry.v2"),
     PRIMARY_LOAN_APPLICATION_STATUS_INQUIRY_REJECTED_V2("primary.loan.application.status.inquiry.rejected.v2"),
@@ -61,8 +60,7 @@ public enum MessageKey {
     PRIMARY_LOAN_APPLICATION_STATUS_CANCELED_V2("primary.loan.application.status.canceled.v2"),
     PRIMARY_LOAN_APPLICATION_ESTABLISHED_V2("primary.loan.application.status.established.v2"),
     SECONDARY_PRODUCT_REQUIRED_UPDATE("secondary.product.required.update"),
-    SECONDARY_LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH_TO_ACCOUNT_V2("secondary.loan.application.status.waiting.for.establish.to.account.v2"),
-    SECONDARY_LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH_TO_BOX_V2("secondary.loan.application.status.waiting.for.establish.to.box.v2"),
+    SECONDARY_LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH("secondary.loan.application.status.waiting.for.establish"),
     SECONDARY_LOAN_APPLICATION_STATUS_WAITING_FOR_SIGN_V2("secondary.loan.application.status.waiting.for.sign.v2"),
     SECONDARY_LOAN_APPLICATION_STATUS_WAITING_FOR_INQUIRY_V2("secondary.loan.application.status.waiting.for.inquiry.v2"),
     SECONDARY_LOAN_APPLICATION_STATUS_INQUIRY_REJECTED_V2("secondary.loan.application.status.inquiry.rejected.v2"),
@@ -70,6 +68,8 @@ public enum MessageKey {
     SECONDARY_LOAN_APPLICATION_STATUS_EXPIRED_V2("secondary.loan.application.status.expired.v2"),
     SECONDARY_LOAN_APPLICATION_STATUS_CANCELED_V2("secondary.loan.application.status.canceled.v2"),
     SECONDARY_LOAN_APPLICATION_ESTABLISHED_V2("secondary.loan.application.status.established.v2"),
+    ARCHIVED_LOAN_APPLICATION_STATUS_CANCELED("archived.loan.application.status.canceled"),
+    ARCHIVED_LOAN_APPLICATION_STATUS_EXPIRED("archived.loan.application.status.expired"),
     // *** redesign
 
 
@@ -92,8 +92,8 @@ public enum MessageKey {
 
 
     //loan alert banner
-    LOAN_ALERT_SUCCESS_BEFORE_FIRST_REPAYMENT_WORD("loan.alert.success.before.first.repayment.word"),
-    LOAN_ALERT_SUCCESS_BEFORE_OTHER_REPAYMENT_WORD("loan.alert.success.before.other.repayments.word"),
+    NUMBER_ONE_PERSIAN_ORDINAL("number.one.persian.ordinal"),
+    PERSIAN_ORDINAL_SUFFIX_FOR_NUMBERS_THAN_ONE("persian.ordinal.suffix.for.numbers.than.one"),
     LOAN_ALERT_SUCCESS("loan.alert.success"),
     LOAN_ALERT_INFO("loan.alert.info"),
     LOAN_ALERT_WARNING("loan.alert.warning"),

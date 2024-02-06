@@ -1,7 +1,5 @@
 package ir.rahgozin.loan.mobilebff.service.condition.impl;
 
-import com.google.protobuf.ByteString;
-import com.google.rpc.Status;
 import ir.rahgozin.common.tokenmanager.SecurityUtils;
 import ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
@@ -10,42 +8,34 @@ import ir.rahgozin.loan.loaninterface.loanorigination.port.LoanOriginationServic
 import ir.rahgozin.loan.loaninterface.onboarding.dto.ProductStatusDto;
 import ir.rahgozin.loan.loaninterface.onboarding.port.ProductOnboardingPort;
 import ir.rahgozin.loan.mobilebff.adapter.condition.ConditionTemplateAdapter;
-import ir.rahgozin.loan.mobilebff.adapter.condition.LoanConditionSectionAdapter;
-import ir.rahgozin.loan.mobilebff.adapter.condition.impl.ActionComponentAdapter;
-import ir.rahgozin.loan.mobilebff.adapter.condition.impl.BannerAdapter;
-import ir.rahgozin.loan.mobilebff.adapter.condition.impl.MarkdownAdapter;
-import ir.rahgozin.loan.mobilebff.adapter.condition.impl.OverviewAdapter;
-import ir.rahgozin.loan.mobilebff.adapter.loanbanner.LoanBannerAdapter;
+import ir.rahgozin.loan.mobilebff.adapter.condition.model.LoanConditionSectionAdapterDTO;
 import ir.rahgozin.loan.mobilebff.entity.Product;
 import ir.rahgozin.loan.mobilebff.entity.condition.ConditionSection;
 import ir.rahgozin.loan.mobilebff.entity.condition.ConditionTemplate;
 import ir.rahgozin.loan.mobilebff.entity.condition.ConditionTemplateSection;
 import ir.rahgozin.loan.mobilebff.service.condition.ConditionManagementService;
+import ir.rahgozin.loan.mobilebff.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.mobilebff.service.condition.ConditionTemplateSectionService;
-import ir.rahgozin.loan.mobilebff.service.condition.dto.ActionComponentDTO;
-import ir.rahgozin.loan.mobilebff.service.condition.dto.FooterActionButtonDTO;
-import ir.rahgozin.loan.mobilebff.service.condition.dto.MarkdownDTO;
-import ir.rahgozin.loan.mobilebff.service.condition.dto.OverviewDTO;
+import ir.rahgozin.loan.mobilebff.service.condition.dto.GetConditionTemplateCommand;
 import ir.rahgozin.loan.mobilebff.service.condition.factory.ConditionSectionTypeFactory;
 import ir.rahgozin.loan.mobilebff.service.condition.mapper.ConditionTemplateMapper;
+import ir.rahgozin.loan.mobilebff.service.condition.strategy.AdaptedResult;
+import ir.rahgozin.loan.mobilebff.service.condition.strategy.ConditionSectionStrategy;
 import ir.rahgozin.loan.mobilebff.service.product.ProductService;
 import ir.rahgozin.loan.mobilebff.service.product.ProductStatusService;
 import ir.rahgozin.loan.mobilebff.service.productgraylist.ProductGrayListManagementService;
-import ir.rahgozin.loan.mobilebff.service.sectioninquiry.model.BannerDTO;
+import ir.rahgozin.loan.mobilebff.utils.mapping.ByteStringUtil;
+import ir.rahgozin.loan.mobilebff.utils.mapping.ProtoMapperUtil;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
-import solutions.saman.base.ResponseContext;
 import solutions.saman.bluebank.LoanConditionSection;
 import solutions.saman.bluebank.LoanConditionTemplateFooter;
 import solutions.saman.bluebank.LoanConditionTemplateHeader;
-import solutions.saman.bluebank.services.LoanGetConditionTemplateRequest;
 import solutions.saman.bluebank.services.LoanGetConditionTemplateResponse;
 
-import javax.annotation.Nullable;
-import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
@@ -62,22 +52,24 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
     final ConditionTemplateAdapter conditionTemplateAdapter;
     final LoanOriginationService loanOriginationService;
     final ConditionTemplateMapper conditionTemplateMapper;
-    final LoanBannerAdapter loanBannerAdapter;
     final ProductGrayListManagementService productGrayListManagementService;
     final ProductOnboardingPort productOnboardingPort;
     final ProductStatusService productStatusService;
+    final ConditionSectionStrategy conditionSectionStrategy;
+    final ConditionSectionTypeFactory conditionSectionTypeFactory;
+    final ProtoMapperUtil protoMapperUtil;
 
     @Override
-    public LoanGetConditionTemplateResponse getConditionTemplate(String requestId, LoanGetConditionTemplateRequest request) {
+    public LoanGetConditionTemplateResponse getConditionTemplate(GetConditionTemplateCommand request) {
 
         String cif = SecurityUtils.getCif();
-        Optional<GetLoanApplicationDto> getLoanApplicationDto = getLoanApplicationDTO(request);
+        Optional<GetLoanApplicationDto> getLoanApplicationDto = getLoanApplicationDTO(request, cif);
 
-        Product product = productService.getByCode(request.getLoanConditionTemplateQuery().getProductId());
+        Product product = productService.getByCode(getLoanApplicationDto.isPresent() ? getLoanApplicationDto.get().getCreditProductCode() : request.getProductCode());
         log.info("The product that the template of it has been fetched is {}", product.getCode());
 
         Set<ConditionTemplate> templates = product.getConditionTemplates();
-        log.info("For the Product Code {} there are these templates {}", product.getCode(), templates.stream().map(ConditionTemplate::getCode).collect(Collectors.toList()));
+        log.debug("For the Product Code {} there are these templates {}", product.getCode(), templates.stream().map(ConditionTemplate::getCode).toList());
 
         ProductStatusDto productStatusDto = getProductStatusDto(request, cif);
         log.info("Status of Product Code {} is {}", productStatusDto.getCode(), productStatusDto.getProductStatus().name());
@@ -85,53 +77,75 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         ConditionTemplate.State templateState = getTemplateState(getLoanApplicationDto, product, productStatusDto);
         log.info("The state of the template has been determined {}", templateState.name());
 
-        ConditionTemplate template = getConditionTemplate(product, templates, templateState);
-        log.info("Template is opted, template code {}", template.getCode());
+        Long sectionChildId = request.getConditionSectionChildId().isBlank() ? null : Long.valueOf(request.getConditionSectionChildId());
+
+        ConditionTemplate template = getConditionTemplate(product, templates, templateState, sectionChildId);
+        log.info("Template is opted, template id {}, code {}", template.getId(), template.getCode());
 
         List<ConditionSection> conditionSections = getConditionSectionsOfTemplate(template);
-        log.info("Sections of templates, section ids {}", conditionSections.stream().map(ConditionSection::getId).collect(Collectors.toList()));
+        log.info("Sections of templates, section ids {}", conditionSections.stream().map(ConditionSection::getId).toList());
 
-        AtomicReference<LoanConditionTemplateFooter> conditionTemplateFooter = new AtomicReference<>(LoanConditionTemplateFooter.newBuilder().build());
-
-        Map<Class<?>, LoanConditionSectionAdapter> adapters = getConditionSectionAdapter();
-
-        List<LoanConditionSection> loanConditionSections = conditionSections.stream()
+        if (Objects.nonNull(sectionChildId) && conditionSections.stream().noneMatch(conditionSection -> conditionSection.getId().equals(sectionChildId))) {
+            throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_SECTION_FOR_TEMPLATE_NOT_FOUND);
+        }
+        List<AdaptedResult<?>> adaptedResults = conditionSections.stream()
             .map(conditionSection -> {
-                Object dto = ConditionSectionTypeFactory.createDTO(conditionSection.getContent(), conditionSection.getType());
-                LoanConditionSectionAdapter adapter = adapters.get(dto.getClass());
-                if (Optional.ofNullable(adapter).isPresent()) {
-                    log.info("Condition Section is adapting Type{} , Section Child Id {}", conditionSection.getType(), conditionSection.getConditionSectionChild());
-                    return adapter.adapt(dto, String.valueOf(conditionSection.getConditionSectionChild()));
-                }
-                if (dto instanceof FooterActionButtonDTO footerActionButton) {
-                    log.info("Footer template info {} ", footerActionButton.getActionButtons().stream().toList());
-                    conditionTemplateFooter.set(conditionTemplateAdapter.adaptConditionTemplateFooter(footerActionButton));
-                }
-                return null;
+                Map<ConditionSectionBundle, Object> bundle = generateConditionSectionBundle(productStatusDto, template, getLoanApplicationDto, conditionSection);
+                Object dto = conditionSectionTypeFactory.createDTO(conditionSection, bundle);
+                LoanConditionSectionAdapterDTO loanConditionSectionAdapterDTO = buildAdapterDto(conditionSection, dto, bundle);
+                return new AdaptedResult<>(conditionSectionStrategy.adapt(loanConditionSectionAdapterDTO));
             })
-            .filter(Objects::nonNull)
+            .filter(adaptedResult -> adaptedResult.getResult() != null)
             .collect(Collectors.toList());
-
-        log.info("The footer of the template has been set...");
         log.info("Deserializing Json value into DTO is completed");
+
+        List<LoanConditionSection> loanConditionSections = new ArrayList<>();
+        AtomicReference<LoanConditionTemplateFooter> conditionTemplateFooter = new AtomicReference<>(LoanConditionTemplateFooter.newBuilder().build());
+        setSectionAndFooter(adaptedResults, loanConditionSections, conditionTemplateFooter);
 
         LoanConditionTemplateHeader loanConditionTemplateHeader = setConditionTemplateHeader(productStatusDto, template);
         log.info("The header of template has been set...");
 
         return conditionTemplateAdapter.adaptLoanGetConditionTemplateResponse(loanConditionSections, conditionTemplateFooter.get(),
-            loanConditionTemplateHeader, buildResponseContext(ByteString.fromHex(requestId)));
+            loanConditionTemplateHeader, protoMapperUtil.buildResponseContext(ByteStringUtil.map((request.getRequestId()))));
     }
 
-    private Map<Class<?>, LoanConditionSectionAdapter> getConditionSectionAdapter() {
-        return Map.of(
-            MarkdownDTO.class, new MarkdownAdapter(conditionTemplateMapper),
-            ActionComponentDTO.class, new ActionComponentAdapter(conditionTemplateMapper),
-            BannerDTO.class, new BannerAdapter(loanBannerAdapter),
-            OverviewDTO.class, new OverviewAdapter(conditionTemplateMapper));
+    private void setSectionAndFooter(List<AdaptedResult<?>> adaptedResults, List<LoanConditionSection> loanConditionSections, AtomicReference<LoanConditionTemplateFooter> loanConditionTemplateFooter) {
+        adaptedResults.forEach(adaptedResult -> {
+            if (adaptedResult.getResult() instanceof LoanConditionSection) {
+                loanConditionSections.add((LoanConditionSection) adaptedResult.getResult());
+                log.info("The section of the template has been set...");
+            } else if (adaptedResult.getResult() instanceof LoanConditionTemplateFooter) {
+                loanConditionTemplateFooter.set((LoanConditionTemplateFooter) adaptedResult.getResult());
+                log.info("The footer of the template has been set...");
+            }
+        });
     }
 
-    private ProductStatusDto getProductStatusDto(LoanGetConditionTemplateRequest request, String cif) {
-        return productOnboardingPort.getProductStatus(cif, List.of(request.getLoanConditionTemplateQuery().getProductId()))
+    private LoanConditionSectionAdapterDTO buildAdapterDto(ConditionSection conditionSection, Object dto, Map<ConditionSectionBundle, Object> bundle) {
+        return LoanConditionSectionAdapterDTO.builder()
+            .sectionChileId(Optional.ofNullable(conditionSection.getConditionSectionChild())
+                .map(child -> String.valueOf(child.getId()))
+                .orElse(""))
+            .sectionId(String.valueOf(conditionSection.getId()))
+            .object(dto)
+            .bundle(bundle)
+            .build();
+    }
+
+    private Map<ConditionSectionBundle, Object> generateConditionSectionBundle(ProductStatusDto productStatusDto,
+                                                                               ConditionTemplate template, Optional<GetLoanApplicationDto> loanApplicationDto,
+                                                                               ConditionSection conditionSection) {
+        Map<ConditionSectionBundle, Object> note = new EnumMap<>(ConditionSectionBundle.class);
+        note.put(ConditionSectionBundle.TEMPLATE_STATE, template.getState());
+        note.put(ConditionSectionBundle.PRODUCT, productStatusDto);
+        note.put(ConditionSectionBundle.CONDITION_SECTION, conditionSection);
+        loanApplicationDto.ifPresent(dto -> note.put(ConditionSectionBundle.LOAN_APPLICATION, dto));
+        return note;
+    }
+
+    private ProductStatusDto getProductStatusDto(GetConditionTemplateCommand request, String cif) {
+        return productOnboardingPort.getProductStatus(cif, List.of(request.getProductCode()))
             .stream()
             .findFirst()
             .orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));
@@ -146,8 +160,12 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         return conditionSections;
     }
 
-    private ConditionTemplate getConditionTemplate(Product product, Set<ConditionTemplate> templates, ConditionTemplate.State templateState) {
-        List<ConditionTemplate> filteredTemplate = templates.stream().filter(productTemplate -> productTemplate.getState().equals(templateState)).toList();
+    private ConditionTemplate getConditionTemplate(Product product, Set<ConditionTemplate> templates, ConditionTemplate.State templateState, Long sectionChildId) {
+        List<ConditionTemplate> filteredTemplate = templates.stream()
+            .filter(template -> template.getState().equals(templateState))
+            .filter(conditionTemplate -> sectionChildId == null ? conditionTemplate.getType().equals(ConditionTemplate.Type.MAIN) :
+                conditionTemplate.getType().equals(ConditionTemplate.Type.BOTTOM_SHEET))
+            .toList();
 
         if (filteredTemplate.size() != 1) {
             log.info("Either no template was found or more than one of the found for the Product {}", product.getCode());
@@ -172,14 +190,21 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
             });
     }
 
-    private Optional<GetLoanApplicationDto> getLoanApplicationDTO(LoanGetConditionTemplateRequest request) {
-        if (request.getLoanConditionTemplateQuery().getLoanApplicationId().isBlank()) {
+    private Optional<GetLoanApplicationDto> getLoanApplicationDTO(GetConditionTemplateCommand request, String cif) {
+        if (request.getLoanApplicationReference().isBlank()) {
             return Optional.empty();
         }
-        return Optional.ofNullable(Optional.of(request.getLoanConditionTemplateQuery().getLoanApplicationId())
+        Optional<GetLoanApplicationDto> loanApplication = Optional.ofNullable(Optional.of(request.getLoanApplicationReference())
             .map(loanOriginationService::getLoanApplicationByReference)
+            .filter(getLoanApplicationDto -> Boolean.TRUE == ConditionTemplate.isValidStateByName(getLoanApplicationDto.getLoanApplicationStatus().name()))
             .orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_APPLICATION_NOT_FOUND)
             ));
+        loanApplication.ifPresent(getLoanApplicationDto -> {
+            if (!getLoanApplicationDto.getCif().equals(cif)) {
+                throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
+            }
+        });
+        return loanApplication;
     }
 
     private LoanConditionTemplateHeader setConditionTemplateHeader(ProductStatusDto productStatusDto, ConditionTemplate template) {
@@ -187,13 +212,5 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
             case MAIN -> conditionTemplateAdapter.adaptConditionTemplateHeader(productStatusDto.getName());
             case BOTTOM_SHEET -> conditionTemplateAdapter.adaptConditionTemplateHeader(template.getTitle(), template.getDescription());
         };
-    }
-
-    private ResponseContext buildResponseContext(@Nullable ByteString requestId) {
-        ResponseContext.Builder builder = ResponseContext.newBuilder()
-            .setCorrelationId(ByteString.copyFrom(UUID.randomUUID().toString(), StandardCharsets.UTF_8))
-            .setStatus(Status.newBuilder().setCode(0).build());
-        Optional.ofNullable(requestId).ifPresent(builder::setRequestId);
-        return builder.build();
     }
 }

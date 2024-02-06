@@ -62,10 +62,10 @@ spring:
     jdbc:
       initialize-schema: never
   cache:
-    type: ${CACHE_TYPE:REDIS}
+    type: ${CACHE_TYPE:NONE}
     redis:
       time-to-live: ${CACHE_TTL_MINUTE:1440}
-      key-prefix: loan-v2
+      key-prefix: mobile-adapter-v2
 server:
   port: 8082
   shutdown: graceful

@@ -10,12 +10,13 @@ import ir.rahgozin.loan.loaninterface.loanorigination.model.command.CreateLoanAp
 import ir.rahgozin.loan.loaninterface.loanorigination.model.command.SignLoanApplicationCommand;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.GetWhatifDto;
-import ir.rahgozin.loan.loaninterface.onboarding.dto.AvailableProductDto;
+import ir.rahgozin.loan.loaninterface.onboarding.dto.ProductStatusDto;
 import ir.rahgozin.loan.mobilebff.config.MapstructConfig;
 import ir.rahgozin.loan.mobilebff.model.BannerAlert;
 import ir.rahgozin.loan.mobilebff.model.ProductHint;
 import ir.rahgozin.loan.mobilebff.model.enumuration.BannerColorEnum;
 import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
+import ir.rahgozin.loan.mobilebff.utils.GlobalAppInfo;
 import ir.rahgozin.loan.mobilebff.utils.ImageAssetFactory;
 import ir.rahgozin.loan.mobilebff.utils.MessageUtil;
 import ir.rahgozin.loan.mobilebff.utils.ProtoMathUtil;
@@ -23,7 +24,6 @@ import ir.rahgozin.loan.mobilebff.utils.mapping.ProtoMapperUtil;
 import ir.rahgozin.loan.mobilebff.utils.mapping.StringMapperUtil;
 import org.mapstruct.*;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.i18n.LocaleContextHolder;
 import solutions.saman.bluebank.*;
 import solutions.saman.bluebank.services.LoanGetSignatureDataRequest;
 import solutions.saman.bluebank.services.LoanRegisterApplicationRequest;
@@ -32,7 +32,6 @@ import solutions.saman.bluebank.services.LoanSignContractRequest;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.stream.IntStream;
 
 
 @Mapper(config = MapstructConfig.class)
@@ -45,6 +44,8 @@ public abstract class SelfFacadeServiceMapper {
     @Autowired
     protected ImageAssetFactory imageAssetFactory;
     @Autowired
+    protected GlobalAppInfo globalAppInfo;
+    @Autowired
     protected StringMapperUtil stringMapperUtil;
 
     @Mapping(target = "id", source = "getLoanApplicationDto.loanApplicationReference")
@@ -56,24 +57,24 @@ public abstract class SelfFacadeServiceMapper {
     @Mapping(target = "numberOfRepayments", source = "request.loanCustomization.installments")
     public abstract CreateLoanApplicationCommand toCreateLoanApplicationCommand(String cif, LoanRegisterApplicationRequest request);
 
-    @Mapping(target = "id", source = "availableProduct.code", qualifiedByName = "mapId")
-    @Mapping(target = "maximumAmount", source = "availableProduct.maxAmount")
-    @Mapping(target = "maximumInstallments", source = "availableProduct.maxInstallmentCount")
-    @Mapping(target = "image", expression = "java(imageAssetFactory.loanProductBanner(availableProduct.getCode(), BannerColorEnum.BLUE))")
-    public abstract LoanProduct toLoanProduct(AvailableProductDto availableProduct, BannerColorEnum bannerColorEnum);
+    @Mapping(target = "id", source = "productStatusDto.code", qualifiedByName = "mapId")
+    @Mapping(target = "maximumAmount", source = "productStatusDto.maxAmount")
+    @Mapping(target = "maximumInstallments", source = "productStatusDto.maxInstallmentCount")
+    @Mapping(target = "image", expression = "java(imageAssetFactory.createImagePath(globalAppInfo.getProductCardBaseImagePath().concat(BannerColorEnum.BLUE.getBannerColor()), BannerColorEnum.BLUE.getBannerColor()))")
+    public abstract LoanProduct toLoanProduct(ProductStatusDto productStatusDto, BannerColorEnum bannerColorEnum);
 
     @Mapping(target = "name", source = "title")
     @Mapping(target = "maximumAmount", source = "maximumAmount")
     @Mapping(target = "interestRate", source = "interestRate")
     @Mapping(target = "maximumInstallments", source = "maximumInstallments")
-    @Mapping(target = "image", expression = "java(imageAssetFactory.loanProductBanner(bannerColorEnum))")
-    public abstract LoanProduct toLoanProduct(String title, BigDecimal interestRate, BigDecimal maximumAmount, Integer maximumInstallments, BannerColorEnum bannerColorEnum);
+    @Mapping(target = "image", expression = "java(imageAssetFactory.createImagePath(globalAppInfo.getProductCardBaseImagePath().concat(BannerColorEnum.RED.getBannerColor()), BannerColorEnum.RED.getBannerColor()))")
+    public abstract LoanProduct toLoanProduct(String title, BigDecimal interestRate, BigDecimal maximumAmount, Integer maximumInstallments);
 
     @Named("toLoanProduct")
     @Mapping(target = "id", source = "loanApplicationDto.creditProductCode", qualifiedByName = "mapId")
     @Mapping(target = "name", source = "loanApplicationDto.creditProductName")
     @Mapping(target = "type", source = "loanLayoutType")
-    @Mapping(target = "image", expression = "java(imageAssetFactory.loanProductBanner(loanApplicationDto.getCreditProductCode(), BannerColorEnum.BLUE))")
+    @Mapping(target = "image", expression = "java(imageAssetFactory.createImagePath(globalAppInfo.getProductCardBaseImagePath().concat(BannerColorEnum.BLUE.getBannerColor()), BannerColorEnum.BLUE.getBannerColor()))")
     public abstract LoanProduct toLoanProduct(GetLoanApplicationDto loanApplicationDto, LoanLayoutType loanLayoutType, BigDecimal penaltyRate);
 
     @ValueMapping(target = "LOAN_PRODUCT_TYPE_REGULAR", source = "REGULAR")

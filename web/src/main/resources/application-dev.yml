@@ -1,6 +1,6 @@
 async.enabled: true
 spring:
-  liquibase.enabled: false
+  liquibase.enabled: true
   datasource:
     url: jdbc:oracle:thin:@172.17.5.52:1521/cbstest
     username: loan
@@ -16,18 +16,24 @@ spring:
       ddl-auto: none
   liquibase:
     contexts: default
+  redis:
+    host: localhost
+    port: 6379
+    cluster:
+      nodes: 172.17.5.44:6379,172.17.5.44:6380,172.17.5.44:6381
 
     #########
 
 address:
 #  loanOrigination: http://sit.sdb247.com:30080/loan
-  loanOrigination: http://localhost:8083
-  loanOnboarding: http://localhost:8083
+  loanOrigination: http://sit.sdb247.com:30080/loan
+  loanOnboarding: http://sit.sdb247.com:30080/loan
   account: http://sit.sdb247.com:30080/account
-  loanConfig: http://localhost:8083
-  loanSummary: http://localhost:8083
-  loanSchedule: http://localhost:8083
+  loanConfig: http://sit.sdb247.com:30080/loan
+  loanSummary: http://sit.sdb247.com:30080/loan
+  loanSchedule: http://sit.sdb247.com:30080/loan
   iam: http://sit.sdb247.com:30080/iam/oauth2/token
+  creditEngine: http://sit.sdb247.com:30080/credit-engine-api
 
 debug: true
 logging:
@@ -63,3 +69,15 @@ application:
       downloadAddress: https://dl-sit.sdb247.com
       downloadPort: 443
       downloadExpiration: 36000
+    minioPath:
+      productCard: ${PRODUCT_CARD_IMAGE_PATH:products/}
+      whiteListProduct: ${WHITE_LIST_PRODUCT_IMAGE_PATH:products/white-list/}
+      grayListProduct: ${GRAY_LIST_PRODUCT_IMAGE_PATH:products/gray-list/}
+      creditState: ${CREDIT_STATE_IMAGE_PATH:credit-states/}
+      loanApplicationProcesses: ${LOAN_APPLICATION_PROCESSES_IMAGE_PATH:loan-application-processes/}
+    redis:
+      cluster:
+        enable: false
+blu:
+  lock:
+    redis-nodes: ${spring.redis.cluster.nodes}

@@ -15,6 +15,11 @@ spring:
   liquibase:
     contexts: default
     enabled: ${LIQUIBASE_ENABLED:true}
+  redis:
+    host: ${REDIS_SINGLE_NODE_HOST}
+    port: ${REDIS_SINGLE_NODE_PORT}
+    cluster:
+      nodes: ${REDIS_HOST_PORT_LIST}
 #todo
     #########
 
@@ -26,6 +31,7 @@ address:
   loanConfig: ${LOAN_ORIGINATION_ADDRESS}
   loanSummary: ${LOAN_ORIGINATION_ADDRESS}
   loanSchedule: ${LOAN_ORIGINATION_ADDRESS}
+  creditEngine: ${CREDIT_ENGINE}
 
 debug: true
 logging:
@@ -60,3 +66,15 @@ application:
       downloadAddress: ${MINIO_PROXY_ADDRESS}
       downloadPort: ${MINIO_PROXY_PORT}
       downloadExpiration: ${MINIO_URL_EXPIRY}
+    minioPath:
+      productCard: ${PRODUCT_CARD_IMAGE_PATH:products/}
+      whiteListProduct: ${WHITE_LIST_PRODUCT_IMAGE_PATH:products/white-list/}
+      grayListProduct: ${GRAY_LIST_PRODUCT_IMAGE_PATH:products/gray-list/}
+      creditState: ${CREDIT_STATE_IMAGE_PATH:credit-states/}
+      loanApplicationProcesses: ${LOAN_APPLICATION_PROCESSES_IMAGE_PATH:loan-application-processes/}
+    redis:
+      cluster:
+        enable: ${REDIS_CLUSTER_ENABLE}
+blu:
+  lock:
+    redis-nodes: ${REDIS_HOST_PORT_LIST}

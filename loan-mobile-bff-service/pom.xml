@@ -27,6 +27,10 @@
             <artifactId>loan-interface</artifactId>
         </dependency>
         <dependency>
+            <groupId>ir.rahgozin.loan</groupId>
+            <artifactId>cache-management</artifactId>
+        </dependency>
+        <dependency>
             <groupId>ir.rahgozin.common</groupId>
             <artifactId>token-manager</artifactId>
         </dependency>
@@ -37,7 +41,7 @@
         <dependency>
             <groupId>com.blubank</groupId>
             <artifactId>commons-types</artifactId>
-            <version>1.0.47</version>
+            <version>1.3.0</version>
             <exclusions>
                 <exclusion>
                     <groupId>com.samanpr.blu</groupId>
@@ -64,6 +68,10 @@
         <dependency>
             <groupId>commons-lang</groupId>
             <artifactId>commons-lang</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.hubspot.jinjava</groupId>
+            <artifactId>jinjava</artifactId>
         </dependency>
     </dependencies>
 </project>

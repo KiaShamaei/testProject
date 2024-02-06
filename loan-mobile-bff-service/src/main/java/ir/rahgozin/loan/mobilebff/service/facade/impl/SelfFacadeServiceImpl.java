@@ -1,12 +1,12 @@
 package ir.rahgozin.loan.mobilebff.service.facade.impl;
 
+import com.blubank.commons.types.types.BDateTime;
 import com.blubank.commons.types.types.BDecimalValue;
 import com.blubank.commons.types.types.BluAccountNumber;
 import com.blubank.commons.types.util.NumberUtil;
 import com.google.common.base.Splitter;
 import com.google.protobuf.ByteString;
 import com.google.protobuf.Duration;
-import com.google.rpc.Status;
 import com.ibm.icu.number.NumberFormatter;
 import com.ibm.icu.text.ListFormatter;
 import ir.rahgozin.common.dateutils.CurrentDateUtils;
@@ -23,7 +23,7 @@ import ir.rahgozin.loan.loaninterface.establishment.model.enumuration.AutoRepaym
 import ir.rahgozin.loan.loaninterface.establishment.model.enumuration.AutomaticRepaymentStatus;
 import ir.rahgozin.loan.loaninterface.establishment.model.enumuration.DisburseTypeEnum;
 import ir.rahgozin.loan.loaninterface.establishment.port.LoanEstablishmentService;
-import ir.rahgozin.loan.loaninterface.externalservice.port.AccountPort;
+import ir.rahgozin.loan.loaninterface.externalservice.account.port.AccountPort;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.command.CreateContractDownloadLinkCommand;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.command.CreateContractDraftCommand;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.command.CreateLoanApplicationCommand;
@@ -36,10 +36,12 @@ import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.GetWhatifD
 import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.InstallmentDto;
 import ir.rahgozin.loan.loaninterface.loanschedulerepayment.port.LoanScheduleRepaymentService;
 import ir.rahgozin.loan.loaninterface.onboarding.dto.AvailableProductDto;
+import ir.rahgozin.loan.loaninterface.onboarding.dto.ProductStatusDto;
 import ir.rahgozin.loan.loaninterface.onboarding.port.ProductOnboardingPort;
 import ir.rahgozin.loan.mobilebff.entity.BFFConfiguration;
 import ir.rahgozin.loan.mobilebff.exception.MobileExceptionErrorCodeEnum;
 import ir.rahgozin.loan.mobilebff.model.BannerAlert;
+import ir.rahgozin.loan.mobilebff.model.dto.AggregatedInstallmentPenaltyDto;
 import ir.rahgozin.loan.mobilebff.model.ProductHint;
 import ir.rahgozin.loan.mobilebff.entity.Hint;
 import ir.rahgozin.loan.mobilebff.entity.Product;
@@ -67,17 +69,14 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
-import solutions.saman.base.ResponseContext;
 import solutions.saman.base.URI;
 import solutions.saman.bluebank.*;
 import solutions.saman.bluebank.services.*;
 
 import javax.annotation.Nullable;
 import java.math.BigDecimal;
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.*;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -139,7 +138,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         loanApplicationDtoList.forEach(loanApplicationDto ->
                addLoanOrLoanApplication(responseBuilder, loanApplicationDto, loanDtoMap.get(loanApplicationDto.getLoanApplicationReference()))
         );
-        return responseBuilder.setContext(buildResponseContext(null)).build();
+        return responseBuilder.setContext(protoMapperUtil.buildResponseContext(null)).build();
     }
 
     @Override
@@ -158,7 +157,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
         LoanListAllResponse.Builder responseBuilder = LoanListAllResponse.newBuilder();
         addLoanOrLoanApplication(responseBuilder, loanApplicationDto, loanDto);
-        return responseBuilder.setContext(buildResponseContext(null)).build();
+        return responseBuilder.setContext(protoMapperUtil.buildResponseContext(null)).build();
     }
 
     @Override
@@ -179,7 +178,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
         LoanListAllResponse.Builder responseBuilder = LoanListAllResponse.newBuilder();
         addLoanOrLoanApplication(responseBuilder, loanApplicationDto, loanDto.orElse(null));
-        return responseBuilder.setContext(buildResponseContext(null)).build();
+        return responseBuilder.setContext(protoMapperUtil.buildResponseContext(null)).build();
     }
 
     private void addLoanOrLoanApplication(LoanListAllResponse.Builder builder,
@@ -219,7 +218,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
             .toList());
 
         return LoanListProductsResponse.newBuilder()
-                .setContext(buildResponseContext(request.getContext().getRequestId()))
+                .setContext(protoMapperUtil.buildResponseContext(request.getContext().getRequestId()))
                 .addAllLoanProducts(loanProducts)
                 .build();
     }
@@ -243,7 +242,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 log.info("Cif:{} Is Eligible To Have Loyalty Banner Card With Red Color.", cif);
                 LoanProductAction loanProductAction = buildLoanProductActionForLoyaltyBanner(bannerActionTitle, bannerDeepLink);
                 LoanProduct loanProduct = mapper.toLoanProduct(bannerTitle, new BigDecimal(interestRate), new BigDecimal(maximumAmount),
-                        Integer.valueOf(maximumInstallments), BannerColorEnum.RED);
+                        Integer.valueOf(maximumInstallments));
                 loanProducts.add(loanProduct.toBuilder().setAction(loanProductAction).build());
             }
         }
@@ -291,7 +290,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
             .build()).build());
 
         return LoanCancelApplicationResponse.newBuilder().setLoanApplication(loanApplication.build())
-            .setContext(buildResponseContext(ByteStringUtil.map(requestId)))
+            .setContext(protoMapperUtil.buildResponseContext(ByteStringUtil.map(requestId)))
             .build();
     }
 
@@ -299,44 +298,50 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     public LoanInitiateApplicationResponse getWhatIfDataList(LoanInitiateApplicationRequest request) {
         validateAppVersion(request);
         String cif = SecurityUtils.getCif();
-        String productId = protoMapperUtil.extractId(request.getLoanProductId());
-        AvailableProductDto availableProduct = onboardingPort.getAvailableProduct(cif, productId);
+        String productId;
+        if (request.getLoanProductId().contains("/")) {
+            productId = protoMapperUtil.extractId(request.getLoanProductId());
+        } else {
+            productId = request.getLoanProductId();
+        }
+        ProductStatusDto productStatusDto = onboardingPort.getProductStatus(cif, List.of(productId))
+            .stream().findFirst().orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));
         List<String> visibleProductCodes = productService.getVisibleBannerProductCodes().stream().map(Product::getCode).toList();
 
-        if (!visibleProductCodes.contains(availableProduct.getCode())) {
+        if (!visibleProductCodes.contains( productStatusDto.getCode())) {
             throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
         }
-        if (BigDecimalUtils.areEqual(availableProduct.getMaxAmount(), BigDecimal.ZERO)) {
+        if (BigDecimalUtils.areEqual(productStatusDto.getMaxAmount(), BigDecimal.ZERO)) {
             return buildAlertResponse(ErrorMessageKey.LOAN_APPLICATION_HAS_NOT_REMINDED_CREDIT, request.getContext().getRequestId());
         }
 
         onboardingPort.validateProduct(productId, cif);
 
-        GetWhatifDto whatifDto = onboardingPort.getWhatif(availableProduct, cif);
+        GetWhatifDto whatIfDto = onboardingPort.getWhatIf(productStatusDto.getCode(), cif);
         LoanApplication loanApplication = LoanApplication.newBuilder()
-                .setProduct(mapper.toLoanProduct(availableProduct, BannerColorEnum.BLUE))
-                .setCurrentStep(LoanApplicationStep.newBuilder()
-                        .setCustomizeProduct(LoanApplicationStepCustomizeProduct.newBuilder()
-                                .setProductDescription(buildProductDescription(availableProduct))
-                                .addAllHints(buildAllHints(availableProduct, whatifDto))
-                                .addAllPrincipalCustomizations(whatifDto.getLoanSchedules().stream()
-                                        .map(whatifItem -> {
-                                            var customizationPrincipal = mapper.toLoanApplicationCustomizationPrincipal(whatifItem, whatifDto.getSettlementFullyGrantMonth());
-                                            customizationPrincipal = fillDiscountAmountsAndHints(whatifItem, whatifDto.getSettlementFullyGrantMonth(), customizationPrincipal.toBuilder());
-                                            return customizationPrincipal;
-                                        }).collect(Collectors.toList()))
-                                .build()))
-                .build();
+            .setProduct(mapper.toLoanProduct(productStatusDto, BannerColorEnum.BLUE))
+            .setCurrentStep(LoanApplicationStep.newBuilder()
+                .setCustomizeProduct(LoanApplicationStepCustomizeProduct.newBuilder()
+                    .setProductDescription(buildProductDescription(productStatusDto))
+                    .addAllHints(buildAllHints(productStatusDto))
+                    .addAllPrincipalCustomizations(whatIfDto.getLoanSchedules().stream()
+                        .map(whatifItem -> {
+                            var customizationPrincipal = mapper.toLoanApplicationCustomizationPrincipal(whatifItem, whatIfDto.getSettlementFullyGrantMonth());
+                            customizationPrincipal = fillDiscountAmountsAndHints(whatifItem, whatIfDto.getSettlementFullyGrantMonth(), customizationPrincipal.toBuilder());
+                            return customizationPrincipal;
+                        }).collect(Collectors.toList()))
+                    .build()))
+            .build();
 
-        if (!whatifDto.getSettlementFullyGrantMonth().equals(0)
-                && whatifDto.getLoanSchedules().get(0).getRepaymentOptions().get(0).getNumberOfRepayments() <= whatifDto.getSettlementFullyGrantMonth()) {
+        if (!whatIfDto.getSettlementFullyGrantMonth().equals(0)
+            && whatIfDto.getLoanSchedules().get(0).getRepaymentOptions().get(0).getNumberOfRepayments() <= whatIfDto.getSettlementFullyGrantMonth()) {
             loanApplication.toBuilder().getCurrentStep().toBuilder().getCustomizeProduct().toBuilder()
-                    .setHint(buildProductHint(whatifDto))
-                    .build();
+                .setHint(buildProductHint(whatIfDto))
+                .build();
         }
 
         return LoanInitiateApplicationResponse.newBuilder()
-                .setContext(buildResponseContext(request.getContext().getRequestId()))
+                .setContext(protoMapperUtil.buildResponseContext(request.getContext().getRequestId()))
                 .setLoanApplication(loanApplication)
                 .build();
     }
@@ -362,7 +367,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
         return LoanInquiryApplicationResponse.newBuilder()
                 .setLoanApplication(loanApplication.build())
-                .setContext(buildResponseContext(ByteStringUtil.map(requestId)))
+                .setContext(protoMapperUtil.buildResponseContext(ByteStringUtil.map(requestId)))
                 .build();
     }
 
@@ -376,47 +381,15 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         GetInstallmentsDto repaymentDto = loanScheduleRepaymentService.getInstallments(loanAccountNumber);
         LoanListInstallmentsResponse.Builder response = LoanListInstallmentsResponse.newBuilder();
 
-        AtomicReference<BigDecimal> aggregatedUnpaidRepaymentAmount = new AtomicReference<>(BigDecimal.ZERO);
-        AtomicReference<BigDecimal> aggregatedUnpaidPenaltyAmount = new AtomicReference<>(BigDecimal.ZERO);
-        AtomicReference<BigDecimal> aggregatedUnpaidExtraPenaltyAmount = new AtomicReference<>(BigDecimal.ZERO);
-        AtomicReference<BigDecimal> aggregatedUnpaidPenaltyAmountForClientShow = new AtomicReference<>(BigDecimal.ZERO);
-        AtomicReference<BigDecimal> aggregatedUnpaidExtraPenaltyAmountForClientShow = new AtomicReference<>(BigDecimal.ZERO);
+        var installmentPenaltyDto = new AggregatedInstallmentPenaltyDto();
 
         response.addAllLoanInstallments(repaymentDto.getRepayments().stream().map(installment -> {
-            aggregatedUnpaidRepaymentAmount.updateAndGet(previousAmount -> previousAmount.add(installment.getUnpaidRepaymentAmount()));
-            aggregatedUnpaidPenaltyAmount.updateAndGet(previousAmount -> previousAmount.add(installment.getUnpaidPenaltyAmount()));
-            aggregatedUnpaidExtraPenaltyAmount.updateAndGet(previousAmount -> previousAmount.add(installment.getUnpaidExtraPenaltyAmount()));
-
-            if (BigDecimalUtils.isGreaterThan(installment.getGracedPenaltyAmount(), BigDecimal.ZERO)) {
-                aggregatedUnpaidPenaltyAmountForClientShow.getAndUpdate(previousAmount -> previousAmount.add(installment.getPenaltyAmount()));
-            } else {
-                aggregatedUnpaidPenaltyAmountForClientShow.getAndUpdate(previousAmount -> previousAmount.add(installment.getUnpaidPenaltyAmount()));
-            }
-
-            if (BigDecimalUtils.isGreaterThan(installment.getGracedExtraPenaltyAmount(), BigDecimal.ZERO)) {
-                aggregatedUnpaidExtraPenaltyAmountForClientShow.getAndUpdate(previousAmount -> previousAmount.add(installment.getExtraPenaltyAmount()));
-            } else {
-                aggregatedUnpaidExtraPenaltyAmountForClientShow.getAndUpdate(previousAmount -> previousAmount.add(installment.getUnpaidExtraPenaltyAmount()));
-            }
-
-            LoanInstallmentAmounts.Builder loanInstallmentAmounts = LoanInstallmentAmounts.newBuilder();
-            if (BigDecimalUtils.isGreaterThan(aggregatedUnpaidPenaltyAmountForClientShow.get(), BigDecimal.ZERO)
-                    || BigDecimalUtils.isGreaterThan(aggregatedUnpaidExtraPenaltyAmountForClientShow.get(), BigDecimal.ZERO)) {
-                loanInstallmentAmounts.setCumulativeOverallPenaltyAmount(protoMapperUtil.mapAmount(
-                        aggregatedUnpaidPenaltyAmountForClientShow.get().add(aggregatedUnpaidExtraPenaltyAmountForClientShow.get())));
-            } else {
-                loanInstallmentAmounts.clearCumulativeOverallPenaltyAmount();
-            }
+            calculateAggregatedInstallmentPenaltyAmounts(installmentPenaltyDto, installment);
             return LoanInstallment.newBuilder()
                     .setAccountId(protoMapperUtil.mapAccountNumber(loanAccountNumber))
                     .setOrdinalNumber(installment.getRepaymentNumber())
                     .setStatus(resolveInstallmentStatus(installment))
-                    .setAmounts(loanInstallmentAmounts
-                            .setAmount(protoMapperUtil.mapAmount(installment.getRepaymentAmount().subtract(installment.getTotalNotGracedPenaltyAmount())))
-                            .setRemainingAmount(protoMapperUtil.mapAmount(installment.getUnpaidRepaymentAmount()))
-                            .setRepaymentAmount(protoMapperUtil.mapAmount(aggregatedUnpaidRepaymentAmount.get().subtract(aggregatedUnpaidPenaltyAmount.get()).subtract(aggregatedUnpaidExtraPenaltyAmount.get())))
-                            .setActualRepaymentAmount(protoMapperUtil.mapAmount(aggregatedUnpaidRepaymentAmount.get()))
-                            .build())
+                    .setAmounts(fillInstallmentAmounts(installmentPenaltyDto, installment))
                     .setDates(LoanInstallmentDates.newBuilder()
                             .setDueDate(protoMapperUtil.mapDateTime(installment.getDueDate()))
                             .build())
@@ -436,12 +409,14 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
             response.setLoanInstallments(response.getLoanInstallmentsCount() - 1, lastInstallment);
         }
 
-        repaymentDto.getRepayments().stream()
-                .filter(installment -> installment.getStatus() != InstallmentDto.Status.PAID)
-                .findFirst()
-                .ifPresent(nextUnpaidInstallment -> response.setAlert(generateAlertBanner(repaymentDto, nextUnpaidInstallment)));
+        if (getLayoutType(repaymentDto.getCreditProductCode(), repaymentDto.getRepaymentParticipates()) == LoanLayoutType.REGULAR) {
+            repaymentDto.getRepayments().stream()
+                    .filter(installment -> installment.getStatus() != InstallmentDto.Status.PAID)
+                    .findFirst()
+                    .ifPresent(nextUnpaidInstallment -> response.setAlert(generateAlertBanner(repaymentDto, nextUnpaidInstallment)));
+        }
 
-        return response.setContext(buildResponseContext(request.getContext().getRequestId())).build();
+        return response.setContext(protoMapperUtil.buildResponseContext(request.getContext().getRequestId())).build();
     }
 
     @Override
@@ -454,7 +429,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         createLoanApplicationCommand.setLoanTermTenor(new TenorDto(TenorCode.MONTH, createLoanApplicationCommand.numberOfRepayments));
         GetLoanApplicationDto loanApplicationDto = loanOriginationService.createLoanApplication(requestId, createLoanApplicationCommand);
         return LoanRegisterApplicationResponse.newBuilder()
-                .setContext(buildResponseContext(ByteString.copyFrom(requestId, StandardCharsets.UTF_8)))
+                .setContext(protoMapperUtil.buildResponseContext(ByteStringUtil.map(requestId)))
                 .setLoanApplication(buildLoanApplication(loanApplicationDto))
                 .build();
     }
@@ -471,7 +446,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         GetLoanApplicationDto loanApplicationDto = loanOriginationService.signLoanApplication(signCommand);
         return LoanSignContractResponse.newBuilder()
                 .setLoanApplication(buildLoanApplication(loanApplicationDto))
-                .setContext(buildResponseContext(ByteString.copyFrom(requestId, StandardCharsets.UTF_8)))
+                .setContext(protoMapperUtil.buildResponseContext(ByteStringUtil.map(requestId)))
                 .build();
     }
 
@@ -495,7 +470,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
         return ContractGetTermsResponse.newBuilder()
                 .setDownloadUri(URI.newBuilder().setAbsoluteString(downloadLink).build())
-                .setContext(buildResponseContext(ByteString.copyFrom(requestId, StandardCharsets.UTF_8)))
+                .setContext(protoMapperUtil.buildResponseContext(ByteStringUtil.map(requestId)))
                 .build();
     }
 
@@ -507,8 +482,60 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         DraftContractDto draftContractDto = loanOriginationService.createContractDraft(createContractDraftCommand);
         return LoanGetSignatureDataResponse.newBuilder()
                 .setMessageDigest(GeneralTypeUtils.base64StringToByteArray(draftContractDto.getHash()))
-                .setContext(buildResponseContext(ByteString.copyFromUtf8(requestId)))
+                .setContext(protoMapperUtil.buildResponseContext(ByteStringUtil.map(requestId)))
                 .build();
+    }
+
+    private void calculateAggregatedInstallmentPenaltyAmounts(AggregatedInstallmentPenaltyDto installmentPenaltyDto, InstallmentDto installment) {
+        installmentPenaltyDto.getAggregatedUnpaidRepaymentAmount().updateAndGet(previousAmount -> previousAmount.add(installment.getUnpaidRepaymentAmount()));
+        installmentPenaltyDto.getAggregatedUnpaidPenaltyAmount().updateAndGet(previousAmount -> previousAmount.add(installment.getUnpaidPenaltyAmount()));
+        installmentPenaltyDto.getAggregatedUnpaidExtraPenaltyAmount().updateAndGet(previousAmount -> previousAmount.add(installment.getUnpaidExtraPenaltyAmount()));
+
+        if (BigDecimalUtils.isGreaterThan(installment.getGracedPenaltyAmount(), BigDecimal.ZERO)) {
+            installmentPenaltyDto.getAggregatedUnpaidPenaltyAmountForClientShow().getAndUpdate(previousAmount -> previousAmount.add(installment.getPenaltyAmount()));
+        } else {
+            installmentPenaltyDto.getAggregatedUnpaidPenaltyAmountForClientShow().getAndUpdate(previousAmount -> previousAmount.add(installment.getUnpaidPenaltyAmount()));
+        }
+
+        if (BigDecimalUtils.isGreaterThan(installment.getGracedExtraPenaltyAmount(), BigDecimal.ZERO)) {
+            installmentPenaltyDto.getAggregatedUnpaidExtraPenaltyAmountForClientShow().getAndUpdate(previousAmount -> previousAmount.add(installment.getExtraPenaltyAmount()));
+        } else {
+            installmentPenaltyDto.getAggregatedUnpaidExtraPenaltyAmountForClientShow().getAndUpdate(previousAmount -> previousAmount.add(installment.getUnpaidExtraPenaltyAmount()));
+        }
+    }
+
+    private LoanInstallmentAmounts fillInstallmentAmounts(AggregatedInstallmentPenaltyDto aggregatedInstallmentPenaltyDto, InstallmentDto installment) {
+        LoanInstallmentAmounts.Builder loanInstallmentAmounts = LoanInstallmentAmounts.newBuilder();
+
+        // Sude dirkard va Jarime dirkard
+        if (BigDecimalUtils.isGreaterThan(aggregatedInstallmentPenaltyDto.getAggregatedUnpaidPenaltyAmountForClientShow().get(), BigDecimal.ZERO)
+            || BigDecimalUtils.isGreaterThan(aggregatedInstallmentPenaltyDto.getAggregatedUnpaidExtraPenaltyAmountForClientShow().get(), BigDecimal.ZERO)) {
+            loanInstallmentAmounts.setCumulativeOverallPenaltyAmount(protoMapperUtil.mapAmount(
+                aggregatedInstallmentPenaltyDto.getAggregatedUnpaidPenaltyAmountForClientShow().get().add(aggregatedInstallmentPenaltyDto.getAggregatedUnpaidExtraPenaltyAmountForClientShow().get())));
+        }
+
+        // Sude dirkard
+        if (BigDecimalUtils.notEqual(installment.getUnpaidPenaltyAmount(), BigDecimal.ZERO)) {
+            loanInstallmentAmounts.setInterestInArrearsAmount(protoMapperUtil.mapAmount(installment.getUnpaidPenaltyAmount()));
+        }
+
+        // Jarime dirkard
+        if (BigDecimalUtils.notEqual(installment.getUnpaidExtraPenaltyAmount(), BigDecimal.ZERO)) {
+            loanInstallmentAmounts.setPenaltyAmount(protoMapperUtil.mapAmount(installment.getUnpaidExtraPenaltyAmount()));
+        }
+
+        if (BigDecimalUtils.notEqual(installment.getGracedPenaltyAmount(), BigDecimal.ZERO) || BigDecimalUtils.notEqual(installment.getGracedExtraPenaltyAmount(), BigDecimal.ZERO)) {
+            loanInstallmentAmounts.setGracedPenaltyAmount(protoMapperUtil.mapAmount(installment.getGracedPenaltyAmount().add(installment.getGracedExtraPenaltyAmount())));
+        }
+
+        return loanInstallmentAmounts
+            .setAmount(protoMapperUtil.mapAmount(installment.getRepaymentAmount().subtract(installment.getTotalNotGracedPenaltyAmount())))
+            .setRemainingAmount(protoMapperUtil.mapAmount(installment.getUnpaidRepaymentAmount()))
+            .setRepaymentAmount(protoMapperUtil.mapAmount(aggregatedInstallmentPenaltyDto.getAggregatedUnpaidRepaymentAmount().get()
+                .subtract(aggregatedInstallmentPenaltyDto.getAggregatedUnpaidPenaltyAmount().get())
+                .subtract(aggregatedInstallmentPenaltyDto.getAggregatedUnpaidExtraPenaltyAmount().get())))
+            .setActualRepaymentAmount(protoMapperUtil.mapAmount(aggregatedInstallmentPenaltyDto.getAggregatedUnpaidRepaymentAmount().get()))
+            .build();
     }
 
     private List<LoanProductProperty> generateMockLoanProductPropertyList(){
@@ -575,19 +602,9 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         return getCustomerFullName(cif) + " " + MessageUtil.getMessage(MessageKey.LOAN_GREETING_WORD);
     }
 
-    private ResponseContext buildResponseContext(@Nullable ByteString requestId) {
-        ResponseContext.Builder builder = ResponseContext.newBuilder()
-                .setCorrelationId(ByteString.copyFrom(UUID.randomUUID().toString(), StandardCharsets.UTF_8));
-        if (Optional.ofNullable(requestId).isPresent()) {
-            builder.setRequestId(requestId);
-        }
-        builder.setStatus(Status.newBuilder().setCode(0).build());
-        return builder.build();
-    }
-
     private LoanInitiateApplicationResponse buildAlertResponse(ErrorMessageKey alertMessage, ByteString requestId) {
         return LoanInitiateApplicationResponse.newBuilder()
-                .setContext(buildResponseContext(requestId))
+                .setContext(protoMapperUtil.buildResponseContext(requestId))
                 .setLoanApplication(LoanApplication.newBuilder()
                         .setCurrentStep(LoanApplicationStep.newBuilder()
                                  .setAlert(LoanApplicationStepAlert.newBuilder()
@@ -599,12 +616,12 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                    .build();
     }
 
-    private List<LoanApplicationStepCustomizeProductHint> buildAllHints(AvailableProductDto availableProduct, GetWhatifDto whatifDto) {
-        List<Hint> hints = productService.getProductHints(availableProduct.getCode());
-        return hints.stream().map(hint -> generateHint(hint, availableProduct, whatifDto)).collect(Collectors.toList());
+    private List<LoanApplicationStepCustomizeProductHint> buildAllHints(ProductStatusDto productStatusDto) {
+        List<Hint> hints = productService.getProductHints(productStatusDto.getCode());
+        return hints.stream().filter(hint -> getWhatIfHintTypes().contains(hint.getType())).map(hint -> generateHint(hint, productStatusDto)).collect(Collectors.toList());
     }
 
-    private LoanApplicationStepCustomizeProductHint generateHint(Hint hintEntity, AvailableProductDto availableProduct, GetWhatifDto whatifDto) {
+    private LoanApplicationStepCustomizeProductHint generateHint(Hint hintEntity, ProductStatusDto productStatusDto) {
         ProductHint.ProductHintBuilder productHintBuilder = ProductHint.builder();
         ProductHint productHint;
         List<HintPlaceHoldersEnum> placeHolders = hintProfileService.getHintParameters(hintEntity);
@@ -612,11 +629,11 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         placeHolders.forEach(placeHolder -> {
             switch (placeHolder) {
                 case PRODUCT_NAME ->
-                        productHintBuilder.addPlaceHolders(availableProduct.getName());
+                        productHintBuilder.addPlaceHolders(productStatusDto.getName());
                 case PRODUCT_MAX_AMOUNT ->
-                        productHintBuilder.addPlaceHolders(NumberUtil.convertNumberToText(availableProduct.getMaxAmount(), LocaleContextHolder.getLocale()).concat(MessageUtil.getMessage(MessageKey.IRAN_CURRENCY_WITH_SPACE)));
+                        productHintBuilder.addPlaceHolders(NumberUtil.convertNumberToText(productStatusDto.getMaxAmount(), LocaleContextHolder.getLocale()).concat(MessageUtil.getMessage(MessageKey.IRAN_CURRENCY_WITH_SPACE)));
                 case PRODUCT_MAX_INSTALLMENT ->
-                        productHintBuilder.addPlaceHolders(new BDecimalValue(availableProduct.getMaxInstallmentCount().toString(), LocaleContextHolder.getLocale()).getLocalizedDescription());
+                        productHintBuilder.addPlaceHolders(new BDecimalValue(productStatusDto.getMaxInstallmentCount().toString(), LocaleContextHolder.getLocale()).getLocalizedDescription());
                 default -> throw new IllegalArgumentException("Unexpected enum constant: " + placeHolder);
             }
         });
@@ -626,9 +643,8 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
             case LESS_FEE -> productHintBuilder.generalPosition().addPlaceHolders(hintEntity.getMessage());
             case FEE_NOTE -> productHintBuilder.feeNotePosition();
             case CONFIRMATION -> productHintBuilder.confirmationPosition();
-            case HOME_PAGE -> productHintBuilder.generalPosition();
             default -> throw new IllegalArgumentException("Unexpected enum constant: " + hintEntity.getType());
-        };
+        }
 
         productHint = switch (hintEntity.getAlertLevel()) {
             case UNSPECIFIED -> productHintBuilder.unspecified();
@@ -645,11 +661,11 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 .orElse(LoanApplicationStepCustomizeProductHint.getDefaultInstance());
     }
 
-    private String buildProductDescription(AvailableProductDto availableProduct) {
+    private String buildProductDescription(ProductStatusDto productStatusDto) {
         return String.format(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_PRODUCT_DESCRIPTION),
-                availableProduct.getName(),
-                NumberUtil.convertNumberToText(availableProduct.getMaxAmount(), LocaleContextHolder.getLocale()).concat(MessageUtil.getMessage(MessageKey.IRAN_CURRENCY_WITH_SPACE)),
-                new BDecimalValue(availableProduct.getMaxInstallmentCount().toString(), LocaleContextHolder.getLocale()).getLocalizedDescription());
+                productStatusDto.getName(),
+                NumberUtil.convertNumberToText(productStatusDto.getMaxAmount(), LocaleContextHolder.getLocale()).concat(MessageUtil.getMessage(MessageKey.IRAN_CURRENCY_WITH_SPACE)),
+                new BDecimalValue(productStatusDto.getMaxInstallmentCount().toString(), LocaleContextHolder.getLocale()).getLocalizedDescription());
     }
 
     private String buildProductHint(GetWhatifDto whatifDto) {
@@ -888,7 +904,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     private Loan buildSettledLoan(GetLoanApplicationDto loanApplicationDto, LoanSummaryDto loanSummaryDto) {
         Loan.Builder builder = mapper.mapLoan(loanApplicationDto, loanSummaryDto, getLayoutType(loanApplicationDto, loanSummaryDto)).toBuilder()
                 .setStatus(LocalizedLoanStatus.newBuilder().setRawValue(LoanStatus.LOAN_STATUS_MATURED)
-                        .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LONA_APPLICATION_SETTLED_STATUS)).build());
+                        .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_SETTLED_STATUS)).build());
          if (loanSummaryDto.getDisburseType() == DisburseTypeEnum.LOAN_BOX) {
              builder.setDisbursementInfo(buildDisburseInfo(loanSummaryDto));
          }
@@ -896,31 +912,6 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         builder.addAllExtraAmounts(List.of(addAllExtraAmountsToLoan(loanSummaryDto)));
         return builder.setContractNumber(loanApplicationDto.getLoanApplicationReference().concat("/").concat(loanSummaryDto.getLoanAccountNumber()))
                 .build();
-    }
-
-    private LoanExtraAmount addAllExtraAmountsToLoan(LoanSummaryDto loanSummaryDto) {
-        BigDecimal totalLegalCostAmount = Optional.ofNullable(loanSummaryDto.getTotalLegalCostAmount()).orElse(BigDecimal.ZERO);
-        BigDecimal totalUnpaidCostAmount = Optional.ofNullable(loanSummaryDto.getTotalUnPaidLegalCostAmount()).orElse(BigDecimal.ZERO);
-        return LoanExtraAmount.newBuilder()
-                .setTotalAmount(protoMapperUtil.mapAmount(totalLegalCostAmount))
-                .setTotalRemainingAmount(protoMapperUtil.mapAmount(totalUnpaidCostAmount))
-                .setExtraAmountStatus(toExtraAmountStatus(totalLegalCostAmount, totalUnpaidCostAmount))
-                .setTitle(MessageUtil.getMessage(MessageKey.LOAN_EXTRA_AMOUNT_TITLE))
-                .setSubTitle(MessageUtil.getMessage(MessageKey.LOAN_EXTRA_AMOUNT_SUB_TITLE))
-                .build();
-    }
-
-    private LoanExtraAmountStatus toExtraAmountStatus(BigDecimal totalLegalCost,
-                                                     BigDecimal totalUnpaidLegalCost) {
-        LoanExtraAmountStatus loanExtraAmountStatus = null;
-        if (totalUnpaidLegalCost.equals(BigDecimal.ZERO)) {
-            loanExtraAmountStatus = LoanExtraAmountStatus.LOAN_EXTRA_AMOUNT_STATUS_REPAID;
-        } else if (totalLegalCost.compareTo(totalUnpaidLegalCost) == 0) {
-            loanExtraAmountStatus = LoanExtraAmountStatus.LOAN_EXTRA_AMOUNT_STATUS_NOT_REPAID;
-        } else if (totalLegalCost.compareTo(totalUnpaidLegalCost) > 0) {
-            loanExtraAmountStatus = LoanExtraAmountStatus.LOAN_EXTRA_AMOUNT_STATUS_PARTIALLY_REPAID;
-        }
-        return loanExtraAmountStatus;
     }
 
     private Loan buildEstablishedLoan(GetLoanApplicationDto loanApplicationDto, LoanSummaryDto loanSummaryDto) {
@@ -975,6 +966,31 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         return loanBuilder.build();
     }
 
+    private LoanExtraAmount addAllExtraAmountsToLoan(LoanSummaryDto loanSummaryDto) {
+        BigDecimal totalLegalCostAmount = Optional.ofNullable(loanSummaryDto.getTotalLegalCostAmount()).orElse(BigDecimal.ZERO);
+        BigDecimal totalUnpaidCostAmount = Optional.ofNullable(loanSummaryDto.getTotalUnPaidLegalCostAmount()).orElse(BigDecimal.ZERO);
+        return LoanExtraAmount.newBuilder()
+                .setTotalAmount(protoMapperUtil.mapAmount(totalLegalCostAmount))
+                .setTotalRemainingAmount(protoMapperUtil.mapAmount(totalUnpaidCostAmount))
+                .setExtraAmountStatus(toExtraAmountStatus(totalLegalCostAmount, totalUnpaidCostAmount))
+                .setTitle(MessageUtil.getMessage(MessageKey.LOAN_EXTRA_AMOUNT_TITLE))
+                .setSubTitle(MessageUtil.getMessage(MessageKey.LOAN_EXTRA_AMOUNT_SUB_TITLE))
+                .build();
+    }
+
+    private LoanExtraAmountStatus toExtraAmountStatus(BigDecimal totalLegalCost,
+                                                      BigDecimal totalUnpaidLegalCost) {
+        LoanExtraAmountStatus loanExtraAmountStatus = null;
+        if (totalUnpaidLegalCost.equals(BigDecimal.ZERO)) {
+            loanExtraAmountStatus = LoanExtraAmountStatus.LOAN_EXTRA_AMOUNT_STATUS_REPAID;
+        } else if (totalLegalCost.compareTo(totalUnpaidLegalCost) == 0) {
+            loanExtraAmountStatus = LoanExtraAmountStatus.LOAN_EXTRA_AMOUNT_STATUS_NOT_REPAID;
+        } else if (totalLegalCost.compareTo(totalUnpaidLegalCost) > 0) {
+            loanExtraAmountStatus = LoanExtraAmountStatus.LOAN_EXTRA_AMOUNT_STATUS_PARTIALLY_REPAID;
+        }
+        return loanExtraAmountStatus;
+    }
+
     private String buildLoanDescription(LoanSummaryDto loanSummaryDto) {
         if (loanSummaryDto.getNextRepaymentDate().isBefore(CurrentDateUtils.getCurrentLocalDate())) { //Loan repayment due date has passed
             return MessageUtil.getMessage(MessageKey.LOAN_STATUS_ARREARS_STAGE);
@@ -985,12 +1001,19 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         } else { //Loan repayment due date has not arrived
             if (loanSummaryDto.getAutomaticRepaymentStatus() == AutomaticRepaymentStatus.AUTOMATIC) {
                 return MessageUtil.getMessage(MessageKey.LOAN_STATUS_AUTOMATIC_REPAYMENT)
-                        + " " + protoMapperUtil.mapDateTime(loanSummaryDto.getNextRepaymentDate()).getFormattedDate().getRelativeDayDistance();
+                        + " " + BDateTime.fromProto(protoMapperUtil.mapDateTime(loanSummaryDto.getNextRepaymentDate()), LocaleContextHolder.getLocale()).getDateFormatted().getRelativeFullFormatted();
             } else {
                 return MessageUtil.getMessage(MessageKey.LOAN_STATUS_MANUAL_REPAYMENT)
-                        + " " + protoMapperUtil.mapDateTime(loanSummaryDto.getNextRepaymentDate()).getFormattedDate().getRelativeDayDistance();
+                        + " " + BDateTime.fromProto(protoMapperUtil.mapDateTime(loanSummaryDto.getNextRepaymentDate()), LocaleContextHolder.getLocale()).getDateFormatted().getRelativeFullFormatted();
             }
         }
+    }
+
+    private LoanLayoutType getLayoutType(String productCode, List<GetInstallmentsDto.RepaymentParticipate> repaymentParticipates) {
+        return (CollectionUtils.isEmpty(repaymentParticipates))
+                ? productService.getByCode(productCode).getInstallmentLayoutType()
+                : repaymentParticipates.contains(GetInstallmentsDto.RepaymentParticipate.SELF)
+                ? LoanLayoutType.REGULAR : LoanLayoutType.DELEGATED;
     }
 
     private LoanLayoutType getLayoutType(GetLoanApplicationDto getLoanApplicationDto) {
@@ -1036,10 +1059,10 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         if (showSuccessBanner(repayments)) {
             var ordinalPersianNumber = "";
             if (repayments.getSettlementFullyGrantMonth() == 1) {
-                ordinalPersianNumber = MessageUtil.getMessage(MessageKey.LOAN_ALERT_SUCCESS_BEFORE_FIRST_REPAYMENT_WORD);
+                ordinalPersianNumber = MessageUtil.getMessage(MessageKey.NUMBER_ONE_PERSIAN_ORDINAL);
             } else {
                 ordinalPersianNumber = stringMapperUtil.formatToCardinalNumber(repayments.getSettlementFullyGrantMonth())
-                        .concat(MessageUtil.getMessage(MessageKey.LOAN_ALERT_SUCCESS_BEFORE_OTHER_REPAYMENT_WORD));
+                        .concat(MessageUtil.getMessage(MessageKey.PERSIAN_ORDINAL_SUFFIX_FOR_NUMBERS_THAN_ONE));
             }
             bannerAlert = bannerAlertBuilder.message(MessageKey.LOAN_ALERT_SUCCESS).addParams(ordinalPersianNumber).success();
         } else if (showInfoBanner(nextUnpaidInstallment.getDueDate())) {
@@ -1089,9 +1112,11 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
             LoanApplicationCustomizationCase.Builder caseBuilder = builder.getCases(i).toBuilder();
             GetWhatifDto.WhatifRepaymentOptions option = whatifItem.getRepaymentOptions().get(i);
             BigDecimal feeAmount = option.getDisburseFeeAmount();
+            BigDecimal interestRate = option.getInterestRate();
             if (!BigDecimalUtils.isZero(feeAmount)) {
                 caseBuilder.setFeeAmount(protoMapperUtil.mapAmount(feeAmount));
             }
+            caseBuilder.setInterestRate(protoMapperUtil.mapPercent(interestRate));
             if (!settlementFullyGrantMonth.equals(0)) {
                 if (option.getNumberOfRepayments() <= settlementFullyGrantMonth) {
                     caseBuilder.setDiscountAmount(protoMapperUtil.mapAmount(option.getLoanInterestAmount()));
@@ -1142,6 +1167,10 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_APP_VERSION_IS_NOT_SUPPORTED);
             }
         }
+    }
+
+    private List<HintTypeEnum> getWhatIfHintTypes() {
+        return List.of(HintTypeEnum.PRODUCT_DESC, HintTypeEnum.LESS_FEE, HintTypeEnum.FEE_NOTE, HintTypeEnum.CONFIRMATION);
     }
 
 }

@@ -1,6 +1,7 @@
 package ir.rahgozin.loan.mobilebff.adapter.condition.impl;
 
 import ir.rahgozin.loan.mobilebff.adapter.condition.LoanConditionSectionAdapter;
+import ir.rahgozin.loan.mobilebff.adapter.condition.model.LoanConditionSectionAdapterDTO;
 import ir.rahgozin.loan.mobilebff.adapter.loanbanner.LoanBannerAdapter;
 import ir.rahgozin.loan.mobilebff.service.sectioninquiry.model.BannerDTO;
 import lombok.AccessLevel;
@@ -14,13 +15,14 @@ import solutions.saman.bluebank.LoanConditionSection;
 @RequiredArgsConstructor
 @Component
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class BannerAdapter implements LoanConditionSectionAdapter {
+public class BannerAdapter implements LoanConditionSectionAdapter<LoanConditionSection> {
     final LoanBannerAdapter loanBannerAdapter;
 
     @Override
-    public LoanConditionSection adapt(Object dto, String id) {
+    public LoanConditionSection adapt(LoanConditionSectionAdapterDTO dto) {
         LoanConditionSection.Builder loanConditionSectionBuilder = LoanConditionSection.newBuilder();
-        return loanConditionSectionBuilder.setId(id)
-            .setBanner(loanBannerAdapter.adaptLoanBanner((BannerDTO) dto)).build();
+        return loanConditionSectionBuilder.setId(dto.getSectionId())
+            .setConditionSectionChildId(dto.getSectionChileId())
+            .setBanner(loanBannerAdapter.adaptLoanBanner((BannerDTO) dto.getObject())).build();
     }
 }

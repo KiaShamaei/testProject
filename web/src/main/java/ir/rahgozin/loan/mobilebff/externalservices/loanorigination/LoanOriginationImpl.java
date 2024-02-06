@@ -74,4 +74,5 @@ public class LoanOriginationImpl implements LoanOriginationService {
     public String createCustomerContractDownloadLink(CreateContractDownloadLinkCommand createContractDownloadLinkCommand) {
         return loanOriginationFeign.createOrGetCustomerContract(createContractDownloadLinkCommand.getLoanApplicationRef(), createContractDownloadLinkCommand);
     }
+
 }

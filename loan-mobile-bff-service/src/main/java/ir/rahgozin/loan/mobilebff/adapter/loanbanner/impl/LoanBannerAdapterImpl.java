@@ -25,8 +25,6 @@ import java.util.regex.Pattern;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class LoanBannerAdapterImpl implements LoanBannerAdapter {
     static final String RGBA_PATTERN = "rgba\\((-?\\d*\\.?\\d+),\\s*(-?\\d*\\.?\\d+),\\s*(-?\\d*\\.?\\d+),\\s*([01](\\.\\d+)?)\\)";
-    static final String ICON_NAME = "icon";
-    static final String BANNER_NAME = "banner";
     static Pattern pattern;
     final LoanBannerMapper loanBannerMapper;
     final ImageAssetFactory imageAssetFactory;
@@ -39,7 +37,7 @@ public class LoanBannerAdapterImpl implements LoanBannerAdapter {
     public List<LoanBanner> adaptLoanBanners(List<Banner> bannerList) {
         List<BannerDTO> bannerDTOList = bannerList.stream().map(loanBannerMapper::toBannerDTO).toList();
         List<LoanBanner> loanBannerList = bannerDTOList.stream().map(bannerDTO -> {
-            LoanBanner loanBanner = loanBannerMapper.toLoanBanner(bannerDTO, ICON_NAME);
+            LoanBanner loanBanner = loanBannerMapper.toLoanBanner(bannerDTO);
             return loanBanner.toBuilder().setBackground(buildBackground(bannerDTO)).build();
         }).toList();
         return loanBannerList;
@@ -47,14 +45,14 @@ public class LoanBannerAdapterImpl implements LoanBannerAdapter {
 
     @Override
     public LoanBanner adaptLoanBanner(BannerDTO bannerDTO) {
-        LoanBanner loanBanner = loanBannerMapper.toLoanBanner(bannerDTO, ICON_NAME);
+        LoanBanner loanBanner = loanBannerMapper.toLoanBanner(bannerDTO);
         return loanBanner.toBuilder().setBackground(buildBackground(bannerDTO)).build();
     }
 
     private Background buildBackground(BannerDTO bannerDTO) {
         Background.Builder backgroundBuilder = Background.newBuilder();
         switch (bannerDTO.getBackgroundType()) {
-            case IMAGE -> backgroundBuilder.setImage(imageAssetFactory.generateBannerOrIconImage(bannerDTO.getBackgroundValue(), BANNER_NAME));
+            case IMAGE -> backgroundBuilder.setImage(imageAssetFactory.createIconPath(bannerDTO.getIconPath()));
             case GRADIENT -> initializeBackgroundGradient(bannerDTO.getBackgroundValue(), backgroundBuilder);
         }
         return backgroundBuilder.build();
