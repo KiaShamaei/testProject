@@ -57,6 +57,7 @@ public class ProductMockHandler {
     public ProductStatusDto mockProductStatusDto() {
         ProductStatusDto productStatusDto = new ProductStatusDto();
         productStatusDto.setCode("5");
+        productStatusDto.setName("test");
         productStatusDto.setInterestRate(BigDecimal.valueOf(12.5));
         productStatusDto.setMaxAmount(BigDecimal.valueOf(1_000_000));
         productStatusDto.setMaxProductAmount(BigDecimal.valueOf(1_000_000));
