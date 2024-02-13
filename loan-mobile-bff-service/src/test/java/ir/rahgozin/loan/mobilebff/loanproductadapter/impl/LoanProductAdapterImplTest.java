@@ -106,7 +106,7 @@ public class LoanProductAdapterImplTest extends BaseUnitTest {
         Mockito.when(imageAssetFactory.createImagePath(any(String.class), any(String.class)))
                 .thenReturn(imageAssetFactoryMockHandler.mockImageAsset());
         Mockito.when(bffConfigurationService.getGeneralConfig(any(BFFConfigurationEnum.class)))
-                .thenReturn(bffConfigurationMockHandler.mockBFFConfiguration());
+                .thenReturn(bffConfigurationMockHandler.mockBFFConfigurationForUPDATE_REQUIRED_PRODUCT_ACTION_URI());
         LoanProduct loanProduct = loanProductAdapter.adaptUpdateRequiredLoanProduct(productMockHandler.mockProductStatusDto(), productMockHandler.mockProduct(SectionType.PRIMARY));
         Assertions.assertEquals("به\u200Cروزرسانی", loanProduct.getAction().getTitle());
         Assertions.assertEquals("باید اپلیکیشن خود را به\u200Cروزرسانی کنید", loanProduct.getAlert().getMessage());
@@ -123,7 +123,7 @@ public class LoanProductAdapterImplTest extends BaseUnitTest {
         Mockito.when(imageAssetFactory.createImagePath(any(String.class), any(String.class)))
                 .thenReturn(imageAssetFactoryMockHandler.mockImageAsset());
         Mockito.when(bffConfigurationService.getGeneralConfig(any(BFFConfigurationEnum.class)))
-                .thenReturn(bffConfigurationMockHandler.mockBFFConfiguration());
+                .thenReturn(bffConfigurationMockHandler.mockBFFConfigurationForUPDATE_REQUIRED_PRODUCT_ACTION_URI());
         LoanProduct loanProduct = loanProductAdapter.adaptUpdateRequiredLoanProduct(productMockHandler.mockProductStatusDto(), productMockHandler.mockProduct(SectionType.SECONDARY));
         Assertions.assertEquals("به\u200Cروزرسانی", loanProduct.getAction().getTitle());
         Assertions.assertEquals("باید اپلیکیشن خود را به\u200Cروزرسانی کنید", loanProduct.getAlert().getMessage());

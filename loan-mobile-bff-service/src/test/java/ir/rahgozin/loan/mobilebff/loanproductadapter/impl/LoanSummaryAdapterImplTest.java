@@ -11,9 +11,11 @@ import ir.rahgozin.loan.mobilebff.base.BaseUnitTest;
 import ir.rahgozin.loan.mobilebff.service.banneralert.BannerAlertService;
 import ir.rahgozin.loan.mobilebff.utils.*;
 import ir.rahgozin.loan.mobilebff.utils.mapping.ProtoMapperUtil;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -54,9 +56,11 @@ public class LoanSummaryAdapterImplTest extends BaseUnitTest {
     @Autowired
     private BannerAlertMockHandler bannerAlertMockHandler;
 
+    MockedStatic<SecurityUtils> securityUtilsMockedStatic;
+
     @BeforeEach
     public void beforeEach() {
-        Mockito.mockStatic(SecurityUtils.class);
+        securityUtilsMockedStatic = Mockito.mockStatic(SecurityUtils.class);
         Mockito.when(SecurityUtils.getCif())
                 .thenReturn("10003333");
     }
@@ -76,6 +80,10 @@ public class LoanSummaryAdapterImplTest extends BaseUnitTest {
         Assertions.assertEquals("روز های تاخیر: ۵ روز", loanSummary.getSubtitle());
         Assertions.assertEquals(bannerAlertMockHandler.mockBannerAlert().getLevel(), loanSummary.getAlert().getLevel());
         Assertions.assertEquals(bannerAlertMockHandler.mockBannerAlert().getMessage(), loanSummary.getAlert().getMessage());
+    }
 
+    @AfterEach
+    public void afterEach() {
+        securityUtilsMockedStatic.close();
     }
 }

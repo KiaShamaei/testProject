@@ -1,5 +1,6 @@
 package ir.rahgozin.loan.mobilebff.utils;
 
+import ir.rahgozin.loan.loaninterface.config.model.enumuration.LoanLayoutType;
 import ir.rahgozin.loan.loaninterface.onboarding.dto.ProductStatusDto;
 import ir.rahgozin.loan.loaninterface.onboarding.enumeration.ProductAvailabilityStatus;
 import ir.rahgozin.loan.mobilebff.entity.Product;
@@ -75,5 +76,213 @@ public class ProductMockHandler {
         productStatusDto.setIsAssigned(isAssigned);
         productStatusDto.setProductStatus(status);
         return productStatusDto;
+    }
+
+    public List<Product> mockActiveVisibleProductListWithVisibleInLoanListTrue() {
+        List<Product> productList = new ArrayList<>();
+        Section section1 = new Section();
+        section1.setId(1L);
+        SectionItem sectionItem1 = new SectionItem();
+        sectionItem1.setId(1L);
+        sectionItem1.setVisible(true);
+        sectionItem1.setPriority(1);
+        sectionItem1.setSection(section1);
+        Product product1 = new Product();
+        product1.setId(1L);
+        product1.setCode("10");
+        product1.setSectionItem(sectionItem1);
+        product1.setVisibleInLoanList(true);
+        product1.setVisibleBanner(true);
+
+        Section section2 = new Section();
+        section2.setId(2L);
+        SectionItem sectionItem2 = new SectionItem();
+        sectionItem2.setId(2L);
+        sectionItem2.setVisible(true);
+        sectionItem2.setPriority(2);
+        sectionItem2.setSection(section2);
+        Product product2 = new Product();
+        product2.setId(2L);
+        product2.setCode("20");
+        product2.setSectionItem(sectionItem2);
+        product2.setVisibleInLoanList(true);
+        product2.setVisibleBanner(true);
+
+        productList.add(product1);
+        productList.add(product2);
+        return productList;
+    }
+
+    public List<Product> mockActiveVisibleProductListWithVisibleInLoanListFalseAndWhiteList() {
+        List<Product> productList = new ArrayList<>();
+        Section section1 = new Section();
+        section1.setId(1L);
+        section1.setType(SectionType.PRIMARY);
+        SectionItem sectionItem1 = new SectionItem();
+        sectionItem1.setId(1L);
+        sectionItem1.setVisible(true);
+        sectionItem1.setPriority(1);
+        sectionItem1.setSection(section1);
+        Product product1 = new Product();
+        product1.setId(1L);
+        product1.setCode("10");
+        product1.setSectionItem(sectionItem1);
+        product1.setVisibleInLoanList(false);
+        product1.setVisibleBanner(true);
+        List<ProductProperty> productPropertyList1 = new ArrayList<>();
+        ProductProperty productProperty1 = new ProductProperty();
+        productProperty1.setId(1L);
+        productProperty1.setName("property1");
+        productProperty1.setValue("value1");
+        productProperty1.setValueType(ProductProperty.ValueType.FIXED);
+        productProperty1.setStyleType(ProductProperty.StyleType.PROMINENT);
+        productPropertyList1.add(productProperty1);
+        product1.setProperties(productPropertyList1);
+
+        Section section2 = new Section();
+        section2.setId(2L);
+        section2.setType(SectionType.SECONDARY);
+        SectionItem sectionItem2 = new SectionItem();
+        sectionItem2.setId(2L);
+        sectionItem2.setVisible(true);
+        sectionItem2.setPriority(2);
+        sectionItem2.setSection(section2);
+        Product product2 = new Product();
+        product2.setId(2L);
+        product2.setCode("20");
+        product2.setSectionItem(sectionItem2);
+        product2.setVisibleInLoanList(false);
+        product2.setVisibleBanner(true);
+        List<ProductProperty> productPropertyList2 = new ArrayList<>();
+        ProductProperty productProperty2 = new ProductProperty();
+        productProperty2.setId(2L);
+        productProperty2.setName("property2");
+        productProperty2.setValue("value2");
+        productProperty2.setValueType(ProductProperty.ValueType.FIXED);
+        productProperty2.setStyleType(ProductProperty.StyleType.PROMINENT);
+        productPropertyList2.add(productProperty2);
+        product2.setProperties(productPropertyList2);
+
+        productList.add(product1);
+        productList.add(product2);
+        return productList;
+    }
+
+    public List<Product> mockActiveVisibleProductListWithVisibleInLoanListFalseAndGrayList() {
+        List<Product> productList = new ArrayList<>();
+        Section section1 = new Section();
+        section1.setId(1L);
+        section1.setType(SectionType.PRIMARY);
+        SectionItem sectionItem1 = new SectionItem();
+        sectionItem1.setId(1L);
+        sectionItem1.setVisible(true);
+        sectionItem1.setPriority(1);
+        sectionItem1.setSection(section1);
+        Product product1 = new Product();
+        product1.setId(1L);
+        product1.setCode("10");
+        product1.setSectionItem(sectionItem1);
+        product1.setVisibleInLoanList(false);
+        product1.setVisibleBanner(true);
+        List<ProductProperty> productPropertyList1 = new ArrayList<>();
+        ProductProperty productProperty1 = new ProductProperty();
+        productProperty1.setId(1L);
+        productProperty1.setName("property1");
+        productProperty1.setValue("value1");
+        productProperty1.setValueType(ProductProperty.ValueType.FIXED);
+        productProperty1.setStyleType(ProductProperty.StyleType.PROMINENT);
+        productPropertyList1.add(productProperty1);
+        product1.setProperties(productPropertyList1);
+        product1.setGrayListCheckingType(GrayListCheckingType.NONE);
+
+        Section section2 = new Section();
+        section2.setId(2L);
+        section2.setType(SectionType.SECONDARY);
+        SectionItem sectionItem2 = new SectionItem();
+        sectionItem2.setId(2L);
+        sectionItem2.setVisible(true);
+        sectionItem2.setPriority(2);
+        sectionItem2.setSection(section2);
+        Product product2 = new Product();
+        product2.setId(2L);
+        product2.setCode("20");
+        product2.setSectionItem(sectionItem2);
+        product2.setVisibleInLoanList(false);
+        product2.setVisibleBanner(true);
+        List<ProductProperty> productPropertyList2 = new ArrayList<>();
+        ProductProperty productProperty2 = new ProductProperty();
+        productProperty2.setId(2L);
+        productProperty2.setName("property2");
+        productProperty2.setValue("value2");
+        productProperty2.setValueType(ProductProperty.ValueType.FIXED);
+        productProperty2.setStyleType(ProductProperty.StyleType.PROMINENT);
+        productPropertyList2.add(productProperty2);
+        product2.setProperties(productPropertyList2);
+        product1.setGrayListCheckingType(GrayListCheckingType.NONE);
+
+        productList.add(product1);
+        productList.add(product2);
+        return productList;
+    }
+
+    public List<ProductStatusDto> mockProductStatusDtoList() {
+        List<ProductStatusDto> productStatusDtoList = new ArrayList<>();
+        ProductStatusDto productStatusDto1 = new ProductStatusDto();
+        productStatusDto1.setCode("10");
+        ProductStatusDto productStatusDto2 = new ProductStatusDto();
+        productStatusDto2.setCode("20");
+        productStatusDtoList.add(productStatusDto1);
+        productStatusDtoList.add(productStatusDto2);
+        return productStatusDtoList;
+    }
+
+    public List<ProductStatusDto> mockProductStatusDtoListForWhiteList() {
+        List<ProductStatusDto> productStatusDtoList = new ArrayList<>();
+        ProductStatusDto productStatusDto1 = new ProductStatusDto();
+        productStatusDto1.setCode("10");
+        productStatusDto1.setName("test1");
+        productStatusDto1.setMaxInstallmentCount(10);
+        productStatusDto1.setInterestRate(BigDecimal.valueOf(12.5));
+        productStatusDto1.setProductStatus(ProductAvailabilityStatus.AVAILABLE);
+        productStatusDto1.setMaxAmount(BigDecimal.valueOf(1_000_000));
+        ProductStatusDto productStatusDto2 = new ProductStatusDto();
+        productStatusDto2.setCode("20");
+        productStatusDto2.setName("test2");
+        productStatusDto2.setMaxInstallmentCount(12);
+        productStatusDto2.setInterestRate(BigDecimal.valueOf(12.5));
+        productStatusDto2.setProductStatus(ProductAvailabilityStatus.AVAILABLE);
+        productStatusDto2.setMaxAmount(BigDecimal.valueOf(1_000_000));
+        productStatusDtoList.add(productStatusDto1);
+        productStatusDtoList.add(productStatusDto2);
+        return productStatusDtoList;
+    }
+
+    public List<ProductStatusDto> mockProductStatusDtoListForGrayList() {
+        List<ProductStatusDto> productStatusDtoList = new ArrayList<>();
+        ProductStatusDto productStatusDto1 = new ProductStatusDto();
+        productStatusDto1.setCode("10");
+        productStatusDto1.setName("test1");
+        productStatusDto1.setMaxInstallmentCount(10);
+        productStatusDto1.setInterestRate(BigDecimal.valueOf(12.5));
+        productStatusDto1.setProductStatus(ProductAvailabilityStatus.NOT_AVAILABLE);
+        productStatusDto1.setMaxAmount(BigDecimal.valueOf(1_000_000));
+        productStatusDto1.setMaxProductAmount(BigDecimal.valueOf(1_000_000));
+        ProductStatusDto productStatusDto2 = new ProductStatusDto();
+        productStatusDto2.setCode("20");
+        productStatusDto2.setName("test2");
+        productStatusDto2.setMaxInstallmentCount(12);
+        productStatusDto2.setInterestRate(BigDecimal.valueOf(12.5));
+        productStatusDto2.setProductStatus(ProductAvailabilityStatus.NOT_AVAILABLE);
+        productStatusDto2.setMaxAmount(BigDecimal.valueOf(1_000_000));
+        productStatusDto2.setMaxProductAmount(BigDecimal.valueOf(1_000_000));
+        productStatusDtoList.add(productStatusDto1);
+        productStatusDtoList.add(productStatusDto2);
+        return productStatusDtoList;
+    }
+
+    public Product mockProductForInstallmentType() {
+        Product product = new Product();
+        product.setInstallmentLayoutType(LoanLayoutType.REGULAR);
+        return product;
     }
 }
