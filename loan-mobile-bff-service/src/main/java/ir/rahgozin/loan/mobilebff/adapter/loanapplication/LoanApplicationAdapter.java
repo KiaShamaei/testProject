@@ -9,4 +9,6 @@ import javax.annotation.Nullable;
 
 public interface LoanApplicationAdapter {
     LoanApplication adaptLoanApplication(GetLoanApplicationDto loanApplicationDto, SectionType sectionType);
+
+    boolean isInquiryAvailable(GetLoanApplicationDto loanApplicationDto);
 }
