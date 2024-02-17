@@ -35,7 +35,7 @@ public abstract class ConditionTemplateMapper {
         footerActionButtonDTO.getActionButtons().forEach(actionButton -> {
             if (Boolean.TRUE.equals(actionButton.getDisabledByExternalDecision())
                 && isInquiryAvailable != null) {
-                actionButton.setDisabled(isInquiryAvailable);
+                actionButton.setDisabled(!isInquiryAvailable);
             }
         });
         List<solutions.saman.presentation.ActionButton> actionButtons = footerActionButtonDTO.getActionButtons().stream()
