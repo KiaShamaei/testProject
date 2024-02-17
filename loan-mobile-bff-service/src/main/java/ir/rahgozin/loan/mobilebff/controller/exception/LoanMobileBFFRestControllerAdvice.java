@@ -16,11 +16,13 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import javax.servlet.http.HttpServletRequest;
 import java.util.Arrays;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 @Log4j2
 @ControllerAdvice(basePackages = "ir.rahgozin.loan.mobilebff")
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class LoanMobileBFFRestControllerAdvice {
+    private final Pattern pattern = Pattern.compile("[^0-9]");
 
     @ExceptionHandler(LoanGeneralException.class)
     public ResponseEntity<BluErrorResponse> handleLoanGeneralException(LoanGeneralException e, HttpServletRequest request) {
@@ -28,7 +30,7 @@ public class LoanMobileBFFRestControllerAdvice {
         BluErrorResponse response = new BluErrorResponse(request.getRequestURI());
         response.setStatus(e.getHttpStatus().value());
         // todo error codes ?
-        response.setCode(e.getCode());
+        response.setCode(getConvertedToIntegerErrorCode(e.getCode()));
         response.addInternalErrorName(e.getErrorName());
         Optional<String> errorMessage = MessageUtil.getErrorMessage(e.getErrorName());
         response.setMessage(errorMessage.orElseGet(() -> MessageUtil.getErrorMessage(ErrorMessageKey.UNHANDLED_ERROR)));
@@ -40,4 +42,7 @@ public class LoanMobileBFFRestControllerAdvice {
         return new ResponseEntity<>(response, HttpStatus.UNPROCESSABLE_ENTITY);
     }
 
+    private String getConvertedToIntegerErrorCode(String errorCode) {
+        return pattern.matcher(errorCode).replaceAll("");
+    }
 }
