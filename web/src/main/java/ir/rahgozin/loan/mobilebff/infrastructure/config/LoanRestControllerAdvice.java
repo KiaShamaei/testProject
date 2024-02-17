@@ -24,6 +24,7 @@ import java.io.IOException;
 import java.net.SocketTimeoutException;
 import java.security.SecureRandom;
 import java.util.*;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum.ERROR_BAD_REQUEST_INPUT;
@@ -34,16 +35,17 @@ import static ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum.ERROR_IN
 @Log4j2
 public class LoanRestControllerAdvice {
     private static final String INTERNAL_SERVER_ERROR_MSG = MessageUtil.getErrorMessage("unhandled_error", new Locale("fa", "ir")).orElse("error");
-
+    private final Pattern pattern = Pattern.compile("[^0-9]");
 
     private final ObjectMapper mapper;
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<BluErrorResponse> handleHttpMessageNotReadableException(HttpMessageNotReadableException e, HttpServletRequest request) {
         log.error(LogUtils.getErrorPattern(e), e);
+        ExceptionsErrorCodeEnum errorCodeEnum = ExceptionsErrorCodeEnum.ERROR_BAD_REQUEST_INPUT;
         BluErrorResponse bluErrorResponse = new BluErrorResponse(request.getRequestURI(), INTERNAL_SERVER_ERROR_MSG,
-                ERROR_BAD_REQUEST_INPUT.getErrorCode());
-        bluErrorResponse.setStatus(ERROR_BAD_REQUEST_INPUT.getHttpStatus().value());
+                getConvertedToIntegerErrorCode(errorCodeEnum.getErrorCode()));
+        bluErrorResponse.setStatus(errorCodeEnum.getHttpStatus().value());
         bluErrorResponse.addDetail("error", e.getMessage());
         return new ResponseEntity<>(bluErrorResponse, HttpStatus.BAD_REQUEST);
     }
@@ -58,9 +60,10 @@ public class LoanRestControllerAdvice {
             list.add(fieldError.getField());
             list.add(fieldError.getCode());
         }
+        ExceptionsErrorCodeEnum errorCodeEnum = ExceptionsErrorCodeEnum.ERROR_BAD_REQUEST_INPUT;
         BluErrorResponse bluErrorResponse = new BluErrorResponse(request.getRequestURI(), INTERNAL_SERVER_ERROR_MSG,
-                ERROR_BAD_REQUEST_INPUT.getErrorCode(), list.toArray());
-        bluErrorResponse.setStatus(ERROR_BAD_REQUEST_INPUT.getHttpStatus().value());
+                getConvertedToIntegerErrorCode(errorCodeEnum.getErrorCode()), list.toArray());
+        bluErrorResponse.setStatus(errorCodeEnum.getHttpStatus().value());
         return new ResponseEntity<>(bluErrorResponse, HttpStatus.BAD_REQUEST);
     }
 
@@ -74,6 +77,7 @@ public class LoanRestControllerAdvice {
             response.setMessage(INTERNAL_SERVER_ERROR_MSG);
             response.setCodeAndName(ExternalServiceErrorCodeEnums.ERROR_TIME_OUT_IN_EXTERNAL_SERVICE_CALL);
             response.setStatus(HttpStatus.REQUEST_TIMEOUT.value());
+            response.setCode(getConvertedToIntegerErrorCode(response.getCode()));
             return new ResponseEntity<>(response, HttpStatus.REQUEST_TIMEOUT);
         }
 
@@ -87,7 +91,7 @@ public class LoanRestControllerAdvice {
 
         ExceptionsErrorCodeEnum errorCodeEnum = ExceptionsErrorCodeEnum.ERROR_INTERNAL_SERVER_ERROR;
         BluErrorResponse bluErrorResponse = new BluErrorResponse(request.getRequestURI(),
-                INTERNAL_SERVER_ERROR_MSG, errorCodeEnum.getErrorCode(), new Object[]{"headerName", e.getHeaderName()});
+                INTERNAL_SERVER_ERROR_MSG, getConvertedToIntegerErrorCode(errorCodeEnum.getErrorCode()), new Object[]{"headerName", e.getHeaderName()});
         bluErrorResponse.setStatus(errorCodeEnum.getHttpStatus().value());
         bluErrorResponse.addDetail("headerName", e.getHeaderName());
         return new ResponseEntity<>(bluErrorResponse, HttpStatus.BAD_REQUEST);
@@ -100,7 +104,8 @@ public class LoanRestControllerAdvice {
         log.error(LogUtils.getErrorPattern(e), e);
         log.error(Arrays.stream(e.getStackTrace()).filter(line -> line.toString().startsWith("ir.rahgozin")).collect(Collectors.toList()));
         ExceptionsErrorCodeEnum errorCodeEnum = ExceptionsErrorCodeEnum.ERROR_INTERNAL_SERVER_ERROR;
-        BluErrorResponse bluErrorResponse = new BluErrorResponse(request.getRequestURI(), INTERNAL_SERVER_ERROR_MSG, errorCodeEnum.getErrorCode(), new Object[]{"trackingNo", String.valueOf(trackingNo)});
+        BluErrorResponse bluErrorResponse = new BluErrorResponse(request.getRequestURI(), INTERNAL_SERVER_ERROR_MSG,
+                getConvertedToIntegerErrorCode(errorCodeEnum.getErrorCode()), new Object[]{"trackingNo", String.valueOf(trackingNo)});
         bluErrorResponse.setStatus(errorCodeEnum.getHttpStatus().value());
         return new ResponseEntity<>(bluErrorResponse, HttpStatus.INTERNAL_SERVER_ERROR);
     }
@@ -120,7 +125,7 @@ public class LoanRestControllerAdvice {
             BluErrorResponse bluErrorResponse = new BluErrorResponse(request.getRequestURI());
             bluErrorResponse.setMessage(message);
             bluErrorResponse.setStatus(e.status());
-            bluErrorResponse.setCode(ExternalServiceErrorCodeEnums.ERROR_EXTERNAL_SERVICE_UNAVAILABLE.getErrorCode());
+            bluErrorResponse.setCode(getConvertedToIntegerErrorCode(ExternalServiceErrorCodeEnums.ERROR_EXTERNAL_SERVICE_UNAVAILABLE.getErrorCode()));
             bluErrorResponse.addInternalErrorName(ExternalServiceErrorCodeEnums.ERROR_EXTERNAL_SERVICE_UNAVAILABLE.getErrorName());
             return new ResponseEntity<>(bluErrorResponse, HttpStatus.valueOf(e.status()));
         }
@@ -143,5 +148,9 @@ public class LoanRestControllerAdvice {
         bluErrorResponse.setCode(ERROR_INTERNAL_SERVER_ERROR.getErrorCode());
         bluErrorResponse.addDetail("originError", "");
         return bluErrorResponse;
+    }
+
+    private String getConvertedToIntegerErrorCode(String errorCode) {
+        return pattern.matcher(errorCode).replaceAll("");
     }
 }
