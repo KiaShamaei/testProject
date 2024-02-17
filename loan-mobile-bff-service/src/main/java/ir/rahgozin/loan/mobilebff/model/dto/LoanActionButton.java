@@ -1,5 +1,6 @@
 package ir.rahgozin.loan.mobilebff.model.dto;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 import lombok.Setter;
@@ -27,6 +28,10 @@ public class LoanActionButton {
 
     @JsonProperty("disabled")
     Boolean disabled;
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @JsonProperty("disabledByExternalDecision")
+    Boolean disabledByExternalDecision;
 
     public enum LoanActionButtonStyle {
         UNSPECIFIED,

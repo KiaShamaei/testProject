@@ -31,7 +31,13 @@ public abstract class ConditionTemplateMapper {
     public abstract ConditionTemplate.State toTemplateState(GetLoanApplicationDto.Status status);
 
     @SuppressWarnings({"UnusedDeclaration"})
-    public LoanConditionTemplateFooter toFooterActionButton(FooterActionButtonDTO footerActionButtonDTO) {
+    public LoanConditionTemplateFooter toFooterActionButton(FooterActionButtonDTO footerActionButtonDTO, Boolean isInquiryAvailable) {
+        footerActionButtonDTO.getActionButtons().forEach(actionButton -> {
+            if (Boolean.TRUE.equals(actionButton.getDisabledByExternalDecision())
+                && isInquiryAvailable != null) {
+                actionButton.setDisabled(isInquiryAvailable);
+            }
+        });
         List<solutions.saman.presentation.ActionButton> actionButtons = footerActionButtonDTO.getActionButtons().stream()
                 .map(this::toLoanActionButton).toList();
         LoanConditionTemplateFooter.Builder loanConditionTemplateFooterBuilder = LoanConditionTemplateFooter.newBuilder();
