@@ -184,7 +184,28 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
         }
         List<String> appVersionParts = List.of(appVersion.split("\\."));
         List<String> minRequiredVersionParts = List.of(minRequiredVersion.split("\\."));
-        return (Integer.parseInt(appVersionParts.get(0)) < Integer.parseInt(minRequiredVersionParts.get(0))) || (Integer.parseInt(appVersionParts.get(1)) < Integer.parseInt(minRequiredVersionParts.get(1)));
+
+        // Ensure both lists have the same number of parts to avoid potential index out-of-bounds exceptions
+        if (appVersionParts.size() != minRequiredVersionParts.size()) {
+            throw new IllegalArgumentException("App version and min required version lists must have the same length");
+        }
+
+        // Iterate through each version part, comparing them in order
+        for (int i = 0; i < appVersionParts.size(); i++) {
+            int appPart = Integer.parseInt(appVersionParts.get(i));
+            int minPart = Integer.parseInt(minRequiredVersionParts.get(i));
+
+            // App version part is greater than the minimum required part: it's supported
+            if (appPart > minPart) {
+                return false;
+            } else if (appPart < minPart) {
+                // App version part is less than the minimum required part: it's not supported
+                return true;
+            }
+            // If parts are equal, continue comparing next parts
+        }
+        // All parts compared equally: app version is exactly the minimum required version
+        return false;
     }
 
 }
