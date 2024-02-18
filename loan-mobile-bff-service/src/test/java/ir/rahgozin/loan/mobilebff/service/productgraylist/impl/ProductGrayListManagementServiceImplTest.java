@@ -1,4 +1,4 @@
-package ir.rahgozin.loan.mobilebff.loanproductadapter.impl;
+package ir.rahgozin.loan.mobilebff.service.productgraylist.impl;
 
 import ir.rahgozin.loan.loaninterface.onboarding.enumeration.ProductAvailabilityStatus;
 import ir.rahgozin.loan.mobilebff.base.BaseUnitTest;

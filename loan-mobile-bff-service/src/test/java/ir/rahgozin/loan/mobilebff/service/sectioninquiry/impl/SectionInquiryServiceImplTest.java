@@ -1,4 +1,4 @@
-package ir.rahgozin.loan.mobilebff.loanproductadapter.impl;
+package ir.rahgozin.loan.mobilebff.service.sectioninquiry.impl;
 
 import ir.rahgozin.common.tokenmanager.SecurityUtils;
 import ir.rahgozin.loan.loaninterface.config.port.ConfigService;
@@ -30,7 +30,6 @@ import ir.rahgozin.loan.mobilebff.service.productgraylist.ProductGrayListService
 import ir.rahgozin.loan.mobilebff.service.productgraylist.impl.ProductGrayListManagementServiceImpl;
 import ir.rahgozin.loan.mobilebff.service.section.SectionService;
 import ir.rahgozin.loan.mobilebff.service.sectioninquiry.SectionInquiryService;
-import ir.rahgozin.loan.mobilebff.service.sectioninquiry.impl.SectionInquiryServiceImpl;
 import ir.rahgozin.loan.mobilebff.utils.*;
 import ir.rahgozin.loan.mobilebff.utils.mapping.ProtoMapperUtil;
 import ir.rahgozin.loan.mobilebff.utils.mapping.ProtoMapperUtilImpl;
@@ -182,7 +181,7 @@ public class SectionInquiryServiceImplTest extends BaseUnitTest {
         Assertions.assertEquals(loanApplicationMockHandler.mockGetLoanApplicationDto().get(0).getCreditProductCode(), getSectionsResponse.getSections(0).getItems(0).getLoanApplication().getProduct().getId());
         Assertions.assertEquals(loanApplicationMockHandler.mockGetLoanApplicationDto().get(0).getCreditProductName(), getSectionsResponse.getSections(0).getItems(0).getLoanApplication().getProduct().getName());
         Assertions.assertEquals(loanApplicationMockHandler.mockGetLoanApplicationDto().get(0).getInterestRate().doubleValue(), getSectionsResponse.getSections(0).getItems(0).getLoanApplication().getProduct().getInterestRate().getRawValue());
-        Assertions.assertEquals("در انتظار تایید قرارداد", getSectionsResponse.getSections(0).getItems(0).getLoanApplication().getStatus().getLocalizedDescription());
+        Assertions.assertEquals(Constants.PRIMARY_LOAN_APPLICATION_STATUS_WAITING_FOR_SIGN_V2, getSectionsResponse.getSections(0).getItems(0).getLoanApplication().getStatus().getLocalizedDescription());
         Assertions.assertEquals(loanApplicationMockHandler.mockGetLoanApplicationDto().get(0).getLoanPrincipalAmount().toString(), getSectionsResponse.getSections(0).getItems(0).getLoanApplication().getPrincipalAmount().getValue().getRawValue());
 
         Assertions.assertEquals(sectionMockHandler.mockActiveSectionList().get(1).getTitle(), getSectionsResponse.getSections(1).getTitle());
@@ -191,7 +190,7 @@ public class SectionInquiryServiceImplTest extends BaseUnitTest {
         Assertions.assertEquals(loanApplicationMockHandler.mockGetLoanApplicationDto().get(1).getCreditProductCode(), getSectionsResponse.getSections(1).getItems(0).getLoanApplication().getProduct().getId());
         Assertions.assertEquals(loanApplicationMockHandler.mockGetLoanApplicationDto().get(1).getCreditProductName(), getSectionsResponse.getSections(1).getItems(0).getLoanApplication().getProduct().getName());
         Assertions.assertEquals(loanApplicationMockHandler.mockGetLoanApplicationDto().get(1).getInterestRate().doubleValue(), getSectionsResponse.getSections(1).getItems(0).getLoanApplication().getProduct().getInterestRate().getRawValue());
-        Assertions.assertEquals("در انتظار تایید قرارداد", getSectionsResponse.getSections(1).getItems(0).getLoanApplication().getStatus().getLocalizedDescription());
+        Assertions.assertEquals(Constants.SECONDARY_LOAN_APPLICATION_STATUS_WAITING_FOR_SIGN_V2, getSectionsResponse.getSections(1).getItems(0).getLoanApplication().getStatus().getLocalizedDescription());
         Assertions.assertEquals(loanApplicationMockHandler.mockGetLoanApplicationDto().get(1).getLoanPrincipalAmount().toString(), getSectionsResponse.getSections(1).getItems(0).getLoanApplication().getPrincipalAmount().getValue().getRawValue());
     }
 
@@ -246,24 +245,24 @@ public class SectionInquiryServiceImplTest extends BaseUnitTest {
 
         Assertions.assertEquals(sectionMockHandler.mockActiveSectionList().get(0).getTitle(), getSectionsResponse.getSections(0).getTitle());
         Assertions.assertEquals(sectionMockHandler.mockActiveSectionList().get(0).getType().ordinal(), getSectionsResponse.getSections(0).getSectionType().ordinal());
-        Assertions.assertEquals(productMockHandler.mockProductStatusDtoListForWhiteList().get(0).getCode(), getSectionsResponse.getSections(0).getItems(0).getLoanProduct().getId());
-        Assertions.assertEquals(productMockHandler.mockProductStatusDtoListForWhiteList().get(0).getName(), getSectionsResponse.getSections(0).getItems(0).getLoanProduct().getName());
-        Assertions.assertEquals(productMockHandler.mockProductStatusDtoListForWhiteList().get(0).getMaxAmount().toString(), getSectionsResponse.getSections(0).getItems(0).getLoanProduct().getMaximumAmount().getValue().getRawValue());
-        Assertions.assertEquals(productMockHandler.mockProductStatusDtoListForWhiteList().get(0).getMaxInstallmentCount(), getSectionsResponse.getSections(0).getItems(0).getLoanProduct().getMaximumInstallments());
-        Assertions.assertEquals(productMockHandler.mockProductStatusDtoListForWhiteList().get(0).getInterestRate().doubleValue(), getSectionsResponse.getSections(0).getItems(0).getLoanProduct().getInterestRate().getRawValue());
-        Assertions.assertEquals("راهنما", getSectionsResponse.getSections(0).getItems(0).getLoanProduct().getAction().getTitle());
+        Assertions.assertEquals(productMockHandler.mockProductStatusDtoListForGrayList().get(0).getCode(), getSectionsResponse.getSections(0).getItems(0).getLoanProduct().getId());
+        Assertions.assertEquals(productMockHandler.mockProductStatusDtoListForGrayList().get(0).getName(), getSectionsResponse.getSections(0).getItems(0).getLoanProduct().getName());
+        Assertions.assertEquals(productMockHandler.mockProductStatusDtoListForGrayList().get(0).getMaxAmount().toString(), getSectionsResponse.getSections(0).getItems(0).getLoanProduct().getMaximumAmount().getValue().getRawValue());
+        Assertions.assertEquals(productMockHandler.mockProductStatusDtoListForGrayList().get(0).getMaxInstallmentCount(), getSectionsResponse.getSections(0).getItems(0).getLoanProduct().getMaximumInstallments());
+        Assertions.assertEquals(productMockHandler.mockProductStatusDtoListForGrayList().get(0).getInterestRate().doubleValue(), getSectionsResponse.getSections(0).getItems(0).getLoanProduct().getInterestRate().getRawValue());
+        Assertions.assertEquals(Constants.LOAN_PRODUCT_HOMEPAGE_PRIMARY_GRAYLIST_TITLE, getSectionsResponse.getSections(0).getItems(0).getLoanProduct().getAction().getTitle());
         Assertions.assertEquals(productMockHandler.mockActiveVisibleProductListWithVisibleInLoanListFalseAndWhiteList().get(0).getProperties().get(0).getValue(), getSectionsResponse.getSections(0).getItems(0).getLoanProduct().getProperties(0).getValue());
         Assertions.assertEquals(productMockHandler.mockActiveVisibleProductListWithVisibleInLoanListFalseAndWhiteList().get(0).getProperties().get(0).getValueType().ordinal(), getSectionsResponse.getSections(0).getItems(0).getLoanProduct().getProperties(0).getType().ordinal());
         Assertions.assertEquals(hintMockHandler.mockHintList().get(0).getMessage(), getSectionsResponse.getSections(0).getItems(0).getLoanProduct().getHint().getMessage());
 
         Assertions.assertEquals(sectionMockHandler.mockActiveSectionList().get(1).getTitle(), getSectionsResponse.getSections(1).getTitle());
         Assertions.assertEquals(sectionMockHandler.mockActiveSectionList().get(1).getType().ordinal(), getSectionsResponse.getSections(1).getSectionType().ordinal());
-        Assertions.assertEquals(productMockHandler.mockProductStatusDtoListForWhiteList().get(1).getCode(), getSectionsResponse.getSections(1).getItems(0).getLoanProduct().getId());
-        Assertions.assertEquals(productMockHandler.mockProductStatusDtoListForWhiteList().get(1).getName(), getSectionsResponse.getSections(1).getItems(0).getLoanProduct().getName());
-        Assertions.assertEquals(productMockHandler.mockProductStatusDtoListForWhiteList().get(1).getMaxAmount().toString(), getSectionsResponse.getSections(1).getItems(0).getLoanProduct().getMaximumAmount().getValue().getRawValue());
-        Assertions.assertEquals(productMockHandler.mockProductStatusDtoListForWhiteList().get(1).getMaxInstallmentCount(), getSectionsResponse.getSections(1).getItems(0).getLoanProduct().getMaximumInstallments());
-        Assertions.assertEquals(productMockHandler.mockProductStatusDtoListForWhiteList().get(1).getInterestRate().doubleValue(), getSectionsResponse.getSections(1).getItems(0).getLoanProduct().getInterestRate().getRawValue());
-        Assertions.assertEquals("مشاهده شرایط دریافت", getSectionsResponse.getSections(1).getItems(0).getLoanProduct().getAction().getTitle());
+        Assertions.assertEquals(productMockHandler.mockProductStatusDtoListForGrayList().get(1).getCode(), getSectionsResponse.getSections(1).getItems(0).getLoanProduct().getId());
+        Assertions.assertEquals(productMockHandler.mockProductStatusDtoListForGrayList().get(1).getName(), getSectionsResponse.getSections(1).getItems(0).getLoanProduct().getName());
+        Assertions.assertEquals(productMockHandler.mockProductStatusDtoListForGrayList().get(1).getMaxAmount().toString(), getSectionsResponse.getSections(1).getItems(0).getLoanProduct().getMaximumAmount().getValue().getRawValue());
+        Assertions.assertEquals(productMockHandler.mockProductStatusDtoListForGrayList().get(1).getMaxInstallmentCount(), getSectionsResponse.getSections(1).getItems(0).getLoanProduct().getMaximumInstallments());
+        Assertions.assertEquals(productMockHandler.mockProductStatusDtoListForGrayList().get(1).getInterestRate().doubleValue(), getSectionsResponse.getSections(1).getItems(0).getLoanProduct().getInterestRate().getRawValue());
+        Assertions.assertEquals(Constants.LOAN_PRODUCT_HOMEPAGE_SECONDARY_GRAYLIST_TITLE, getSectionsResponse.getSections(1).getItems(0).getLoanProduct().getAction().getTitle());
         Assertions.assertEquals(productMockHandler.mockActiveVisibleProductListWithVisibleInLoanListFalseAndWhiteList().get(1).getProperties().get(0).getValue(), getSectionsResponse.getSections(1).getItems(0).getLoanProduct().getProperties(0).getValue());
         Assertions.assertEquals(productMockHandler.mockActiveVisibleProductListWithVisibleInLoanListFalseAndWhiteList().get(1).getProperties().get(0).getValueType().ordinal(), getSectionsResponse.getSections(1).getItems(0).getLoanProduct().getProperties(0).getType().ordinal());
         Assertions.assertEquals(hintMockHandler.mockHintList().get(0).getMessage(), getSectionsResponse.getSections(1).getItems(0).getLoanProduct().getHint().getMessage());

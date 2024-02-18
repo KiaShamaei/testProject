@@ -1,4 +1,4 @@
-package ir.rahgozin.loan.mobilebff.loanproductadapter.impl;
+package ir.rahgozin.loan.mobilebff.adapter.loanproduct.impl;
 
 import ir.rahgozin.loan.mobilebff.adapter.loanproduct.LoanProductAdapter;
 import ir.rahgozin.loan.mobilebff.adapter.loanproduct.impl.LoanProductAdapterImpl;
@@ -82,7 +82,7 @@ public class LoanProductAdapterImplTest extends BaseUnitTest {
         Mockito.when(imageAssetFactory.createImagePath(any(String.class), any(String.class)))
                 .thenReturn(imageAssetFactoryMockHandler.mockImageAsset());
         LoanProduct loanProduct = loanProductAdapter.adaptGrayListLoanProduct(productMockHandler.mockProductStatusDto(), productMockHandler.mockProduct(SectionType.PRIMARY));
-        Assertions.assertEquals("راهنما", loanProduct.getAction().getTitle());
+        Assertions.assertEquals(Constants.LOAN_PRODUCT_HOMEPAGE_PRIMARY_GRAYLIST_TITLE, loanProduct.getAction().getTitle());
         Assertions.assertEquals(productMockHandler.mockProductStatusDto().getName(), loanProduct.getName());
         Assertions.assertEquals(productMockHandler.mockProductStatusDto().getMaxAmount().toString(), loanProduct.getMaximumAmount().getValue().getRawValue());
     }
@@ -94,7 +94,7 @@ public class LoanProductAdapterImplTest extends BaseUnitTest {
         Mockito.when(imageAssetFactory.createImagePath(any(String.class), any(String.class)))
                 .thenReturn(imageAssetFactoryMockHandler.mockImageAsset());
         LoanProduct loanProduct = loanProductAdapter.adaptWhiteListLoanProduct(productMockHandler.mockProductStatusDto(), productMockHandler.mockProduct(SectionType.PRIMARY));
-        Assertions.assertEquals("درخواست", loanProduct.getAction().getTitle());
+        Assertions.assertEquals(Constants.LOAN_PRODUCT_HOMEPAGE_PRIMARY_WHITELIST_TITLE, loanProduct.getAction().getTitle());
         Assertions.assertEquals(productMockHandler.mockProductStatusDto().getName(), loanProduct.getName());
         Assertions.assertEquals(productMockHandler.mockProductStatusDto().getMaxAmount().toString(), loanProduct.getMaximumAmount().getValue().getRawValue());
     }
@@ -108,8 +108,8 @@ public class LoanProductAdapterImplTest extends BaseUnitTest {
         Mockito.when(bffConfigurationService.getGeneralConfig(any(BFFConfigurationEnum.class)))
                 .thenReturn(bffConfigurationMockHandler.mockBFFConfigurationForUPDATE_REQUIRED_PRODUCT_ACTION_URI());
         LoanProduct loanProduct = loanProductAdapter.adaptUpdateRequiredLoanProduct(productMockHandler.mockProductStatusDto(), productMockHandler.mockProduct(SectionType.PRIMARY));
-        Assertions.assertEquals("به\u200Cروزرسانی", loanProduct.getAction().getTitle());
-        Assertions.assertEquals("باید اپلیکیشن خود را به\u200Cروزرسانی کنید", loanProduct.getAlert().getMessage());
+        Assertions.assertEquals(Constants.LOAN_PRODUCT_HOMEPAGE_PRIMARY_UPDATE_REQUIRED_TITLE, loanProduct.getAction().getTitle());
+        Assertions.assertEquals(Constants.PRIMARY_PRODUCT_REQUIRED_UPDATE, loanProduct.getAlert().getMessage());
         Assertions.assertEquals(productMockHandler.mockProductStatusDto().getName(), loanProduct.getName());
         Assertions.assertEquals(productMockHandler.mockProductStatusDto().getMaxAmount().toString(), loanProduct.getMaximumAmount().getValue().getRawValue());
         Assertions.assertEquals(productMockHandler.mockProductStatusDto().getMaxInstallmentCount(), loanProduct.getMaximumInstallments());
@@ -125,8 +125,8 @@ public class LoanProductAdapterImplTest extends BaseUnitTest {
         Mockito.when(bffConfigurationService.getGeneralConfig(any(BFFConfigurationEnum.class)))
                 .thenReturn(bffConfigurationMockHandler.mockBFFConfigurationForUPDATE_REQUIRED_PRODUCT_ACTION_URI());
         LoanProduct loanProduct = loanProductAdapter.adaptUpdateRequiredLoanProduct(productMockHandler.mockProductStatusDto(), productMockHandler.mockProduct(SectionType.SECONDARY));
-        Assertions.assertEquals("به\u200Cروزرسانی", loanProduct.getAction().getTitle());
-        Assertions.assertEquals("باید اپلیکیشن خود را به\u200Cروزرسانی کنید", loanProduct.getAlert().getMessage());
+        Assertions.assertEquals(Constants.LOAN_PRODUCT_HOMEPAGE_SECONDARY_UPDATE_REQUIRED_TITLE, loanProduct.getAction().getTitle());
+        Assertions.assertEquals(Constants.SECONDARY_PRODUCT_REQUIRED_UPDATE, loanProduct.getAlert().getMessage());
         Assertions.assertEquals(productMockHandler.mockProductStatusDto().getName(), loanProduct.getName());
         Assertions.assertEquals(productMockHandler.mockProductStatusDto().getMaxAmount().toString(), loanProduct.getMaximumAmount().getValue().getRawValue());
         Assertions.assertEquals(productMockHandler.mockProductStatusDto().getMaxInstallmentCount(), loanProduct.getMaximumInstallments());
