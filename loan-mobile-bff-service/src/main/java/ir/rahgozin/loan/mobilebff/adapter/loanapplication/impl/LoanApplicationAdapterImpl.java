@@ -80,6 +80,12 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
         }
     }
 
+    @Override
+    public boolean isInquiryAvailable(GetLoanApplicationDto loanApplicationDto) {
+        return !loanApplicationDto.getLastInquiryDate().plusMinutes(configService.getInquiryCoolDownCuration().getValue())
+            .isAfter(CurrentDateUtils.getCurrentZonedDateTime());
+    }
+
 
     private LoanApplication buildWaitingForInquiryLoanApplication(GetLoanApplicationDto loanApplicationDto, SectionType sectionType) {
         return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto), globalAppInfo.getWhiteListProductImagePath()).toBuilder()
@@ -191,12 +197,7 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
 
         stepBuilder.setMessage(Optional.ofNullable(message).orElse(""));
         stepBuilder.setMessageMarkdown(Optional.ofNullable(message).orElse(""));
-
-        if (loanApplicationDto.getLastInquiryDate().plusMinutes(configService.getInquiryCoolDownCuration().getValue()).isAfter(CurrentDateUtils.getCurrentZonedDateTime())) {
-            stepBuilder.setInquiryAvailable(false);
-        } else {
-            stepBuilder.setInquiryAvailable(true);
-        }
+        stepBuilder.setInquiryAvailable(isInquiryAvailable(loanApplicationDto));
 
         return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto), globalAppInfo.getWhiteListProductImagePath()).toBuilder()
             .setCurrentStep(LoanApplicationStep.newBuilder().setInquiryResult(stepBuilder))

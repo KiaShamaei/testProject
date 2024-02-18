@@ -108,7 +108,9 @@ public class LoanAdapterImpl implements LoanAdapter {
             builder.setDisbursementInfo(buildDisburseInfo(loanSummaryDto));
         }
 
-        builder.addAllExtraAmounts(List.of(addAllExtraAmountsToLoan(loanSummaryDto)));
+        if (BigDecimalUtils.notEqual(Optional.ofNullable(loanSummaryDto.getTotalLegalCostAmount()).orElse(BigDecimal.ZERO), BigDecimal.ZERO)) {
+            builder.addAllExtraAmounts(List.of(addAllExtraAmountsToLoan(loanSummaryDto)));
+        }
         return builder.setContractNumber(loanSummaryDto.getLoanApplicationReference().concat("/").concat(loanSummaryDto.getLoanAccountNumber()))
                 .build();
     }

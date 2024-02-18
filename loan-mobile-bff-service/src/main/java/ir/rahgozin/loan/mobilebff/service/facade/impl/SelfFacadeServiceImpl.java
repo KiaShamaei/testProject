@@ -909,7 +909,9 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
              builder.setDisbursementInfo(buildDisburseInfo(loanSummaryDto));
          }
 
-        builder.addAllExtraAmounts(List.of(addAllExtraAmountsToLoan(loanSummaryDto)));
+        if (BigDecimalUtils.notEqual(Optional.ofNullable(loanSummaryDto.getTotalLegalCostAmount()).orElse(BigDecimal.ZERO), BigDecimal.ZERO)) {
+            builder.addAllExtraAmounts(List.of(addAllExtraAmountsToLoan(loanSummaryDto)));
+        }
         return builder.setContractNumber(loanApplicationDto.getLoanApplicationReference().concat("/").concat(loanSummaryDto.getLoanAccountNumber()))
                 .build();
     }
@@ -939,7 +941,9 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                             .setInstallmentStatus(LoanInstallmentStatus.LOAN_INSTALLMENT_STATUS_REPAID).build());
         }
 
-        loanBuilder.addAllExtraAmounts(List.of(addAllExtraAmountsToLoan(loanSummaryDto)));
+        if (BigDecimalUtils.notEqual(Optional.ofNullable(loanSummaryDto.getTotalLegalCostAmount()).orElse(BigDecimal.ZERO), BigDecimal.ZERO)) {
+            loanBuilder.addAllExtraAmounts(List.of(addAllExtraAmountsToLoan(loanSummaryDto)));
+        }
 
         if (loanSummaryDto.getAutomaticRepaymentStatus() == AutomaticRepaymentStatus.MANUAL) {
             loanBuilder.clearAutoPayment();
