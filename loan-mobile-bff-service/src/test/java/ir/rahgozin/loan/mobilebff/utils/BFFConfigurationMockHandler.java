@@ -26,4 +26,13 @@ public class BFFConfigurationMockHandler {
         bffConfiguration.setGroupKey("GENERAL");
         return bffConfiguration;
     }
+
+    public BFFConfiguration mockScoringDescriptionLink() {
+        BFFConfiguration bffConfiguration = new BFFConfiguration();
+        bffConfiguration.setId(1L);
+        bffConfiguration.setKey(BFFConfigurationEnum.SCORING_DESCRIPTION_LINK);
+        bffConfiguration.setValue("https://blubank.sb24.ir/");
+        bffConfiguration.setGroupType(ConfigGroupType.GENERAL);
+        return bffConfiguration;
+    }
 }
