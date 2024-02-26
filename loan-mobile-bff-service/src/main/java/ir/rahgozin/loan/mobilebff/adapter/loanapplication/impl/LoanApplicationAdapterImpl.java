@@ -82,8 +82,11 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
 
     @Override
     public boolean isInquiryAvailable(GetLoanApplicationDto loanApplicationDto) {
-        return !loanApplicationDto.getLastInquiryDate().plusMinutes(configService.getInquiryCoolDownCuration().getValue())
-            .isAfter(CurrentDateUtils.getCurrentZonedDateTime());
+        if (Optional.ofNullable(loanApplicationDto.getLastInquiryDate()).isPresent()) {
+            return !loanApplicationDto.getLastInquiryDate().plusMinutes(configService.getInquiryCoolDownCuration().getValue())
+                .isAfter(CurrentDateUtils.getCurrentZonedDateTime());
+        }
+        return false;
     }
 
 

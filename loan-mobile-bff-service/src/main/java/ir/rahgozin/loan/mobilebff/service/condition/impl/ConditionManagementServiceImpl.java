@@ -71,7 +71,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         Set<ConditionTemplate> templates = product.getConditionTemplates();
         log.debug("For the Product Code {} there are these templates {}", product.getCode(), templates.stream().map(ConditionTemplate::getCode).toList());
 
-        ProductStatusDto productStatusDto = getProductStatusDto(request, cif);
+        ProductStatusDto productStatusDto = getProductStatusDto(product.getCode(), cif);
         log.info("Status of Product Code {} is {}", productStatusDto.getCode(), productStatusDto.getProductStatus().name());
 
         ConditionTemplate.State templateState = getTemplateState(getLoanApplicationDto, product, productStatusDto);
@@ -144,8 +144,8 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         return note;
     }
 
-    private ProductStatusDto getProductStatusDto(GetConditionTemplateCommand request, String cif) {
-        return productOnboardingPort.getProductStatus(cif, List.of(request.getProductCode()))
+    private ProductStatusDto getProductStatusDto(String productCode, String cif) {
+        return productOnboardingPort.getProductStatus(cif, List.of(productCode))
             .stream()
             .findFirst()
             .orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));
