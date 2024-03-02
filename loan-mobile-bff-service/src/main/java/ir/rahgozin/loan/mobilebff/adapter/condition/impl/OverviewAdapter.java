@@ -15,7 +15,9 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Component;
 import solutions.saman.bluebank.LoanConditionSection;
 
+import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Log4j2
 @RequiredArgsConstructor
@@ -38,17 +40,19 @@ public class OverviewAdapter implements LoanConditionSectionAdapter<LoanConditio
 
     private void updateSectionStepsStatus(List<OverviewDTO.LoanConditionStep> loanConditionSteps, ConditionTemplate.State templateState) {
         OverviewDTO.StepState stepState = conditionTemplateMapper.mapOverviewStepState(templateState);
-        loanConditionSteps.forEach(loanConditionStep -> {
-                if (loanConditionStep.getName().isBeforeStep(stepState)) {
-                    loanConditionStep.setStatus(OverviewDTO.StepStatus.DONE);
-                } else if (loanConditionStep.getName().isSameStep(stepState) && stepState.getOrder() > 1) {
-                    loanConditionStep.setStatus(OverviewDTO.StepStatus.IN_PROGRESS);
-                } else {
-                    loanConditionStep.setStatus(OverviewDTO.StepStatus.NOT_INITIATED);
-                }
+        boolean foundInProgress = false;
+        boolean firstStep = true;
+
+        for (OverviewDTO.LoanConditionStep step : loanConditionSteps) {
+            if (step.getName().equals(stepState)) {
+                step.setStatus(firstStep ? OverviewDTO.StepStatus.NOT_INITIATED : OverviewDTO.StepStatus.IN_PROGRESS);
+                foundInProgress = true;
+            } else if (foundInProgress) {
+                step.setStatus(OverviewDTO.StepStatus.NOT_INITIATED);
+            } else {
+                step.setStatus(OverviewDTO.StepStatus.DONE);
             }
-        );
+            firstStep = false;
+        }
     }
-
-
 }
