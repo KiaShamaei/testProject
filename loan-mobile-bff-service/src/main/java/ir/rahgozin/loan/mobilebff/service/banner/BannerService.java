@@ -1,6 +1,6 @@
 package ir.rahgozin.loan.mobilebff.service.banner;
 
-import ir.rahgozin.loan.mobilebff.entity.Banner;
+import ir.rahgozin.loan.mobilebff.repository.bffconfiguration.banner.entity.Banner;
 
 import java.util.List;
 

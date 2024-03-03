@@ -1,6 +1,6 @@
 package ir.rahgozin.loan.mobilebff.service.creditstate.dto;
 
-import ir.rahgozin.loan.mobilebff.utils.messagetemplate.MessageTemplateDto;
+import ir.rahgozin.loan.mobilebff.infrastructure.utils.messagetemplate.MessageTemplateDto;
 import lombok.Builder;
 import lombok.Getter;
 

@@ -1,9 +1,9 @@
 package ir.rahgozin.loan.mobilebff.adapter.loanbanner.mapper;
 
-import ir.rahgozin.loan.mobilebff.config.MapstructConfig;
-import ir.rahgozin.loan.mobilebff.entity.Banner;
+import ir.rahgozin.loan.mobilebff.infrastructure.config.MapstructConfig;
+import ir.rahgozin.loan.mobilebff.repository.bffconfiguration.banner.entity.Banner;
 import ir.rahgozin.loan.mobilebff.service.sectioninquiry.model.BannerDTO;
-import ir.rahgozin.loan.mobilebff.utils.ImageAssetFactory;
+import ir.rahgozin.loan.mobilebff.infrastructure.utils.ImageAssetFactory;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.springframework.beans.factory.annotation.Autowired;

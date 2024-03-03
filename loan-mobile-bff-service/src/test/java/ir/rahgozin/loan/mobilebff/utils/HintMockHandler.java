@@ -1,9 +1,9 @@
 package ir.rahgozin.loan.mobilebff.utils;
 
-import ir.rahgozin.loan.mobilebff.entity.Hint;
 import ir.rahgozin.loan.mobilebff.model.enumuration.AlertLevelEnum;
 import ir.rahgozin.loan.mobilebff.model.enumuration.HintPositionEnum;
 import ir.rahgozin.loan.mobilebff.model.enumuration.HintTypeEnum;
+import ir.rahgozin.loan.mobilebff.repository.hint.entity.Hint;
 import org.springframework.context.annotation.Profile;
 
 import java.util.List;

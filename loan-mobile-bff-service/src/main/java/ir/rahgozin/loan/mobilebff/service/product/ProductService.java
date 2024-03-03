@@ -1,7 +1,7 @@
 package ir.rahgozin.loan.mobilebff.service.product;
 
-import ir.rahgozin.loan.mobilebff.entity.Hint;
-import ir.rahgozin.loan.mobilebff.entity.Product;
+import ir.rahgozin.loan.mobilebff.repository.hint.entity.Hint;
+import ir.rahgozin.loan.mobilebff.repository.product.entity.Product;
 import ir.rahgozin.loan.mobilebff.model.enumuration.SectionType;
 
 import java.util.List;

@@ -1,6 +1,6 @@
 package ir.rahgozin.loan.mobilebff.adapter.loanproduct.template;
 
-import ir.rahgozin.loan.mobilebff.utils.messagetemplate.MessageTemplateDto;
+import ir.rahgozin.loan.mobilebff.infrastructure.utils.messagetemplate.MessageTemplateDto;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 

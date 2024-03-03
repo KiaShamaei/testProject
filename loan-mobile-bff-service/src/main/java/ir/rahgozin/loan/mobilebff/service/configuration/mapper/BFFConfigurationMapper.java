@@ -1,7 +1,7 @@
 package ir.rahgozin.loan.mobilebff.service.configuration.mapper;
 
-import ir.rahgozin.loan.mobilebff.config.MapstructConfig;
-import ir.rahgozin.loan.mobilebff.entity.BFFConfiguration;
+import ir.rahgozin.loan.mobilebff.infrastructure.config.MapstructConfig;
+import ir.rahgozin.loan.mobilebff.repository.bffconfiguration.entity.BFFConfiguration;
 import ir.rahgozin.loan.mobilebff.model.dto.BFFConfigurationDto;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

@@ -1,7 +1,7 @@
 package ir.rahgozin.loan.mobilebff.repository.condition;
 
-import ir.rahgozin.loan.mobilebff.entity.condition.ConditionTemplate;
-import ir.rahgozin.loan.mobilebff.entity.condition.ConditionTemplateSection;
+import ir.rahgozin.loan.mobilebff.repository.condition.entity.ConditionTemplate;
+import ir.rahgozin.loan.mobilebff.repository.condition.entity.ConditionTemplateSection;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;

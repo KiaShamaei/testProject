@@ -2,11 +2,11 @@ package ir.rahgozin.loan.mobilebff.service.product.impl;
 
 import ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
-import ir.rahgozin.loan.mobilebff.config.cacheconfig.ProductCacheConfig;
-import ir.rahgozin.loan.mobilebff.entity.Hint;
-import ir.rahgozin.loan.mobilebff.entity.Product;
+import ir.rahgozin.loan.mobilebff.infrastructure.config.cacheconfig.ProductCacheConfig;
+import ir.rahgozin.loan.mobilebff.repository.hint.entity.Hint;
+import ir.rahgozin.loan.mobilebff.repository.product.entity.Product;
 import ir.rahgozin.loan.mobilebff.model.enumuration.SectionType;
-import ir.rahgozin.loan.mobilebff.repository.ProductRepository;
+import ir.rahgozin.loan.mobilebff.repository.product.ProductRepository;
 import ir.rahgozin.loan.mobilebff.service.hint.HintProfileService;
 import ir.rahgozin.loan.mobilebff.service.product.ProductService;
 import lombok.AccessLevel;

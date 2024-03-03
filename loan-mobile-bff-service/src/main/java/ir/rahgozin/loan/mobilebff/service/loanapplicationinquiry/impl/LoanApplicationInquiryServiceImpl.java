@@ -1,12 +1,11 @@
 package ir.rahgozin.loan.mobilebff.service.loanapplicationinquiry.impl;
 
 import ir.rahgozin.common.tokenmanager.SecurityUtils;
-import ir.rahgozin.loan.loaninterface.establishment.model.dto.LoanSummaryDto;
 import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.loaninterface.loanorigination.port.LoanOriginationService;
 import ir.rahgozin.loan.mobilebff.adapter.loanapplication.LoanApplicationAdapter;
 import ir.rahgozin.loan.mobilebff.service.loanapplicationinquiry.LoanApplicationInquiryService;
-import ir.rahgozin.loan.mobilebff.utils.mapping.ProtoMapperUtil;
+import ir.rahgozin.loan.mobilebff.infrastructure.utils.mapping.ProtoMapperUtil;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;

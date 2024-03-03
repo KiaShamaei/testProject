@@ -6,7 +6,7 @@ import ir.rahgozin.loan.loaninterface.establishment.model.dto.InstallmentSummary
 import ir.rahgozin.loan.mobilebff.model.BannerAlert;
 import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
 import ir.rahgozin.loan.mobilebff.service.banneralert.BannerAlertService;
-import ir.rahgozin.loan.mobilebff.utils.mapping.StringMapperUtil;
+import ir.rahgozin.loan.mobilebff.infrastructure.utils.mapping.StringMapperUtil;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;

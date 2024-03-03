@@ -6,8 +6,8 @@ import ir.rahgozin.loan.mobilebff.adapter.condition.model.LoanConditionSectionAd
 import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
 import ir.rahgozin.loan.mobilebff.service.condition.dto.ActionComponentDTO;
 import ir.rahgozin.loan.mobilebff.service.condition.mapper.ConditionTemplateMapper;
-import ir.rahgozin.loan.mobilebff.utils.MessageUtil;
-import ir.rahgozin.loan.mobilebff.utils.mapping.ProtoMapperUtil;
+import ir.rahgozin.loan.mobilebff.infrastructure.utils.MessageUtil;
+import ir.rahgozin.loan.mobilebff.infrastructure.utils.mapping.ProtoMapperUtil;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;

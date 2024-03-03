@@ -2,7 +2,7 @@ package ir.rahgozin.loan.mobilebff.adapter.creditstate.mapper;
 
 import ir.rahgozin.loan.loaninterface.externalservice.creditengine.model.CreditEngineResponseDto;
 import ir.rahgozin.loan.loaninterface.externalservice.creditengine.model.LoanProductCreditStateDto;
-import ir.rahgozin.loan.mobilebff.entity.Hint;
+import ir.rahgozin.loan.mobilebff.repository.hint.entity.Hint;
 import ir.rahgozin.loan.mobilebff.model.enumuration.AlertLevelEnum;
 import ir.rahgozin.loan.mobilebff.model.enumuration.HintTypeEnum;
 import org.mapstruct.*;

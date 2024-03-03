@@ -2,7 +2,7 @@ package ir.rahgozin.loan.mobilebff.model;
 
 
 import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
-import ir.rahgozin.loan.mobilebff.utils.MessageUtil;
+import ir.rahgozin.loan.mobilebff.infrastructure.utils.MessageUtil;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import solutions.saman.bluebank.LoanAlertLevel;
