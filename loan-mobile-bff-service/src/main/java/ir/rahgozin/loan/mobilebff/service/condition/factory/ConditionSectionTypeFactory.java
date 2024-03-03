@@ -4,11 +4,11 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
-import ir.rahgozin.loan.mobilebff.entity.condition.ConditionSection;
+import ir.rahgozin.loan.mobilebff.repository.condition.entity.ConditionSection;
 import ir.rahgozin.loan.mobilebff.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.mobilebff.service.condition.dto.*;
 import ir.rahgozin.loan.mobilebff.service.sectioninquiry.model.BannerDTO;
-import ir.rahgozin.loan.mobilebff.utils.PlaceHolderUtil;
+import ir.rahgozin.loan.mobilebff.infrastructure.utils.PlaceHolderUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

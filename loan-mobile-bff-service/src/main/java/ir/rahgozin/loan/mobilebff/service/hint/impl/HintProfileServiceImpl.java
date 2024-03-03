@@ -2,10 +2,10 @@ package ir.rahgozin.loan.mobilebff.service.hint.impl;
 
 import ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
-import ir.rahgozin.loan.mobilebff.entity.Hint;
-import ir.rahgozin.loan.mobilebff.entity.HintProfile;
+import ir.rahgozin.loan.mobilebff.repository.hint.entity.Hint;
+import ir.rahgozin.loan.mobilebff.repository.hint.entity.HintProfile;
 import ir.rahgozin.loan.mobilebff.model.enumuration.HintPlaceHoldersEnum;
-import ir.rahgozin.loan.mobilebff.repository.HintProfileRepository;
+import ir.rahgozin.loan.mobilebff.repository.hint.HintProfileRepository;
 import ir.rahgozin.loan.mobilebff.service.hint.HintProfileService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;

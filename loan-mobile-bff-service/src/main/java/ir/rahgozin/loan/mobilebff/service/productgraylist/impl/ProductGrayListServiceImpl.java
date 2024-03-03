@@ -1,7 +1,7 @@
 package ir.rahgozin.loan.mobilebff.service.productgraylist.impl;
 
-import ir.rahgozin.loan.mobilebff.entity.ProductGrayList;
-import ir.rahgozin.loan.mobilebff.repository.ProductGrayListRepository;
+import ir.rahgozin.loan.mobilebff.repository.productgraylist.entity.ProductGrayList;
+import ir.rahgozin.loan.mobilebff.repository.productgraylist.ProductGrayListRepository;
 import ir.rahgozin.loan.mobilebff.service.productgraylist.ProductGrayListService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;

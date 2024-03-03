@@ -1,6 +1,6 @@
 package ir.rahgozin.loan.mobilebff.utils;
 
-import ir.rahgozin.loan.mobilebff.entity.ProductGrayList;
+import ir.rahgozin.loan.mobilebff.repository.productgraylist.entity.ProductGrayList;
 import org.springframework.context.annotation.Profile;
 
 import java.util.List;

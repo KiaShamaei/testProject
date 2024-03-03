@@ -1,6 +1,6 @@
 package ir.rahgozin.loan.mobilebff.service.configuration;
 
-import ir.rahgozin.loan.mobilebff.entity.BFFConfiguration;
+import ir.rahgozin.loan.mobilebff.repository.bffconfiguration.entity.BFFConfiguration;
 import ir.rahgozin.loan.mobilebff.model.dto.BFFConfigurationDto;
 import ir.rahgozin.loan.mobilebff.model.dto.HierarchicalConfigDto;
 import ir.rahgozin.loan.mobilebff.model.enumuration.BFFConfigurationEnum;

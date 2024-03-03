@@ -6,7 +6,6 @@ import ir.rahgozin.loan.mobilebff.model.enumuration.GrayListCheckingType;
 import ir.rahgozin.loan.mobilebff.model.enumuration.SectionType;
 import ir.rahgozin.loan.mobilebff.service.productgraylist.ProductGrayListManagementService;
 import ir.rahgozin.loan.mobilebff.service.productgraylist.ProductGrayListService;
-import ir.rahgozin.loan.mobilebff.service.productgraylist.impl.ProductGrayListManagementServiceImpl;
 import ir.rahgozin.loan.mobilebff.utils.ProductGrayListMockHandler;
 import ir.rahgozin.loan.mobilebff.utils.ProductMockHandler;
 import org.junit.jupiter.api.Assertions;

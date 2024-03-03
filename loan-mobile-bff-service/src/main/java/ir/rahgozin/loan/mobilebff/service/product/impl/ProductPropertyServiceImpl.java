@@ -2,8 +2,8 @@ package ir.rahgozin.loan.mobilebff.service.product.impl;
 
 import ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
-import ir.rahgozin.loan.mobilebff.entity.ProductProperty;
-import ir.rahgozin.loan.mobilebff.repository.ProductPropertyRepository;
+import ir.rahgozin.loan.mobilebff.repository.productproperty.entity.ProductProperty;
+import ir.rahgozin.loan.mobilebff.repository.productproperty.ProductPropertyRepository;
 import ir.rahgozin.loan.mobilebff.service.product.ProductPropertyService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;

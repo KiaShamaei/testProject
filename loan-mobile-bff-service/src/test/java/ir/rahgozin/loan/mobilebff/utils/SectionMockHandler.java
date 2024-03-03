@@ -1,8 +1,8 @@
 package ir.rahgozin.loan.mobilebff.utils;
 
-import ir.rahgozin.loan.mobilebff.entity.Section;
 import ir.rahgozin.loan.mobilebff.model.enumuration.SectionStatus;
 import ir.rahgozin.loan.mobilebff.model.enumuration.SectionType;
+import ir.rahgozin.loan.mobilebff.repository.section.entity.Section;
 import org.springframework.context.annotation.Profile;
 
 import java.util.ArrayList;

@@ -4,7 +4,7 @@ import ir.rahgozin.loan.common.exception.BluErrorResponse;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
 import ir.rahgozin.loan.common.exception.LogUtils;
 import ir.rahgozin.loan.mobilebff.model.enumuration.ErrorMessageKey;
-import ir.rahgozin.loan.mobilebff.utils.MessageUtil;
+import ir.rahgozin.loan.mobilebff.infrastructure.utils.MessageUtil;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;

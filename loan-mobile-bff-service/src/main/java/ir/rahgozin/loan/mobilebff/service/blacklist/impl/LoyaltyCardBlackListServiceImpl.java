@@ -1,6 +1,6 @@
 package ir.rahgozin.loan.mobilebff.service.blacklist.impl;
 
-import ir.rahgozin.loan.mobilebff.repository.LoyaltyCardBlackListRepository;
+import ir.rahgozin.loan.mobilebff.repository.loyaltycardblacklist.LoyaltyCardBlackListRepository;
 import ir.rahgozin.loan.mobilebff.service.blacklist.LoyaltyCardBlackListService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;

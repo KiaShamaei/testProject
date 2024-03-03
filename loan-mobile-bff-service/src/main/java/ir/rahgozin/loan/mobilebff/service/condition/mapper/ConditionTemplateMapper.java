@@ -1,11 +1,11 @@
 package ir.rahgozin.loan.mobilebff.service.condition.mapper;
 
 import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.GetLoanApplicationDto;
-import ir.rahgozin.loan.mobilebff.entity.condition.ConditionTemplate;
+import ir.rahgozin.loan.mobilebff.repository.condition.entity.ConditionTemplate;
 import ir.rahgozin.loan.mobilebff.model.dto.LoanActionButton;
 import ir.rahgozin.loan.mobilebff.service.condition.dto.*;
-import ir.rahgozin.loan.mobilebff.utils.GlobalAppInfo;
-import ir.rahgozin.loan.mobilebff.utils.ImageAssetFactory;
+import ir.rahgozin.loan.mobilebff.infrastructure.utils.GlobalAppInfo;
+import ir.rahgozin.loan.mobilebff.infrastructure.utils.ImageAssetFactory;
 import org.mapstruct.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import solutions.saman.base.URI;

@@ -1,11 +1,11 @@
 package ir.rahgozin.loan.mobilebff.adapter.loanbanner.impl;
 
 import com.google.protobuf.DoubleValue;
-import ir.rahgozin.loan.mobilebff.entity.Banner;
+import ir.rahgozin.loan.mobilebff.repository.bffconfiguration.banner.entity.Banner;
 import ir.rahgozin.loan.mobilebff.adapter.loanbanner.LoanBannerAdapter;
 import ir.rahgozin.loan.mobilebff.adapter.loanbanner.mapper.LoanBannerMapper;
 import ir.rahgozin.loan.mobilebff.service.sectioninquiry.model.BannerDTO;
-import ir.rahgozin.loan.mobilebff.utils.ImageAssetFactory;
+import ir.rahgozin.loan.mobilebff.infrastructure.utils.ImageAssetFactory;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;

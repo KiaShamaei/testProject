@@ -9,9 +9,9 @@ import ir.rahgozin.loan.mobilebff.adapter.loanapplication.LoanApplicationAdapter
 import ir.rahgozin.loan.mobilebff.adapter.loanbanner.LoanBannerAdapter;
 import ir.rahgozin.loan.mobilebff.adapter.loanproduct.LoanProductAdapter;
 import ir.rahgozin.loan.mobilebff.adapter.loansummary.LoanSummaryAdapter;
-import ir.rahgozin.loan.mobilebff.entity.Banner;
-import ir.rahgozin.loan.mobilebff.entity.Product;
-import ir.rahgozin.loan.mobilebff.entity.Section;
+import ir.rahgozin.loan.mobilebff.repository.bffconfiguration.banner.entity.Banner;
+import ir.rahgozin.loan.mobilebff.repository.product.entity.Product;
+import ir.rahgozin.loan.mobilebff.repository.section.entity.Section;
 import ir.rahgozin.loan.mobilebff.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.mobilebff.model.enumuration.SectionType;
 import ir.rahgozin.loan.mobilebff.service.app.AppManagementService;

@@ -102,7 +102,6 @@
         <jinjava.version>2.7.1</jinjava.version>
     </properties>
     <modules>
-        <module>web</module>
         <module>loan-mobile-bff-service</module>
     </modules>
     <dependencies>
