@@ -1,10 +1,10 @@
 package ir.rahgozin.loan.mobilebff.adapter.loanapplication.mapper;
 
 import ir.rahgozin.loan.common.utils.BigDecimalUtils;
-import ir.rahgozin.loan.loaninterface.config.model.enumuration.LoanLayoutType;
-import ir.rahgozin.loan.loaninterface.establishment.model.dto.LoanSummaryDto;
-import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.mobilebff.infrastructure.config.MapstructConfig;
+import ir.rahgozin.loan.mobilebff.model.dto.GetLoanApplicationDto;
+import ir.rahgozin.loan.mobilebff.model.dto.LoanSummaryDto;
+import ir.rahgozin.loan.mobilebff.model.enumuration.LoanLayoutType;
 import ir.rahgozin.loan.mobilebff.repository.hint.entity.Hint;
 import ir.rahgozin.loan.mobilebff.model.ProductHint;
 import ir.rahgozin.loan.mobilebff.model.dto.LoanActionButton;

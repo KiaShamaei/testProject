@@ -1,8 +1,8 @@
 package ir.rahgozin.loan.mobilebff.repository.product.entity;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
-import ir.rahgozin.loan.loaninterface.config.model.enumuration.LoanLayoutType;
 import ir.rahgozin.loan.mobilebff.infrastructure.constants.TableConstant;
+import ir.rahgozin.loan.mobilebff.model.enumuration.LoanLayoutType;
 import ir.rahgozin.loan.mobilebff.repository.productproperty.entity.ProductProperty;
 import ir.rahgozin.loan.mobilebff.repository.section.entity.SectionItem;
 import ir.rahgozin.loan.mobilebff.repository.condition.entity.ConditionTemplate;

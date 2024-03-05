@@ -2,10 +2,9 @@ package ir.rahgozin.loan.mobilebff.client.account;
 
 import ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
-import ir.rahgozin.loan.loaninterface.externalservice.account.model.GetAccountInfoDto;
-import ir.rahgozin.loan.loaninterface.externalservice.account.port.AccountPort;
 import ir.rahgozin.loan.mobilebff.client.account.client.AccountFeign;
 import ir.rahgozin.loan.mobilebff.client.account.model.Account;
+import ir.rahgozin.loan.mobilebff.client.account.model.GetAccountInfoDto;
 import ir.rahgozin.loan.mobilebff.client.account.model.RedisRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -16,7 +15,7 @@ import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
-public class AccountPortImpl implements AccountPort {
+public class AccountServiceImpl implements AccountService {
     private final AccountFeign accountFeign;
 
     @Override

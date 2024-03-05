@@ -1,20 +1,19 @@
 package ir.rahgozin.loan.mobilebff.service.facade.mapper;
 
-
 import ir.rahgozin.loan.common.utils.BigDecimalUtils;
-import ir.rahgozin.loan.loaninterface.config.model.command.GetHierarchicalConfigCommand;
-import ir.rahgozin.loan.loaninterface.config.model.enumuration.LoanLayoutType;
-import ir.rahgozin.loan.loaninterface.establishment.model.dto.LoanSummaryDto;
-import ir.rahgozin.loan.loaninterface.loanorigination.model.command.CreateContractDraftCommand;
-import ir.rahgozin.loan.loaninterface.loanorigination.model.command.CreateLoanApplicationCommand;
-import ir.rahgozin.loan.loaninterface.loanorigination.model.command.SignLoanApplicationCommand;
-import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.GetLoanApplicationDto;
-import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.GetWhatifDto;
-import ir.rahgozin.loan.loaninterface.onboarding.dto.ProductStatusDto;
 import ir.rahgozin.loan.mobilebff.infrastructure.config.MapstructConfig;
 import ir.rahgozin.loan.mobilebff.model.BannerAlert;
 import ir.rahgozin.loan.mobilebff.model.ProductHint;
+import ir.rahgozin.loan.mobilebff.model.command.CreateContractDraftCommand;
+import ir.rahgozin.loan.mobilebff.model.command.CreateLoanApplicationCommand;
+import ir.rahgozin.loan.mobilebff.model.command.GetHierarchicalConfigCommand;
+import ir.rahgozin.loan.mobilebff.model.command.SignLoanApplicationCommand;
+import ir.rahgozin.loan.mobilebff.model.dto.GetLoanApplicationDto;
+import ir.rahgozin.loan.mobilebff.model.dto.GetWhatifDto;
+import ir.rahgozin.loan.mobilebff.model.dto.LoanSummaryDto;
+import ir.rahgozin.loan.mobilebff.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.mobilebff.model.enumuration.BannerColorEnum;
+import ir.rahgozin.loan.mobilebff.model.enumuration.LoanLayoutType;
 import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
 import ir.rahgozin.loan.mobilebff.infrastructure.utils.GlobalAppInfo;
 import ir.rahgozin.loan.mobilebff.infrastructure.utils.ImageAssetFactory;

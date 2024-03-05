@@ -2,10 +2,10 @@ package ir.rahgozin.loan.mobilebff.adapter.condition.impl;
 
 import ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
-import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.mobilebff.adapter.condition.LoanConditionSectionAdapter;
 import ir.rahgozin.loan.mobilebff.adapter.condition.model.LoanConditionSectionAdapterDTO;
 import ir.rahgozin.loan.mobilebff.adapter.loanapplication.LoanApplicationAdapter;
+import ir.rahgozin.loan.mobilebff.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.mobilebff.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.mobilebff.service.condition.dto.ApplicationProcessDTO;
 import ir.rahgozin.loan.mobilebff.service.condition.mapper.ConditionTemplateMapper;

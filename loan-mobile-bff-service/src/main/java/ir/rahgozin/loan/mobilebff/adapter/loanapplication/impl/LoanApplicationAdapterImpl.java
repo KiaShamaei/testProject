@@ -3,18 +3,14 @@ package ir.rahgozin.loan.mobilebff.adapter.loanapplication.impl;
 import com.blubank.commons.types.types.BIban;
 import com.blubank.commons.types.types.BluAccountNumber;
 import ir.rahgozin.common.dateutils.CurrentDateUtils;
-import ir.rahgozin.loan.loaninterface.config.model.enumuration.LoanLayoutType;
-import ir.rahgozin.loan.loaninterface.config.port.ConfigService;
-import ir.rahgozin.loan.loaninterface.establishment.model.dto.LoanSummaryDto;
-import ir.rahgozin.loan.loaninterface.establishment.model.enumuration.AutoRepaymentChangeLevel;
-import ir.rahgozin.loan.loaninterface.establishment.model.enumuration.AutomaticRepaymentStatus;
-import ir.rahgozin.loan.loaninterface.establishment.model.enumuration.DisburseTypeEnum;
-import ir.rahgozin.loan.loaninterface.establishment.port.LoanEstablishmentService;
-import ir.rahgozin.loan.loaninterface.externalservice.account.port.AccountPort;
-import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.mobilebff.adapter.loanapplication.LoanApplicationAdapter;
 import ir.rahgozin.loan.mobilebff.adapter.loanapplication.mapper.LoanApplicationMapper;
+import ir.rahgozin.loan.mobilebff.client.account.AccountService;
+import ir.rahgozin.loan.mobilebff.client.config.ConfigService;
+import ir.rahgozin.loan.mobilebff.client.loanestablishment.LoanEstablishmentService;
+import ir.rahgozin.loan.mobilebff.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.mobilebff.model.dto.LoanActionButton;
+import ir.rahgozin.loan.mobilebff.model.dto.LoanSummaryDto;
 import ir.rahgozin.loan.mobilebff.model.enumuration.*;
 import ir.rahgozin.loan.mobilebff.model.enumuration.SectionType;
 import ir.rahgozin.loan.mobilebff.service.configuration.BFFConfigurationService;
@@ -33,7 +29,6 @@ import org.springframework.stereotype.Service;
 import solutions.saman.base.URI;
 import solutions.saman.bluebank.*;
 
-
 import java.math.BigDecimal;
 import java.util.*;
 
@@ -42,7 +37,7 @@ import java.util.*;
 @Service
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
-    final AccountPort accountPort;
+    final AccountService accountService;
     final ProtoMapperUtil protoMapperUtil;
     final LoanEstablishmentService loanEstablishmentService;
     final ConfigService configService;
@@ -333,7 +328,7 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
     }
 
     private String getCustomerFullName(String cif) {
-        return accountPort.getAccountInfo(cif).getFullName();
+        return accountService.getAccountInfo(cif).getFullName();
     }
 
     private Loan buildLoan(GetLoanApplicationDto loanApplicationDto, LoanSummaryDto loanSummaryDto) {

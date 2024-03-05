@@ -1,14 +1,14 @@
 package ir.rahgozin.loan.mobilebff.service.sectioninquiry.impl;
 
 import ir.rahgozin.common.tokenmanager.SecurityUtils;
-import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.GetLoanApplicationDto;
-import ir.rahgozin.loan.loaninterface.loanorigination.port.LoanOriginationService;
-import ir.rahgozin.loan.loaninterface.onboarding.dto.ProductStatusDto;
-import ir.rahgozin.loan.loaninterface.onboarding.port.ProductOnboardingPort;
 import ir.rahgozin.loan.mobilebff.adapter.loanapplication.LoanApplicationAdapter;
 import ir.rahgozin.loan.mobilebff.adapter.loanbanner.LoanBannerAdapter;
 import ir.rahgozin.loan.mobilebff.adapter.loanproduct.LoanProductAdapter;
 import ir.rahgozin.loan.mobilebff.adapter.loansummary.LoanSummaryAdapter;
+import ir.rahgozin.loan.mobilebff.client.loanonboarding.ProductOnboardingService;
+import ir.rahgozin.loan.mobilebff.client.loanorigination.LoanOriginationService;
+import ir.rahgozin.loan.mobilebff.model.dto.GetLoanApplicationDto;
+import ir.rahgozin.loan.mobilebff.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.mobilebff.repository.bffconfiguration.banner.entity.Banner;
 import ir.rahgozin.loan.mobilebff.repository.product.entity.Product;
 import ir.rahgozin.loan.mobilebff.repository.section.entity.Section;
@@ -46,7 +46,7 @@ import java.util.stream.Collectors;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class SectionInquiryServiceImpl implements SectionInquiryService {
     final LoanOriginationService loanOriginationService;
-    final ProductOnboardingPort onboardingPort;
+    final ProductOnboardingService productOnboardingService;
     final SectionService sectionService;
     final BannerService bannerService;
     final ProductService productService;
@@ -76,7 +76,7 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
                 .filter(loanApplicationValidationService::hasValidStatus)
                 .filter(loanApplicationDto -> activeVisibleProductCodes.contains(loanApplicationDto.getCreditProductCode())).toList();
 
-        List<ProductStatusDto> visibleProductStatusList = onboardingPort.getProductStatus(cif, activeVisibleProductCodes);
+        List<ProductStatusDto> visibleProductStatusList = productOnboardingService.getProductStatus(cif, activeVisibleProductCodes);
 
         List<solutions.saman.bluebank.Section> finalSections = new ArrayList<>();
 

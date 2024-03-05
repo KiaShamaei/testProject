@@ -1,12 +1,12 @@
 package ir.rahgozin.loan.mobilebff.adapter.loan.mapper;
 
 import ir.rahgozin.loan.common.utils.BigDecimalUtils;
-import ir.rahgozin.loan.loaninterface.config.model.enumuration.LoanLayoutType;
-import ir.rahgozin.loan.loaninterface.establishment.model.dto.LoanSummaryDto;
 import ir.rahgozin.loan.mobilebff.infrastructure.config.MapstructConfig;
 import ir.rahgozin.loan.mobilebff.model.BannerAlert;
 import ir.rahgozin.loan.mobilebff.infrastructure.utils.ImageAssetFactory;
 import ir.rahgozin.loan.mobilebff.infrastructure.utils.mapping.ProtoMapperUtil;
+import ir.rahgozin.loan.mobilebff.model.dto.LoanSummaryDto;
+import ir.rahgozin.loan.mobilebff.model.enumuration.LoanLayoutType;
 import org.mapstruct.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import solutions.saman.bluebank.*;

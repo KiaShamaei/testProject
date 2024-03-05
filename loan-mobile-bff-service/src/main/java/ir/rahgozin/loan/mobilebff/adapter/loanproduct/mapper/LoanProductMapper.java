@@ -1,8 +1,8 @@
 package ir.rahgozin.loan.mobilebff.adapter.loanproduct.mapper;
 
-import ir.rahgozin.loan.loaninterface.config.model.enumuration.LoanLayoutType;
-import ir.rahgozin.loan.loaninterface.onboarding.dto.ProductStatusDto;
 import ir.rahgozin.loan.mobilebff.infrastructure.config.MapstructConfig;
+import ir.rahgozin.loan.mobilebff.model.dto.ProductStatusDto;
+import ir.rahgozin.loan.mobilebff.model.enumuration.LoanLayoutType;
 import ir.rahgozin.loan.mobilebff.repository.hint.entity.Hint;
 import ir.rahgozin.loan.mobilebff.model.enumuration.AlertLevelEnum;
 import ir.rahgozin.loan.mobilebff.infrastructure.utils.ImageAssetFactory;

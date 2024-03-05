@@ -1,10 +1,10 @@
 package ir.rahgozin.loan.mobilebff.adapter.loanproduct.impl;
 
-import ir.rahgozin.loan.loaninterface.onboarding.dto.ProductStatusDto;
 import ir.rahgozin.loan.mobilebff.adapter.loanproduct.LoanProductAdapter;
 import ir.rahgozin.loan.mobilebff.adapter.loanproduct.mapper.LoanProductMapper;
 import ir.rahgozin.loan.mobilebff.adapter.loanproduct.template.LoanProductTemplate;
 import ir.rahgozin.loan.mobilebff.infrastructure.constants.MessageConstant;
+import ir.rahgozin.loan.mobilebff.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.mobilebff.repository.hint.entity.Hint;
 import ir.rahgozin.loan.mobilebff.repository.product.entity.Product;
 import ir.rahgozin.loan.mobilebff.repository.productproperty.entity.ProductProperty;

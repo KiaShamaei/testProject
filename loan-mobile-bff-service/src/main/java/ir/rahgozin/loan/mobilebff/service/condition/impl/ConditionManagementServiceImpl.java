@@ -3,12 +3,12 @@ package ir.rahgozin.loan.mobilebff.service.condition.impl;
 import ir.rahgozin.common.tokenmanager.SecurityUtils;
 import ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
-import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.GetLoanApplicationDto;
-import ir.rahgozin.loan.loaninterface.loanorigination.port.LoanOriginationService;
-import ir.rahgozin.loan.loaninterface.onboarding.dto.ProductStatusDto;
-import ir.rahgozin.loan.loaninterface.onboarding.port.ProductOnboardingPort;
 import ir.rahgozin.loan.mobilebff.adapter.condition.ConditionTemplateAdapter;
 import ir.rahgozin.loan.mobilebff.adapter.condition.model.LoanConditionSectionAdapterDTO;
+import ir.rahgozin.loan.mobilebff.client.loanonboarding.ProductOnboardingService;
+import ir.rahgozin.loan.mobilebff.client.loanorigination.LoanOriginationService;
+import ir.rahgozin.loan.mobilebff.model.dto.GetLoanApplicationDto;
+import ir.rahgozin.loan.mobilebff.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.mobilebff.repository.product.entity.Product;
 import ir.rahgozin.loan.mobilebff.repository.condition.entity.ConditionSection;
 import ir.rahgozin.loan.mobilebff.repository.condition.entity.ConditionTemplate;
@@ -53,7 +53,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
     final LoanOriginationService loanOriginationService;
     final ConditionTemplateMapper conditionTemplateMapper;
     final ProductGrayListManagementService productGrayListManagementService;
-    final ProductOnboardingPort productOnboardingPort;
+    final ProductOnboardingService productOnboardingService;
     final ProductStatusService productStatusService;
     final ConditionSectionStrategy conditionSectionStrategy;
     final ConditionSectionTypeFactory conditionSectionTypeFactory;
@@ -145,7 +145,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
     }
 
     private ProductStatusDto getProductStatusDto(GetConditionTemplateCommand request, String cif) {
-        return productOnboardingPort.getProductStatus(cif, List.of(request.getProductCode()))
+        return productOnboardingService.getProductStatus(cif, List.of(request.getProductCode()))
             .stream()
             .findFirst()
             .orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));

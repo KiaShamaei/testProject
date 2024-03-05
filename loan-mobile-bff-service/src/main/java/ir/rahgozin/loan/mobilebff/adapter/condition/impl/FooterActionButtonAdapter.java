@@ -1,9 +1,9 @@
 package ir.rahgozin.loan.mobilebff.adapter.condition.impl;
 
-import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.mobilebff.adapter.condition.LoanConditionSectionAdapter;
 import ir.rahgozin.loan.mobilebff.adapter.condition.model.LoanConditionSectionAdapterDTO;
 import ir.rahgozin.loan.mobilebff.adapter.loanapplication.LoanApplicationAdapter;
+import ir.rahgozin.loan.mobilebff.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.mobilebff.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.mobilebff.service.condition.dto.FooterActionButtonDTO;
 import ir.rahgozin.loan.mobilebff.service.condition.mapper.ConditionTemplateMapper;

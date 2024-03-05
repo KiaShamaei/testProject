@@ -1,8 +1,7 @@
 package ir.rahgozin.loan.mobilebff.client.loanestablishment;
 
-import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.GetInstallmentsDto;
-import ir.rahgozin.loan.loaninterface.loanschedulerepayment.port.LoanScheduleRepaymentService;
 import ir.rahgozin.loan.mobilebff.client.loanestablishment.client.LoanScheduleFeign;
+import ir.rahgozin.loan.mobilebff.model.dto.GetInstallmentsDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

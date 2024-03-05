@@ -1,8 +1,8 @@
 package ir.rahgozin.loan.mobilebff.service.productgraylist.impl;
 
-import ir.rahgozin.loan.loaninterface.onboarding.enumeration.ProductAvailabilityStatus;
 import ir.rahgozin.loan.mobilebff.base.BaseUnitTest;
 import ir.rahgozin.loan.mobilebff.model.enumuration.GrayListCheckingType;
+import ir.rahgozin.loan.mobilebff.model.enumuration.ProductAvailabilityStatus;
 import ir.rahgozin.loan.mobilebff.model.enumuration.SectionType;
 import ir.rahgozin.loan.mobilebff.service.productgraylist.ProductGrayListManagementService;
 import ir.rahgozin.loan.mobilebff.service.productgraylist.ProductGrayListService;

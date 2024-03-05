@@ -1,9 +1,9 @@
 package ir.rahgozin.loan.mobilebff.adapter.creditstate.impl;
 
-import ir.rahgozin.loan.loaninterface.externalservice.creditengine.model.CreditEngineResponseDto;
-import ir.rahgozin.loan.loaninterface.externalservice.creditengine.model.CreditStateScoreDto;
 import ir.rahgozin.loan.mobilebff.adapter.creditstate.ProductCreditStateAdapter;
 import ir.rahgozin.loan.mobilebff.adapter.creditstate.mapper.ProductCreditStateMapper;
+import ir.rahgozin.loan.mobilebff.client.creditengine.model.CreditEngineResponseDto;
+import ir.rahgozin.loan.mobilebff.client.creditengine.model.CreditStateScoreDto;
 import ir.rahgozin.loan.mobilebff.infrastructure.constants.ConditionConstant;
 import ir.rahgozin.loan.mobilebff.infrastructure.constants.MessageConstant;
 import ir.rahgozin.loan.mobilebff.repository.hint.entity.Hint;

@@ -1,7 +1,7 @@
 package ir.rahgozin.loan.mobilebff.utils;
 
-import ir.rahgozin.loan.loaninterface.establishment.model.dto.InstallmentSummaryDto;
-import ir.rahgozin.loan.loaninterface.establishment.model.dto.LoanSummaryOverviewDto;
+import ir.rahgozin.loan.mobilebff.model.dto.InstallmentSummaryDto;
+import ir.rahgozin.loan.mobilebff.model.dto.LoanSummaryOverviewDto;
 import org.springframework.context.annotation.Profile;
 
 import java.time.LocalDate;

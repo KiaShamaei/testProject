@@ -3,8 +3,8 @@ package ir.rahgozin.loan.mobilebff.service.creditstate.impl;
 import ir.rahgozin.common.tokenmanager.SecurityUtils;
 import ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
-import ir.rahgozin.loan.loaninterface.externalservice.creditengine.model.CreditEngineResponseDto;
-import ir.rahgozin.loan.loaninterface.externalservice.creditengine.port.CreditEnginePort;
+import ir.rahgozin.loan.mobilebff.client.creditengine.CreditEngineService;
+import ir.rahgozin.loan.mobilebff.client.creditengine.model.CreditEngineResponseDto;
 import ir.rahgozin.loan.mobilebff.service.creditstate.ProductCreditStateManagementService;
 import ir.rahgozin.loan.mobilebff.adapter.creditstate.ProductCreditStateAdapter;
 import ir.rahgozin.loan.mobilebff.infrastructure.utils.mapping.ProtoMapperUtil;
@@ -22,7 +22,7 @@ import solutions.saman.bluebank.services.GetLoanProductCreditStateResponse;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @Service
 public class ProductCreditStateManagementServiceImpl implements ProductCreditStateManagementService {
-    final CreditEnginePort conditionCreditStatePort;
+    final CreditEngineService conditionCreditStatePort;
     final ProductCreditStateAdapter adapter;
     final ProtoMapperUtil protoMapperUtil;
 

@@ -1,9 +1,9 @@
 package ir.rahgozin.loan.mobilebff.utils;
 
-import ir.rahgozin.loan.loaninterface.config.model.enumuration.LoanLayoutType;
-import ir.rahgozin.loan.loaninterface.onboarding.dto.ProductStatusDto;
-import ir.rahgozin.loan.loaninterface.onboarding.enumeration.ProductAvailabilityStatus;
+import ir.rahgozin.loan.mobilebff.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.mobilebff.model.enumuration.GrayListCheckingType;
+import ir.rahgozin.loan.mobilebff.model.enumuration.LoanLayoutType;
+import ir.rahgozin.loan.mobilebff.model.enumuration.ProductAvailabilityStatus;
 import ir.rahgozin.loan.mobilebff.model.enumuration.SectionType;
 import ir.rahgozin.loan.mobilebff.repository.product.entity.Product;
 import ir.rahgozin.loan.mobilebff.repository.productproperty.entity.ProductProperty;

@@ -1,9 +1,9 @@
 package ir.rahgozin.loan.mobilebff.service.loaninquiry.impl;
 
 import ir.rahgozin.common.tokenmanager.SecurityUtils;
-import ir.rahgozin.loan.loaninterface.config.model.enumuration.LoanLayoutType;
-import ir.rahgozin.loan.loaninterface.establishment.model.dto.LoanSummaryDto;
-import ir.rahgozin.loan.loaninterface.establishment.port.LoanEstablishmentService;
+import ir.rahgozin.loan.mobilebff.client.loanestablishment.LoanEstablishmentService;
+import ir.rahgozin.loan.mobilebff.model.dto.LoanSummaryDto;
+import ir.rahgozin.loan.mobilebff.model.enumuration.LoanLayoutType;
 import ir.rahgozin.loan.mobilebff.repository.product.entity.Product;
 import ir.rahgozin.loan.mobilebff.service.loaninquiry.LoanInquiryService;
 import ir.rahgozin.loan.mobilebff.adapter.loan.LoanAdapter;

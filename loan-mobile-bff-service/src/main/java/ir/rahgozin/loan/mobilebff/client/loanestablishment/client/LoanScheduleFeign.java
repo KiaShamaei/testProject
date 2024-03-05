@@ -1,7 +1,7 @@
 package ir.rahgozin.loan.mobilebff.client.loanestablishment.client;
 
-import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.GetInstallmentsDto;
 import ir.rahgozin.loan.mobilebff.infrastructure.config.SelFeignConfiguration;
+import ir.rahgozin.loan.mobilebff.model.dto.GetInstallmentsDto;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;

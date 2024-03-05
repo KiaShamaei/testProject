@@ -1,8 +1,8 @@
 package ir.rahgozin.loan.mobilebff.service.productgraylist.impl;
 
 import ir.rahgozin.loan.common.utils.BigDecimalUtils;
-import ir.rahgozin.loan.loaninterface.onboarding.dto.ProductStatusDto;
-import ir.rahgozin.loan.loaninterface.onboarding.enumeration.ProductAvailabilityStatus;
+import ir.rahgozin.loan.mobilebff.model.dto.ProductStatusDto;
+import ir.rahgozin.loan.mobilebff.model.enumuration.ProductAvailabilityStatus;
 import ir.rahgozin.loan.mobilebff.repository.product.entity.Product;
 import ir.rahgozin.loan.mobilebff.repository.productgraylist.entity.ProductGrayList;
 import ir.rahgozin.loan.mobilebff.model.enumuration.GrayListCheckingType;

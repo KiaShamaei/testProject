@@ -1,6 +1,6 @@
 package ir.rahgozin.loan.mobilebff.client.creditengine.client;
 
-import ir.rahgozin.loan.loaninterface.externalservice.creditengine.model.CreditEngineResponseDto;
+import ir.rahgozin.loan.mobilebff.client.creditengine.model.CreditEngineResponseDto;
 import ir.rahgozin.loan.mobilebff.infrastructure.config.SelFeignConfiguration;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;

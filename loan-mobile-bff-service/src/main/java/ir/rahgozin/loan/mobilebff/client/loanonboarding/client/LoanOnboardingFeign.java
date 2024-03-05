@@ -1,9 +1,9 @@
-package ir.rahgozin.loan.mobilebff.client.loanonboarding;
+package ir.rahgozin.loan.mobilebff.client.loanonboarding.client;
 
-import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.GetWhatifDto;
-import ir.rahgozin.loan.loaninterface.onboarding.dto.AvailableProductDto;
-import ir.rahgozin.loan.loaninterface.onboarding.dto.ProductStatusDto;
 import ir.rahgozin.loan.mobilebff.infrastructure.config.SelFeignConfiguration;
+import ir.rahgozin.loan.mobilebff.model.dto.AvailableProductDto;
+import ir.rahgozin.loan.mobilebff.model.dto.GetWhatifDto;
+import ir.rahgozin.loan.mobilebff.model.dto.ProductStatusDto;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
 

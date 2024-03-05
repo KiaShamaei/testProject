@@ -1,10 +1,9 @@
 package ir.rahgozin.loan.mobilebff.client.config;
 
-import ir.rahgozin.loan.loaninterface.config.model.command.GetHierarchicalConfigCommand;
-import ir.rahgozin.loan.loaninterface.config.model.dto.GetConfigDto;
-import ir.rahgozin.loan.loaninterface.config.model.enumuration.LoanLayoutType;
-import ir.rahgozin.loan.loaninterface.config.port.ConfigService;
 import ir.rahgozin.loan.mobilebff.client.config.client.ConfigFeign;
+import ir.rahgozin.loan.mobilebff.client.config.model.GetConfigDto;
+import ir.rahgozin.loan.mobilebff.model.command.GetHierarchicalConfigCommand;
+import ir.rahgozin.loan.mobilebff.model.enumuration.LoanLayoutType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

@@ -1,6 +1,6 @@
 package ir.rahgozin.loan.mobilebff.utils;
 
-import ir.rahgozin.loan.loaninterface.config.model.dto.GetConfigDto;
+import ir.rahgozin.loan.mobilebff.client.config.model.GetConfigDto;
 
 public class GetConfigDtoMockHandler {
     public GetConfigDto<Boolean> mockGetConfigDto() {

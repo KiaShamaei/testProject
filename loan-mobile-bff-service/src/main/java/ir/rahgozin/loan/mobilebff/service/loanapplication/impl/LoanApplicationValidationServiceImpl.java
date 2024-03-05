@@ -1,6 +1,6 @@
 package ir.rahgozin.loan.mobilebff.service.loanapplication.impl;
 
-import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.GetLoanApplicationDto;
+import ir.rahgozin.loan.mobilebff.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.mobilebff.service.loanapplication.LoanApplicationValidationService;
 import org.springframework.stereotype.Service;
 

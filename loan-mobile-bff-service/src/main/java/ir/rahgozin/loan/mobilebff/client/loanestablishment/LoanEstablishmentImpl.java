@@ -1,10 +1,9 @@
 package ir.rahgozin.loan.mobilebff.client.loanestablishment;
 
-import ir.rahgozin.loan.loaninterface.establishment.model.dto.GetLoanDto;
-import ir.rahgozin.loan.loaninterface.establishment.model.dto.LoanSummaryDto;
-import ir.rahgozin.loan.loaninterface.establishment.model.dto.LoanSummaryOverviewDto;
-import ir.rahgozin.loan.loaninterface.establishment.port.LoanEstablishmentService;
 import ir.rahgozin.loan.mobilebff.client.loanestablishment.client.LoanSummaryFeign;
+import ir.rahgozin.loan.mobilebff.client.loanestablishment.model.GetLoanDto;
+import ir.rahgozin.loan.mobilebff.model.dto.LoanSummaryDto;
+import ir.rahgozin.loan.mobilebff.model.dto.LoanSummaryOverviewDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

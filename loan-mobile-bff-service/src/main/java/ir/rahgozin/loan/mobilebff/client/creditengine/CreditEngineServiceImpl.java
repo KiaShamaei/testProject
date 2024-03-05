@@ -1,14 +1,13 @@
 package ir.rahgozin.loan.mobilebff.client.creditengine;
 
-import ir.rahgozin.loan.loaninterface.externalservice.creditengine.model.CreditEngineResponseDto;
-import ir.rahgozin.loan.loaninterface.externalservice.creditengine.port.CreditEnginePort;
 import ir.rahgozin.loan.mobilebff.client.creditengine.client.CreditEngineFeign;
+import ir.rahgozin.loan.mobilebff.client.creditengine.model.CreditEngineResponseDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
-public class CreditEngineImpl implements CreditEnginePort {
+public class CreditEngineServiceImpl implements CreditEngineService {
     private final CreditEngineFeign creditEngineFeign;
 
     @Override

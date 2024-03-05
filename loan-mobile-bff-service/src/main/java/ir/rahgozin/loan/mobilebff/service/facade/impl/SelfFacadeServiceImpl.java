@@ -16,32 +16,20 @@ import ir.rahgozin.loan.common.dto.TenorDto;
 import ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
 import ir.rahgozin.loan.common.utils.BigDecimalUtils;
-import ir.rahgozin.loan.loaninterface.config.model.enumuration.LoanLayoutType;
-import ir.rahgozin.loan.loaninterface.config.port.ConfigService;
-import ir.rahgozin.loan.loaninterface.establishment.model.dto.LoanSummaryDto;
-import ir.rahgozin.loan.loaninterface.establishment.model.enumuration.AutoRepaymentChangeLevel;
-import ir.rahgozin.loan.loaninterface.establishment.model.enumuration.AutomaticRepaymentStatus;
-import ir.rahgozin.loan.loaninterface.establishment.model.enumuration.DisburseTypeEnum;
-import ir.rahgozin.loan.loaninterface.establishment.port.LoanEstablishmentService;
-import ir.rahgozin.loan.loaninterface.externalservice.account.port.AccountPort;
-import ir.rahgozin.loan.loaninterface.loanorigination.model.command.CreateContractDownloadLinkCommand;
-import ir.rahgozin.loan.loaninterface.loanorigination.model.command.CreateContractDraftCommand;
-import ir.rahgozin.loan.loaninterface.loanorigination.model.command.CreateLoanApplicationCommand;
-import ir.rahgozin.loan.loaninterface.loanorigination.model.command.SignLoanApplicationCommand;
-import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.DraftContractDto;
-import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.GetLoanApplicationDto;
-import ir.rahgozin.loan.loaninterface.loanorigination.port.LoanOriginationService;
-import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.GetInstallmentsDto;
-import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.GetWhatifDto;
-import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.InstallmentDto;
-import ir.rahgozin.loan.loaninterface.loanschedulerepayment.port.LoanScheduleRepaymentService;
-import ir.rahgozin.loan.loaninterface.onboarding.dto.AvailableProductDto;
-import ir.rahgozin.loan.loaninterface.onboarding.dto.ProductStatusDto;
-import ir.rahgozin.loan.loaninterface.onboarding.port.ProductOnboardingPort;
+import ir.rahgozin.loan.mobilebff.client.account.AccountService;
+import ir.rahgozin.loan.mobilebff.client.config.ConfigService;
+import ir.rahgozin.loan.mobilebff.client.loanestablishment.LoanEstablishmentService;
+import ir.rahgozin.loan.mobilebff.client.loanestablishment.LoanScheduleRepaymentService;
+import ir.rahgozin.loan.mobilebff.client.loanonboarding.ProductOnboardingService;
+import ir.rahgozin.loan.mobilebff.client.loanorigination.LoanOriginationService;
+import ir.rahgozin.loan.mobilebff.model.command.CreateContractDownloadLinkCommand;
+import ir.rahgozin.loan.mobilebff.model.command.CreateContractDraftCommand;
+import ir.rahgozin.loan.mobilebff.model.command.CreateLoanApplicationCommand;
+import ir.rahgozin.loan.mobilebff.model.command.SignLoanApplicationCommand;
+import ir.rahgozin.loan.mobilebff.model.dto.*;
 import ir.rahgozin.loan.mobilebff.repository.bffconfiguration.entity.BFFConfiguration;
 import ir.rahgozin.loan.mobilebff.infrastructure.exception.MobileExceptionErrorCodeEnum;
 import ir.rahgozin.loan.mobilebff.model.BannerAlert;
-import ir.rahgozin.loan.mobilebff.model.dto.AggregatedInstallmentPenaltyDto;
 import ir.rahgozin.loan.mobilebff.model.ProductHint;
 import ir.rahgozin.loan.mobilebff.repository.hint.entity.Hint;
 import ir.rahgozin.loan.mobilebff.repository.product.entity.Product;
@@ -86,12 +74,12 @@ import java.util.stream.IntStream;
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class SelfFacadeServiceImpl implements SelfFacadeService {
-    ProductOnboardingPort onboardingPort;
+    ProductOnboardingService productOnboardingService;
     ConfigService configService;
     LoanScheduleRepaymentService loanScheduleRepaymentService;
     LoanOriginationService loanOriginationService;
     LoanEstablishmentService loanEstablishmentService;
-    AccountPort accountPort;
+    AccountService accountService;
     SelfFacadeServiceMapper mapper;
     ProtoMapperUtil protoMapperUtil;
     ProtoMathUtil protoMathUtil;
@@ -197,7 +185,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     public LoanListProductsResponse getCustomerProducts(LoanListProductsRequest request) {
         String cif = SecurityUtils.getCif();
         List<String> visibleProducts = productService.getVisibleBannerProductCodes().stream().map(Product::getCode).toList();
-        List<AvailableProductDto> availableProducts = onboardingPort.getAvailableProducts(cif);
+        List<AvailableProductDto> availableProducts = productOnboardingService.getAvailableProducts(cif);
         boolean isLoyaltyCardActive = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_ACTIVATION_STATUS).getBooleanValue();
         String loyaltyCardProductCodes = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_PRODUCT_CODES).getStringValue();
         String productBannerTitle = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.PRODUCT_BANNER_TITLE).getStringValue();
@@ -304,7 +292,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         } else {
             productId = request.getLoanProductId();
         }
-        ProductStatusDto productStatusDto = onboardingPort.getProductStatus(cif, List.of(productId))
+        ProductStatusDto productStatusDto = productOnboardingService.getProductStatus(cif, List.of(productId))
             .stream().findFirst().orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));
         List<String> visibleProductCodes = productService.getVisibleBannerProductCodes().stream().map(Product::getCode).toList();
 
@@ -315,9 +303,9 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
             return buildAlertResponse(ErrorMessageKey.LOAN_APPLICATION_HAS_NOT_REMINDED_CREDIT, request.getContext().getRequestId());
         }
 
-        onboardingPort.validateProduct(productId, cif);
+        productOnboardingService.validateProduct(productId, cif);
 
-        GetWhatifDto whatIfDto = onboardingPort.getWhatIf(productStatusDto.getCode(), cif);
+        GetWhatifDto whatIfDto = productOnboardingService.getWhatIf(productStatusDto.getCode(), cif);
         LoanApplication loanApplication = LoanApplication.newBuilder()
             .setProduct(mapper.toLoanProduct(productStatusDto, BannerColorEnum.BLUE))
             .setCurrentStep(LoanApplicationStep.newBuilder()
@@ -424,7 +412,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     public LoanRegisterApplicationResponse registerLoanApplication(String requestId, LoanRegisterApplicationRequest request) {
         String cif = SecurityUtils.getCif();
         CreateLoanApplicationCommand createLoanApplicationCommand = mapper.toCreateLoanApplicationCommand(cif, request);
-        createLoanApplicationCommand.setFundingAccount(accountPort.getAccountInfo(cif).getFindingAccountNumber());
+        createLoanApplicationCommand.setFundingAccount(accountService.getAccountInfo(cif).getFindingAccountNumber());
         createLoanApplicationCommand.setRepaymentTenor(new TenorDto(TenorCode.MONTH, 1));
         createLoanApplicationCommand.setLoanTermTenor(new TenorDto(TenorCode.MONTH, createLoanApplicationCommand.numberOfRepayments));
         GetLoanApplicationDto loanApplicationDto = loanOriginationService.createLoanApplication(requestId, createLoanApplicationCommand);
@@ -595,7 +583,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     }
 
     private String getCustomerFullName(String cif) {
-        return accountPort.getAccountInfo(cif).getFullName();
+        return accountService.getAccountInfo(cif).getFullName();
     }
 
     private String generateGreetingMessage(String cif) {

@@ -1,6 +1,6 @@
 package ir.rahgozin.loan.mobilebff.service.condition.mapper;
 
-import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.GetLoanApplicationDto;
+import ir.rahgozin.loan.mobilebff.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.mobilebff.repository.condition.entity.ConditionTemplate;
 import ir.rahgozin.loan.mobilebff.model.dto.LoanActionButton;
 import ir.rahgozin.loan.mobilebff.service.condition.dto.*;

@@ -1,9 +1,9 @@
 package ir.rahgozin.loan.mobilebff.client.loanonboarding;
 
-import ir.rahgozin.loan.loaninterface.loanschedulerepayment.model.dto.GetWhatifDto;
-import ir.rahgozin.loan.loaninterface.onboarding.dto.AvailableProductDto;
-import ir.rahgozin.loan.loaninterface.onboarding.dto.ProductStatusDto;
-import ir.rahgozin.loan.loaninterface.onboarding.port.ProductOnboardingPort;
+import ir.rahgozin.loan.mobilebff.client.loanonboarding.client.LoanOnboardingFeign;
+import ir.rahgozin.loan.mobilebff.model.dto.AvailableProductDto;
+import ir.rahgozin.loan.mobilebff.model.dto.GetWhatifDto;
+import ir.rahgozin.loan.mobilebff.model.dto.ProductStatusDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -11,7 +11,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class LoanOnboardingImpl implements ProductOnboardingPort {
+public class LoanOnboardingServiceImpl implements ProductOnboardingService {
     private final LoanOnboardingFeign loanOnboardingFeign;
 
     @Override

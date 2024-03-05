@@ -1,6 +1,6 @@
 package ir.rahgozin.loan.mobilebff.utils;
 
-import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.GetLoanApplicationDto;
+import ir.rahgozin.loan.mobilebff.model.dto.GetLoanApplicationDto;
 import org.springframework.context.annotation.Profile;
 
 import java.math.BigDecimal;

@@ -1,6 +1,6 @@
 package ir.rahgozin.loan.mobilebff.service.productgraylist;
 
-import ir.rahgozin.loan.loaninterface.onboarding.dto.ProductStatusDto;
+import ir.rahgozin.loan.mobilebff.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.mobilebff.repository.product.entity.Product;
 
 import java.util.List;

@@ -2,8 +2,8 @@ package ir.rahgozin.loan.mobilebff.service.banneralert.impl;
 
 import com.blubank.commons.types.types.BDecimalValue;
 import ir.rahgozin.common.dateutils.CurrentDateUtils;
-import ir.rahgozin.loan.loaninterface.establishment.model.dto.InstallmentSummaryDto;
 import ir.rahgozin.loan.mobilebff.model.BannerAlert;
+import ir.rahgozin.loan.mobilebff.model.dto.InstallmentSummaryDto;
 import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
 import ir.rahgozin.loan.mobilebff.service.banneralert.BannerAlertService;
 import ir.rahgozin.loan.mobilebff.infrastructure.utils.mapping.StringMapperUtil;

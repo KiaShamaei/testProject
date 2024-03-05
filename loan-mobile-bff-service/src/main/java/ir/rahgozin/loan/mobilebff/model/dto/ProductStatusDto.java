@@ -1,0 +1,75 @@
+package ir.rahgozin.loan.mobilebff.model.dto;
+
+import ir.rahgozin.loan.common.dto.TenorCode;
+import ir.rahgozin.loan.mobilebff.model.enumuration.ProductAvailabilityStatus;
+import lombok.AccessLevel;
+import lombok.Data;
+import lombok.ToString;
+import lombok.experimental.FieldDefaults;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Set;
+
+@ToString
+@Data
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public sealed class ProductStatusDto permits AvailableProductDto, NotAvailableProductDto {
+    String name;
+    String code;
+    String creditGroupName;
+    String description;
+    Integer version;
+    BigDecimal maxProductAmount;
+    // TODO change to maxAvailable amount
+    BigDecimal maxAmount;
+    BigDecimal minAmount;
+    BigDecimal intervalAmount;
+    Integer maxInstallmentCount;
+    Integer minInstallmentCount;
+    Set<ChargeDto> charges;
+    BigDecimal interestRate;
+    BigDecimal commissionRate;
+    RevolvingType revolvingType;
+    InstallmentType installmentType;
+    FrequencyTypeDto frequencyType;
+    Integer maxFrequencyValue;
+    Integer minFrequencyValue;
+    List<Integer> validFrequencyValues;
+    String fundingSourceCode;
+    String penaltyProfileCode;
+    String followUpProfileCode;
+    Integer maxLoanTermValue;
+    Integer minLoanTermValue;
+    TenorCode frequencyLoanTerm;
+    TenorCode moratoriumFrequency;
+    Integer maxMoratoriumValue;
+    Integer minMoratoriumValue;
+    BigDecimal moratoriumInterestRate;
+
+    Integer customerMinScore;
+
+    ProductAvailabilityStatus productStatus;
+    Boolean isAssigned;
+    Boolean revolvable;
+
+    public enum FrequencyTypeDto {
+        DAILY, MONTHLY
+    }
+
+    public enum Status {
+        DRAFT, ACTIVE, INACTIVE, DEPRECATE
+    }
+
+    public enum RevolvingType {
+        NONE, PER_REPAYMENT, PER_SETTLEMENT
+    }
+
+    public enum InstallmentType {
+        SINGLE, MULTIPLE_EQUAL, MULTIPLE_STEPPED, COMPOUND_INTEREST_MULTI, GHARZ_AL_HASANEH, CUSTOM
+    }
+
+    public enum FrequencyType {
+        DAILY, MONTHLY
+    }
+}

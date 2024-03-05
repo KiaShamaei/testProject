@@ -1,9 +1,13 @@
 package ir.rahgozin.loan.mobilebff.client.loanorigination;
 
-import ir.rahgozin.loan.loaninterface.loanorigination.model.command.*;
-import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.DraftContractDto;
-import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.GetLoanApplicationDto;
-import ir.rahgozin.loan.loaninterface.loanorigination.port.LoanOriginationService;
+import ir.rahgozin.loan.mobilebff.client.loanorigination.client.LoanOriginationFeign;
+import ir.rahgozin.loan.mobilebff.client.loanorigination.model.UpdateLoanApplicationCommand;
+import ir.rahgozin.loan.mobilebff.model.command.CreateContractDownloadLinkCommand;
+import ir.rahgozin.loan.mobilebff.model.command.CreateContractDraftCommand;
+import ir.rahgozin.loan.mobilebff.model.command.CreateLoanApplicationCommand;
+import ir.rahgozin.loan.mobilebff.model.command.SignLoanApplicationCommand;
+import ir.rahgozin.loan.mobilebff.model.dto.DraftContractDto;
+import ir.rahgozin.loan.mobilebff.model.dto.GetLoanApplicationDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -11,7 +15,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class LoanOriginationImpl implements LoanOriginationService {
+public class LoanOriginationServiceImpl implements LoanOriginationService {
     private final LoanOriginationFeign loanOriginationFeign;
 
     @Override

@@ -1,9 +1,12 @@
-package ir.rahgozin.loan.mobilebff.client.loanorigination;
+package ir.rahgozin.loan.mobilebff.client.loanorigination.client;
 
-import ir.rahgozin.loan.loaninterface.loanorigination.model.command.*;
-import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.DraftContractDto;
-import ir.rahgozin.loan.loaninterface.loanorigination.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.mobilebff.infrastructure.config.SelFeignConfiguration;
+import ir.rahgozin.loan.mobilebff.model.command.CreateContractDownloadLinkCommand;
+import ir.rahgozin.loan.mobilebff.model.command.CreateContractDraftCommand;
+import ir.rahgozin.loan.mobilebff.model.command.CreateLoanApplicationCommand;
+import ir.rahgozin.loan.mobilebff.model.command.SignLoanApplicationCommand;
+import ir.rahgozin.loan.mobilebff.model.dto.DraftContractDto;
+import ir.rahgozin.loan.mobilebff.model.dto.GetLoanApplicationDto;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
 

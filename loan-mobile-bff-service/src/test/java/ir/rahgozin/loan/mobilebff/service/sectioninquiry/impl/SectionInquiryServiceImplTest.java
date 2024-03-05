@@ -1,11 +1,6 @@
 package ir.rahgozin.loan.mobilebff.service.sectioninquiry.impl;
 
 import ir.rahgozin.common.tokenmanager.SecurityUtils;
-import ir.rahgozin.loan.loaninterface.config.port.ConfigService;
-import ir.rahgozin.loan.loaninterface.establishment.port.LoanEstablishmentService;
-import ir.rahgozin.loan.loaninterface.externalservice.account.port.AccountPort;
-import ir.rahgozin.loan.loaninterface.loanorigination.port.LoanOriginationService;
-import ir.rahgozin.loan.loaninterface.onboarding.port.ProductOnboardingPort;
 import ir.rahgozin.loan.mobilebff.adapter.loanapplication.LoanApplicationAdapter;
 import ir.rahgozin.loan.mobilebff.adapter.loanapplication.impl.LoanApplicationAdapterImpl;
 import ir.rahgozin.loan.mobilebff.adapter.loanapplication.mapper.LoanApplicationMapper;
@@ -17,6 +12,11 @@ import ir.rahgozin.loan.mobilebff.adapter.loanproduct.mapper.LoanProductMapper;
 import ir.rahgozin.loan.mobilebff.adapter.loanproduct.mapper.LoanProductMapperImpl;
 import ir.rahgozin.loan.mobilebff.adapter.loansummary.LoanSummaryAdapter;
 import ir.rahgozin.loan.mobilebff.base.BaseUnitTest;
+import ir.rahgozin.loan.mobilebff.client.account.AccountService;
+import ir.rahgozin.loan.mobilebff.client.config.ConfigService;
+import ir.rahgozin.loan.mobilebff.client.loanestablishment.LoanEstablishmentService;
+import ir.rahgozin.loan.mobilebff.client.loanonboarding.ProductOnboardingService;
+import ir.rahgozin.loan.mobilebff.client.loanorigination.LoanOriginationService;
 import ir.rahgozin.loan.mobilebff.infrastructure.utils.GlobalAppInfo;
 import ir.rahgozin.loan.mobilebff.infrastructure.utils.ImageAssetFactory;
 import ir.rahgozin.loan.mobilebff.infrastructure.utils.PlaceHolderUtil;
@@ -83,7 +83,7 @@ public class SectionInquiryServiceImplTest extends BaseUnitTest {
     @MockBean
     private LoanOriginationService loanOriginationService;
     @MockBean
-    private ProductOnboardingPort onboardingPort;
+    private ProductOnboardingService productOnboardingService;
     @MockBean
     private BannerService bannerService;
     @MockBean
@@ -93,7 +93,7 @@ public class SectionInquiryServiceImplTest extends BaseUnitTest {
     @MockBean
     private LoanBannerAdapter loanBannerAdapter;
     @MockBean
-    private AccountPort accountPort;
+    private AccountService accountService;
     @MockBean
     private LoanEstablishmentService loanEstablishmentService;
     @MockBean
@@ -172,7 +172,7 @@ public class SectionInquiryServiceImplTest extends BaseUnitTest {
     void givenRequestContext_whenSectionInquiryServiceCalled_thenReturnGetSectionsResponseForVisibleInLoanListTrue() {
         Mockito.when(productService.getAllVisibleProductsByActiveSectionTypes(any()))
                 .thenReturn(productMockHandler.mockActiveVisibleProductListWithVisibleInLoanListTrue());
-        Mockito.when(onboardingPort.getProductStatus(any(String.class), any()))
+        Mockito.when(productOnboardingService.getProductStatus(any(String.class), any()))
                 .thenReturn(productMockHandler.mockProductStatusDtoList());
         Mockito.when(globalAppInfo.getWhiteListProductImagePath())
                 .thenReturn("products/white-list/");
@@ -202,7 +202,7 @@ public class SectionInquiryServiceImplTest extends BaseUnitTest {
     void givenRequestContext_whenSectionInquiryServiceCalled_thenReturnGetSectionsResponseForWhiteList() {
         Mockito.when(productService.getAllVisibleProductsByActiveSectionTypes(any()))
                 .thenReturn(productMockHandler.mockActiveVisibleProductListWithVisibleInLoanListFalseAndWhiteList());
-        Mockito.when(onboardingPort.getProductStatus(any(String.class), any()))
+        Mockito.when(productOnboardingService.getProductStatus(any(String.class), any()))
                 .thenReturn(productMockHandler.mockProductStatusDtoListForWhiteList());
         Mockito.when(globalAppInfo.getWhiteListProductImagePath())
                 .thenReturn("products/white-list/");
@@ -238,7 +238,7 @@ public class SectionInquiryServiceImplTest extends BaseUnitTest {
     void givenRequestContext_whenSectionInquiryServiceCalled_thenReturnGetSectionsResponseForGrayList() {
         Mockito.when(productService.getAllVisibleProductsByActiveSectionTypes(any()))
                 .thenReturn(productMockHandler.mockActiveVisibleProductListWithVisibleInLoanListFalseAndGrayList());
-        Mockito.when(onboardingPort.getProductStatus(any(String.class), any()))
+        Mockito.when(productOnboardingService.getProductStatus(any(String.class), any()))
                 .thenReturn(productMockHandler.mockProductStatusDtoListForGrayList());
         Mockito.when(globalAppInfo.getGrayListProductImagePath())
                 .thenReturn("products/gray-list/");
