@@ -100,10 +100,48 @@
         <wiremock.version>2.27.2</wiremock.version>
         <properties-maven-plugin.version>1.1.0</properties-maven-plugin.version>
         <jinjava.version>2.7.1</jinjava.version>
+        <checkstyle-maven-plugin.version>3.3.1</checkstyle-maven-plugin.version>
     </properties>
     <modules>
         <module>loan-mobile-bff-service</module>
     </modules>
+
+    <profiles>
+        <profile>
+            <id>check-style</id>
+            <properties>
+                <maven.test.skip>true</maven.test.skip>
+                <maven.unit-tests.skip>true</maven.unit-tests.skip>
+                <maven.gitcommitid.skip>true</maven.gitcommitid.skip>
+                <jacoco.skip>true</jacoco.skip>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-checkstyle-plugin</artifactId>
+                        <version>${checkstyle-maven-plugin.version}</version>
+                        <configuration>
+                            <configLocation>loan-mobile-bff-service/src/main/resources/checkstyle/checkstyle.xml</configLocation>
+                            <consoleOutput>true</consoleOutput>
+                            <failsOnError>true</failsOnError>
+                            <failOnViolation>true</failOnViolation>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <id>check-style-compile</id>
+                                <phase>compile</phase>
+                                <goals>
+                                    <goal>check</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+
     <dependencies>
         <dependency>
             <groupId>com.samanpr.blu</groupId>
@@ -698,21 +736,21 @@
                 <artifactId>datecalc-jdk8</artifactId>
                 <version>${datecalc-jdk8.version}</version>
             </dependency>
-<!--            <dependency>-->
-<!--                <groupId>io.springfox</groupId>-->
-<!--                <artifactId>springfox-boot-starter</artifactId>-->
-<!--                <version>${io.springfox.version}</version>-->
-<!--            </dependency>-->
+            <!--            <dependency>-->
+            <!--                <groupId>io.springfox</groupId>-->
+            <!--                <artifactId>springfox-boot-starter</artifactId>-->
+            <!--                <version>${io.springfox.version}</version>-->
+            <!--            </dependency>-->
             <dependency>
                 <groupId>io.springfox</groupId>
                 <artifactId>springfox-bean-validators</artifactId>
                 <version>${io.springfox.version}</version>
             </dependency>
-<!--            <dependency>-->
-<!--                <groupId>ir.rahgozin.common</groupId>-->
-<!--                <artifactId>springfox-utils</artifactId>-->
-<!--                <version>${common-springfoxutils.version}</version>-->
-<!--            </dependency>-->
+            <!--            <dependency>-->
+            <!--                <groupId>ir.rahgozin.common</groupId>-->
+            <!--                <artifactId>springfox-utils</artifactId>-->
+            <!--                <version>${common-springfoxutils.version}</version>-->
+            <!--            </dependency>-->
             <dependency>
                 <groupId>io.minio</groupId>
                 <artifactId>minio</artifactId>
