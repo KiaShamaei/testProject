@@ -48,6 +48,6 @@ public class ProductCreditStateManagementServiceImpl implements ProductCreditSta
         return responseDto.getState().getStatus().equals(CreditEngineResponseDto.CreditStateScoreStatus.BLOCK)
                 || responseDto.getState().getStatus().equals(CreditEngineResponseDto.CreditStateScoreStatus.WAITING)
                 || (responseDto.getState().getStatus().equals(CreditEngineResponseDto.CreditStateScoreStatus.COMPLETED) &&
-                (responseDto.getState().getReason().equals("vip") ||  responseDto.getState().getReason().equals("settlement_loan_by_good_customer")));
+                (responseDto.getState().getReason().equals("vip") || responseDto.getState().getReason().equals("settlement_loan_by_good_customer")));
     }
 }

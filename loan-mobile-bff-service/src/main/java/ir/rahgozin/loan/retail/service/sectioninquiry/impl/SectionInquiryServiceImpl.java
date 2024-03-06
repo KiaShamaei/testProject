@@ -67,13 +67,13 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
         List<Section> activeSections = sectionService.getActiveSections();
         List<Product> activeVisibleProducts = productService.getAllVisibleProductsByActiveSectionTypes(List.of(SectionType.PRIMARY, SectionType.SECONDARY));
         Map<Long, List<Product>> activeProductsBySection = activeVisibleProducts.stream()
-                .collect(Collectors.groupingBy(product -> product.getSectionItem().getSection().getId()));
+            .collect(Collectors.groupingBy(product -> product.getSectionItem().getSection().getId()));
 
         List<String> activeVisibleProductCodes = activeVisibleProducts.stream().map(Product::getCode).toList();
 
         List<GetLoanApplicationDto> loanApplicationDtoList = loanOriginationFeignHandler.getInProgressLoanApplicationsByCif(cif).stream()
-                .filter(loanApplicationValidationService::hasValidStatus)
-                .filter(loanApplicationDto -> activeVisibleProductCodes.contains(loanApplicationDto.getCreditProductCode())).toList();
+            .filter(loanApplicationValidationService::hasValidStatus)
+            .filter(loanApplicationDto -> activeVisibleProductCodes.contains(loanApplicationDto.getCreditProductCode())).toList();
 
         List<ProductStatusDto> visibleProductStatusList = productOnboardingFeignHandler.getProductStatus(cif, activeVisibleProductCodes);
 
@@ -96,19 +96,19 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
                                     .adaptLoanApplication(visibleLoanApplicationDto.get(), activeSection.getType())).build());
                             } else if (visibleProduct.isVisibleBanner()) {
                                 visibleProductStatusList.stream().filter(product ->
-                                    visibleProduct.getCode().equals(product.getCode())).findFirst()
-                                        .ifPresent(availableVisibleProduct -> {
-                                            LoanProduct loanProduct;
-                                            if (productStatusService.isWhiteList(availableVisibleProduct)) {
-                                                loanProduct = isUpdateNeeded(appVersion, visibleProduct.getMinSupportedVersion())
-                                                        ? loanProductAdapter.adaptUpdateRequiredLoanProduct(availableVisibleProduct, visibleProduct)
-                                                        : loanProductAdapter.adaptWhiteListLoanProduct(availableVisibleProduct, visibleProduct);
-                                                section.addItems((SectionItem.newBuilder().setLoanProduct(loanProduct).build()));
-                                            } else if (productGrayListManagementService.isGrayList(visibleProduct, availableVisibleProduct, cif)) {
-                                                loanProduct = isUpdateNeeded(appVersion, visibleProduct.getMinSupportedVersion())
-                                                        ? loanProductAdapter.adaptUpdateRequiredLoanProduct(availableVisibleProduct, visibleProduct)
-                                                        : loanProductAdapter.adaptGrayListLoanProduct(availableVisibleProduct, visibleProduct);
-                                                section.addItems((SectionItem.newBuilder().setLoanProduct(loanProduct).build()));
+                                        visibleProduct.getCode().equals(product.getCode())).findFirst()
+                                    .ifPresent(availableVisibleProduct -> {
+                                        LoanProduct loanProduct;
+                                        if (productStatusService.isWhiteList(availableVisibleProduct)) {
+                                            loanProduct = isUpdateNeeded(appVersion, visibleProduct.getMinSupportedVersion())
+                                                ? loanProductAdapter.adaptUpdateRequiredLoanProduct(availableVisibleProduct, visibleProduct)
+                                                : loanProductAdapter.adaptWhiteListLoanProduct(availableVisibleProduct, visibleProduct);
+                                            section.addItems((SectionItem.newBuilder().setLoanProduct(loanProduct).build()));
+                                        } else if (productGrayListManagementService.isGrayList(visibleProduct, availableVisibleProduct, cif)) {
+                                            loanProduct = isUpdateNeeded(appVersion, visibleProduct.getMinSupportedVersion())
+                                                ? loanProductAdapter.adaptUpdateRequiredLoanProduct(availableVisibleProduct, visibleProduct)
+                                                : loanProductAdapter.adaptGrayListLoanProduct(availableVisibleProduct, visibleProduct);
+                                            section.addItems((SectionItem.newBuilder().setLoanProduct(loanProduct).build()));
                                         }
                                     });
                             }
@@ -128,7 +128,7 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
                                          List<solutions.saman.bluebank.Section> finalSections) {
         List<Banner> bannerList = bannerService.getVisibleBannersBySectionId(sectionId);
         if (!CollectionUtils.isEmpty(bannerList)) {
-            List<LoanBanner> loanBannerList =  loanBannerAdapter.adaptLoanBanners(bannerList);
+            List<LoanBanner> loanBannerList = loanBannerAdapter.adaptLoanBanners(bannerList);
             List<SectionItem> sectionItemList = new ArrayList<>();
             loanBannerList.forEach(loanBanner -> sectionItemList.add(SectionItem.newBuilder()
                 .setLoanBanner(loanBanner).build()));

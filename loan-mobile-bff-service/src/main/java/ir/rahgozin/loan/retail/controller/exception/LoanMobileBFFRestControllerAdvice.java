@@ -34,7 +34,7 @@ public class LoanMobileBFFRestControllerAdvice {
         response.addInternalErrorName(e.getErrorName());
         Optional<String> errorMessage = MessageUtil.getErrorMessage(e.getErrorName());
         response.setMessage(errorMessage.orElseGet(() -> MessageUtil.getErrorMessage(ErrorMessageKey.UNHANDLED_ERROR)));
-        if(errorMessage.isPresent()) {
+        if (errorMessage.isPresent()) {
             response.addDetail("args", Arrays.toString(e.getArgs()));
         } else {
             response.addDetail("reason", "message not found.");

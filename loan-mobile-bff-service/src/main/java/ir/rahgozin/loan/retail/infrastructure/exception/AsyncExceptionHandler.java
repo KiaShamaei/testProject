@@ -13,6 +13,6 @@ public class AsyncExceptionHandler implements AsyncUncaughtExceptionHandler {
     @Override
     public void handleUncaughtException(Throwable ex, Method method, Object... params) {
         log.error(LogUtils.getErrorPattern("Unexpected asynchronous exception raised at : "
-                + method.getDeclaringClass().getName() + "." + method.getName() + " .params: "+ params, ex), ex);
+                + method.getDeclaringClass().getName() + "." + method.getName() + " .params: " + params, ex), ex);
     }
 }

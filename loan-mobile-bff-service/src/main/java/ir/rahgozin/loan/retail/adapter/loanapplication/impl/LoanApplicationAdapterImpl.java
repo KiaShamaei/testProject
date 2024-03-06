@@ -281,7 +281,7 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
     }
 
     private LoanApplication buildWaitingForEstablishedLoanApplication(GetLoanApplicationDto loanApplicationDto, SectionType sectionType) {
-        String localizedDescription  = MessageUtil.getMessage(MessageKey.PRIMARY_LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH);
+        String localizedDescription = MessageUtil.getMessage(MessageKey.PRIMARY_LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH);
         LoanHint loanHint = productService.getProductHints(loanApplicationDto.getCreditProductCode())
                 .stream().filter(hint -> hint.getType() == HintTypeEnum.WAITING_FOR_ESTABLISH).findFirst()
                 .map(mapper::mapLoanHint)

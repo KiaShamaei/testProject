@@ -43,11 +43,11 @@ public final class ProtobufUtil {
             if (currentObject == null) {
                 Descriptors.FieldDescriptor fieldDescriptor = context.getDescriptorForType().findFieldByName(fieldName);
                 currentObject = context.getField(fieldDescriptor);
-            } else if (currentObject instanceof GeneratedMessageV3 message)  {
+            } else if (currentObject instanceof GeneratedMessageV3 message) {
                 Descriptors.FieldDescriptor fieldDescriptor = message.getDescriptorForType().findFieldByName(fieldName);
                 currentObject = message.getField(fieldDescriptor);
             } else {
-                throw new IllegalStateException("invalid chain for finding fields current chain object is [" + currentObject +"]");
+                throw new IllegalStateException("invalid chain for finding fields current chain object is [" + currentObject + "]");
             }
             return this;
         }

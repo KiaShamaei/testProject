@@ -28,9 +28,9 @@ public class HintProfileServiceImpl implements HintProfileService {
 
     @Override
     public List<Hint> getHints(Long id) {
-       HintProfile hintProfile = repository.findById(id).orElseThrow(() ->
-               new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));
-       return hintProfile.getHints();
+        HintProfile hintProfile = repository.findById(id).orElseThrow(() ->
+            new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));
+        return hintProfile.getHints();
     }
 
 

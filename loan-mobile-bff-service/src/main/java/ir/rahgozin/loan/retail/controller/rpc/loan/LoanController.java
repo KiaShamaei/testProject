@@ -57,7 +57,7 @@ public class LoanController {
         return loanInquiryService.archivedLoanInquiry(request);
     }
 
-    private String getVersionFormatted(RequestContext context){
+    private String getVersionFormatted(RequestContext context) {
         return String.format("%s.%s.%s", Optional.ofNullable(context).map(RequestContext::getApp).map(App::getVersion).map(Version::getMajor).map(Objects::toString).orElse("-"),
                 Optional.ofNullable(context).map(RequestContext::getApp).map(App::getVersion).map(Version::getMinor).map(Objects::toString).orElse("-"),
                 Optional.ofNullable(context).map(RequestContext::getApp).map(App::getVersion).map(Version::getBuild).map(Objects::toString).orElse("-")

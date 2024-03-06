@@ -85,10 +85,10 @@ public class Product implements Serializable {
     @Column(name = "ACTION_URI")
     String actionUri;
 
-    public boolean isVisibleBanner(){
+    public boolean isVisibleBanner() {
         return visibleBanner;
     }
-    public boolean isVisibleInLoanList(){
+    public boolean isVisibleInLoanList() {
         return visibleInLoanList;
     }
 }

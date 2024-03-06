@@ -1,6 +1,5 @@
 package ir.rahgozin.loan.retail.service.condition.dto;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
