@@ -1,5 +1,6 @@
 package ir.rahgozin.loan.retail.service.condition.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
@@ -35,28 +36,11 @@ public class OverviewDTO {
     }
 
     @Getter
-    @NoArgsConstructor
-    @AllArgsConstructor
     public enum StepState {
-        GRAY_LIST(1),
-        WHITE_LIST(2),
-        WAITING_FOR_INQUIRY(3),
-        WAITING_FOR_SIGN(4),
-        WAITING_FOR_ESTABLISH(5),
-        ;
-
-        private Integer order;
-
-        public boolean isSameStep(StepState step) {
-            return this.order.equals(step.getOrder());
-        }
-
-        public boolean isBeforeStep(StepState step) {
-            return this.order < step.getOrder();
-        }
-
-        public boolean isAfterStep(StepState step) {
-            return this.order > step.getOrder();
-        }
+        GRAY_LIST,
+        WHITE_LIST,
+        WAITING_FOR_INQUIRY,
+        WAITING_FOR_SIGN,
+        WAITING_FOR_ESTABLISH,
     }
 }
