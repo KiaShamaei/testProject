@@ -19,7 +19,7 @@ import java.text.MessageFormat;
 @RequiredArgsConstructor
 @Service
 @Log4j2
-public class OauthFeignHandlerImpl implements OauthFeignHandler {
+public class LoginServiceImpl implements LoginService {
 
     private static final String OAUTH_GRANT_TYPE = "grant_type";
     private static final String OAUTH_SCOPE = "scope";
