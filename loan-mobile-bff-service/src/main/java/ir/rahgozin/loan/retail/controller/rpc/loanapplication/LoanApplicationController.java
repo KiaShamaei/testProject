@@ -1,0 +1,58 @@
+package ir.rahgozin.loan.retail.controller.rpc.loanapplication;
+
+import ir.rahgozin.loan.retail.service.facade.SelfFacadeService;
+import ir.rahgozin.loan.retail.service.loanapplicationinquiry.LoanApplicationInquiryService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+import org.springframework.web.bind.annotation.*;
+import solutions.saman.bluebank.services.*;
+
+@Log4j2
+@RestController
+@RequestMapping("loan/application")
+@RequiredArgsConstructor
+public class LoanApplicationController {
+
+    private final SelfFacadeService loanService;
+    private final LoanApplicationInquiryService loanApplicationInquiryService;
+
+    @PostMapping("register")
+    public LoanRegisterApplicationResponse registerLoan(@RequestHeader("x-request-id") String requestId,
+                                                        @RequestBody LoanRegisterApplicationRequest request) {
+        log.info("registerLoan, productCode={}", request.getLoanProductId());
+        return loanService.registerLoanApplication(requestId, request);
+    }
+
+    @PostMapping("inquiry")
+    public LoanInquiryApplicationResponse reInquiryLoanApplication(@RequestHeader("x-request-id") String requestId,
+                                                                   @RequestBody LoanInquiryApplicationRequest request) {
+        log.info("reInquiryLoanApplication, loanApplicationReference={}", request.getLoanApplicationId());
+        return loanService.reInquiryLoanApplication(requestId, request);
+    }
+
+    @PostMapping("cancel")
+    public LoanCancelApplicationResponse cancelLoan(@RequestHeader("x-request-id") String requestId,
+                                                    @RequestBody LoanCancelApplicationRequest request) {
+        log.info("cancelLoan, loanApplicationReference={}", request.getLoanApplicationId());
+        return loanService.cancelLoanApplication(requestId, request);
+    }
+
+    @PostMapping("signature-data")
+    public LoanGetSignatureDataResponse getPdfHash(@RequestHeader("x-request-id") String requestId,
+                                                   @RequestBody LoanGetSignatureDataRequest request) {
+        log.info("getPdfHash, loanApplicationReference={}", request.getLoanApplicationId());
+        return loanService.getPdfContractHash(requestId, request);
+    }
+
+    @PostMapping("initiate")
+    public LoanInitiateApplicationResponse getWhatIf(@RequestBody LoanInitiateApplicationRequest request) {
+        log.info("getWhatIf, productCode={}", request.getLoanProductId());
+        return loanService.getWhatIfDataList(request);
+    }
+
+    @PostMapping("list/archive")
+    public LoanApplicationListArchiveResponse getAllArchiveList(@RequestBody LoanApplicationListArchiveRequest request) {
+        return loanApplicationInquiryService.archiveLoanApplicationInquiry(request);
+    }
+
+}

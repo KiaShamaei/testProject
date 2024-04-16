@@ -211,11 +211,6 @@
             </dependency>
             <dependency>
                 <groupId>ir.rahgozin.loan</groupId>
-                <artifactId>loan-interface</artifactId>
-                <version>${loan.interface.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>ir.rahgozin.loan</groupId>
                 <artifactId>cache-management</artifactId>
                 <version>${cache.management.version}</version>
             </dependency>

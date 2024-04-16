@@ -1,0 +1,81 @@
+package ir.rahgozin.loan.retail.adapter.loansummary.impl;
+
+import com.blubank.commons.types.types.BDateTime;
+import com.blubank.commons.types.util.NumberUtil;
+import ir.rahgozin.common.tokenmanager.SecurityUtils;
+import ir.rahgozin.loan.retail.adapter.loansummary.LoanSummaryAdapter;
+import ir.rahgozin.loan.retail.adapter.loansummary.mapper.LoanSummaryMapper;
+import ir.rahgozin.loan.retail.client.loanestablishment.LoanEstablishmentFeignHandler;
+import ir.rahgozin.loan.retail.model.dto.InstallmentSummaryDto;
+import ir.rahgozin.loan.retail.model.dto.LoanSummaryOverviewDto;
+import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
+import ir.rahgozin.loan.retail.service.banneralert.BannerAlertService;
+import ir.rahgozin.loan.retail.infrastructure.utils.GlobalAppInfo;
+import ir.rahgozin.loan.retail.infrastructure.utils.ImageAssetFactory;
+import ir.rahgozin.loan.retail.infrastructure.utils.MessageUtil;
+import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtil;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import lombok.extern.log4j.Log4j2;
+import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.stereotype.Service;
+import solutions.saman.bluebank.LoanSummary;
+import solutions.saman.presentation.ImageAsset;
+
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+@Log4j2
+@RequiredArgsConstructor
+@Service
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class LoanSummaryAdapterImpl implements LoanSummaryAdapter {
+    final LoanSummaryMapper loanSummaryMapper;
+    final LoanEstablishmentFeignHandler loanEstablishmentFeignHandler;
+    final ImageAssetFactory imageAssetFactory;
+    final GlobalAppInfo globalAppInfo;
+    final BannerAlertService bannerAlertService;
+    final ProtoMapperUtil protoMapperUtil;
+
+    @Override
+    public Optional<LoanSummary> adaptLoanSummary() {
+        String cif = SecurityUtils.getCif();
+        LoanSummaryOverviewDto loanSummaryOverviewDto = loanEstablishmentFeignHandler.getLoanSummaryOverviewByCif(cif);
+        if (Objects.nonNull(loanSummaryOverviewDto) && loanSummaryOverviewDto.getInProgressLoansCount() > 0) {
+            return Optional.of(generateLoanSummary(loanSummaryOverviewDto));
+        }
+        return Optional.empty();
+    }
+
+    private LoanSummary generateLoanSummary(LoanSummaryOverviewDto loanSummaryOverviewDto) {
+        loanSummaryOverviewDto.getInstallmentSummaryDto();
+        LoanSummary.Builder loanSummaryBuilder = LoanSummary.newBuilder();
+        loanSummaryBuilder.setTitle(String.format(MessageUtil.getMessage(MessageKey.LOAN_SUMMARY_TITLE), NumberUtil.getFarsiNumber(String.valueOf(loanSummaryOverviewDto.getInProgressLoansCount()))))
+                .setSubtitle(generateLoanSummarySubtitle(loanSummaryOverviewDto.getInstallmentSummaryDto()))
+                .addAllIcons(getProductIcons(loanSummaryOverviewDto.getCreditProductCodes()));
+        bannerAlertService.generateBannerAlert(loanSummaryOverviewDto.getInstallmentSummaryDto())
+                .map(loanSummaryMapper::toLoanAlert)
+                .ifPresent(loanSummaryBuilder::setAlert);
+        return loanSummaryBuilder.build();
+    }
+
+    private String generateLoanSummarySubtitle(InstallmentSummaryDto installmentSummaryDto) {
+        if (installmentSummaryDto.getArrearsDays() == 0) {
+            return String.format(MessageUtil.getMessage(MessageKey.LOAN_SUMMARY_SUBTITLE_FOR_REMAINING_DAYS),
+                BDateTime.fromProto(protoMapperUtil.mapDateTime(installmentSummaryDto.getNextRepaymentDate()), LocaleContextHolder.getLocale()).getDateFormatted().getRelativeFullFormatted());
+        } else {
+            return String.format(MessageUtil.getMessage(MessageKey.LOAN_SUMMARY_SUBTITLE_FOR_ARREARS),
+                NumberUtil.getFarsiNumber(String.valueOf(installmentSummaryDto.getArrearsDays())));
+        }
+    }
+
+    //    TODO: consider a configuration for limitation number
+    private List<ImageAsset> getProductIcons(List<String> creditProductCodes) {
+        return creditProductCodes.stream().limit(4)
+            .map(creditProductCode -> imageAssetFactory.createImagePath(globalAppInfo
+                .getWhiteListProductImagePath().concat(creditProductCode), creditProductCode)).collect(Collectors.toList());
+    }
+}
