@@ -89,6 +89,8 @@ public enum MessageKey {
     LOAN_WHATIF_PRODUCT_WORD("loan.whatif.product.word"),
     LOAN_SIGN_DATE_WORD("loan.sign.date.word"),
     LOAN_CARD_IS_DISABLE("loan.card.is.disable"),
+    LOAN_UNCHANGEABLE_AUTOMATIC_REPAYMENT("loan.unchangeable.automatic.repayment"),
+    LOAN_UNCHANGEABLE_MANUAL_REPAYMENT("loan.unchangeable.manual.repayment"),
 
 
     //loan alert banner
