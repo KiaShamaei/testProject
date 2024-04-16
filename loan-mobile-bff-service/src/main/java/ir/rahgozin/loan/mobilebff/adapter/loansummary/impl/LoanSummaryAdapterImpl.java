@@ -3,8 +3,8 @@ package ir.rahgozin.loan.mobilebff.adapter.loansummary.impl;
 import com.blubank.commons.types.types.BDateTime;
 import com.blubank.commons.types.util.NumberUtil;
 import ir.rahgozin.common.tokenmanager.SecurityUtils;
-import ir.rahgozin.loan.loaninterface.establishment.model.dto.InstallmentSummaryDto;
 import ir.rahgozin.loan.loaninterface.establishment.model.dto.LoanSummaryOverviewDto;
+import ir.rahgozin.loan.loaninterface.establishment.model.dto.PrimaryLoanSummaryDto;
 import ir.rahgozin.loan.loaninterface.establishment.port.LoanEstablishmentService;
 import ir.rahgozin.loan.mobilebff.adapter.loansummary.LoanSummaryAdapter;
 import ir.rahgozin.loan.mobilebff.adapter.loansummary.mapper.LoanSummaryMapper;
@@ -20,6 +20,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 import solutions.saman.bluebank.LoanSummary;
 import solutions.saman.presentation.ImageAsset;
 
@@ -51,24 +52,20 @@ public class LoanSummaryAdapterImpl implements LoanSummaryAdapter {
     }
 
     private LoanSummary generateLoanSummary(LoanSummaryOverviewDto loanSummaryOverviewDto) {
-        loanSummaryOverviewDto.getInstallmentSummaryDto();
         LoanSummary.Builder loanSummaryBuilder = LoanSummary.newBuilder();
         loanSummaryBuilder.setTitle(String.format(MessageUtil.getMessage(MessageKey.LOAN_SUMMARY_TITLE), NumberUtil.getFarsiNumber(String.valueOf(loanSummaryOverviewDto.getInProgressLoansCount()))))
-                .setSubtitle(generateLoanSummarySubtitle(loanSummaryOverviewDto.getInstallmentSummaryDto()))
-                .addAllIcons(getProductIcons(loanSummaryOverviewDto.getCreditProductCodes()));
-        bannerAlertService.generateBannerAlert(loanSummaryOverviewDto.getInstallmentSummaryDto())
-                .map(loanSummaryMapper::toLoanAlert)
-                .ifPresent(loanSummaryBuilder::setAlert);
+            .addAllIcons(getProductIcons(loanSummaryOverviewDto.getCreditProductCodes()));
+        setLoanSummaryAlertAndSubtitle(loanSummaryOverviewDto, loanSummaryBuilder);
         return loanSummaryBuilder.build();
     }
 
-    private String generateLoanSummarySubtitle(InstallmentSummaryDto installmentSummaryDto) {
-        if (installmentSummaryDto.getArrearsDays() == 0) {
+    private String generateLoanSummarySubtitle(PrimaryLoanSummaryDto primaryLoanSummaryDto) {
+        if (primaryLoanSummaryDto.getArrearsDays() == 0) {
             return String.format(MessageUtil.getMessage(MessageKey.LOAN_SUMMARY_SUBTITLE_FOR_REMAINING_DAYS),
-                BDateTime.fromProto(protoMapperUtil.mapDateTime(installmentSummaryDto.getNextRepaymentDate()), LocaleContextHolder.getLocale()).getDateFormatted().getRelativeFullFormatted());
+                BDateTime.fromProto(protoMapperUtil.mapDateTime(primaryLoanSummaryDto.getNextRepaymentDate()), LocaleContextHolder.getLocale()).getDateFormatted().getRelativeFullFormatted());
         } else {
             return String.format(MessageUtil.getMessage(MessageKey.LOAN_SUMMARY_SUBTITLE_FOR_ARREARS),
-                NumberUtil.getFarsiNumber(String.valueOf(installmentSummaryDto.getArrearsDays())));
+                NumberUtil.getFarsiNumber(String.valueOf(primaryLoanSummaryDto.getArrearsDays())));
         }
     }
 
@@ -77,5 +74,19 @@ public class LoanSummaryAdapterImpl implements LoanSummaryAdapter {
         return creditProductCodes.stream().limit(4)
             .map(creditProductCode -> imageAssetFactory.createImagePath(globalAppInfo
                 .getWhiteListProductImagePath().concat(creditProductCode), creditProductCode)).collect(Collectors.toList());
+    }
+
+    private void setLoanSummaryAlertAndSubtitle(LoanSummaryOverviewDto loanSummaryOverviewDto, LoanSummary.Builder loanSummaryBuilder) {
+        if (hasSelfRepaymentParticipate(loanSummaryOverviewDto.getPrimaryLoanSummaryDto().getRepaymentParticipates())) {
+            bannerAlertService.generateBannerAlert(loanSummaryOverviewDto.getPrimaryLoanSummaryDto())
+                .map(loanSummaryMapper::toLoanAlert)
+                .ifPresent(loanSummaryBuilder::setAlert);
+            loanSummaryBuilder.setSubtitle(generateLoanSummarySubtitle(loanSummaryOverviewDto.getPrimaryLoanSummaryDto()));
+        }
+    }
+
+    private boolean hasSelfRepaymentParticipate(List<PrimaryLoanSummaryDto.RepaymentParticipate> repaymentParticipates) {
+        return (!CollectionUtils.isEmpty(repaymentParticipates) &&
+            repaymentParticipates.contains(PrimaryLoanSummaryDto.RepaymentParticipate.SELF));
     }
 }

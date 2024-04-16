@@ -2,7 +2,7 @@ package ir.rahgozin.loan.mobilebff.service.banneralert.impl;
 
 import com.blubank.commons.types.types.BDecimalValue;
 import ir.rahgozin.common.dateutils.CurrentDateUtils;
-import ir.rahgozin.loan.loaninterface.establishment.model.dto.InstallmentSummaryDto;
+import ir.rahgozin.loan.loaninterface.establishment.model.dto.PrimaryLoanSummaryDto;
 import ir.rahgozin.loan.mobilebff.model.BannerAlert;
 import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
 import ir.rahgozin.loan.mobilebff.service.banneralert.BannerAlertService;
@@ -26,37 +26,37 @@ public class BannerAlertServiceImpl implements BannerAlertService {
     final StringMapperUtil stringMapperUtil;
 
     @Override
-    public Optional<BannerAlert> generateBannerAlert(InstallmentSummaryDto installmentSummaryDto) {
+    public Optional<BannerAlert> generateBannerAlert(PrimaryLoanSummaryDto primaryLoanSummaryDto) {
         BannerAlert.BannerAlertBuilder bannerAlertBuilder = BannerAlert.builder();
-        if (installmentSummaryDto.getArrearsDays() == 0) {
-            if (showSuccessBanner(installmentSummaryDto)) {
+        if (primaryLoanSummaryDto.getArrearsDays() == 0) {
+            if (showSuccessBanner(primaryLoanSummaryDto)) {
                 return Optional.of(bannerAlertBuilder.message(MessageKey.LOAN_ALERT_SUCCESS)
-                    .addParams(stringMapperUtil.generatePersianOrdinalNumber(installmentSummaryDto.getSettlementFullyGrantMonth()))
+                    .addParams(stringMapperUtil.generatePersianOrdinalNumber(primaryLoanSummaryDto.getSettlementFullyGrantMonth()))
                     .success());
-            } else if (showInfoBanner(installmentSummaryDto.getNextRepaymentDate())) {
+            } else if (showInfoBanner(primaryLoanSummaryDto.getNextRepaymentDate())) {
                 return Optional.of(bannerAlertBuilder.message(MessageKey.LOAN_ALERT_INFO)
-                    .addParams(stringMapperUtil.generatePersianOrdinalNumber(installmentSummaryDto.getNextRepaymentNumber()))
-                    .addParams(StringMapperUtil.formatToLongFormattedDate(installmentSummaryDto.getNextRepaymentDate()))
+                    .addParams(stringMapperUtil.generatePersianOrdinalNumber(primaryLoanSummaryDto.getNextRepaymentNumber()))
+                    .addParams(StringMapperUtil.formatToLongFormattedDate(primaryLoanSummaryDto.getNextRepaymentDate()))
                     .info());
             }
         } else {
-            if (showWarningBanner(installmentSummaryDto.isInGracePeriod())) {
+            if (showWarningBanner(primaryLoanSummaryDto.isInGracePeriod())) {
                 return Optional.of(bannerAlertBuilder.message(MessageKey.OVERDUE_INSTALLMENT_ALERT_MESSAGE)
-                    .addParams(new BDecimalValue(String.valueOf(installmentSummaryDto.getArrearsDays()), LocaleContextHolder.getLocale()).getLocalizedDescription())
+                    .addParams(new BDecimalValue(String.valueOf(primaryLoanSummaryDto.getArrearsDays()), LocaleContextHolder.getLocale()).getLocalizedDescription())
                     .warning());
-            } else if (showDangerBanner(installmentSummaryDto.isInGracePeriod())) {
+            } else if (showDangerBanner(primaryLoanSummaryDto.isInGracePeriod())) {
                 return Optional.of(bannerAlertBuilder.message(MessageKey.OVERDUE_INSTALLMENT_ALERT_MESSAGE)
-                    .addParams(new BDecimalValue(String.valueOf(installmentSummaryDto.getArrearsDays()), LocaleContextHolder.getLocale()).getLocalizedDescription())
+                    .addParams(new BDecimalValue(String.valueOf(primaryLoanSummaryDto.getArrearsDays()), LocaleContextHolder.getLocale()).getLocalizedDescription())
                     .danger());
             }
         }
         return Optional.empty();
     }
 
-    private boolean showSuccessBanner(InstallmentSummaryDto installmentSummaryDto) {
-        return CurrentDateUtils.getCurrentLocalDate().isBefore(installmentSummaryDto.getNextRepaymentDate().minusDays(3))
-            && (installmentSummaryDto.getSettlementFullyGrantMonth() != 0)
-            && (installmentSummaryDto.getNextRepaymentNumber() <= installmentSummaryDto.getSettlementFullyGrantMonth());
+    private boolean showSuccessBanner(PrimaryLoanSummaryDto primaryLoanSummaryDto) {
+        return CurrentDateUtils.getCurrentLocalDate().isBefore(primaryLoanSummaryDto.getNextRepaymentDate().minusDays(3))
+            && (primaryLoanSummaryDto.getSettlementFullyGrantMonth() != 0)
+            && (primaryLoanSummaryDto.getNextRepaymentNumber() <= primaryLoanSummaryDto.getSettlementFullyGrantMonth());
     }
 
     private boolean showInfoBanner(LocalDate nextRepaymentDueDate) {
