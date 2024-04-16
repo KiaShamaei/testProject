@@ -81,7 +81,7 @@ public class LoanSummaryDto {
     BigDecimal totalPaidLegalCostAmount;
     BigDecimal totalUnPaidLegalCostAmount;
     Integer penaltyProfileGracePeriod;
-    InstallmentSummaryDto installmentSummaryDto;
+    PrimaryLoanSummaryDto primaryLoanSummaryDto;
 
     @JsonIgnore
     public BigDecimal getTotalAmount() {
@@ -93,7 +93,7 @@ public class LoanSummaryDto {
     }
 
     public enum RepaymentParticipate {
-        SYSTEM,PANEL,ORGANIZATION,SELF
+        SYSTEM, PANEL, ORGANIZATION, SELF
     }
 
     public enum Stage {

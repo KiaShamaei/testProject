@@ -2,11 +2,11 @@ package ir.rahgozin.loan.retail.service.banneralert.impl;
 
 import com.blubank.commons.types.types.BDecimalValue;
 import ir.rahgozin.common.dateutils.CurrentDateUtils;
-import ir.rahgozin.loan.loaninterface.establishment.model.dto.PrimaryLoanSummaryDto;
+import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtil;
 import ir.rahgozin.loan.retail.model.BannerAlert;
+import ir.rahgozin.loan.retail.model.dto.PrimaryLoanSummaryDto;
 import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
 import ir.rahgozin.loan.retail.service.banneralert.BannerAlertService;
-import ir.rahgozin.loan.retail.utils.mapping.StringMapperUtil;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;

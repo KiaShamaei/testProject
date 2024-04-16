@@ -172,7 +172,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
             throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_FOUND_ONE_SPECIFIC_TEMPLATE_FOR_PRODUCT);
         }
 
-        Conditi    onTemplate template = filteredTemplate.stream().findFirst().get();
+        ConditionTemplate template = filteredTemplate.stream().findFirst().get();
         log.info("Template of Product Code {} is {}", product.getCode(), template.getCode());
         return template;
     }

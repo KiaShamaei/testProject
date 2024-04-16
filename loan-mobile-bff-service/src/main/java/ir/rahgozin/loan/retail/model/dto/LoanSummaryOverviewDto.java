@@ -11,7 +11,7 @@ import java.util.List;
 @Setter
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class LoanSummaryOverviewDto {
-    InstallmentSummaryDto installmentSummaryDto;
+    PrimaryLoanSummaryDto primaryLoanSummaryDto;
     List<String> creditProductCodes;
     long inProgressLoansCount;
 }
