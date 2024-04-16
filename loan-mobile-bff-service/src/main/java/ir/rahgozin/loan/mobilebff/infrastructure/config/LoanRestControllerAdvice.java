@@ -28,13 +28,14 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum.ERROR_BAD_REQUEST_INPUT;
-import static ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum.ERROR_INTERNAL_SERVER_ERROR;
+
 
 @ControllerAdvice
 @RequiredArgsConstructor
 @Log4j2
 public class LoanRestControllerAdvice {
     private static final String INTERNAL_SERVER_ERROR_MSG = MessageUtil.getErrorMessage("unhandled_error", new Locale("fa", "ir")).orElse("error");
+    private static final String INTERNAL_SERVER_ERROR_CODE = "00000001";
     private final Pattern pattern = Pattern.compile("[^0-9]");
 
     private final ObjectMapper mapper;
@@ -136,7 +137,7 @@ public class LoanRestControllerAdvice {
         BluErrorResponse bluErrorResponse = new BluErrorResponse(request.getRequestURI());
         bluErrorResponse.setMessage(INTERNAL_SERVER_ERROR_MSG);
         bluErrorResponse.setStatus(e.status());
-        bluErrorResponse.setCode(ERROR_INTERNAL_SERVER_ERROR.getErrorCode());
+        bluErrorResponse.setCode(INTERNAL_SERVER_ERROR_CODE);
         bluErrorResponse.addDetail("originError", e.getMessage());
         return bluErrorResponse;
     }
@@ -145,7 +146,7 @@ public class LoanRestControllerAdvice {
         BluErrorResponse bluErrorResponse = new BluErrorResponse(request.getRequestURI());
         bluErrorResponse.setMessage(message);
         bluErrorResponse.setStatus(ERROR_BAD_REQUEST_INPUT.getHttpStatus().value());
-        bluErrorResponse.setCode(ERROR_INTERNAL_SERVER_ERROR.getErrorCode());
+        bluErrorResponse.setCode(INTERNAL_SERVER_ERROR_CODE);
         bluErrorResponse.addDetail("originError", "");
         return bluErrorResponse;
     }

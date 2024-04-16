@@ -31,11 +31,11 @@ public abstract class ConditionTemplateMapper {
     public abstract ConditionTemplate.State toTemplateState(GetLoanApplicationDto.Status status);
 
     @SuppressWarnings({"UnusedDeclaration"})
-    public LoanConditionTemplateFooter toFooterActionButton(FooterActionButtonDTO footerActionButtonDTO, Boolean isInquiryAvailable) {
+    public LoanConditionTemplateFooter toFooterActionButton(FooterActionButtonDTO footerActionButtonDTO, Boolean enabled) {
         footerActionButtonDTO.getActionButtons().forEach(actionButton -> {
             if (Boolean.TRUE.equals(actionButton.getDisabledByExternalDecision())
-                && isInquiryAvailable != null) {
-                actionButton.setDisabled(!isInquiryAvailable);
+                && enabled != null) {
+                actionButton.setDisabled(!enabled);
             }
         });
         List<solutions.saman.presentation.ActionButton> actionButtons = footerActionButtonDTO.getActionButtons().stream()
