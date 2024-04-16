@@ -71,7 +71,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         Set<ConditionTemplate> templates = product.getConditionTemplates();
         log.debug("For the Product Code {} there are these templates {}", product.getCode(), templates.stream().map(ConditionTemplate::getCode).toList());
 
-        ProductStatusDto productStatusDto = getProductStatusDto(request, cif);
+        ProductStatusDto productStatusDto = getProductStatusDto(product.getCode(), cif);
         log.info("Status of Product Code {} is {}", productStatusDto.getCode(), productStatusDto.getProductStatus().name());
 
         ConditionTemplate.State templateState = getTemplateState(getLoanApplicationDto, product, productStatusDto);
@@ -144,8 +144,8 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         return note;
     }
 
-    private ProductStatusDto getProductStatusDto(GetConditionTemplateCommand request, String cif) {
-        return productOnboardingFeignHandler.getProductStatus(cif, List.of(request.getProductCode()))
+    private ProductStatusDto getProductStatusDto(String productCode, String cif) {
+        return productOnboardingFeignHandler.getProductStatus(cif, List.of(productCode))
             .stream()
             .findFirst()
             .orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));
@@ -164,7 +164,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         List<ConditionTemplate> filteredTemplate = templates.stream()
             .filter(template -> template.getState().equals(templateState))
             .filter(conditionTemplate -> sectionChildId == null ? conditionTemplate.getType().equals(ConditionTemplate.Type.MAIN) :
-                conditionTemplate.getType().equals(ConditionTemplate.Type.BOTTOM_SHEET))
+            conditionTemplate.getType().equals(ConditionTemplate.Type.BOTTOM_SHEET))
             .toList();
 
         if (filteredTemplate.size() != 1) {
@@ -172,7 +172,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
             throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_FOUND_ONE_SPECIFIC_TEMPLATE_FOR_PRODUCT);
         }
 
-        ConditionTemplate template = filteredTemplate.stream().findFirst().get();
+        Conditi    onTemplate template = filteredTemplate.stream().findFirst().get();
         log.info("Template of Product Code {} is {}", product.getCode(), template.getCode());
         return template;
     }
