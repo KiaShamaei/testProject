@@ -5,17 +5,17 @@ import com.blubank.commons.types.types.BluAccountNumber;
 import com.blubank.commons.types.util.NumberUtil;
 import ir.rahgozin.loan.common.utils.BigDecimalUtils;
 import ir.rahgozin.loan.loaninterface.config.model.enumuration.LoanLayoutType;
-import ir.rahgozin.loan.loaninterface.establishment.model.dto.InstallmentSummaryDto;
 import ir.rahgozin.loan.loaninterface.establishment.model.dto.LoanSummaryDto;
+import ir.rahgozin.loan.loaninterface.establishment.model.dto.PrimaryLoanSummaryDto;
 import ir.rahgozin.loan.loaninterface.establishment.model.enumuration.AutoRepaymentChangeLevel;
 import ir.rahgozin.loan.loaninterface.establishment.model.enumuration.AutomaticRepaymentStatus;
 import ir.rahgozin.loan.loaninterface.establishment.model.enumuration.DisburseTypeEnum;
+import ir.rahgozin.loan.mobilebff.adapter.loan.LoanAdapter;
+import ir.rahgozin.loan.mobilebff.adapter.loan.mapper.LoanMapper;
 import ir.rahgozin.loan.mobilebff.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.mobilebff.model.enumuration.MessageKey;
 import ir.rahgozin.loan.mobilebff.service.banneralert.BannerAlertService;
 import ir.rahgozin.loan.mobilebff.service.configuration.BFFConfigurationService;
-import ir.rahgozin.loan.mobilebff.adapter.loan.LoanAdapter;
-import ir.rahgozin.loan.mobilebff.adapter.loan.mapper.LoanMapper;
 import ir.rahgozin.loan.mobilebff.utils.GlobalAppInfo;
 import ir.rahgozin.loan.mobilebff.utils.ImageAssetFactory;
 import ir.rahgozin.loan.mobilebff.utils.MessageUtil;
@@ -27,11 +27,14 @@ import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 import solutions.saman.base.URI;
 import solutions.saman.bluebank.*;
 
 import java.math.BigDecimal;
-import java.util.*;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
 
 @Log4j2
 @RequiredArgsConstructor
@@ -85,17 +88,16 @@ public class LoanAdapterImpl implements LoanAdapter {
             loanBuilder.setDisbursementInfo(buildDisburseInfo(loanSummaryDto));
         }
         loanBuilder.setAutoPaymentProfile(fillAutoRepaymentProfile(loanSummaryDto))
-                .setStatus(LocalizedLoanStatus.newBuilder().setRawValue(LoanStatus.LOAN_STATUS_ACTIVE)
-                        .setLocalizedDescription(buildLoanDescription(loanSummaryDto.getInstallmentSummaryDto()))
-                        .build())
-                .setRepresentations(AccountExternalRepresentation.newBuilder()
-                        .build())
-                .addAllLoanInstallmentAggregations(loanAggregatedInstallments)
-                .setContractNumber(loanSummaryDto.getLoanApplicationReference().concat("/").concat(loanSummaryDto.getLoanAccountNumber()))
-                .setAutoPaymentIntervalText(StringMapperUtil.formatToOrdinalDate(loanSummaryDto.getDisburseDate()));
-        bannerAlertService.generateBannerAlert(loanSummaryDto.getInstallmentSummaryDto())
-            .map(mapper::toLoanAlert)
-            .ifPresent(loanBuilder::setLoanAlert);
+            .setStatus(LocalizedLoanStatus.newBuilder().setRawValue(LoanStatus.LOAN_STATUS_ACTIVE)
+                .setLocalizedDescription(buildLoanDescription(loanSummaryDto.getPrimaryLoanSummaryDto()))
+                .build())
+            .setRepresentations(AccountExternalRepresentation.newBuilder()
+                .build())
+            .addAllLoanInstallmentAggregations(loanAggregatedInstallments)
+            .setContractNumber(loanSummaryDto.getLoanApplicationReference().concat("/").concat(loanSummaryDto.getLoanAccountNumber()))
+            .setAutoPaymentIntervalText(StringMapperUtil.formatToOrdinalDate(loanSummaryDto.getDisburseDate()));
+
+        setLoanAlert(loanSummaryDto, loanBuilder);
         return loanBuilder.build();
     }
 
@@ -151,13 +153,13 @@ public class LoanAdapterImpl implements LoanAdapter {
                 .build();
     }
 
-    private String buildLoanDescription(InstallmentSummaryDto installmentSummaryDto) {
-        if (installmentSummaryDto.getArrearsDays() == 0) {
+    private String buildLoanDescription(PrimaryLoanSummaryDto primaryLoanSummaryDto) {
+        if (primaryLoanSummaryDto.getArrearsDays() == 0) {
             return String.format(MessageUtil.getMessage(MessageKey.LOAN_SUMMARY_SUBTITLE_FOR_REMAINING_DAYS),
-                BDateTime.fromProto(protoMapperUtil.mapDateTime(installmentSummaryDto.getNextRepaymentDate()), LocaleContextHolder.getLocale()).getDateFormatted().getRelativeFullFormatted());
+                BDateTime.fromProto(protoMapperUtil.mapDateTime(primaryLoanSummaryDto.getNextRepaymentDate()), LocaleContextHolder.getLocale()).getDateFormatted().getRelativeFullFormatted());
         } else {
             return String.format(MessageUtil.getMessage(MessageKey.LOAN_SUMMARY_SUBTITLE_FOR_ARREARS),
-                NumberUtil.getFarsiNumber(String.valueOf(installmentSummaryDto.getArrearsDays())));
+                NumberUtil.getFarsiNumber(String.valueOf(primaryLoanSummaryDto.getArrearsDays())));
         }
     }
 
@@ -171,5 +173,14 @@ public class LoanAdapterImpl implements LoanAdapter {
                     .build());
         }
         return autoRepaymentProfile.build();
+    }
+
+    private void setLoanAlert(LoanSummaryDto loanSummaryDto, Loan.Builder loanBuilder) {
+        if (!CollectionUtils.isEmpty(loanSummaryDto.getRepaymentParticipates()) &&
+            loanSummaryDto.getRepaymentParticipates().contains(LoanSummaryDto.RepaymentParticipate.SELF)) {
+            bannerAlertService.generateBannerAlert(loanSummaryDto.getPrimaryLoanSummaryDto())
+                .map(mapper::toLoanAlert)
+                .ifPresent(loanBuilder::setLoanAlert);
+        }
     }
 }
