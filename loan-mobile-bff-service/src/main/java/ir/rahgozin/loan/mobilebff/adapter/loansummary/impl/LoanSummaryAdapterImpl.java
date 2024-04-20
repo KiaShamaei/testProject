@@ -45,7 +45,8 @@ public class LoanSummaryAdapterImpl implements LoanSummaryAdapter {
     public Optional<LoanSummary> adaptLoanSummary() {
         String cif = SecurityUtils.getCif();
         LoanSummaryOverviewDto loanSummaryOverviewDto = loanEstablishmentService.getLoanSummaryOverviewByCif(cif);
-        if (Objects.nonNull(loanSummaryOverviewDto) && loanSummaryOverviewDto.getInProgressLoansCount() > 0) {
+        if (Objects.nonNull(loanSummaryOverviewDto) && Objects.nonNull(loanSummaryOverviewDto.getPrimaryLoanSummaryDto()) &&
+            loanSummaryOverviewDto.getInProgressLoansCount() > 0) {
             return Optional.of(generateLoanSummary(loanSummaryOverviewDto));
         }
         return Optional.empty();
