@@ -9,11 +9,10 @@ import ir.rahgozin.loan.retail.client.loanonboarding.ProductOnboardingFeignHandl
 import ir.rahgozin.loan.retail.client.loanorigination.LoanOriginationFeignHandler;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
+import ir.rahgozin.loan.retail.model.enumuration.SectionType;
 import ir.rahgozin.loan.retail.repository.bffconfiguration.banner.entity.Banner;
 import ir.rahgozin.loan.retail.repository.product.entity.Product;
 import ir.rahgozin.loan.retail.repository.section.entity.Section;
-import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
-import ir.rahgozin.loan.retail.model.enumuration.SectionType;
 import ir.rahgozin.loan.retail.service.app.AppManagementService;
 import ir.rahgozin.loan.retail.service.banner.BannerService;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
@@ -140,14 +139,9 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
     }
 
     private void initializeLoanSummarySection(Long sectionId, solutions.saman.bluebank.Section.Builder sectionBuilder, List<solutions.saman.bluebank.Section> finalSections) {
-        boolean canAccessLoanSummaryOverviewData = bffConfigurationService.
-            getGeneralConfig(BFFConfigurationEnum.CAN_ACCESS_LOAN_SUMMARY_OVERVIEW_DATA).getBooleanValue();
-        Optional<LoanSummary> loanSummary = Optional.empty();
-        if (canAccessLoanSummaryOverviewData) {
-            loanSummary = loanSummaryAdapter.adaptLoanSummary();
-        }
-        if (!canAccessLoanSummaryOverviewData || loanSummary.isPresent()) {
-            sectionBuilder.addItems(SectionItem.newBuilder().setLoanSummary(loanSummary.orElse(LoanSummary.getDefaultInstance())));
+        Optional<LoanSummary> loanSummary = loanSummaryAdapter.adaptLoanSummary();
+        if (loanSummary.isPresent()) {
+            sectionBuilder.addItems(SectionItem.newBuilder().setLoanSummary(loanSummary.get()));
             initializeSectionProperties(sectionBuilder, SectionType.LOAN_SUMMARY, null, sectionId);
             finalSections.add(sectionBuilder.build());
         }

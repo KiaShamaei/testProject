@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Profile;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 
 @Profile("test")
 public class LoanSummaryOverviewMockHandler {
@@ -18,11 +19,11 @@ public class LoanSummaryOverviewMockHandler {
         primaryLoanSummaryDto.setNextRepaymentDate(LocalDate.now().plusDays(28));
         primaryLoanSummaryDto.setNextRepaymentNumber(2);
         primaryLoanSummaryDto.setSettlementFullyGrantMonth(1);
+        primaryLoanSummaryDto.setLoanAccountNumber(UUID.randomUUID().toString());
         primaryLoanSummaryDto.setRepaymentParticipates(List.of(PrimaryLoanSummaryDto.RepaymentParticipate.SELF));
         LoanSummaryOverviewDto loanSummaryOverviewDto = new LoanSummaryOverviewDto();
         loanSummaryOverviewDto.setPrimaryLoanSummaryDto(primaryLoanSummaryDto);
         loanSummaryOverviewDto.setCreditProductCodes(List.of("10", "20"));
-        loanSummaryOverviewDto.setInProgressLoansCount(2);
         loanSummaryOverviewDto.setInProgressLoansCount(2);
         return loanSummaryOverviewDto;
     }

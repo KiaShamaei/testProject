@@ -26,4 +26,13 @@ public class BFFConfigurationMockHandler {
         bffConfiguration.setGroupKey("GENERAL");
         return bffConfiguration;
     }
+
+    public BFFConfiguration mockGeneralConfig(BFFConfigurationEnum key,String value) {
+        BFFConfiguration bffConfiguration = new BFFConfiguration();
+        bffConfiguration.setId(1L);
+        bffConfiguration.setKey(key);
+        bffConfiguration.setValue(value);
+        bffConfiguration.setGroupType(ConfigGroupType.GENERAL);
+        return bffConfiguration;
+    }
 }

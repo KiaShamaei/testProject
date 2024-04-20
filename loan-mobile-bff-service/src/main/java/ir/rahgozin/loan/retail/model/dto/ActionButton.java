@@ -10,7 +10,7 @@ import javax.persistence.Enumerated;
 
 @Getter
 @Setter
-public class LoanActionButton {
+public class ActionButton {
 
     @JsonProperty("title")
     String title;

@@ -12,11 +12,11 @@ import ir.rahgozin.loan.retail.infrastructure.utils.GlobalAppInfo;
 import ir.rahgozin.loan.retail.infrastructure.utils.ImageAssetFactory;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtil;
 import ir.rahgozin.loan.retail.model.dto.PrimaryLoanSummaryDto;
+import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.retail.service.banneralert.BannerAlertService;
-import ir.rahgozin.loan.retail.utils.BannerAlertMockHandler;
-import ir.rahgozin.loan.retail.utils.Constants;
-import ir.rahgozin.loan.retail.utils.ImageAssetFactoryMockHandler;
-import ir.rahgozin.loan.retail.utils.LoanSummaryOverviewMockHandler;
+import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
+import ir.rahgozin.loan.retail.service.loansummary.LoanSummaryService;
+import ir.rahgozin.loan.retail.utils.*;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,57 +31,70 @@ import solutions.saman.bluebank.LoanSummary;
 
 import java.util.Optional;
 
-import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.when;
 
 @SpringJUnitConfig({
     LoanSummaryAdapterImpl.class,
     ImageAssetFactoryMockHandler.class,
     LoanSummaryOverviewMockHandler.class,
     BannerAlertMockHandler.class,
-    LoanSummaryMapperImpl.class
+    LoanSummaryMapperImpl.class,
+    BFFConfigurationMockHandler.class
 })
-public class LoanSummaryAdapterImplTest extends BaseUnitTest {
+class LoanSummaryAdapterImplTest extends BaseUnitTest {
     @MockBean
-    private LoanEstablishmentFeignHandler loanEstablishmentFeignHandler;
+    LoanEstablishmentFeignHandler loanEstablishmentFeignHandler;
     @MockBean
-    private ImageAssetFactory imageAssetFactory;
+    ImageAssetFactory imageAssetFactory;
     @MockBean
-    private GlobalAppInfo globalAppInfo;
+    GlobalAppInfo globalAppInfo;
     @MockBean
-    private BannerAlertService bannerAlertService;
+    BannerAlertService bannerAlertService;
     @MockBean
-    private ProtoMapperUtil protoMapperUtil;
+    ProtoMapperUtil protoMapperUtil;
+    @MockBean
+    BFFConfigurationService bffConfigurationService;
+    @MockBean
+    LoanSummaryService loanSummaryService;
 
     @Autowired
-    private LoanSummaryMapper loanSummaryMapper;
+    LoanSummaryMapper loanSummaryMapper;
     @Autowired
-    private LoanSummaryAdapter loanSummaryAdapter;
+    LoanSummaryAdapter loanSummaryAdapter;
     @Autowired
-    private LoanSummaryOverviewMockHandler loanSummaryOverviewMockHandler;
+    LoanSummaryOverviewMockHandler loanSummaryOverviewMockHandler;
     @Autowired
-    private ImageAssetFactoryMockHandler imageAssetFactoryMockHandler;
+    ImageAssetFactoryMockHandler imageAssetFactoryMockHandler;
     @Autowired
-    private BannerAlertMockHandler bannerAlertMockHandler;
+    BannerAlertMockHandler bannerAlertMockHandler;
+    @Autowired
+    BFFConfigurationMockHandler bffConfigurationMockHandler;
 
     MockedStatic<SecurityUtils> securityUtilsMockedStatic;
 
     @BeforeEach
-    public void beforeEach() {
+    void beforeEach() {
         securityUtilsMockedStatic = Mockito.mockStatic(SecurityUtils.class);
-        Mockito.when(SecurityUtils.getCif())
+        when(SecurityUtils.getCif())
             .thenReturn("10003333");
     }
 
     @Test
     void givenCif_whenAdapterCalled_thenReturnLoanSummary() {
-        Mockito.when(loanEstablishmentFeignHandler.getLoanSummaryOverviewByCif(any(String.class)))
+        when(loanEstablishmentFeignHandler.getLoanSummaryOverviewByCif(any(String.class)))
             .thenReturn(loanSummaryOverviewMockHandler.mockLoanSummaryOverviewDto());
-        Mockito.when(globalAppInfo.getWhiteListProductImagePath())
+        when(globalAppInfo.getWhiteListProductImagePath())
             .thenReturn("products/white-list/");
-        Mockito.when(imageAssetFactory.createImagePath(any(String.class), any(String.class)))
+        when(imageAssetFactory.createImagePath(any(String.class), any(String.class)))
             .thenReturn(imageAssetFactoryMockHandler.mockImageAsset());
-        Mockito.when(bannerAlertService.generateBannerAlert(any(PrimaryLoanSummaryDto.class)))
+        when(bannerAlertService.generateBannerAlert(any(PrimaryLoanSummaryDto.class)))
             .thenReturn(Optional.ofNullable(bannerAlertMockHandler.mockBannerAlert()));
+        when(bffConfigurationService.getGeneralConfig(any(BFFConfigurationEnum.class)))
+            .thenReturn(bffConfigurationMockHandler.mockGeneralConfig(BFFConfigurationEnum.CAN_ACCESS_LOAN_SUMMARY_OVERVIEW_DATA
+                , Boolean.TRUE.toString()));
+        when(loanSummaryService.generateLoanSummaryActionButton(eq(true), anyLong(), any()))
+            .thenReturn(Optional.of(LoanSummaryMockHandler.mockActionButton()));
         LoanSummary loanSummary = loanSummaryAdapter.adaptLoanSummary().get();
         Assertions.assertEquals(String.format(Constants.LOAN_SUMMARY_TITLE, NumberUtil.getFarsiNumber(String.valueOf(loanSummaryOverviewMockHandler.mockLoanSummaryOverviewDto().getInProgressLoansCount()))), loanSummary.getTitle());
         Assertions.assertEquals(generateLoanSummarySubtitle(loanSummaryOverviewMockHandler.mockLoanSummaryOverviewDto().getPrimaryLoanSummaryDto()), loanSummary.getSubtitle());

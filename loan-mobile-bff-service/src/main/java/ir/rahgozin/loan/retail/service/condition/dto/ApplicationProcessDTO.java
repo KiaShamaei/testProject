@@ -3,7 +3,7 @@ package ir.rahgozin.loan.retail.service.condition.dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import ir.rahgozin.loan.retail.model.dto.LoanActionButton;
+import ir.rahgozin.loan.retail.model.dto.ActionButton;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import solutions.saman.bluebank.LoanApplication;
@@ -28,5 +28,5 @@ public class ApplicationProcessDTO {
     LoanApplication loanApplication;
 
     @JsonProperty("buttonAction")
-    LoanActionButton buttonAction;
+    ActionButton buttonAction;
 }

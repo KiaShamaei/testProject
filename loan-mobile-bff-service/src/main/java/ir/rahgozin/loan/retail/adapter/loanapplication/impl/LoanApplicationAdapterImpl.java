@@ -8,8 +8,8 @@ import ir.rahgozin.loan.retail.adapter.loanapplication.mapper.LoanApplicationMap
 import ir.rahgozin.loan.retail.client.account.AccountFeignHandler;
 import ir.rahgozin.loan.retail.client.config.ConfigFeignHandler;
 import ir.rahgozin.loan.retail.client.loanestablishment.LoanEstablishmentFeignHandler;
+import ir.rahgozin.loan.retail.model.dto.ActionButton;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
-import ir.rahgozin.loan.retail.model.dto.LoanActionButton;
 import ir.rahgozin.loan.retail.model.dto.LoanSummaryDto;
 import ir.rahgozin.loan.retail.model.enumuration.*;
 import ir.rahgozin.loan.retail.model.enumuration.SectionType;
@@ -168,9 +168,9 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
             if (scoringInquiryKey.isPresent()) {
                 String descriptionLink = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.SCORING_DESCRIPTION_LINK).getValue();
                 if (StringUtils.isNotBlank(descriptionLink)) {
-                    LoanActionButton button = new LoanActionButton();
-                    button.setSize(LoanActionButton.LoanActionButtonSize.MEDIUM);
-                    button.setStyle(LoanActionButton.LoanActionButtonStyle.TEXT);
+                    ActionButton button = new ActionButton();
+                    button.setSize(ActionButton.LoanActionButtonSize.MEDIUM);
+                    button.setStyle(ActionButton.LoanActionButtonStyle.TEXT);
                     button.setTitle(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_WHAT_IS_CREDIT_SCORE_ACTION_BUTTON_TITLE));
                     button.setDisabled(false);
                     button.setAbsoluteAddress(descriptionLink);

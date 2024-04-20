@@ -20,6 +20,8 @@ public class PrimaryLoanSummaryDto {
     int nextRepaymentNumber;
     boolean inGracePeriod;
     int settlementFullyGrantMonth;
+    String loanApplicationReference;
+    String loanAccountNumber;
     List<RepaymentParticipate> repaymentParticipates;
 
     public enum RepaymentParticipate {
