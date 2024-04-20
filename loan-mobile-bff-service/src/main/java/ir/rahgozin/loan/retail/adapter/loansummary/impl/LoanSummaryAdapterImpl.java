@@ -10,11 +10,14 @@ import ir.rahgozin.loan.retail.infrastructure.utils.GlobalAppInfo;
 import ir.rahgozin.loan.retail.infrastructure.utils.ImageAssetFactory;
 import ir.rahgozin.loan.retail.infrastructure.utils.MessageUtil;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtil;
+import ir.rahgozin.loan.retail.model.dto.ActionButton;
 import ir.rahgozin.loan.retail.model.dto.LoanSummaryOverviewDto;
 import ir.rahgozin.loan.retail.model.dto.PrimaryLoanSummaryDto;
+import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
 import ir.rahgozin.loan.retail.service.banneralert.BannerAlertService;
-
+import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
+import ir.rahgozin.loan.retail.service.loansummary.LoanSummaryService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -41,21 +44,49 @@ public class LoanSummaryAdapterImpl implements LoanSummaryAdapter {
     final GlobalAppInfo globalAppInfo;
     final BannerAlertService bannerAlertService;
     final ProtoMapperUtil protoMapperUtil;
+    final BFFConfigurationService bffConfigurationService;
+    final LoanSummaryService loanSummaryService;
+
 
     @Override
     public Optional<LoanSummary> adaptLoanSummary() {
+        boolean canAccessLoanSummaryOverviewData = bffConfigurationService.
+            getGeneralConfig(BFFConfigurationEnum.CAN_ACCESS_LOAN_SUMMARY_OVERVIEW_DATA).getBooleanValue();
+
+        if (canAccessLoanSummaryOverviewData) {
+            return adaptAccessibleLoanSummary();
+        } else {
+            return adaptNotAccessibleLoanSummary();
+        }
+    }
+
+    private Optional<LoanSummary> adaptAccessibleLoanSummary() {
         String cif = SecurityUtils.getCif();
         LoanSummaryOverviewDto loanSummaryOverviewDto = loanEstablishmentFeignHandler.getLoanSummaryOverviewByCif(cif);
+
         if (Objects.nonNull(loanSummaryOverviewDto) && loanSummaryOverviewDto.getInProgressLoansCount() > 0) {
             return Optional.of(generateLoanSummary(loanSummaryOverviewDto));
+        } else {
+            return Optional.empty();
         }
-        return Optional.empty();
+    }
+
+    private Optional<LoanSummary> adaptNotAccessibleLoanSummary() {
+        Optional<ActionButton> actionButton = loanSummaryService.generateLoanSummaryActionButton(false, 1,
+            Optional.empty());
+        return actionButton.map(button ->
+            LoanSummary.newBuilder().setActionButton(loanSummaryMapper.toActionButton(button)).build());
     }
 
     private LoanSummary generateLoanSummary(LoanSummaryOverviewDto loanSummaryOverviewDto) {
+        Optional<ActionButton> actionButton = loanSummaryService.generateLoanSummaryActionButton(true,
+            loanSummaryOverviewDto.getInProgressLoansCount(), Optional.of(loanSummaryOverviewDto.getPrimaryLoanSummaryDto().getLoanAccountNumber()));
         LoanSummary.Builder loanSummaryBuilder = LoanSummary.newBuilder();
-        loanSummaryBuilder.setTitle(String.format(MessageUtil.getMessage(MessageKey.LOAN_SUMMARY_TITLE), NumberUtil.getFarsiNumber(String.valueOf(loanSummaryOverviewDto.getInProgressLoansCount()))))
-            .addAllIcons(getProductIcons(loanSummaryOverviewDto.getCreditProductCodes()));
+        loanSummaryBuilder.setTitle(String.format(MessageUtil.getMessage(MessageKey.LOAN_SUMMARY_TITLE),
+                NumberUtil.getFarsiNumber(String.valueOf(loanSummaryOverviewDto.getInProgressLoansCount()))))
+            .addAllIcons(getProductIcons(loanSummaryOverviewDto.getCreditProductCodes()))
+            .setLoansCount((int) loanSummaryOverviewDto.getInProgressLoansCount())
+            .setActionButton(loanSummaryMapper.toActionButton(actionButton.get()));
         setLoanSummaryAlertAndSubtitle(loanSummaryOverviewDto, loanSummaryBuilder);
         return loanSummaryBuilder.build();
     }

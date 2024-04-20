@@ -7,7 +7,7 @@ import ir.rahgozin.loan.retail.model.dto.LoanSummaryDto;
 import ir.rahgozin.loan.retail.model.enumuration.LoanLayoutType;
 import ir.rahgozin.loan.retail.repository.hint.entity.Hint;
 import ir.rahgozin.loan.retail.model.ProductHint;
-import ir.rahgozin.loan.retail.model.dto.LoanActionButton;
+import ir.rahgozin.loan.retail.model.dto.ActionButton;
 import ir.rahgozin.loan.retail.model.enumuration.AlertLevelEnum;
 import ir.rahgozin.loan.retail.infrastructure.utils.ImageAssetFactory;
 import ir.rahgozin.loan.retail.infrastructure.utils.ProtoMathUtil;
@@ -88,7 +88,7 @@ public abstract class LoanApplicationMapper {
     @Mapping(expression = "java(toActionButtonSize(button.getSize()))", target = "size")
     @Mapping(expression = "java(toActionButtonStyle(button.getStyle()))", target = "style")
     @Mapping(target = "actionUri", expression = "java(toURI(button.getAbsoluteAddress()))")
-    public abstract solutions.saman.presentation.ActionButton toLoanActionButton(LoanActionButton button);
+    public abstract solutions.saman.presentation.ActionButton toLoanActionButton(ActionButton button);
 
     @SuppressWarnings({"UnusedDeclaration"})
     public URI toURI(String absoluteAddress) {
@@ -102,13 +102,13 @@ public abstract class LoanApplicationMapper {
     @ValueMapping(target = "ACTION_BUTTON_STYLE_SECONDARY", source = "TERTIARY")
     @ValueMapping(target = "ACTION_BUTTON_STYLE_SECONDARY", source = "DESTRUCTIVE")
     @ValueMapping(source = MappingConstants.ANY_UNMAPPED, target = "ACTION_BUTTON_STYLE_UNSPECIFIED")
-    public abstract ActionButtonStyle toActionButtonStyle(LoanActionButton.LoanActionButtonStyle loanActionButtonStyle);
+    public abstract ActionButtonStyle toActionButtonStyle(ActionButton.LoanActionButtonStyle loanActionButtonStyle);
 
     @SuppressWarnings({"UnusedDeclaration"})
     @ValueMapping(target = "ACTION_BUTTON_SIZE_UNSPECIFIED", source = MappingConstants.ANY_UNMAPPED)
     @ValueMapping(target = "ACTION_BUTTON_SIZE_SMALL", source = "SMALL")
     @ValueMapping(target = "ACTION_BUTTON_SIZE_MEDIUM", source = "MEDIUM")
-    public abstract ActionButtonSize toActionButtonSize(LoanActionButton.LoanActionButtonSize loanActionButtonSize);
+    public abstract ActionButtonSize toActionButtonSize(ActionButton.LoanActionButtonSize loanActionButtonSize);
 
     @Mapping(target = "message", source = "message")
     @Mapping(target = "level", source = "alertLevel", qualifiedByName = "mapLoanAlertLevel")

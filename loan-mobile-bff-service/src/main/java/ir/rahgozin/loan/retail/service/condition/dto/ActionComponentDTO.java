@@ -3,7 +3,7 @@ package ir.rahgozin.loan.retail.service.condition.dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import ir.rahgozin.loan.retail.model.dto.LoanActionButton;
+import ir.rahgozin.loan.retail.model.dto.ActionButton;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
@@ -25,7 +25,7 @@ public class ActionComponentDTO {
     String iconPath;
 
     @JsonProperty("buttonAction")
-    LoanActionButton buttonAction;
+    ActionButton buttonAction;
 
     @JsonProperty("amountTitle")
     String amountTitle;

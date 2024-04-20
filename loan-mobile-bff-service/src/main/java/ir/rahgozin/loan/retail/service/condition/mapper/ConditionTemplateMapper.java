@@ -1,8 +1,8 @@
 package ir.rahgozin.loan.retail.service.condition.mapper;
 
+import ir.rahgozin.loan.retail.model.dto.ActionButton;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
-import ir.rahgozin.loan.retail.model.dto.LoanActionButton;
 import ir.rahgozin.loan.retail.service.condition.dto.*;
 import ir.rahgozin.loan.retail.infrastructure.utils.GlobalAppInfo;
 import ir.rahgozin.loan.retail.infrastructure.utils.ImageAssetFactory;
@@ -50,7 +50,7 @@ public abstract class ConditionTemplateMapper {
     @Mapping(expression = "java(toActionButtonSize(button.getSize()))", target = "size")
     @Mapping(expression = "java(toActionButtonStyle(button.getStyle()))", target = "style")
     @Mapping(target = "actionUri", expression = "java(toURI(button.getAbsoluteAddress()))")
-    public abstract solutions.saman.presentation.ActionButton toLoanActionButton(LoanActionButton button);
+    public abstract solutions.saman.presentation.ActionButton toLoanActionButton(ActionButton button);
 
     @SuppressWarnings({"UnusedDeclaration"})
     public URI toURI(String absoluteAddress) {
@@ -64,13 +64,13 @@ public abstract class ConditionTemplateMapper {
     @ValueMapping(target = "ACTION_BUTTON_STYLE_TERTIARY", source = "TERTIARY")
     @ValueMapping(target = "ACTION_BUTTON_STYLE_DESTRUCTIVE", source = "DESTRUCTIVE")
     @ValueMapping(source = MappingConstants.ANY_UNMAPPED, target = "ACTION_BUTTON_STYLE_UNSPECIFIED")
-    public abstract ActionButtonStyle toActionButtonStyle(LoanActionButton.LoanActionButtonStyle loanActionButtonStyle);
+    public abstract ActionButtonStyle toActionButtonStyle(ActionButton.LoanActionButtonStyle loanActionButtonStyle);
 
     @SuppressWarnings({"UnusedDeclaration"})
     @ValueMapping(target = "ACTION_BUTTON_SIZE_UNSPECIFIED", source = MappingConstants.ANY_UNMAPPED)
     @ValueMapping(target = "ACTION_BUTTON_SIZE_SMALL", source = "SMALL")
     @ValueMapping(target = "ACTION_BUTTON_SIZE_MEDIUM", source = "MEDIUM")
-    public abstract ActionButtonSize toActionButtonSize(LoanActionButton.LoanActionButtonSize loanActionButtonSize);
+    public abstract ActionButtonSize toActionButtonSize(ActionButton.LoanActionButtonSize loanActionButtonSize);
 
     @SuppressWarnings({"UnusedDeclaration"})
     @Mapping(source = "markdownDTO.text", target = "markdownText")
