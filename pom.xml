@@ -24,8 +24,8 @@
         <protobof.version>3.14.0</protobof.version>
         <spring.boot.version>2.6.8</spring.boot.version>
         <cache.management.version>1.0.29</cache.management.version>
-        <common.version>1.0.28</common.version>
-        <loan.interface.version>1.0.28</loan.interface.version>
+        <common.version>1.0.32</common.version>
+        <loan.interface.version>1.0.32</loan.interface.version>
         <lombok.version>1.18.30</lombok.version>
         <log4j2.version>2.17.2</log4j2.version>
         <org.mapstruct.version>1.5.1.Final</org.mapstruct.version>
@@ -108,7 +108,7 @@
         <dependency>
             <groupId>com.samanpr.blu</groupId>
             <artifactId>protobuf-lib</artifactId>
-            <version>1.238</version>
+            <version>1.254</version>
         </dependency>
         <dependency>
             <groupId>org.springframework.cloud</groupId>
@@ -208,11 +208,6 @@
                 <version>${spring-cloud-dependencies.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
-            </dependency>
-            <dependency>
-                <groupId>ir.rahgozin.loan</groupId>
-                <artifactId>loan-interface</artifactId>
-                <version>${loan.interface.version}</version>
             </dependency>
             <dependency>
                 <groupId>ir.rahgozin.loan</groupId>
