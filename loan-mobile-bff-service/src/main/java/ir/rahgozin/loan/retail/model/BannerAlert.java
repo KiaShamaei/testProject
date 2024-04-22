@@ -48,7 +48,7 @@ public class BannerAlert {
         }
 
         public BannerAlert danger() {
-             return build(LoanAlertLevel.LOAN_ALERT_LEVEL_DANGER);
+            return build(LoanAlertLevel.LOAN_ALERT_LEVEL_DANGER);
         }
 
         public BannerAlert build(LoanAlertLevel level) {

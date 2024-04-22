@@ -33,8 +33,8 @@ public class ProtobufLoggerAspect {
     public void logRequest(JoinPoint joinPoint) throws Throwable {
         if (isProtobufLoggingEnabled) {
             for (Object arg : joinPoint.getArgs()) {
-                if(arg instanceof Message message) {
-                    log.info("Protobuf is sent to {} with arg={}", joinPoint.getSignature().getName(),  jsonPrinter.print(message));
+                if (arg instanceof Message message) {
+                    log.info("Protobuf is sent to {} with arg={}", joinPoint.getSignature().getName(), jsonPrinter.print(message));
                 }
             }
         }
@@ -43,8 +43,8 @@ public class ProtobufLoggerAspect {
     @AfterReturning(value = "controllerPointCut()", returning = "response")
     public void logResponse(JoinPoint joinPoint, Object response) throws InvalidProtocolBufferException {
         if (isProtobufLoggingEnabled) {
-            if(response instanceof Message message) {
-                log.info("Protobuf returned from {} with arg={}", joinPoint.getSignature().getName(),  jsonPrinter.print(message));
+            if (response instanceof Message message) {
+                log.info("Protobuf returned from {} with arg={}", joinPoint.getSignature().getName(), jsonPrinter.print(message));
             }
         }
     }

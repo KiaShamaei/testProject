@@ -49,14 +49,14 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
         setProductHint(loanProductBuilder, productStatusDto.getCode());
         loanProductBuilder.setIcon(imageAssetFactory.createImagePath(globalAppInfo.getGrayListProductImagePath().concat(productStatusDto.getCode()), productStatusDto.getCode()));
         LoanProductAction loanProductAction = LoanProductAction.newBuilder()
-                .setTitle(MessageUtil.getMessage(LoanProductTemplate.builder()
-                    .type(product.getSectionItem().getSection().getType().name())
-                    .status(MessageConstant.GRAY_LIST)
-                    .key(MessageConstant.TITLE)
-                    .build()))
-                .setActionUri(URI.newBuilder().setAbsoluteString(getProductActionUri(product)).build())
-                .setEnabled(false)
-                .build();
+            .setTitle(MessageUtil.getMessage(LoanProductTemplate.builder()
+                .type(product.getSectionItem().getSection().getType().name())
+                .status(MessageConstant.GRAY_LIST)
+                .key(MessageConstant.TITLE)
+                .build()))
+            .setActionUri(URI.newBuilder().setAbsoluteString(getProductActionUri(product)).build())
+            .setEnabled(false)
+            .build();
         loanProductBuilder.setAction(loanProductAction);
         return loanProductBuilder.build();
     }
@@ -68,14 +68,14 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
         setProductHint(loanProductBuilder, productStatusDto.getCode());
         loanProductBuilder.setIcon(imageAssetFactory.createImagePath(globalAppInfo.getWhiteListProductImagePath().concat(productStatusDto.getCode()), productStatusDto.getCode()));
         LoanProductAction loanProductAction = LoanProductAction.newBuilder()
-                .setTitle(MessageUtil.getMessage(LoanProductTemplate.builder()
-                    .type(product.getSectionItem().getSection().getType().name())
-                    .status(MessageConstant.WHITE_LIST)
-                    .key(MessageConstant.TITLE)
-                    .build()))
-                .setEnabled(true)
-                .setActionUri(URI.newBuilder().setAbsoluteString(getProductActionUri(product)).build())
-                .build();
+            .setTitle(MessageUtil.getMessage(LoanProductTemplate.builder()
+                .type(product.getSectionItem().getSection().getType().name())
+                .status(MessageConstant.WHITE_LIST)
+                .key(MessageConstant.TITLE)
+                .build()))
+            .setEnabled(true)
+            .setActionUri(URI.newBuilder().setAbsoluteString(getProductActionUri(product)).build())
+            .build();
         loanProductBuilder.setAction(loanProductAction);
         return loanProductBuilder.build();
     }
@@ -87,21 +87,21 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
         loanProductBuilder.setIcon(imageAssetFactory.createImagePath(globalAppInfo.getWhiteListProductImagePath().concat(productStatusDto.getCode()), productStatusDto.getCode()));
         String updateRequiredActionUri = bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.UPDATE_REQUIRED_PRODUCT_ACTION_URI).getStringValue();
         LoanProductAction loanProductAction = LoanProductAction.newBuilder()
-                .setTitle(MessageUtil.getMessage(LoanProductTemplate.builder()
-                    .type(product.getSectionItem().getSection().getType().name())
-                    .status(MessageConstant.UPDATE_REQUIRED)
-                    .key(MessageConstant.TITLE)
-                    .build()))
-                .setActionUri(URI.newBuilder().setAbsoluteString(updateRequiredActionUri).build())
-                .setEnabled(true)
-                .build();
+            .setTitle(MessageUtil.getMessage(LoanProductTemplate.builder()
+                .type(product.getSectionItem().getSection().getType().name())
+                .status(MessageConstant.UPDATE_REQUIRED)
+                .key(MessageConstant.TITLE)
+                .build()))
+            .setActionUri(URI.newBuilder().setAbsoluteString(updateRequiredActionUri).build())
+            .setEnabled(true)
+            .build();
         loanProductBuilder.setAction(loanProductAction);
 
         var updateMessageKey = sectionType == SectionType.SECONDARY ? MessageKey.SECONDARY_PRODUCT_REQUIRED_UPDATE : MessageKey.PRIMARY_PRODUCT_REQUIRED_UPDATE;
         loanProductBuilder.setAlert(LoanAlert.newBuilder()
-                        .setMessage(MessageUtil.getMessage(updateMessageKey))
-                        .setLevel(LoanAlertLevel.LOAN_ALERT_LEVEL_WARNING)
-                        .build());
+            .setMessage(MessageUtil.getMessage(updateMessageKey))
+            .setLevel(LoanAlertLevel.LOAN_ALERT_LEVEL_WARNING)
+            .build());
 
         return loanProductBuilder.build();
     }
@@ -117,7 +117,7 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
         List<Hint> productHints = productService.getProductHints(productCode);
         productHints.stream()
             .filter(hint -> hint.getType().equals(HintTypeEnum.HOME_PAGE)).findFirst().ifPresent(hint -> {
-                    loanProductBuilder.setHint(loanProductBuilderMapper.mapLoanHint(hint));
+                loanProductBuilder.setHint(loanProductBuilderMapper.mapLoanHint(hint));
             });
     }
 
@@ -144,7 +144,7 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
 
     private String getProductActionUri(Product product) {
         String text = Optional.ofNullable(product.getActionUri())
-                .orElseGet(() -> bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.DEFAULT_PRODUCT_ACTION_URI).getStringValue());
+            .orElseGet(() -> bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.DEFAULT_PRODUCT_ACTION_URI).getStringValue());
         return placeHolderUtil.render(text, Map.of("product", product));
     }
 

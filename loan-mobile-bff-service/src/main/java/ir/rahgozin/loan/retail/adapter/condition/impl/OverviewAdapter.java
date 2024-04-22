@@ -3,8 +3,8 @@ package ir.rahgozin.loan.retail.adapter.condition.impl;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
 import ir.rahgozin.loan.retail.adapter.condition.LoanConditionSectionAdapter;
 import ir.rahgozin.loan.retail.adapter.condition.model.LoanConditionSectionAdapterDTO;
-import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
 import ir.rahgozin.loan.retail.infrastructure.exception.MobileExceptionErrorCodeEnum;
+import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
 import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.retail.service.condition.dto.OverviewDTO;
 import ir.rahgozin.loan.retail.service.condition.mapper.ConditionTemplateMapper;
@@ -15,9 +15,7 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Component;
 import solutions.saman.bluebank.LoanConditionSection;
 
-import java.util.Comparator;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Log4j2
 @RequiredArgsConstructor

@@ -131,8 +131,13 @@ public class WebConfig implements WebMvcConfigurer {
         return new RestTemplate();
     }
 
+
+
+    // CHECKSTYLE:OFF ParameterNumber
+    //TODO must be fixed as soon as possible
     @Bean
     public WebMvcEndpointHandlerMapping webEndpointServletHandlerMapping(WebEndpointsSupplier webEndpointsSupplier, ServletEndpointsSupplier servletEndpointsSupplier, ControllerEndpointsSupplier controllerEndpointsSupplier, EndpointMediaTypes endpointMediaTypes, CorsEndpointProperties corsProperties, WebEndpointProperties webEndpointProperties, Environment environment) {
+        // CHECKSTYLE:OFF ParameterNumber
         List<ExposableEndpoint<?>> allEndpoints = new ArrayList();
         Collection<ExposableWebEndpoint> webEndpoints = webEndpointsSupplier.getEndpoints();
         allEndpoints.addAll(webEndpoints);

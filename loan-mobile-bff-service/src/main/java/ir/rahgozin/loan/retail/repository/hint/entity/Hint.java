@@ -60,7 +60,7 @@ public class Hint implements Comparable {
 
     @Override
     public int compareTo(Object o) {
-        if(o instanceof Hint hint) {
+        if (o instanceof Hint hint) {
             return this.id.compareTo(hint.id);
         }
         throw new IllegalStateException("Input object is not comparable with Hint");
