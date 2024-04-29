@@ -97,6 +97,7 @@ public enum MessageKey {
 
     //loan alert banner
     NUMBER_ONE_PERSIAN_ORDINAL("number.one.persian.ordinal"),
+    NUMBER_THREE_PERSIAN_ORDINAL("number.three.persian.ordinal"),
     PERSIAN_ORDINAL_SUFFIX_FOR_NUMBERS_THAN_ONE("persian.ordinal.suffix.for.numbers.than.one"),
     LOAN_ALERT_SUCCESS("loan.alert.success"),
     LOAN_ALERT_INFO("loan.alert.info"),

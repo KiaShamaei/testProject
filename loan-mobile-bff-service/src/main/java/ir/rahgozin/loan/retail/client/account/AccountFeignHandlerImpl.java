@@ -52,7 +52,7 @@ public class AccountFeignHandlerImpl implements AccountFeignHandler {
                 if (accountValueInquiryResult.getStatus()
                         && (accountValueInquiryResult.getProduct().equals("SAVINGS_SHORT_TERM")
                         || accountValueInquiryResult.getProduct().equals("LEGAL_SAVINGS_SHORT_TERM")
-                        || accountValueInquiryResult.getProduct().equals("SAVINGS_QARZ_AL_HASNA"))) {
+                        || accountValueInquiryResult.getProduct().equals("SAVINGS"))) {
                     return Optional.of(accountValueInquiryResult);
                 }
             }
