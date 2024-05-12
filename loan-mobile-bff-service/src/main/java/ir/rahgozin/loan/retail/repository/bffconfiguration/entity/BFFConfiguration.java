@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
 
 @Log4j2
 @Entity
-@Table(name = "BFF_CONFIGURATION")
+@Table(name = "LR_CONFIGURATION")
 //@Cacheable
 //@Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
 @Getter
@@ -27,7 +27,7 @@ public class BFFConfiguration {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "id_Sequence")
-    @SequenceGenerator(name = "id_Sequence", sequenceName = "BFF_CONFIGURATION_SEQUENCE", allocationSize = 1)
+    @SequenceGenerator(name = "id_Sequence", sequenceName = "LR_CONFIGURATION_SEQUENCE", allocationSize = 1)
     @Column(updatable = false, nullable = false)
     private Long id;
     @Enumerated(EnumType.STRING)

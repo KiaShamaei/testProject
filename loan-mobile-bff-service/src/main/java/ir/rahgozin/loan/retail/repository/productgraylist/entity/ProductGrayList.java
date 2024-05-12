@@ -13,13 +13,13 @@ import java.util.List;
 @Getter
 @Setter
 @Entity
-@Table(name = TableConstant.BFF_PRODUCT_GRAY_LIST)
+@Table(name = TableConstant.LR_PRODUCT_GRAY_LIST)
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class ProductGrayList {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "id_Sequence")
-    @SequenceGenerator(name = "id_Sequence", sequenceName = "BFF_PRODUCT_GRAY_LIST_SEQUENCE", allocationSize = 1)
+    @SequenceGenerator(name = "id_Sequence", sequenceName = "LR_PRODUCT_GRAY_LIST_SEQUENCE", allocationSize = 1)
     @Column(updatable = false, nullable = false)
     Long id;
 

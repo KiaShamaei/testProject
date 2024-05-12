@@ -16,12 +16,12 @@ import java.io.Serializable;
 import java.util.List;
 import java.util.Set;
 
-import static ir.rahgozin.loan.retail.infrastructure.constants.TableConstant.BFF_CONDITION_TEMPLATE_PRODUCT;
+import static ir.rahgozin.loan.retail.infrastructure.constants.TableConstant.LR_CONDITION_TEMPLATE_PRODUCT;
 
 @Getter
 @Setter
 @Entity
-@Table(name = TableConstant.BFF_PRODUCT)
+@Table(name = TableConstant.LR_PRODUCT)
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @AllArgsConstructor
 @NoArgsConstructor
@@ -60,7 +60,7 @@ public class Product implements Serializable {
     SectionItem sectionItem;
 
     @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(name = "BFF_PRODUCT_PROPERTY",
+    @JoinTable(name = "LR_PRODUCT_PROPERTY",
             joinColumns = @JoinColumn(name = "PRODUCT_ID", referencedColumnName = "id"),
             inverseJoinColumns = @JoinColumn(name = "PROPERTY_ID", referencedColumnName = "id")
     )
@@ -72,7 +72,7 @@ public class Product implements Serializable {
     @JsonBackReference
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
-        name = BFF_CONDITION_TEMPLATE_PRODUCT,
+        name = LR_CONDITION_TEMPLATE_PRODUCT,
         joinColumns = {@JoinColumn(name = "PRODUCT_ID")},
         inverseJoinColumns = @JoinColumn(name = "CONDITION_TEMPLATE_ID")
     )

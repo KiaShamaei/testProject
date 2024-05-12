@@ -11,13 +11,13 @@ import javax.persistence.*;
 @Getter
 @Setter
 @Entity
-@Table(name = TableConstant.BFF_SECTION_ITEM)
+@Table(name = TableConstant.LR_SECTION_ITEM)
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class SectionItem {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "id_Sequence")
-    @SequenceGenerator(name = "id_Sequence", sequenceName = "BFF_SECTION_ITEM_SEQUENCE", allocationSize = 1)
+    @SequenceGenerator(name = "id_Sequence", sequenceName = "LR_SECTION_ITEM_SEQUENCE", allocationSize = 1)
     @Column(updatable = false, nullable = false)
     Long id;
 

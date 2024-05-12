@@ -11,7 +11,7 @@ import java.util.List;
 
 
 @Entity
-@Table(name = TableConstant.BFF_HINT_PROFILE)
+@Table(name = TableConstant.LR_HINT_PROFILE)
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @Getter
 @Setter
@@ -26,7 +26,7 @@ public class HintProfile {
     String name;
 
     @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(name = TableConstant.BFF_HINT_PROFILE_HINTS,
+    @JoinTable(name = TableConstant.LR_HINT_PROFILE_HINTS,
             joinColumns = @JoinColumn(name = "HINT_PROFILE_ID", referencedColumnName = "id"),
             inverseJoinColumns = @JoinColumn(name = "HINT_ID", referencedColumnName = "id")
     )
