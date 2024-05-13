@@ -10,7 +10,7 @@ import javax.persistence.*;
 
 @Log4j2
 @Entity
-@Table(name = "BFF_LOYALTY_CARD_BLACK_LIST")
+@Table(name = "LR_LOYALTY_CARD_BLACK_LIST")
 //@Cacheable
 //@Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
 @Getter
@@ -20,7 +20,7 @@ public class LoyaltyCardBlackList {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "id_Sequence")
-    @SequenceGenerator(name = "id_Sequence", sequenceName = "BFF_LOYALTY_CARD_BLACK_LIST_SEQUENCE", allocationSize = 1)
+    @SequenceGenerator(name = "id_Sequence", sequenceName = "LR_LOYALTY_CARD_BLACK_LIST_SEQUENCE", allocationSize = 1)
     Long id;
 
     @Column(name = "CIF", nullable = false)

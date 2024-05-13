@@ -13,18 +13,18 @@ import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.Set;
 
-import static ir.rahgozin.loan.retail.infrastructure.constants.TableConstant.BFF_CONDITION_TEMPLATE_PRODUCT;
+import static ir.rahgozin.loan.retail.infrastructure.constants.TableConstant.LR_CONDITION_TEMPLATE_PRODUCT;
 
 @Getter
 @Setter
 @Entity
-@Table(name = TableConstant.BFF_CONDITION_TEMPLATE)
+@Table(name = TableConstant.LR_CONDITION_TEMPLATE)
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class ConditionTemplate extends BaseFullAuditable {
     static final long serialVersionUID = 1418273228798736535L;
 
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "id_Sequence")
-    @SequenceGenerator(name = "id_Sequence", sequenceName = "BFF_CONDITION_TEMPLATE_SEQUENCE", allocationSize = 1)
+    @SequenceGenerator(name = "id_Sequence", sequenceName = "LR_CONDITION_TEMPLATE_SEQUENCE", allocationSize = 1)
     @Column(updatable = false, nullable = false)
     @Id
     Long id;
@@ -49,7 +49,7 @@ public class ConditionTemplate extends BaseFullAuditable {
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
-        name = BFF_CONDITION_TEMPLATE_PRODUCT,
+        name = LR_CONDITION_TEMPLATE_PRODUCT,
         joinColumns = {@JoinColumn(name = "CONDITION_TEMPLATE_ID")},
         inverseJoinColumns = @JoinColumn(name = "PRODUCT_ID")
     )

@@ -7,92 +7,92 @@
     <property name="now" value="sysdate" dbms="oracle"/>
     <property name="now" value="CURRENT_TIMESTAMP()" dbms="h2"/>
 
-    <changeSet id="alter-BFF_HINT-change-hint-type-enum-size" author="m.mirdar">
+    <changeSet id="alter-LR_HINT-change-hint-type-enum-size" author="m.mirdar">
         <modifyDataType
                 columnName="TYPE"
                 newDataType="varchar2(255 char)"
-                tableName="BFF_HINT"/>
+                tableName="LR_HINT"/>
     </changeSet>
 
-    <changeSet id="ADD_ACTION_URI_BFF_PRODUCT" author="pouya">
-        <addColumn tableName="BFF_PRODUCT">
+    <changeSet id="ADD_ACTION_URI_LR_PRODUCT" author="pouya">
+        <addColumn tableName="LR_PRODUCT">
             <column name="ACTION_URI" type="VARCHAR2(255 CHAR)"/>
         </addColumn>
     </changeSet>
 
-    <changeSet id="insert-BFF_CONFIGURATION_UPDATE_REQUIRED_PRODUCT_ACTION_URI_AND_DEFAULT_PRODUCT_ACTION_URI" author="pouya">
-        <insert tableName="BFF_CONFIGURATION">
-            <column name="ID" valueSequenceNext="BFF_CONFIGURATION_SEQUENCE"/>
+    <changeSet id="insert-LR_CONFIGURATION_UPDATE_REQUIRED_PRODUCT_ACTION_URI_AND_DEFAULT_PRODUCT_ACTION_URI" author="pouya">
+        <insert tableName="LR_CONFIGURATION">
+            <column name="ID" valueSequenceNext="LR_CONFIGURATION_SEQUENCE"/>
             <column name="KEY" value="UPDATE_REQUIRED_PRODUCT_ACTION_URI"/>
             <column name="VALUE" value="blubank://app/navigate?page=settings/update"/>
             <column name="DESCRIPTION" value="update required deeplink"/>
             <column name="VALUE_TYPE" value="GENERAL"/>
             <column name="GROUP_TYPE" value="GENERAL"/>
-            <column name="CREATED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
+            <column name="CREATED_BY" valueComputed="(select id from LR_APP_USER where NAME='loan-retail')"/>
             <column name="CREATED_DATE" valueDate="${now}"/>
-            <column name="LAST_MODIFIED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
+            <column name="LAST_MODIFIED_BY" valueComputed="(select id from LR_APP_USER where NAME='loan-retail')"/>
             <column name="LAST_MODIFIED_DATE" valueDate="${now}"/>
         </insert>
 
-        <insert tableName="BFF_CONFIGURATION">
-            <column name="ID" valueSequenceNext="BFF_CONFIGURATION_SEQUENCE"/>
+        <insert tableName="LR_CONFIGURATION">
+            <column name="ID" valueSequenceNext="LR_CONFIGURATION_SEQUENCE"/>
             <column name="KEY" value="DEFAULT_PRODUCT_ACTION_URI"/>
             <column name="VALUE" value="blubank://app/navigate?page=loan/condition/sections&amp;product_id={{ product.id }}"/>
             <column name="DESCRIPTION" value="default product deeplink"/>
             <column name="VALUE_TYPE" value="GENERAL"/>
             <column name="GROUP_TYPE" value="GENERAL"/>
-            <column name="CREATED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
+            <column name="CREATED_BY" valueComputed="(select id from LR_APP_USER where NAME='loan-retail')"/>
             <column name="CREATED_DATE" valueDate="${now}"/>
-            <column name="LAST_MODIFIED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
+            <column name="LAST_MODIFIED_BY" valueComputed="(select id from LR_APP_USER where NAME='loan-retail')"/>
             <column name="LAST_MODIFIED_DATE" valueDate="${now}"/>
         </insert>
     </changeSet>
 
     <changeSet id="ADD_HAS_PLACEHOLDER_TO_CONDITION_SECTION" author="pouya">
-        <addColumn tableName="BFF_CONDITION_SECTION">
+        <addColumn tableName="LR_CONDITION_SECTION">
             <column name="HAS_PLACEHOLDER"  type="NUMBER(1, 0)"/>
         </addColumn>
     </changeSet>
 
-<!--    <changeSet id="add_SECTION_ITEM_ID_CONSTRAINTS_to_BFF_PRODUCT" author="b.bazghale">-->
+<!--    <changeSet id="add_SECTION_ITEM_ID_CONSTRAINTS_to_LR_PRODUCT" author="b.bazghale">-->
 <!--        <addUniqueConstraint-->
-<!--                tableName="BFF_PRODUCT"-->
+<!--                tableName="LR_PRODUCT"-->
 <!--                columnNames="SECTION_ITEM_ID"-->
-<!--                constraintName="BFF_PRODUCT_SECTION_ITEM_ID_UNIQ_CONST"-->
+<!--                constraintName="LR_PRODUCT_SECTION_ITEM_ID_UNIQ_CONST"-->
 <!--                validate="true"/>-->
 <!--        <addNotNullConstraint-->
-<!--                tableName="BFF_PRODUCT"-->
+<!--                tableName="LR_PRODUCT"-->
 <!--                columnDataType="NUMBER(3, 0)"-->
 <!--                columnName="SECTION_ITEM_ID"-->
-<!--                constraintName="BFF_PRODUCT_SECTION_ITEM_ID_NULLABLE_CONST"-->
+<!--                constraintName="LR_PRODUCT_SECTION_ITEM_ID_NULLABLE_CONST"-->
 <!--                validate="true"/>-->
 <!--    </changeSet>-->
 
-<!--    <changeSet id="add_SECTION_ITEM_ID_CONSTRAINTS_to_BFF_BANNER" author="b.bazghale">-->
+<!--    <changeSet id="add_SECTION_ITEM_ID_CONSTRAINTS_to_LR_BANNER" author="b.bazghale">-->
 <!--        <addUniqueConstraint-->
-<!--                tableName="BFF_BANNER"-->
+<!--                tableName="LR_BANNER"-->
 <!--                columnNames="SECTION_ITEM_ID"-->
-<!--                constraintName="BFF_BANNER_SECTION_ITEM_ID_UNIQ_CONST"-->
+<!--                constraintName="LR_BANNER_SECTION_ITEM_ID_UNIQ_CONST"-->
 <!--                validate="true"/>-->
 <!--        <addNotNullConstraint-->
-<!--                tableName="BFF_BANNER"-->
+<!--                tableName="LR_BANNER"-->
 <!--                columnDataType="NUMBER(3, 0)"-->
 <!--                columnName="SECTION_ITEM_ID"-->
-<!--                constraintName="BFF_BANNER_SECTION_ITEM_ID_NULLABLE_CONST"-->
+<!--                constraintName="LR_BANNER_SECTION_ITEM_ID_NULLABLE_CONST"-->
 <!--                validate="true"/>-->
 <!--    </changeSet>-->
 
-    <changeSet id="create_FK_BFF_SECTION_in_BFF_SECTION_ITEM" author="m.mirdar">
+    <changeSet id="create_FK_LR_SECTION_in_LR_SECTION_ITEM" author="m.mirdar">
         <addForeignKeyConstraint
                 baseColumnNames="SECTION_ID"
-                baseTableName="BFF_SECTION_ITEM"
-                constraintName="FK_BFF_SECTION_in_BFF_SECTION_ITEM"
+                baseTableName="LR_SECTION_ITEM"
+                constraintName="FK_LR_SECTION_in_LR_SECTION_ITEM"
                 deferrable="false"
                 initiallyDeferred="false"
                 onDelete="RESTRICT"
                 onUpdate="RESTRICT"
                 referencedColumnNames="ID"
-                referencedTableName="BFF_SECTION"
+                referencedTableName="LR_SECTION"
                 validate="true"/>
     </changeSet>
 </databaseChangeLog>

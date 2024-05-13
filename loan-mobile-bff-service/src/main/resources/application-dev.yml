@@ -3,8 +3,8 @@ spring:
   liquibase.enabled: false
   datasource:
     url: jdbc:oracle:thin:@172.17.5.52:1521/cbstest
-    username: loan
-    password: SPrDDSAmAn0003031
+    username: loan_retail
+    password: RZjCfZniLpnr
 
     jackson:
     serialization: on
