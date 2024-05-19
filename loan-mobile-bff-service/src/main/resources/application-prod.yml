@@ -32,6 +32,7 @@ address:
   loanSummary: ${LOAN_ORIGINATION_ADDRESS}
   loanSchedule: ${LOAN_ORIGINATION_ADDRESS}
   creditEngine: ${CREDIT_ENGINE}
+  autoRepayment: ${AUTO_REPAYMENT}
 
 debug: true
 logging:
