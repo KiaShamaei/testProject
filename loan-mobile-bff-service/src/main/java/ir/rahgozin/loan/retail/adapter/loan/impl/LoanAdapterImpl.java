@@ -160,6 +160,7 @@ public class LoanAdapterImpl implements LoanAdapter {
 
     private LoanAutoPaymentProfile fillAutoRepaymentProfile(LoanSummaryDto loanSummaryDto) {
         LoanAutoPaymentProfile.Builder autoRepaymentProfile = LoanAutoPaymentProfile.newBuilder();
+        autoRepaymentProfile.setDescription(MessageUtil.getMessage(MessageKey.LOAN_AUTO_REPAYMENT_PROFILE_INTERVAL_TEXT));
         autoRepaymentProfile.setIntervalText(StringMapperUtil.formatToOrdinalDate(loanSummaryDto.getDisburseDate()));
         if (!loanSummaryDto.getAutoRepaymentChangeLevel().equals(AutoRepaymentChangeLevel.SELF)) {
             if (loanSummaryDto.getAutomaticRepaymentStatus() == AutomaticRepaymentStatus.AUTOMATIC) {
