@@ -26,7 +26,7 @@ public class LoanAutoRepaymentServiceImpl implements LoanAutoRepaymentService {
     public LoanAutoRepaymentStatusUpdateResponse updateAutoRepaymentStatus(String requestId, LoanAutoRepaymentStatusUpdateRequest request) {
         AutoRepaymentChangeStatusCommand command = new AutoRepaymentChangeStatusCommand();
         command.setAutomaticRepaymentStatus(mapper.toAutomaticRepaymentStatus(request.getAutoRepaymentStatus()));
-        loanAutoRepaymentFeignHandler.updateAutoRepaymentStatus(requestId,request.getAccountId().getRawValue(), command);
+        loanAutoRepaymentFeignHandler.updateAutoRepaymentStatus(requestId, request.getAccountId().getRawValue(), command);
         LoanAutoRepaymentStatusUpdateResponse.Builder responseBuilder = LoanAutoRepaymentStatusUpdateResponse.newBuilder();
         return responseBuilder.setContext(protoMapperUtil.buildResponseContext(request.getContext().getRequestId())).build();
     }
