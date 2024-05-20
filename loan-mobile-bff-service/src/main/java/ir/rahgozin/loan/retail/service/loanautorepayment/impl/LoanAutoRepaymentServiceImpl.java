@@ -1,7 +1,6 @@
 package ir.rahgozin.loan.retail.service.loanautorepayment.impl;
 
 import ir.rahgozin.loan.retail.client.loanestablishment.LoanAutoRepaymentFeignHandler;
-import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ByteStringUtil;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtil;
 import ir.rahgozin.loan.retail.model.command.AutoRepaymentChangeStatusCommand;
 import ir.rahgozin.loan.retail.service.loanautorepayment.LoanAutoRepaymentService;
@@ -24,10 +23,10 @@ public class LoanAutoRepaymentServiceImpl implements LoanAutoRepaymentService {
     LoanAutoRepaymentServiceMapper mapper;
 
     @Override
-    public LoanAutoRepaymentStatusUpdateResponse updateAutoRepaymentStatus(LoanAutoRepaymentStatusUpdateRequest request) {
+    public LoanAutoRepaymentStatusUpdateResponse updateAutoRepaymentStatus(String requestId, LoanAutoRepaymentStatusUpdateRequest request) {
         AutoRepaymentChangeStatusCommand command = new AutoRepaymentChangeStatusCommand();
         command.setAutomaticRepaymentStatus(mapper.toAutomaticRepaymentStatus(request.getAutoRepaymentStatus()));
-        loanAutoRepaymentFeignHandler.updateAutoRepaymentStatus(ByteStringUtil.map(request.getContext().getRequestId()),request.getAccountId().getRawValue(), command);
+        loanAutoRepaymentFeignHandler.updateAutoRepaymentStatus(requestId, request.getAccountId().getRawValue(), command);
         LoanAutoRepaymentStatusUpdateResponse.Builder responseBuilder = LoanAutoRepaymentStatusUpdateResponse.newBuilder();
         return responseBuilder.setContext(protoMapperUtil.buildResponseContext(request.getContext().getRequestId())).build();
     }

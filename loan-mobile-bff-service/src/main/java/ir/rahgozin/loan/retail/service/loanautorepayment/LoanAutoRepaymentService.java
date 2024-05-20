@@ -4,5 +4,5 @@ import solutions.saman.bluebank.services.LoanAutoRepaymentStatusUpdateRequest;
 import solutions.saman.bluebank.services.LoanAutoRepaymentStatusUpdateResponse;
 
 public interface LoanAutoRepaymentService {
-    LoanAutoRepaymentStatusUpdateResponse updateAutoRepaymentStatus(LoanAutoRepaymentStatusUpdateRequest request);
+    LoanAutoRepaymentStatusUpdateResponse updateAutoRepaymentStatus(String requestId, LoanAutoRepaymentStatusUpdateRequest request);
 }

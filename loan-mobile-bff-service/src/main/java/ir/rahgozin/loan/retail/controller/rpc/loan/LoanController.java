@@ -60,8 +60,9 @@ public class LoanController {
     }
 
     @PostMapping("auto-repayment/status/update")
-    public LoanAutoRepaymentStatusUpdateResponse autoRepaymentStatusUpdate(@RequestBody LoanAutoRepaymentStatusUpdateRequest request) {
-        return loanAutoRepaymentService.updateAutoRepaymentStatus(request);
+    public LoanAutoRepaymentStatusUpdateResponse autoRepaymentStatusUpdate(@RequestHeader("x-request-id") String requestId,
+                                                                           @RequestBody LoanAutoRepaymentStatusUpdateRequest request) {
+        return loanAutoRepaymentService.updateAutoRepaymentStatus(requestId, request);
     }
 
     private String getVersionFormatted(RequestContext context) {
