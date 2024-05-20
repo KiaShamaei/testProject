@@ -47,8 +47,11 @@ import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import solutions.saman.bluebank.services.GetSectionsResponse;
+
+import java.util.Locale;
 
 import static org.mockito.ArgumentMatchers.any;
 
@@ -148,6 +151,7 @@ public class SectionInquiryServiceImplTest extends BaseUnitTest {
 
     @BeforeEach
     public void beforeEach() {
+        LocaleContextHolder.setLocale(new Locale("en", "US"));
         securityUtilsMockedStatic = Mockito.mockStatic(SecurityUtils.class);
         Mockito.when(SecurityUtils.getCif())
                 .thenReturn("10003333");
