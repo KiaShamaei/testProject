@@ -29,9 +29,7 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import solutions.saman.bluebank.LoanSummary;
 
-import java.util.Locale;
 import java.util.Optional;
-import java.util.ResourceBundle;
 
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.when;
@@ -77,7 +75,6 @@ class LoanSummaryAdapterImplTest extends BaseUnitTest {
 
     @BeforeEach
     void beforeEach() {
-        LocaleContextHolder.setLocale(new Locale("en", "US"));
         securityUtilsMockedStatic = Mockito.mockStatic(SecurityUtils.class);
         when(SecurityUtils.getCif())
             .thenReturn("10003333");

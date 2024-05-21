@@ -9,18 +9,15 @@ import ir.rahgozin.loan.retail.service.productgraylist.ProductGrayListService;
 import ir.rahgozin.loan.retail.utils.ProductGrayListMockHandler;
 import ir.rahgozin.loan.retail.utils.ProductMockHandler;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 import static org.mockito.ArgumentMatchers.any;
 
@@ -39,10 +36,7 @@ public class ProductGrayListManagementServiceImplTest extends BaseUnitTest {
     private ProductMockHandler productMockHandler;
     @Autowired
     private ProductGrayListMockHandler productGrayListMockHandler;
-    @BeforeEach
-    public void beforeEach() {
-        LocaleContextHolder.setLocale(new Locale("en", "US"));
-    }
+
     @Test
     void givenProductGrayList_whenSectionTypeIsPrimaryAndProductAvailabilityStatusIsAvailable_thenReturnFalse() {
         boolean isGray = productGrayListManagementService.isGrayList(productMockHandler.mockProduct(SectionType.PRIMARY), productMockHandler.mockProductStatusDto(ProductAvailabilityStatus.AVAILABLE, BigDecimal.valueOf(1_000_000), false), "10001234");

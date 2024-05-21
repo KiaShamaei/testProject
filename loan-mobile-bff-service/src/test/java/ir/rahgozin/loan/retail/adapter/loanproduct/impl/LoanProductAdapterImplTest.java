@@ -23,11 +23,8 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import solutions.saman.bluebank.LoanProduct;
-
-import java.util.Locale;
 
 import static org.mockito.ArgumentMatchers.any;
 
@@ -75,7 +72,6 @@ public class LoanProductAdapterImplTest extends BaseUnitTest {
 
     @BeforeEach
     public void beforeEach() {
-        LocaleContextHolder.setLocale(new Locale("en", "US"));
         Mockito.when(productService.getProductHints(any(String.class)))
                 .thenReturn(hintMockHandler.mockHintList());
         Mockito.when(placeHolderUtil.render(any(String.class), any()))
