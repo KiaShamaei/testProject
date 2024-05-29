@@ -1,0 +1,14 @@
+package ir.rahgozin.loan.retail.adapter.loanproduct;
+
+import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
+import ir.rahgozin.loan.retail.repository.product.entity.Product;
+import solutions.saman.bluebank.LoanProduct;
+
+public interface LoanProductAdapter {
+
+    LoanProduct adaptGrayListLoanProduct(ProductStatusDto productStatusDto, Product product);
+
+    LoanProduct adaptWhiteListLoanProduct(ProductStatusDto productStatusDto, Product product);
+
+    LoanProduct adaptUpdateRequiredLoanProduct(ProductStatusDto productStatusDto, Product product);
+}

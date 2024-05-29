@@ -1,0 +1,83 @@
+async.enabled: true
+spring:
+  liquibase.enabled: false
+  datasource:
+    url: jdbc:oracle:thin:@172.17.5.52:1521/cbstest
+    username: loan
+    password: SPrDDSAmAn0003031
+
+    jackson:
+    serialization: on
+  jpa:
+    show-sql: false
+    hibernate:
+      jdbc.batch_size: 5000
+      order_inserts: true
+      ddl-auto: none
+  liquibase:
+    contexts: default
+  redis:
+    host: localhost
+    port: 6379
+    cluster:
+      nodes: 172.17.5.44:6379,172.17.5.44:6380,172.17.5.44:6381
+
+    #########
+
+address:
+#  loanOrigination: http://sit.sdb247.com:30080/loan
+  loanOrigination: http://sit.sdb247.com:30080/loan
+  loanOnboarding: http://sit.sdb247.com:30080/loan
+  account: http://sit.sdb247.com:30080/account
+  loanConfig: http://sit.sdb247.com:30080/loan
+  loanSummary: http://sit.sdb247.com:30080/loan
+  loanSchedule: http://sit.sdb247.com:30080/loan
+  iam: http://sit.sdb247.com:30080/iam/oauth2/token
+  creditEngine: http://sit.sdb247.com:30080/credit-engine-api
+
+debug: true
+logging:
+  level:
+    org:
+      hibernate:
+        type:
+          descriptor:
+            sql:
+              BasicBinder: TRACE
+        SQL: DEBUG
+  ir.rahgozin.*: info
+  org:
+    springframework:
+      security: debug
+management:
+  endpoint:
+    health:
+      show-details: always
+  info:
+    git:
+      enabled: true
+      mode: full
+application:
+  config:
+    swaggerBasePath: ""
+    client-id: mZiy7_VdHjHWLF14VJnCYWwSlS8a
+    client-secret: ORChMU3bPtrEWXrluiLgskLpQ9Ma
+    minioConfig:
+      address: http://172.17.5.20:9000
+      username: user
+      password: 12345678
+      downloadAddress: https://dl-sit.sdb247.com
+      downloadPort: 443
+      downloadExpiration: 36000
+    minioPath:
+      productCard: ${PRODUCT_CARD_IMAGE_PATH:products/}
+      whiteListProduct: ${WHITE_LIST_PRODUCT_IMAGE_PATH:products/white-list/}
+      grayListProduct: ${GRAY_LIST_PRODUCT_IMAGE_PATH:products/gray-list/}
+      creditState: ${CREDIT_STATE_IMAGE_PATH:credit-states/}
+      loanApplicationProcesses: ${LOAN_APPLICATION_PROCESSES_IMAGE_PATH:loan-application-processes/}
+    redis:
+      cluster:
+        enable: false
+blu:
+  lock:
+    redis-nodes: ${spring.redis.cluster.nodes}
