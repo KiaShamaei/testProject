@@ -48,6 +48,8 @@ import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ByteStringUtil;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.GeneralTypeUtils;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtil;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtil;
+import ir.rahgozin.loan.retail.service.product.ProductStatusService;
+import ir.rahgozin.loan.retail.service.productgraylist.ProductGrayListManagementService;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -90,6 +92,8 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     HintProfileService hintProfileService;
     ImageAssetFactory imageAssetFactory;
     LoanApplicationValidationService loanApplicationValidationService;
+    ProductGrayListManagementService productGrayListManagementService;
+    ProductStatusService productStatusService;
 
     @Override
     public LoanListAllResponse getCustomerLoans(LoanListAllRequest request) {
@@ -296,9 +300,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
             .stream().findFirst().orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));
         List<String> visibleProductCodes = productService.getVisibleBannerProductCodes().stream().map(Product::getCode).toList();
 
-        if (!visibleProductCodes.contains(productStatusDto.getCode())) {
-            throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
-        }
+        validateAccess(visibleProductCodes, productStatusDto, cif);
         if (BigDecimalUtils.areEqual(productStatusDto.getMaxAmount(), BigDecimal.ZERO)) {
             return buildAlertResponse(ErrorMessageKey.LOAN_APPLICATION_HAS_NOT_REMINDED_CREDIT, request.getContext().getRequestId());
         }
@@ -1038,6 +1040,24 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
     private void validateAccess(LoanSummaryDto summaryDto) {
         if (!summaryDto.getCif().equals(SecurityUtils.getCif())) {
+            throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
+        }
+    }
+
+    private void validateAccess(List<String> visibleProductCodes, ProductStatusDto productStatusDto, String cif) {
+        if (visibleProductCodes.contains(productStatusDto.getCode())) {
+            boolean isWhiteList = productStatusService.isWhiteList(productStatusDto);
+            if (!isWhiteList) {
+                log.error("customer with cif :{} is not whiteList for productCode :{}", cif , productStatusDto.getCode() );
+                Product product = productService.getByCode(productStatusDto.getCode());
+                boolean isGrayList = productGrayListManagementService.isGrayList(product, productStatusDto, cif);
+                if (!isGrayList) {
+                    log.error("customer with cif :{} is not grayList for productCode :{}", cif , productStatusDto.getCode() );
+                    throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
+                }
+            }
+        } else {
+            log.error("product with code :{} is not accessible for cif :{}", productStatusDto.getCode() , cif);
             throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
         }
     }
