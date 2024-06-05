@@ -44,7 +44,7 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
     @Override
     public LoanProduct adaptGrayListLoanProduct(ProductStatusDto productStatusDto, Product product) {
 
-        LoanProduct.Builder loanProductBuilder = loanProductBuilderMapper.toLoanProduct(productStatusDto, productStatusDto.getMaxProductAmount()).toBuilder();
+        LoanProduct.Builder loanProductBuilder = loanProductBuilderMapper.toLoanProduct(productStatusDto, productStatusDto.getMaxAmount()).toBuilder();
         addLoanProductProperties(product, loanProductBuilder, productStatusDto);
         setProductHint(loanProductBuilder, productStatusDto.getCode());
         loanProductBuilder.setIcon(imageAssetFactory.createImagePath(globalAppInfo.getGrayListProductImagePath().concat(productStatusDto.getCode()), productStatusDto.getCode()));
