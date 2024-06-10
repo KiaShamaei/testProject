@@ -1,5 +1,6 @@
 package ir.rahgozin.loan.retail.utils;
 
+import ir.rahgozin.common.dateutils.CurrentDateUtils;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
 import org.springframework.context.annotation.Profile;
 
@@ -18,6 +19,7 @@ public class LoanApplicationMockHandler {
         getLoanApplicationDto1.setInterestRate(BigDecimal.valueOf(12.5));
         getLoanApplicationDto1.setLoanApplicationReference("LN_10004444");
         getLoanApplicationDto1.setLoanApplicationStatus(GetLoanApplicationDto.Status.WAITING_FOR_SIGN);
+        getLoanApplicationDto1.setLastInquiryDate(CurrentDateUtils.getCurrentZonedDateTime().minusMinutes(1440));
         GetLoanApplicationDto getLoanApplicationDto2 = new GetLoanApplicationDto();
         getLoanApplicationDto2.setCreditProductCode("20");
         getLoanApplicationDto2.setLoanPrincipalAmount(BigDecimal.valueOf(1_000_000));
@@ -25,6 +27,7 @@ public class LoanApplicationMockHandler {
         getLoanApplicationDto2.setInterestRate(BigDecimal.valueOf(12.5));
         getLoanApplicationDto2.setLoanApplicationReference("LN_10004445");
         getLoanApplicationDto2.setLoanApplicationStatus(GetLoanApplicationDto.Status.WAITING_FOR_SIGN);
+        getLoanApplicationDto2.setLastInquiryDate(CurrentDateUtils.getCurrentZonedDateTime().minusMonths(1));
 
         getLoanApplicationDtoList.add(getLoanApplicationDto1);
         getLoanApplicationDtoList.add(getLoanApplicationDto2);

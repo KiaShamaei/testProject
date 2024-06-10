@@ -2,9 +2,13 @@ package ir.rahgozin.loan.retail.adapter.loanapplication.impl;
 
 import com.blubank.commons.types.types.BIban;
 import com.blubank.commons.types.types.BluAccountNumber;
+import com.blubank.commons.types.util.NumberUtil;
 import ir.rahgozin.common.dateutils.CurrentDateUtils;
+import ir.rahgozin.common.dateutils.DateUtils;
+import ir.rahgozin.loan.common.utils.BigDecimalUtils;
 import ir.rahgozin.loan.retail.adapter.loanapplication.LoanApplicationAdapter;
 import ir.rahgozin.loan.retail.adapter.loanapplication.mapper.LoanApplicationMapper;
+import ir.rahgozin.loan.retail.adapter.loanapplication.model.ReInquiryAvailabilityDto;
 import ir.rahgozin.loan.retail.client.account.AccountFeignHandler;
 import ir.rahgozin.loan.retail.client.config.ConfigFeignHandler;
 import ir.rahgozin.loan.retail.client.loanestablishment.LoanEstablishmentFeignHandler;
@@ -76,12 +80,23 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
     }
 
     @Override
-    public boolean isInquiryAvailable(GetLoanApplicationDto loanApplicationDto) {
+    public ReInquiryAvailabilityDto isInquiryAvailable(GetLoanApplicationDto loanApplicationDto) {
+        ReInquiryAvailabilityDto reInquiryAvailabilityDto = new ReInquiryAvailabilityDto(false, null);
+
         if (Optional.ofNullable(loanApplicationDto.getLastInquiryDate()).isPresent()) {
-            return !loanApplicationDto.getLastInquiryDate().plusMinutes(configFeignHandler.getInquiryCoolDownCuration().getValue())
-                .isAfter(CurrentDateUtils.getCurrentZonedDateTime());
+            Long inquiryCoolDown = configFeignHandler.getInquiryCoolDownCuration().getValue();
+            reInquiryAvailabilityDto.setAvailable(!loanApplicationDto.getLastInquiryDate().plusMinutes(inquiryCoolDown)
+                    .isAfter(CurrentDateUtils.getCurrentZonedDateTime()));
+            if (!reInquiryAvailabilityDto.isAvailable()) {
+                long daysBetweenInquiries = DateUtils.calculateDaysBetween(CurrentDateUtils.getCurrentZonedDateTime(), loanApplicationDto.getLastInquiryDate().plusMinutes(inquiryCoolDown));
+                daysBetweenInquiries = BigDecimalUtils.max(BigDecimal.ONE, BigDecimal.valueOf(daysBetweenInquiries)).intValue();
+                String message = String.format(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_REJECTED_SCORE_NO_RETRY),
+                        NumberUtil.getFarsiNumber(String.valueOf(Math.toIntExact(daysBetweenInquiries))));
+                reInquiryAvailabilityDto.setDisabledMessage(message);
+            }
+            return reInquiryAvailabilityDto;
         }
-        return false;
+        return reInquiryAvailabilityDto;
     }
 
 
@@ -195,7 +210,7 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
 
         stepBuilder.setMessage(Optional.ofNullable(message).orElse(""));
         stepBuilder.setMessageMarkdown(Optional.ofNullable(message).orElse(""));
-        stepBuilder.setInquiryAvailable(isInquiryAvailable(loanApplicationDto));
+        stepBuilder.setInquiryAvailable(isInquiryAvailable(loanApplicationDto).isAvailable());
 
         return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto), globalAppInfo.getWhiteListProductImagePath()).toBuilder()
             .setCurrentStep(LoanApplicationStep.newBuilder().setInquiryResult(stepBuilder))
