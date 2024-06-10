@@ -12,7 +12,6 @@ import ir.rahgozin.loan.retail.adapter.loanapplication.model.ReInquiryAvailabili
 import ir.rahgozin.loan.retail.client.account.AccountFeignHandler;
 import ir.rahgozin.loan.retail.client.config.ConfigFeignHandler;
 import ir.rahgozin.loan.retail.client.loanestablishment.LoanEstablishmentFeignHandler;
-import ir.rahgozin.loan.retail.model.dto.ActionButton;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.retail.model.dto.LoanSummaryDto;
 import ir.rahgozin.loan.retail.model.enumuration.*;
@@ -181,16 +180,6 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
                 .stream().filter(inquiryResultKey -> inquiryResultKey.equals(InquiryResultErrorKeysEnum.SCORING_FAILED.name())).findFirst();
 
             if (scoringInquiryKey.isPresent()) {
-                String descriptionLink = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.SCORING_DESCRIPTION_LINK).getValue();
-                if (StringUtils.isNotBlank(descriptionLink)) {
-                    ActionButton button = new ActionButton();
-                    button.setSize(ActionButton.LoanActionButtonSize.MEDIUM);
-                    button.setStyle(ActionButton.LoanActionButtonStyle.TEXT);
-                    button.setTitle(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_WHAT_IS_CREDIT_SCORE_ACTION_BUTTON_TITLE));
-                    button.setDisabled(false);
-                    button.setAbsoluteAddress(descriptionLink);
-                    stepBuilder.setHelpLinkAction(mapper.toLoanActionButton(button));
-                }
                 message = MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_SCORING_FAILED);
             } else {
                 List<String> parameters = new ArrayList<>();
