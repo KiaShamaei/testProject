@@ -74,6 +74,7 @@ public abstract class SelfFacadeServiceMapper {
     @Mapping(target = "name", source = "loanApplicationDto.creditProductName")
     @Mapping(target = "type", source = "loanLayoutType")
     @Mapping(target = "image", expression = "java(imageAssetFactory.createImagePath(globalAppInfo.getProductCardBaseImagePath().concat(BannerColorEnum.BLUE.getBannerColor()), BannerColorEnum.BLUE.getBannerColor()))")
+    @Mapping(target = "icon", expression = "java(imageAssetFactory.createImagePath(globalAppInfo.getWhiteListProductImagePath().concat(loanApplicationDto.getCreditProductCode()), loanApplicationDto.getCreditProductCode()))")
     public abstract LoanProduct toLoanProduct(GetLoanApplicationDto loanApplicationDto, LoanLayoutType loanLayoutType, BigDecimal penaltyRate);
 
     @ValueMapping(target = "LOAN_PRODUCT_TYPE_REGULAR", source = "REGULAR")
