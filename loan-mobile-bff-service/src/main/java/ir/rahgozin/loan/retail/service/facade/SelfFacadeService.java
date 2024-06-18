@@ -15,8 +15,6 @@ public interface SelfFacadeService {
 
     LoanCancelApplicationResponse cancelLoanApplication(String requestId, LoanCancelApplicationRequest request);
 
-    LoanInitiateApplicationResponse getWhatIfDataList(LoanInitiateApplicationRequest request);
-
     LoanInquiryApplicationResponse reInquiryLoanApplication(String requestId, LoanInquiryApplicationRequest request);
 
     LoanListInstallmentsResponse getListInstallments(LoanListInstallmentsRequest request);

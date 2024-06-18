@@ -28,6 +28,7 @@ address:
 #  loanOrigination: http://sit.sdb247.com:30080/loan
   loanOrigination: http://sit.sdb247.com:30080/loan
   loanOnboarding: http://sit.sdb247.com:30080/loan
+  loanProduct: http://sit.sdb247.com:30080/loan
   account: http://sit.sdb247.com:30080/account
   loanConfig: http://sit.sdb247.com:30080/loan
   loanSummary: http://sit.sdb247.com:30080/loan

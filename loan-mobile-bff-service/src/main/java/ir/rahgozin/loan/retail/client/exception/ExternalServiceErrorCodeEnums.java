@@ -42,7 +42,7 @@ public enum ExternalServiceErrorCodeEnums implements ErrorCodeEnumInterface {
     /**/
     ERROR_GET_TP_OAUTH(HttpStatus.INTERNAL_SERVER_ERROR, "error.msg.get.tp.oauth", "000002"),
     ERROR_PAYABLE_INSTALLMENTS_DATE_NOT_VALID(HttpStatus.BAD_REQUEST, "error.msg.payable.installment.date.not.valid", "000003"),
-
+    ERROR_LOAN_APPLICATION_HAS_NOT_REMINDED_CREDIT(HttpStatus.BAD_REQUEST, "error.msg.loan.application.has.not.remained.credit", "000004")
     ;
 
     private HttpStatus httpStatus;

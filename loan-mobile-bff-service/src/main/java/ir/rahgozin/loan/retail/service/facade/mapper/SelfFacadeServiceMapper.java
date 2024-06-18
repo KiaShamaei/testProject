@@ -21,6 +21,8 @@ import ir.rahgozin.loan.retail.infrastructure.utils.MessageUtil;
 import ir.rahgozin.loan.retail.infrastructure.utils.ProtoMathUtil;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtil;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtil;
+import ir.rahgozin.loan.retail.service.whatif.model.WhatIfResult;
+import ir.rahgozin.loanschedule.enumerations.LoanScheduleTypeEnum;
 import org.mapstruct.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import solutions.saman.bluebank.*;
@@ -109,9 +111,18 @@ public abstract class SelfFacadeServiceMapper {
     @Mapping(target = "disbursalDate", source = "loanSummaryDto.disburseDate")
     public abstract LoanDates mapLoanDates(LoanSummaryDto loanSummaryDto, LocalDate loanApplicationDate);
 
+    @ValueMapping(target = "SINGLE_REPAYMENT", source = "SINGLE")
+    @ValueMapping(target = "MULTI_REPAYMENT", source = "MULTIPLE_EQUAL")
+    @ValueMapping(target = "COMPOUND_MULTI_REPAYMENT", source = "COMPOUND_INTEREST_MULTI")
+    @ValueMapping(target = "CUSTOM", source = "CUSTOM")
+    @ValueMapping(target = MappingConstants.THROW_EXCEPTION, source = MappingConstants.ANY_UNMAPPED)
+    public abstract LoanScheduleTypeEnum toLoanScheduleTypeEnumGrayListProduct(ProductStatusDto.InstallmentType installmentType);
+
     public abstract LoanAlert toLoanAlert(BannerAlert bannerAlert);
 
     public abstract LoanApplicationStepCustomizeProductHint toLoanApplicationStepCustomizeProductHint(ProductHint productHint);
+
+    public abstract GetWhatifDto toGetWhatifDto(WhatIfResult whatIfResult);
 
     public LoanAmounts mapLoanAmounts(LoanSummaryDto loanSummaryDto) {
         BigDecimal remainedPercentage = BigDecimalUtils.isZero(loanSummaryDto.getTotalAmount()) ? BigDecimal.ZERO :

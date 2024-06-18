@@ -86,6 +86,11 @@
             <artifactId>token-manager</artifactId>
         </dependency>
         <dependency>
+            <groupId>ir.rahgozin.loan</groupId>
+            <artifactId>loan-schedule-calculator</artifactId>
+            <version>1.0.32</version>
+        </dependency>
+        <dependency>
             <groupId>org.mapstruct</groupId>
             <artifactId>mapstruct</artifactId>
         </dependency>
