@@ -1,5 +1,6 @@
 package ir.rahgozin.loan.retail.controller.rpc.loanapplication;
 
+import ir.rahgozin.loan.retail.infrastructure.validatior.Validator;
 import ir.rahgozin.loan.retail.service.facade.SelfFacadeService;
 import ir.rahgozin.loan.retail.service.loanapplicationinquiry.LoanApplicationInquiryService;
 import lombok.RequiredArgsConstructor;
@@ -44,6 +45,7 @@ public class LoanApplicationController {
         return loanService.getPdfContractHash(requestId, request);
     }
 
+    @Validator(name = "loanProductId", regex = Validator.ValidationType.DIGIT)
     @PostMapping("initiate")
     public LoanInitiateApplicationResponse getWhatIf(@RequestBody LoanInitiateApplicationRequest request) {
         log.info("getWhatIf, productCode={}", request.getLoanProductId());
