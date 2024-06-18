@@ -12,9 +12,9 @@ public @interface Validator {
 
     ValidationType regex() default ValidationType.NONE;
 
-    double min() default Double.MIN_VALUE;
+    String min() default "";
 
-    double max() default Double.MIN_VALUE;
+    String max() default "";
 
     boolean notEmpty() default false;
 
@@ -22,7 +22,7 @@ public @interface Validator {
         DIGIT_AND_LETTER, LETTER, DIGIT, NONE;
         private static final Pattern DIGIT_AND_LETTER_ALLOWED = Pattern.compile("^[a-zA-Z0-9_. ]*$");
         private static final Pattern DIGIT_ALLOWED = Pattern.compile("^[0-9.]*$");
-        private static final Pattern LETTER_ALLOWED = Pattern.compile("^[a-zA-Z_.-]*$");
+        private static final Pattern LETTER_ALLOWED = Pattern.compile("^[a-zA-Z_. -]*$");
 
 
         public Pattern pattern() {

@@ -15,6 +15,7 @@ import org.aspectj.lang.annotation.Before;
 import org.aspectj.lang.annotation.Pointcut;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.Objects;
 import java.util.Optional;
@@ -41,6 +42,7 @@ public class ProtobufValidatorAspect {
                 .findFirst().orElse(null);
 
         if (Objects.isNull(protobufRequest)) {
+            log.info("Protobuf request is null during validation for method {}", joinPoint.getSignature().getName());
             //skip the validation
             return;
         }
@@ -71,6 +73,7 @@ public class ProtobufValidatorAspect {
                 .findFirst().orElse(null);
 
         if (Objects.isNull(protobufRequest)) {
+            log.info("GeneratedMessageV3 not ");
             //skip the validation
             return;
         }
@@ -97,27 +100,35 @@ public class ProtobufValidatorAspect {
     }
 
     private void checkNotEmpty(Validator validator, Object fieldValue) {
-        if (!(fieldValue instanceof String) && !(fieldValue instanceof ByteString)) return;
+        if (!(fieldValue instanceof String) && !(fieldValue instanceof ByteString)) {
+            return;
+        }
 
         if (validator.notEmpty() && (String.valueOf(fieldValue)).isEmpty()) {
-            log.error("protobuf request is not valid for field: {} and notEmpty flag: true by passing value: {}", validator.name(), fieldValue);
+            log.error("protobuf request is not valid for field: {} and notEmpty flag: true", validator.name());
             throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_BAD_REQUEST_INPUT);
         }
     }
 
     private void checkMax(Validator validator, Object fieldValue) {
-        if (Objects.equals(Double.MIN_VALUE, validator.max())) return;
+        if (validator.max().isEmpty()) {
+            return;
+        }
+        BigDecimal max = new BigDecimal(validator.max());
 
-        if (validator.max() < Double.parseDouble(String.valueOf(fieldValue))) {
+        if (max.compareTo(new BigDecimal(String.valueOf(fieldValue))) < 0) {
             log.error("protobuf request is not valid for field: {} and max: {} by passing value: {}", validator.name(), validator.max(), fieldValue);
             throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_BAD_REQUEST_INPUT);
         }
     }
 
     private void checkMin(Validator validator, Object fieldValue) {
-        if (Objects.equals(Double.MIN_VALUE, validator.min())) return;
+        if (validator.min().isEmpty()) {
+            return;
+        }
+        BigDecimal min = new BigDecimal(validator.min());
 
-        if (validator.min() > Double.parseDouble(String.valueOf(fieldValue))) {
+        if (min.compareTo(new BigDecimal(String.valueOf(fieldValue))) > 0) {
             log.error("protobuf request is not valid for field: {} and min: {} by passing value: {}", validator.name(), validator.min(), fieldValue);
             throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_BAD_REQUEST_INPUT);
         }
@@ -125,7 +136,9 @@ public class ProtobufValidatorAspect {
 
     private void checkRegex(Validator validator, Object fieldValue) {
         Pattern pattern = validator.regex().pattern();
-        if (Objects.isNull(pattern) || validator.regex().equals(Validator.ValidationType.NONE)) return;
+        if (Objects.isNull(pattern) || validator.regex().equals(Validator.ValidationType.NONE)) {
+            return;
+        }
         boolean matches = pattern.matcher(String.valueOf(fieldValue)).matches();
 
         if (!matches) {
