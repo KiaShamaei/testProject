@@ -46,6 +46,7 @@ public sealed class ProductStatusDto permits AvailableProductDto, NotAvailablePr
     Integer maxMoratoriumValue;
     Integer minMoratoriumValue;
     BigDecimal moratoriumInterestRate;
+    Integer settlementFullyGrantMonth;
 
     Integer customerMinScore;
 

@@ -3,11 +3,8 @@ package ir.rahgozin.loan.retail.service.facade.impl;
 import com.blubank.commons.types.types.BDateTime;
 import com.blubank.commons.types.types.BDecimalValue;
 import com.blubank.commons.types.types.BluAccountNumber;
-import com.blubank.commons.types.util.NumberUtil;
 import com.google.common.base.Splitter;
-import com.google.protobuf.ByteString;
 import com.google.protobuf.Duration;
-import com.ibm.icu.number.NumberFormatter;
 import com.ibm.icu.text.ListFormatter;
 import ir.rahgozin.common.dateutils.CurrentDateUtils;
 import ir.rahgozin.common.tokenmanager.SecurityUtils;
@@ -27,23 +24,17 @@ import ir.rahgozin.loan.retail.model.command.CreateContractDraftCommand;
 import ir.rahgozin.loan.retail.model.command.CreateLoanApplicationCommand;
 import ir.rahgozin.loan.retail.model.command.SignLoanApplicationCommand;
 import ir.rahgozin.loan.retail.model.dto.*;
-import ir.rahgozin.loan.retail.repository.bffconfiguration.entity.BFFConfiguration;
-import ir.rahgozin.loan.retail.infrastructure.exception.MobileExceptionErrorCodeEnum;
 import ir.rahgozin.loan.retail.model.BannerAlert;
-import ir.rahgozin.loan.retail.model.ProductHint;
-import ir.rahgozin.loan.retail.repository.hint.entity.Hint;
 import ir.rahgozin.loan.retail.repository.product.entity.Product;
 import ir.rahgozin.loan.retail.model.enumuration.*;
 import ir.rahgozin.loan.retail.service.blacklist.LoyaltyCardBlackListService;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.retail.service.facade.SelfFacadeService;
-import ir.rahgozin.loan.retail.service.hint.HintProfileService;
 import ir.rahgozin.loan.retail.service.facade.mapper.SelfFacadeServiceMapper;
 import ir.rahgozin.loan.retail.service.loanapplication.LoanApplicationValidationService;
 import ir.rahgozin.loan.retail.service.product.ProductService;
 import ir.rahgozin.loan.retail.infrastructure.utils.ImageAssetFactory;
 import ir.rahgozin.loan.retail.infrastructure.utils.MessageUtil;
-import ir.rahgozin.loan.retail.infrastructure.utils.ProtoMathUtil;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ByteStringUtil;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.GeneralTypeUtils;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtil;
@@ -68,7 +59,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 
 @Service
@@ -84,12 +74,10 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     AccountFeignHandler accountFeignHandler;
     SelfFacadeServiceMapper mapper;
     ProtoMapperUtil protoMapperUtil;
-    ProtoMathUtil protoMathUtil;
     StringMapperUtil stringMapperUtil;
     final BFFConfigurationService bFFConfigurationService;
     final LoyaltyCardBlackListService loyaltyCardBlackListService;
     ProductService productService;
-    HintProfileService hintProfileService;
     ImageAssetFactory imageAssetFactory;
     LoanApplicationValidationService loanApplicationValidationService;
     ProductGrayListManagementService productGrayListManagementService;
@@ -283,56 +271,6 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
         return LoanCancelApplicationResponse.newBuilder().setLoanApplication(loanApplication.build())
             .setContext(protoMapperUtil.buildResponseContext(ByteStringUtil.map(requestId)))
-            .build();
-    }
-
-    @Override
-    public LoanInitiateApplicationResponse getWhatIfDataList(LoanInitiateApplicationRequest request) {
-        validateAppVersion(request);
-        String cif = SecurityUtils.getCif();
-        String productId;
-        if (request.getLoanProductId().contains("/")) {
-            productId = protoMapperUtil.extractId(request.getLoanProductId());
-        } else {
-            productId = request.getLoanProductId();
-        }
-        ProductStatusDto productStatusDto = productOnboardingFeignHandler.getProductStatus(cif, List.of(productId))
-            .stream().findFirst().orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));
-        List<String> visibleProductCodes = productService.getVisibleBannerProductCodes().stream().map(Product::getCode).toList();
-
-        validateAccess(visibleProductCodes, productStatusDto, cif);
-        if (BigDecimalUtils.areEqual(productStatusDto.getMaxAmount(), BigDecimal.ZERO)) {
-            return buildAlertResponse(ErrorMessageKey.LOAN_APPLICATION_HAS_NOT_REMINDED_CREDIT, request.getContext().getRequestId());
-        }
-
-        productOnboardingFeignHandler.validateProduct(productId, cif);
-
-        GetWhatifDto whatIfDto = productOnboardingFeignHandler.getWhatIf(productStatusDto.getCode(), cif);
-        LoanApplication loanApplication = LoanApplication.newBuilder()
-            .setProduct(mapper.toLoanProduct(productStatusDto, BannerColorEnum.BLUE))
-            .setCurrentStep(LoanApplicationStep.newBuilder()
-                .setCustomizeProduct(LoanApplicationStepCustomizeProduct.newBuilder()
-                    .setProductDescription(buildProductDescription(productStatusDto))
-                    .addAllHints(buildAllHints(productStatusDto))
-                    .addAllPrincipalCustomizations(whatIfDto.getLoanSchedules().stream()
-                        .map(whatifItem -> {
-                            var customizationPrincipal = mapper.toLoanApplicationCustomizationPrincipal(whatifItem, whatIfDto.getSettlementFullyGrantMonth());
-                            customizationPrincipal = fillDiscountAmountsAndHints(whatifItem, whatIfDto.getSettlementFullyGrantMonth(), customizationPrincipal.toBuilder());
-                            return customizationPrincipal;
-                        }).collect(Collectors.toList()))
-                    .build()))
-            .build();
-
-        if (!whatIfDto.getSettlementFullyGrantMonth().equals(0)
-            && whatIfDto.getLoanSchedules().get(0).getRepaymentOptions().get(0).getNumberOfRepayments() <= whatIfDto.getSettlementFullyGrantMonth()) {
-            loanApplication.toBuilder().getCurrentStep().toBuilder().getCustomizeProduct().toBuilder()
-                .setHint(buildProductHint(whatIfDto))
-                .build();
-        }
-
-        return LoanInitiateApplicationResponse.newBuilder()
-            .setContext(protoMapperUtil.buildResponseContext(request.getContext().getRequestId()))
-            .setLoanApplication(loanApplication)
             .build();
     }
 
@@ -590,74 +528,6 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
     private String generateGreetingMessage(String cif) {
         return getCustomerFullName(cif) + " " + MessageUtil.getMessage(MessageKey.LOAN_GREETING_WORD);
-    }
-
-    private LoanInitiateApplicationResponse buildAlertResponse(ErrorMessageKey alertMessage, ByteString requestId) {
-        return LoanInitiateApplicationResponse.newBuilder()
-            .setContext(protoMapperUtil.buildResponseContext(requestId))
-            .setLoanApplication(LoanApplication.newBuilder()
-                .setCurrentStep(LoanApplicationStep.newBuilder()
-                    .setAlert(LoanApplicationStepAlert.newBuilder()
-                        .setMessage(MessageUtil.getErrorMessage(alertMessage))
-                        .setDuration(Duration.newBuilder().setSeconds(5).build())
-                        .build())
-                    .build())
-                .build())
-            .build();
-    }
-
-    private List<LoanApplicationStepCustomizeProductHint> buildAllHints(ProductStatusDto productStatusDto) {
-        List<Hint> hints = productService.getProductHints(productStatusDto.getCode());
-        return hints.stream().filter(hint -> getWhatIfHintTypes().contains(hint.getType())).map(hint -> generateHint(hint, productStatusDto)).collect(Collectors.toList());
-    }
-
-    private LoanApplicationStepCustomizeProductHint generateHint(Hint hintEntity, ProductStatusDto productStatusDto) {
-        ProductHint.ProductHintBuilder productHintBuilder = ProductHint.builder();
-        ProductHint productHint;
-        List<HintPlaceHoldersEnum> placeHolders = hintProfileService.getHintParameters(hintEntity);
-        productHintBuilder.message(hintEntity.getMessage());
-        placeHolders.forEach(placeHolder -> {
-            switch (placeHolder) {
-                case PRODUCT_NAME -> productHintBuilder.addPlaceHolders(productStatusDto.getName());
-                case PRODUCT_MAX_AMOUNT -> productHintBuilder.addPlaceHolders(NumberUtil.convertNumberToText(productStatusDto.getMaxAmount(), LocaleContextHolder.getLocale()).concat(MessageUtil.getMessage(MessageKey.IRAN_CURRENCY_WITH_SPACE)));
-                case PRODUCT_MAX_INSTALLMENT -> productHintBuilder.addPlaceHolders(new BDecimalValue(productStatusDto.getMaxInstallmentCount().toString(), LocaleContextHolder.getLocale()).getLocalizedDescription());
-                default -> throw new IllegalArgumentException("Unexpected enum constant: " + placeHolder);
-            }
-        });
-
-        switch (hintEntity.getType()) {
-            case PRODUCT_DESC -> productHintBuilder.generalPosition();
-            case LESS_FEE -> productHintBuilder.generalPosition().addPlaceHolders(hintEntity.getMessage());
-            case FEE_NOTE -> productHintBuilder.feeNotePosition();
-            case CONFIRMATION -> productHintBuilder.confirmationPosition();
-            default -> throw new IllegalArgumentException("Unexpected enum constant: " + hintEntity.getType());
-        }
-
-        productHint = switch (hintEntity.getAlertLevel()) {
-            case UNSPECIFIED -> productHintBuilder.unspecified();
-            case SUCCESS -> productHintBuilder.success();
-            case INFO -> productHintBuilder.info();
-            case WARNING -> productHintBuilder.warning();
-            case DANGER -> productHintBuilder.danger();
-            default -> throw new IllegalArgumentException("Unexpected enum constant: " + hintEntity.getType());
-        };
-
-
-        return Optional.ofNullable(productHint)
-            .map(mapper::toLoanApplicationStepCustomizeProductHint)
-            .orElse(LoanApplicationStepCustomizeProductHint.getDefaultInstance());
-    }
-
-    private String buildProductDescription(ProductStatusDto productStatusDto) {
-        return String.format(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_PRODUCT_DESCRIPTION),
-            productStatusDto.getName(),
-            NumberUtil.convertNumberToText(productStatusDto.getMaxAmount(), LocaleContextHolder.getLocale()).concat(MessageUtil.getMessage(MessageKey.IRAN_CURRENCY_WITH_SPACE)),
-            new BDecimalValue(productStatusDto.getMaxInstallmentCount().toString(), LocaleContextHolder.getLocale()).getLocalizedDescription());
-    }
-
-    private String buildProductHint(GetWhatifDto whatifDto) {
-        return String.format(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_HINT_AFTER_INTEREST_GRANT_MONTH),
-            NumberFormatter.withLocale(LocaleContextHolder.getLocale()).format(whatifDto.getSettlementFullyGrantMonth()).toString());
     }
 
     private LoanApplication buildLoanApplication(GetLoanApplicationDto loanApplicationDto) {
@@ -1044,24 +914,6 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         }
     }
 
-    private void validateAccess(List<String> visibleProductCodes, ProductStatusDto productStatusDto, String cif) {
-        if (visibleProductCodes.contains(productStatusDto.getCode())) {
-            boolean isWhiteList = productStatusService.isWhiteList(productStatusDto);
-            if (!isWhiteList) {
-                log.error("customer with cif :{} is not whiteList for productCode :{}", cif , productStatusDto.getCode() );
-                Product product = productService.getByCode(productStatusDto.getCode());
-                boolean isGrayList = productGrayListManagementService.isGrayList(product, productStatusDto, cif);
-                if (!isGrayList) {
-                    log.error("customer with cif :{} is not grayList for productCode :{}", cif , productStatusDto.getCode() );
-                    throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
-                }
-            }
-        } else {
-            log.error("product with code :{} is not accessible for cif :{}", productStatusDto.getCode() , cif);
-            throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
-        }
-    }
-
     private LoanAlert generateAlertBanner(GetInstallmentsDto repayments, InstallmentDto nextUnpaidInstallment) {
         BannerAlert.BannerAlertBuilder bannerAlertBuilder = BannerAlert.builder();
         BannerAlert bannerAlert = null;
@@ -1115,32 +967,6 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         return CurrentDateUtils.getCurrentLocalDate().isAfter(nextRepaymentDueDate.plusDays(nextUnpaidInstallment.getGracePeriod()));
     }
 
-    private LoanApplicationCustomizationPrincipal fillDiscountAmountsAndHints(GetWhatifDto.WhatifItem whatifItem, Integer settlementFullyGrantMonth,
-                                                                              LoanApplicationCustomizationPrincipal.Builder builder) {
-        IntStream.range(0, builder.getCasesList().size()).forEach(i -> {
-            LoanApplicationCustomizationCase.Builder caseBuilder = builder.getCases(i).toBuilder();
-            GetWhatifDto.WhatifRepaymentOptions option = whatifItem.getRepaymentOptions().get(i);
-            BigDecimal feeAmount = option.getDisburseFeeAmount();
-            BigDecimal interestRate = option.getInterestRate();
-            if (!BigDecimalUtils.isZero(feeAmount)) {
-                caseBuilder.setFeeAmount(protoMapperUtil.mapAmount(feeAmount));
-            }
-            caseBuilder.setInterestRate(protoMapperUtil.mapPercent(interestRate));
-            if (!settlementFullyGrantMonth.equals(0)) {
-                if (option.getNumberOfRepayments() <= settlementFullyGrantMonth) {
-                    caseBuilder.setDiscountAmount(protoMapperUtil.mapAmount(option.getLoanInterestAmount()));
-                    caseBuilder.setOutstandingAmount(protoMathUtil.subtract(caseBuilder.getOutstandingAmount(), caseBuilder.getDiscountAmount()));
-                    caseBuilder.setDiscountHint(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_HINT_BEFORE_INTEREST_GRANT_MONTH));
-                } else {
-                    caseBuilder.setDiscountHint(String.format(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_HINT_AFTER_INTEREST_GRANT_MONTH),
-                        NumberFormatter.withLocale(LocaleContextHolder.getLocale()).format(settlementFullyGrantMonth).toString()));
-                }
-            }
-            builder.setCases(i, caseBuilder.build());
-        });
-        return builder.build();
-    }
-
     private LoanAutoPaymentProfile fillAutoRepaymentProfile(LoanSummaryDto loanSummaryDto) {
         LoanAutoPaymentProfile.Builder autoRepaymentProfile = LoanAutoPaymentProfile.newBuilder();
         autoRepaymentProfile.setDescription(MessageUtil.getMessage(MessageKey.LOAN_AUTO_REPAYMENT_PROFILE_INTERVAL_TEXT));
@@ -1171,24 +997,6 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
             .setImage(imageAssetFactory.createIconPath(boxLogoPath))
             .setActionUri(URI.newBuilder().setAbsoluteString(String.format(boxDeepLink, loanSummaryDto.getDisburseAccount())).build())
             .build();
-    }
-
-    private void validateAppVersion(LoanInitiateApplicationRequest request) {
-        BFFConfiguration config = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.APP_MIN_SUPPORTED_VERSION);
-        if (Objects.nonNull(config)) {
-            String version = config.getValue();
-            List<Integer> versionFields = Arrays.stream(version.split("\\.")).map(String::trim).map(Integer::parseInt).collect(Collectors.toList());
-
-            if (request.getContext().getApp().getVersion().getMajor() < versionFields.get(0) ||
-                (request.getContext().getApp().getVersion().getMajor() == versionFields.get(0) &&
-                    request.getContext().getApp().getVersion().getMinor() < versionFields.get(1))) {
-                throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_APP_VERSION_IS_NOT_SUPPORTED);
-            }
-        }
-    }
-
-    private List<HintTypeEnum> getWhatIfHintTypes() {
-        return List.of(HintTypeEnum.PRODUCT_DESC, HintTypeEnum.LESS_FEE, HintTypeEnum.FEE_NOTE, HintTypeEnum.CONFIRMATION);
     }
 
 }
