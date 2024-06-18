@@ -14,7 +14,6 @@ public class GetWhatifDto {
     BigDecimal maxLoanAmount;
     @Deprecated
     BigDecimal disburseFee;
-    BigDecimal stepUpAmount;
     Integer maxNumberOfRepayments;
     @Deprecated
     BigDecimal interestRate;

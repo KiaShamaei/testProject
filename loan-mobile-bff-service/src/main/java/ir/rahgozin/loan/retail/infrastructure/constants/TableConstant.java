@@ -7,6 +7,7 @@ public class TableConstant {
     public static final String LR_HINT_PROFILE = "LR_HINT_PROFILE";
     public static final String LR_HINT_PROFILE_HINTS = "LR_HINT_PROFILE_HINTS";
     public static final String LR_PROPERTY = "LR_PROPERTY";
+    public static final String LR_PRODUCT_PLAN = "LR_PRODUCT_PLAN";
     public static final String LR_SECTION = "LR_SECTION";
     public static final String LR_SECTION_ITEM = "LR_SECTION_ITEM";
     public static final String LR_BANNER = "LR_BANNER";
