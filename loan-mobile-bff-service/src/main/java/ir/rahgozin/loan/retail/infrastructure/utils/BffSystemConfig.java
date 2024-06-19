@@ -15,6 +15,7 @@ import org.springframework.stereotype.Component;
 public class BffSystemConfig {
 
     private MinioPath minioPath;
+    private Integer whatIfMaxModes;
 
     public MinioPath getMinioPath() {
         return minioPath;
