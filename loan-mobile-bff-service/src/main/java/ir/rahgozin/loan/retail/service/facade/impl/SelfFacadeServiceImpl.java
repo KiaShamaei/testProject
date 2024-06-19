@@ -41,6 +41,7 @@ import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtil;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtil;
 import ir.rahgozin.loan.retail.service.product.ProductStatusService;
 import ir.rahgozin.loan.retail.service.productgraylist.ProductGrayListManagementService;
+import ir.rahgozin.loan.retail.service.productplan.ProductPlanService;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -67,6 +68,7 @@ import java.util.stream.Collectors;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class SelfFacadeServiceImpl implements SelfFacadeService {
     ProductOnboardingFeignHandler productOnboardingFeignHandler;
+    ProductPlanService productPlanService;
     ConfigFeignHandler configFeignHandler;
     LoanScheduleRepaymentFeignHandler loanScheduleRepaymentFeignHandler;
     LoanOriginationFeignHandler loanOriginationFeignHandler;
@@ -351,6 +353,20 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     @Transactional
     public LoanRegisterApplicationResponse registerLoanApplication(String requestId, LoanRegisterApplicationRequest request) {
         String cif = SecurityUtils.getCif();
+        String productCode;
+        if (request.getLoanProductId().contains("/")) {
+            productCode = protoMapperUtil.extractId(request.getLoanProductId());
+        } else {
+            productCode = request.getLoanProductId();
+        }
+        ProductStatusDto productStatusDto = productOnboardingFeignHandler.getProductStatus(cif, List.of(productCode))
+                .stream().findFirst().orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));
+
+        productPlanService.generateDecisionParams(productStatusDto).stream().filter(param ->
+                param.getLoanPrincipalAmount().equals(request.getLoanCustomization().getPrincipalAmount()) &&
+                param.getLoanTerm().equals(request.getLoanCustomization().getInstallments())).findFirst().orElseThrow(() ->
+                new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_BAD_REQUEST_INPUT));
+
         CreateLoanApplicationCommand createLoanApplicationCommand = mapper.toCreateLoanApplicationCommand(cif, request);
         createLoanApplicationCommand.setFundingAccount(accountFeignHandler.getAccountInfo(cif).getFindingAccountNumber());
         createLoanApplicationCommand.setRepaymentTenor(new TenorDto(TenorCode.MONTH, 1));
