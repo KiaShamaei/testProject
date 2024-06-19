@@ -353,8 +353,13 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     @Transactional
     public LoanRegisterApplicationResponse registerLoanApplication(String requestId, LoanRegisterApplicationRequest request) {
         String cif = SecurityUtils.getCif();
-
-        ProductStatusDto productStatusDto = productOnboardingFeignHandler.getProductStatus(cif, List.of(request.getLoanProductId()))
+        String productCode;
+        if (request.getLoanProductId().contains("/")) {
+            productCode = protoMapperUtil.extractId(request.getLoanProductId());
+        } else {
+            productCode = request.getLoanProductId();
+        }
+        ProductStatusDto productStatusDto = productOnboardingFeignHandler.getProductStatus(cif, List.of(productCode))
                 .stream().findFirst().orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));
 
         productPlanService.generateDecisionParams(productStatusDto).stream().filter(param ->
