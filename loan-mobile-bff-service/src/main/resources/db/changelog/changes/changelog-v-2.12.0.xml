@@ -34,10 +34,10 @@
             <column name="AMOUNT_DIVIDER" type="NUMBER(19,0)">
                 <constraints nullable="false"/>
             </column>
-            <column name="MIN_INSTALLMENT" type="NUMBER(19,0)">
+            <column name="FROM_INSTALLMENT" type="NUMBER(19,0)">
                 <constraints nullable="false"/>
             </column>
-            <column name="MAX_INSTALLMENT" type="NUMBER(19,0)">
+            <column name="TO_INSTALLMENT" type="NUMBER(19,0)">
                 <constraints nullable="false"/>
             </column>
             <column name="INSTALLMENT_DIVIDER" type="NUMBER(19,0)">
@@ -55,14 +55,14 @@
             <column name="LAST_MODIFIED_BY_UN" type="varchar2(255)"/>
         </createTable>
 
-        <createTable tableName="create_LR_PRODUCT_PLAN_AUD_table">
+        <createTable tableName="LR_PRODUCT_PLAN_AUD">
             <column name="ID" type="NUMBER(19, 0)"/>
             <column name="PRODUCT_ID" type="NUMBER(29, 0)"/>
             <column name="FROM_AMOUNT" type="NUMBER(29, 0)"/>
             <column name="TO_AMOUNT" type="NUMBER(29, 0)"/>
             <column name="AMOUNT_DIVIDER" type="NUMBER(19, 0)"/>
-            <column name="MIN_INSTALLMENT" type="NUMBER(19, 0)"/>
-            <column name="MAX_INSTALLMENT" type="NUMBER(19, 0)"/>
+            <column name="FROM_INSTALLMENT" type="NUMBER(19, 0)"/>
+            <column name="TO_INSTALLMENT" type="NUMBER(19, 0)"/>
             <column name="INSTALLMENT_DIVIDER" type="NUMBER(19, 0)"/>
             <column name="ENABLED" type="boolean"/>
 
