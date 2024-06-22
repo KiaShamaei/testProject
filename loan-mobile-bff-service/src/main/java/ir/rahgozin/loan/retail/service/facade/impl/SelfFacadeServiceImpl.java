@@ -930,6 +930,24 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         }
     }
 
+    private void validateAccess(List<String> visibleProductCodes, ProductStatusDto productStatusDto, String cif) {
+        if (visibleProductCodes.contains(productStatusDto.getCode())) {
+            boolean isWhiteList = productStatusService.isWhiteList(productStatusDto);
+            if (!isWhiteList) {
+                log.error("customer with cif :{} is not whiteList for productCode :{}", cif , productStatusDto.getCode() );
+                Product product = productService.getByCode(productStatusDto.getCode());
+                boolean isGrayList = productGrayListManagementService.isGrayList(product, productStatusDto, cif);
+                if (!isGrayList) {
+                    log.error("customer with cif :{} is not grayList for productCode :{}", cif , productStatusDto.getCode() );
+                    throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
+                }
+            }
+        } else {
+            log.error("product with code :{} is not accessible for cif :{}", productStatusDto.getCode() , cif);
+            throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
+        }
+    }
+
     private LoanAlert generateAlertBanner(GetInstallmentsDto repayments, InstallmentDto nextUnpaidInstallment) {
         BannerAlert.BannerAlertBuilder bannerAlertBuilder = BannerAlert.builder();
         BannerAlert bannerAlert = null;

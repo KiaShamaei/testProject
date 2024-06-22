@@ -1,5 +1,6 @@
 package ir.rahgozin.loan.retail.controller.rpc.loanapplication;
 
+import ir.rahgozin.loan.retail.infrastructure.validatior.Validator;
 import ir.rahgozin.loan.retail.service.whatif.WhatIfService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
@@ -19,6 +20,7 @@ public class WhatIfController {
     final WhatIfService whatIfService;
 
     @PostMapping("initiate")
+    @Validator(name = "loanProductId", regex = Validator.ValidationType.DIGIT)
     public LoanInitiateApplicationResponse getWhatIf(@RequestBody LoanInitiateApplicationRequest request) {
         log.info("getWhatIf, productCode={}", request.getLoanProductId());
 

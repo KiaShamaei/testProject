@@ -7,6 +7,8 @@ import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 
 import java.util.Arrays;
+import java.util.Objects;
+import java.util.Optional;
 
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -41,11 +43,21 @@ public final class ProtobufUtil {
 
         public ChainedFieldUtil getFieldValue(String fieldName) {
             if (currentObject == null) {
-                Descriptors.FieldDescriptor fieldDescriptor = context.getDescriptorForType().findFieldByName(fieldName);
-                currentObject = context.getField(fieldDescriptor);
+                Optional<Descriptors.FieldDescriptor> fieldDescriptor = context.getDescriptorForType().getFields()
+                        .stream().filter(descriptor -> Objects.equals(descriptor.getJsonName(), fieldName))
+                        .findFirst();
+                if (fieldDescriptor.isEmpty()) {
+                    return null;
+                }
+                currentObject = context.getField(fieldDescriptor.get());
             } else if (currentObject instanceof GeneratedMessageV3 message) {
-                Descriptors.FieldDescriptor fieldDescriptor = message.getDescriptorForType().findFieldByName(fieldName);
-                currentObject = message.getField(fieldDescriptor);
+                Optional<Descriptors.FieldDescriptor> fieldDescriptor = message.getDescriptorForType().getFields()
+                        .stream().filter(descriptor -> Objects.equals(descriptor.getJsonName(), fieldName))
+                        .findFirst();
+                if (fieldDescriptor.isEmpty()) {
+                    return null;
+                }
+                currentObject = message.getField(fieldDescriptor.get());
             } else {
                 throw new IllegalStateException("invalid chain for finding fields current chain object is [" + currentObject + "]");
             }
