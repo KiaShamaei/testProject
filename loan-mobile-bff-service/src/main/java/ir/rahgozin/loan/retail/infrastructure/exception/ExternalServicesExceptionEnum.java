@@ -10,6 +10,7 @@ import java.util.Optional;
 @Getter
 public enum ExternalServicesExceptionEnum implements ErrorCodeEnumInterface {
 
+    BUDGET_CAPACITY_AMOUNT_HAS_BEEN_FINISHED(HttpStatus.INTERNAL_SERVER_ERROR, "budget.capacity.amount.has.been.finished", "13000011"),
     BUDGET_CAPACITY_COUNT_HAS_BEEN_FINISHED(HttpStatus.INTERNAL_SERVER_ERROR, "budget.capacity.count.has.been.finished", "13000021"),
     ;
 
