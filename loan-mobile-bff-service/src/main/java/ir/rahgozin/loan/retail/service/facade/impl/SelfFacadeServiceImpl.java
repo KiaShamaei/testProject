@@ -363,7 +363,8 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 .stream().findFirst().orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));
 
         productPlanService.generateDecisionParams(productStatusDto).stream().filter(param ->
-                param.getLoanPrincipalAmount().equals(request.getLoanCustomization().getPrincipalAmount()) &&
+                BigDecimalUtils.areEqual(param.getLoanPrincipalAmount(),
+                        protoMapperUtil.mapBigDecimal(request.getLoanCustomization().getPrincipalAmount())) &&
                 param.getLoanTerm().equals(request.getLoanCustomization().getInstallments())).findFirst().orElseThrow(() ->
                 new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_BAD_REQUEST_INPUT));
 
