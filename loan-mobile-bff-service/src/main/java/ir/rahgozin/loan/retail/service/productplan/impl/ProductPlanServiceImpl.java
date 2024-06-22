@@ -83,7 +83,7 @@ public class ProductPlanServiceImpl implements ProductPlanService {
     }
 
     private Set<Integer> getInstallmentList(ProductPlanDto plan, ProductStatusDto productStatusDto) {
-        Set<Integer> result = new HashSet<>();
+        Set<Integer> result = new TreeSet<>();
         int startInstallmentCount = Math.max(plan.getFromInstallment(), productStatusDto.getMinInstallmentCount());
         int endInstallmentCount = Math.min(plan.getToInstallment(), productStatusDto.getMaxInstallmentCount());
         int step = (endInstallmentCount - startInstallmentCount) / plan.getInstallmentDivider();
