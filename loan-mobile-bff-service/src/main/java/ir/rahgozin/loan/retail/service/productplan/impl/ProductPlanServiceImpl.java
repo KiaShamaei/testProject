@@ -5,6 +5,7 @@ import ir.rahgozin.loan.common.exception.LoanGeneralException;
 import ir.rahgozin.loan.common.utils.BigDecimalUtils;
 import ir.rahgozin.loan.retail.client.loanproduct.model.DecisionParam;
 import ir.rahgozin.loan.retail.infrastructure.exception.MobileExceptionErrorCodeEnum;
+import ir.rahgozin.loan.retail.infrastructure.utils.BffSystemConfig;
 import ir.rahgozin.loan.retail.model.dto.AvailableProductDto;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.retail.repository.calculator.ProductPlanRepository;
@@ -18,7 +19,6 @@ import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
 import net.objectlab.kit.datecalc.common.Tenor;
 import net.objectlab.kit.datecalc.common.TenorCode;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -35,10 +35,7 @@ public class ProductPlanServiceImpl implements ProductPlanService {
 
     final ProductPlanRepository repository;
     final ProductPlanServiceMapper mapper;
-
-    @Value("${application.config.what-if-max-modes}")
-    Integer maxMode;
-
+    final BffSystemConfig bffSystemConfig;
 
     @Override
     public List<ProductPlanDto> getByProductCodeAndAmountBetween(String code, BigDecimal fromAmount, BigDecimal toAmount) {
@@ -54,39 +51,54 @@ public class ProductPlanServiceImpl implements ProductPlanService {
 
         AtomicReference<BigDecimal> previousToAmount = new AtomicReference<>(BigDecimal.ZERO);
         orderedPlanList.forEach(plan -> {
-            validatePlan(plan, productStatusDto);
+            if (BigDecimalUtils.isLessThan(plan.getFromAmount(), previousToAmount.get())) {
+                log.info("product plans is not sequential");
+                throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_IN_WHATIF_CONFIG);
+            }
+            if (BigDecimalUtils.isGreaterThan(plan.getFromAmount(), plan.getToAmount())) {
+                throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_IN_WHATIF_CONFIG);
+            }
+            validateDivider(plan);
 
-            List<Integer> installmentList = getInstallmentList(plan, productStatusDto);
+            Set<Integer> installmentList = getInstallmentList(plan, productStatusDto);
 
             // Please notice that according to our situation in some cases we have one amount value more than divider number
-            BigDecimal amountStep = plan.getToAmount().subtract(plan.getFromAmount()).divide(BigDecimal.valueOf(plan.getAmountDivider()));  // CHECK
-            getAmountList(previousToAmount.get(), plan.getFromAmount(), amountStep, plan.getToAmount()).forEach(amount -> {
-                installmentList.forEach(loanTerm -> {
-                    decisionParams.add(DecisionParam.builder()
-                            .loanTerm(loanTerm).loanPrincipalAmount(amount).build());
-                });
-            });
+            BigDecimal amountStep = plan.getToAmount().subtract(plan.getFromAmount()).divide(BigDecimal.valueOf(plan.getAmountDivider()), RoundingMode.DOWN);
+            getAmountList(previousToAmount.get(), BigDecimalUtils.max(plan.getFromAmount(), productStatusDto.getMinAmount()),
+                    amountStep, BigDecimalUtils.min(plan.getToAmount(), productStatusDto.getMaxAmount())).forEach(amount -> {
+                        installmentList.forEach(loanTerm -> {
+                            decisionParams.add(DecisionParam.builder()
+                                    .loanTerm(loanTerm).loanPrincipalAmount(amount).build());
+                        });
+                    });
             previousToAmount.set(plan.getToAmount());
         });
 
-        if (decisionParams.size() > maxMode) {
-            log.error("Error in generateDecisionParams, decisionParams.size() > maxMode, decisionParams.size():{}, maxMode:{}", decisionParams.size(), maxMode);
+        if (decisionParams.size() > bffSystemConfig.getWhatIfMaxModes()) {
+            log.error("Error in generateDecisionParams, decisionParams.size() > maxMode, decisionParams.size():{}, maxMode:{}", decisionParams.size(), bffSystemConfig.getWhatIfMaxModes());
             throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_IN_WHATIF_CONFIG);
         }
 
         return decisionParams;
     }
 
-    private List<Integer> getInstallmentList(ProductPlanDto plan, ProductStatusDto productStatusDto) {
-        List<Integer> result = new ArrayList<>();
-        /*
-         * Please notice that we have already validatedPlan to (plan.getToInstallment() - plan.getFromInstallment() + 1) % plan.getInstallmentDivider() == 0
-         * and in case of installment we always have one installment more than divider because we always include both fromInstallment and toInstallment
-         * */
-        Integer installmentStep = (plan.getToInstallment() - plan.getFromInstallment() + 1) / plan.getInstallmentDivider();   // CHECK
-        for (Integer i = plan.getFromInstallment(); isLoanTermValid(i, productStatusDto); i += installmentStep) {
-            result.add(Math.min(i, plan.getToInstallment()));
-            if (i > plan.getToInstallment()) {
+    private Set<Integer> getInstallmentList(ProductPlanDto plan, ProductStatusDto productStatusDto) {
+        Set<Integer> result = new HashSet<>();
+        int startInstallmentCount = Math.max(plan.getFromInstallment(), productStatusDto.getMinInstallmentCount());
+        int endInstallmentCount = Math.min(plan.getToInstallment(), productStatusDto.getMaxInstallmentCount());
+        int step = (endInstallmentCount - startInstallmentCount) / plan.getInstallmentDivider();
+        int remaining = (endInstallmentCount - startInstallmentCount) % plan.getInstallmentDivider();
+        int counter = startInstallmentCount;
+        while (counter <= endInstallmentCount) {
+            if (!isLoanTermValid(counter, productStatusDto)) {
+                break;
+            }
+            result.add(counter);
+            counter = counter + step;
+            if (remaining > 0) {
+                counter++;
+                remaining --;
+            } else if (step == 0) {
                 break;
             }
         }
@@ -103,50 +115,8 @@ public class ProductPlanServiceImpl implements ProductPlanService {
         return true;
     }
 
-    private void validatePlan(ProductPlanDto plan, ProductStatusDto productStatusDto) {
-        // CHECK INSTALLMENTS
-        if (plan.getFromInstallment() < productStatusDto.getMinInstallmentCount()) {
-            log.error("fromInstallment for plan is:{} which is less than productStatusDto minInstallment:{}",
-                    plan.getFromInstallment(), productStatusDto.getMinInstallmentCount());
-            throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_PLAN_INVALID_PRODUCT_PARAM);
-        }
-
-        if (plan.getToInstallment() > productStatusDto.getMaxInstallmentCount()) {
-            log.error("getToInstallment for plan is:{} which is greater than productStatusDto maxInstallment:{}",
-                    plan.getToInstallment(), productStatusDto.getMaxInstallmentCount());
-            throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_PLAN_INVALID_PRODUCT_PARAM);
-        }
-
-        if ((plan.getToInstallment() - plan.getFromInstallment() + 1) % plan.getInstallmentDivider() != 0) {   // EXTRA
-            log.error("getToInstallment for plan is:{} which is indivisible by getFromInstallment:{}",
-                    plan.getToInstallment(), plan.getFromInstallment());
-            throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_PLAN_INVALID_PRODUCT_PARAM);
-        }
-
-        if ((plan.getToInstallment() - plan.getFromInstallment() + 1) != plan.getInstallmentDivider()) {  // EXTRA
-            /*
-             * this if is just because we do not have support for condition other than this in mobile-app
-             * If product needs to have this option that divider must have other states related Story must be defined for that
-             * */
-            log.error("getToInstallment for plan is:{} which is indivisible by getFromInstallment:{}",
-                    plan.getToInstallment(), plan.getFromInstallment());
-            throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_PLAN_INVALID_PRODUCT_PARAM);
-        }
-
-        // CHECK AMOUNTS
-        if (BigDecimalUtils.isLessThan(plan.getFromAmount(), productStatusDto.getMinAmount())) {
-            log.error("fromAmount for plan is:{} which is less than productStatusDto minAmount:{}",
-                    plan.getFromAmount(), productStatusDto.getMinAmount());
-            throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_PLAN_INVALID_PRODUCT_PARAM);
-        }
-
-        if (BigDecimalUtils.isGreaterThan(plan.getToAmount(), productStatusDto.getMaxAmount())) {
-            log.error("getToAmount for plan is:{} which is greater than productStatusDto maxAmount:{}",
-                    plan.getToAmount(), productStatusDto.getMaxAmount());
-            throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_PLAN_INVALID_PRODUCT_PARAM);
-        }
-
-        BigDecimal amountStep = plan.getToAmount().subtract(plan.getFromAmount()).divide(BigDecimal.valueOf(plan.getAmountDivider()));
+    private void validateDivider(ProductPlanDto plan) {
+        BigDecimal amountStep = plan.getToAmount().subtract(plan.getFromAmount()).divide(BigDecimal.valueOf(plan.getAmountDivider()), RoundingMode.DOWN);
         BigDecimal amount = plan.getFromAmount();
         for (int i = 1; i <= plan.getAmountDivider(); i++) {
             amount = amount.add(amountStep);
@@ -170,7 +140,7 @@ public class ProductPlanServiceImpl implements ProductPlanService {
                     .amountDivider(amountDivider)
                     .fromInstallment(productStatusDto.getMinInstallmentCount())
                     .toInstallment(productStatusDto.getMaxInstallmentCount())
-                    .installmentDivider(productStatusDto.getMaxInstallmentCount() - productStatusDto.getMinInstallmentCount() + 1) // Please notice that number of final steps will be divider
+                    .installmentDivider(Math.max(productStatusDto.getMaxInstallmentCount() - productStatusDto.getMinInstallmentCount(), 1))
                     .build());
         }
 
