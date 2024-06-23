@@ -9,17 +9,17 @@
     <property name="now" value="sysdate" dbms="oracle"/>
     <property name="now" value="CURRENT_TIMESTAMP()" dbms="h2"/>
 
-    <changeSet id="insert_SCORING_DESCRIPTION_LINK_into_BFF_CONFIGURATION" author="b.bazghale">
-        <insert tableName="BFF_CONFIGURATION">
-            <column name="id" valueSequenceNext="BFF_CONFIGURATION_SEQUENCE"/>
+    <changeSet id="insert_SCORING_DESCRIPTION_LINK_into_LR_CONFIGURATION" author="b.bazghale">
+        <insert tableName="LR_CONFIGURATION">
+            <column name="id" valueSequenceNext="LR_CONFIGURATION_SEQUENCE"/>
             <column name="GROUP_TYPE" value="GENERAL"/>
             <column name="KEY" value="SCORING_DESCRIPTION_LINK"/>
             <column name="VALUE" value="https://blubank.sb24.ir/"/>
             <column name="VALUE_TYPE" value="String"/>
             <column name="DESCRIPTION" value="لینک توضیحات اعتبار سنجی"/>
-            <column name="CREATED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
+            <column name="CREATED_BY" valueComputed="(select id from LR_APP_USER where NAME='loan-retail')"/>
             <column name="CREATED_DATE" valueDate="${now}"/>
-            <column name="LAST_MODIFIED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
+            <column name="LAST_MODIFIED_BY" valueComputed="(select id from LR_APP_USER where NAME='loan-retail')"/>
             <column name="LAST_MODIFIED_DATE" valueDate="${now}"/>
         </insert>
     </changeSet>

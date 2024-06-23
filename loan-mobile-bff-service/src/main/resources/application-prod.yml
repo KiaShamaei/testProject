@@ -27,11 +27,13 @@ address:
   iam: ${IAM_ADDRESS}
   loanOrigination: ${LOAN_ORIGINATION_ADDRESS}
   loanOnboarding: ${LOAN_ORIGINATION_ADDRESS}
+  loanProduct: ${LOAN_ORIGINATION_ADDRESS}
   account: ${ACCOUNT_ADDRESS}
   loanConfig: ${LOAN_ORIGINATION_ADDRESS}
   loanSummary: ${LOAN_ORIGINATION_ADDRESS}
   loanSchedule: ${LOAN_ORIGINATION_ADDRESS}
   creditEngine: ${CREDIT_ENGINE}
+  autoRepayment: ${AUTO_REPAYMENT}
 
 debug: true
 logging:

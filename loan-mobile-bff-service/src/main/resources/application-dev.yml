@@ -3,8 +3,8 @@ spring:
   liquibase.enabled: true
   datasource:
     url: jdbc:oracle:thin:@172.17.5.52:1521/cbstest
-    username: loan
-    password: SPrDDSAmAn0003031
+    username: loan_retail
+    password: RZjCfZniLpnr
 
     jackson:
     serialization: on
@@ -25,15 +25,17 @@ spring:
     #########
 
 address:
-#  loanOrigination: http://sit.sdb247.com:30080/loan
-  loanOrigination: http://sit.sdb247.com:30080/loan
-  loanOnboarding: http://sit.sdb247.com:30080/loan
+#  loanOrigination: http://localhost:8083
+  loanOrigination: http://localhost:8083
+  loanOnboarding: http://localhost:8083
+  loanProduct: http://localhost:8083
   account: http://sit.sdb247.com:30080/account
-  loanConfig: http://sit.sdb247.com:30080/loan
-  loanSummary: http://sit.sdb247.com:30080/loan
-  loanSchedule: http://sit.sdb247.com:30080/loan
+  loanConfig: http://localhost:8083
+  loanSummary: http://localhost:8083
+  loanSchedule: http://localhost:8083
   iam: http://sit.sdb247.com:30080/iam/oauth2/token
   creditEngine: http://sit.sdb247.com:30080/credit-engine-api
+  autoRepayment: http://localhost:8083
 
 debug: true
 logging:

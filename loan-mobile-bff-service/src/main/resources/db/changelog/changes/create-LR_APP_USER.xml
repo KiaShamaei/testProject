@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd
+                        http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd">
+
+    <changeSet id="ADD_LR_APP_USER_TABLE" author="pouya">
+        <createTable tableName="LR_APP_USER">
+            <column name="id" type="BIGINT(20)" autoIncrement="false">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="USER_NAME" type="VARCHAR(255 CHAR)"/>
+            <column name="NAME" type="VARCHAR2(255 CHAR)"/>
+            <column name="CIF" type="VARCHAR2(255 CHAR)"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="add_LR_APP_USER_SEQUENCE" author="pouya">
+        <createSequence cacheSize="20"
+                        incrementBy="1"
+                        maxValue="9223372036854775807"
+                        minValue="1"
+                        ordered="true"
+                        sequenceName="LR_APP_USER_SEQUENCE"
+                        startValue="1"/>
+    </changeSet>
+
+
+    <changeSet id="insert_in_to_LN_APP_USER_SYSTEM" author="pouya">
+        <insert tableName="LR_APP_USER">
+            <column name="id" valueSequenceNext="LR_APP_USER_SEQUENCE"/>
+            <column name="USER_NAME" value="SYSTEM"/>
+            <column name="NAME" value="SYSTEM"/>
+        </insert>
+        <insert tableName="LR_APP_USER">
+            <column name="id" valueSequenceNext="LR_APP_USER_SEQUENCE"/>
+            <column name="USER_NAME" value="loan-retail"/>
+            <column name="NAME" value="loan-retail"/>
+        </insert>
+    </changeSet>
+
+
+</databaseChangeLog>

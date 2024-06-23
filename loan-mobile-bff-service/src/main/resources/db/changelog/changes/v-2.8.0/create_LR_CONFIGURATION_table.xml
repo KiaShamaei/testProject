@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd
+                        http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd">
+
+    <changeSet id="add_LR_CONFIGURATION_SEQUENCE" author="b.bazghale">
+        <createSequence cacheSize="20"
+                        incrementBy="1"
+                        maxValue="9223372036854775807"
+                        minValue="1"
+                        ordered="true"
+                        sequenceName="LR_CONFIGURATION_SEQUENCE"
+                        startValue="1"/>
+    </changeSet>
+
+    <changeSet id="create_LR_CONFIGURATION_table" author="b.bazghale">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="LR_CONFIGURATION"/>
+            </not>
+        </preConditions>
+        <createTable tableName="LR_CONFIGURATION">
+            <column name="id" type="bigint(20)" autoIncrement="false">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="created_by" type="bigint(20)"/>
+            <column name="created_date" type="TIMESTAMP"/>
+            <column name="last_modified_by" type="bigint(20)"/>
+            <column name="last_modified_date" type="TIMESTAMP"/>
+            <column name="key" type="varchar(255)"/>
+            <column name="value" type="varchar(255)"/>
+            <column name="description" type="varchar(255)"/>
+            <column name="VALUE_TYPE"
+                    type="varchar(100)">
+                <constraints nullable="false" notNullConstraintName="LR_CONFIGURATION_VALUE_TYPE_CONST"/>
+            </column>
+        </createTable>
+
+        <addNotNullConstraint
+                tableName="LR_CONFIGURATION"
+                columnName="created_date"
+                columnDataType="TIMESTAMP"
+                constraintName="LR_CONFIGURATION_created_date_const"
+                validate="true"/>
+
+
+        <addNotNullConstraint
+                tableName="LR_CONFIGURATION"
+                columnName="last_modified_by"
+                columnDataType="varchar(255)"
+                constraintName="LR_CONFIGURATION_last_modified_by_const"
+                validate="true"/>
+
+        <addNotNullConstraint
+                tableName="LR_CONFIGURATION"
+                columnName="last_modified_date"
+                columnDataType="TIMESTAMP"
+                constraintName="LR_CONFIGURATION_last_modified_date_const"
+                validate="true"/>
+
+        <addNotNullConstraint
+                tableName="LR_CONFIGURATION"
+                columnName="key"
+                columnDataType="varchar(255)"
+                constraintName="LR_CONFIGURATION_key_const"
+                validate="true"/>
+
+
+        <addNotNullConstraint
+                tableName="LR_CONFIGURATION"
+                columnName="value"
+                columnDataType="varchar(255)"
+                constraintName="LR_CONFIGURATION_value_const"
+                validate="true"/>
+
+        <addNotNullConstraint
+                tableName="LR_CONFIGURATION"
+                columnName="description"
+                columnDataType="varchar(255)"
+                constraintName="LR_CONFIGURATION_description_const"
+                validate="true"/>
+
+    </changeSet>
+    <changeSet id="add_group_to_config" author="b.bazghale">
+        <addColumn tableName="LR_CONFIGURATION">
+            <column name="GROUP_TYPE" type="varchar(255)"/>
+        </addColumn>
+        <addColumn tableName="LR_CONFIGURATION">
+            <column name="GROUP_KEY" type="varchar(255)"/>
+        </addColumn>
+    </changeSet>
+    <changeSet id="add_group_to_config_replace_olds" author="b.bazghale">
+        <update tableName="LR_CONFIGURATION">
+            <column name="GROUP_TYPE" value="GENERAL"/>
+            <where>GROUP_TYPE is Null</where>
+        </update>
+    </changeSet>
+    <changeSet id="addUniqueConstraint-LR_CONFIGURATION" author="b.bazghale">
+        <addUniqueConstraint
+                tableName="LR_CONFIGURATION"
+                columnNames="GROUP_TYPE, GROUP_KEY, KEY"
+                constraintName="LR_CONFIGURATION_UNIQ_CONST"
+                validate="true"/>
+    </changeSet>
+</databaseChangeLog>
