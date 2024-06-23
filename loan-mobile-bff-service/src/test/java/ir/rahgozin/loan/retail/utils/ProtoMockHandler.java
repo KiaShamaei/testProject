@@ -1,4 +1,4 @@
-package ir.rahgozin.loan.mobilebff.utils;
+package ir.rahgozin.loan.retail.utils;
 
 import com.blubank.commons.types.types.*;
 import com.ibm.icu.number.NumberFormatter;
@@ -66,8 +66,8 @@ public class ProtoMockHandler {
         return AccountNumber.newBuilder()
             .setBank(solutions.saman.bluebank.Bank.newBuilder().setId("this.swift").setLocalizedDescription("blu").setLogo(imageAsset).setNamedLogo(imageAsset).build())
             .setRawValue("this.identifier")
-            .setLatinDescription(formatAccountNumber("611821525000152992", (Locale) null))
-            .setLocalizedDescription(formatAccountNumber("611821525000152992", Defaults.DEFAULT_LOCALE))
+            .setLatinDescription(formatAccountNumber(accountNumber, (Locale) null))
+            .setLocalizedDescription(formatAccountNumber(accountNumber, Defaults.DEFAULT_LOCALE))
             .build();
     }
 }

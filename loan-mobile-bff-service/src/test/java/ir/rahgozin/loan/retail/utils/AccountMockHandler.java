@@ -1,6 +1,6 @@
-package ir.rahgozin.loan.mobilebff.utils;
+package ir.rahgozin.loan.retail.utils;
 
-import ir.rahgozin.loan.loaninterface.externalservice.account.model.GetAccountInfoDto;
+import ir.rahgozin.loan.retail.client.account.model.GetAccountInfoDto;
 import org.springframework.context.annotation.Profile;
 
 @Profile("test")
