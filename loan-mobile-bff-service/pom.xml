@@ -31,6 +31,9 @@
                             <includes>
                                 <include>**/*Test.java</include>
                             </includes>
+                            <environmentVariables>
+                                <MINIO_BASE_URL>minioTestBaseUrl</MINIO_BASE_URL>
+                            </environmentVariables>
                         </configuration>
                     </plugin>
                 </plugins>

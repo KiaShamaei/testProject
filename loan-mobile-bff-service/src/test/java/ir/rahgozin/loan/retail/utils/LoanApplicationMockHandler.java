@@ -5,6 +5,7 @@ import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
 import org.springframework.context.annotation.Profile;
 
 import java.math.BigDecimal;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -32,5 +33,19 @@ public class LoanApplicationMockHandler {
         getLoanApplicationDtoList.add(getLoanApplicationDto1);
         getLoanApplicationDtoList.add(getLoanApplicationDto2);
         return getLoanApplicationDtoList;
+    }
+
+    public GetLoanApplicationDto mockGetLoanApplicationDto(GetLoanApplicationDto.Status status) {
+        GetLoanApplicationDto getLoanApplicationDto = new GetLoanApplicationDto();
+        getLoanApplicationDto.setCif("50001234");
+        getLoanApplicationDto.setCreditProductCode("10");
+        getLoanApplicationDto.setLoanPrincipalAmount(BigDecimal.valueOf(1_000_000));
+        getLoanApplicationDto.setCreditProductName("test1");
+        getLoanApplicationDto.setInterestRate(BigDecimal.valueOf(12.5));
+        getLoanApplicationDto.setLoanApplicationReference("LN_10004444");
+        getLoanApplicationDto.setLoanApplicationStatus(status);
+        getLoanApplicationDto.setLoanApplicationDate(ZonedDateTime.now());
+        getLoanApplicationDto.setLastInquiryDate(ZonedDateTime.now());
+        return getLoanApplicationDto;
     }
 }
