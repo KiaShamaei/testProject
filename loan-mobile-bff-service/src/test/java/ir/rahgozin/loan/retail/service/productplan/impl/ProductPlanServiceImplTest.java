@@ -4,6 +4,7 @@ import ir.rahgozin.loan.common.exception.LoanGeneralException;
 import ir.rahgozin.loan.common.utils.BigDecimalUtils;
 import ir.rahgozin.loan.retail.base.BaseUnitTest;
 import ir.rahgozin.loan.retail.client.loanproduct.model.DecisionParam;
+import ir.rahgozin.loan.retail.infrastructure.exception.MobileExceptionErrorCodeEnum;
 import ir.rahgozin.loan.retail.infrastructure.utils.BffSystemConfig;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.retail.model.enumuration.SectionType;
@@ -13,6 +14,7 @@ import ir.rahgozin.loan.retail.service.productplan.ProductPlanService;
 import ir.rahgozin.loan.retail.service.productplan.mapper.ProductPlanServiceMapper;
 import ir.rahgozin.loan.retail.service.productplan.mapper.ProductPlanServiceMapperImpl;
 import ir.rahgozin.loan.retail.utils.ProductMockHandler;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -103,6 +105,242 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         return Stream.of(Arguments.of(first), Arguments.of(second), Arguments.of(third), Arguments.of(fourth), Arguments.of(fifth), Arguments.of(last));
     }
 
+    @Test
+    void givenSinglePlan_whenProductPlansHaveGap_thenGenerateDecisionParam() {
+        Mockito.when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
+
+        List<ProductPlan> plans = new ArrayList<>();
+        plans.add(productMockHandler.mockProductPlan(BigDecimal.valueOf(700_000), BigDecimal.valueOf(800_000), 4,
+                3, 3, 1));
+        plans.add(productMockHandler.mockProductPlan(BigDecimal.valueOf(900_000), BigDecimal.valueOf(1_000_000), 4,
+                1, 4, 2));
+        Mockito.when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
+                .thenReturn(plans);
+        ProductStatusDto statusDto = productMockHandler.mockProductStatusDto();
+        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(statusDto);
+
+        Assertions.assertEquals(decisionParams.size(), 20);
+        Assertions.assertEquals(decisionParams.get(7).getLoanTerm(), 4);
+        Assertions.assertEquals(decisionParams.get(7).getLoanPrincipalAmount(), BigDecimal.valueOf(900_000));
+        Assertions.assertEquals(decisionParams.get(12).getLoanTerm(), 3);
+        Assertions.assertEquals(decisionParams.get(12).getLoanPrincipalAmount(), BigDecimal.valueOf(950_000));
+        Assertions.assertEquals(decisionParams.get(19).getLoanTerm(), 4);
+        Assertions.assertEquals(decisionParams.get(19).getLoanPrincipalAmount(), BigDecimal.valueOf(1_000_000));
+    }
+
+    @Test
+    void givenSinglePlan_whenProductStatusRangeIsWiderThanPlans_thenGenerateDecisionParam() {
+        Mockito.when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
+
+        List<ProductPlan> plans = new ArrayList<>();
+        plans.add(productMockHandler.mockProductPlan(BigDecimal.valueOf(700_000), BigDecimal.valueOf(800_000), 1,
+                3, 3, 1));
+        plans.add(productMockHandler.mockProductPlan(BigDecimal.valueOf(900_000), BigDecimal.valueOf(1_000_000), 4,
+                1, 4, 2));
+        Mockito.when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
+                .thenReturn(plans);
+        ProductStatusDto statusDto = productMockHandler.mockProductStatusDto();
+        statusDto.setMinAmount(BigDecimal.valueOf(750_000));
+        statusDto.setMaxAmount(BigDecimal.valueOf(1_500_000));
+        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(statusDto);
+
+        Assertions.assertEquals(decisionParams.size(), 17);
+        Assertions.assertEquals(decisionParams.get(0).getLoanTerm(), 3);
+        Assertions.assertEquals(decisionParams.get(0).getLoanPrincipalAmount(), BigDecimal.valueOf(750_000));
+        Assertions.assertEquals(decisionParams.get(1).getLoanTerm(), 3);
+        Assertions.assertEquals(decisionParams.get(1).getLoanPrincipalAmount(), BigDecimal.valueOf(800_000));
+        Assertions.assertEquals(decisionParams.get(2).getLoanTerm(), 1);
+        Assertions.assertEquals(decisionParams.get(2).getLoanPrincipalAmount(), BigDecimal.valueOf(900_000));
+        Assertions.assertEquals(decisionParams.get(7).getLoanTerm(), 4);
+        Assertions.assertEquals(decisionParams.get(7).getLoanPrincipalAmount(), BigDecimal.valueOf(925_000));
+        Assertions.assertEquals(decisionParams.get(16).getLoanTerm(), 4);
+        Assertions.assertEquals(decisionParams.get(16).getLoanPrincipalAmount(), BigDecimal.valueOf(1_000_000));
+    }
+
+    @Test
+    void givenSinglePlan_whenProductPlansAreNotOrdered_thenThrowException() {
+        Mockito.when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
+
+        List<ProductPlan> plans = new ArrayList<>();
+        plans.add(productMockHandler.mockProductPlan(BigDecimal.valueOf(700_000), BigDecimal.valueOf(800_000), 1,
+                3, 3, 1));
+        plans.add(productMockHandler.mockProductPlan(BigDecimal.valueOf(500_000), BigDecimal.valueOf(600_000), 4,
+                1, 4, 2));
+        Mockito.when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
+                .thenReturn(plans);
+        ProductStatusDto statusDto = productMockHandler.mockProductStatusDto();
+        statusDto.setMinAmount(BigDecimal.valueOf(750_000));
+        statusDto.setMaxAmount(BigDecimal.valueOf(1_500_000));
+
+        LoanGeneralException loanGeneralException = Assertions.assertThrows(
+                LoanGeneralException.class,
+                () -> productPlanService.generateDecisionParams(statusDto));
+        Assertions.assertEquals(loanGeneralException.getCode(), MobileExceptionErrorCodeEnum.ERROR_PLAN_INVALID_PRODUCT_PARAM.getErrorCode());
+    }
+
+    @Test
+    void givenSinglePlan_whenAllAreActive_thenGenerateDecisionParam() {
+        Mockito.when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
+
+        Mockito.when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
+                .thenReturn(List.of(productMockHandler.mockProductPlan(BigDecimal.valueOf(700000), BigDecimal.valueOf(1000000), 4,
+                        5, 12, 5)));
+        ProductStatusDto statusDto = productMockHandler.mockProductStatusDto();
+        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(statusDto);
+
+        Assertions.assertEquals(decisionParams.get(0).getLoanTerm(), 5);
+        Assertions.assertEquals(decisionParams.get(0).getLoanPrincipalAmount(), BigDecimal.valueOf(700000));
+        Assertions.assertEquals(decisionParams.get(1).getLoanTerm(), 7);
+        Assertions.assertEquals(decisionParams.get(1).getLoanPrincipalAmount(), BigDecimal.valueOf(700000));
+        Assertions.assertEquals(decisionParams.get(2).getLoanTerm(), 9);
+        Assertions.assertEquals(decisionParams.get(2).getLoanPrincipalAmount(), BigDecimal.valueOf(700000));
+        Assertions.assertEquals(decisionParams.get(3).getLoanTerm(), 10);
+        Assertions.assertEquals(decisionParams.get(3).getLoanPrincipalAmount(), BigDecimal.valueOf(700000));
+        Assertions.assertEquals(decisionParams.get(4).getLoanTerm(), 11);
+        Assertions.assertEquals(decisionParams.get(4).getLoanPrincipalAmount(), BigDecimal.valueOf(700000));
+        Assertions.assertEquals(decisionParams.get(5).getLoanTerm(), 12);
+        Assertions.assertEquals(decisionParams.get(5).getLoanPrincipalAmount(), BigDecimal.valueOf(700000));
+
+        Assertions.assertEquals(decisionParams.get(6).getLoanTerm(), 5);
+        Assertions.assertEquals(decisionParams.get(6).getLoanPrincipalAmount(), BigDecimal.valueOf(775000));
+        Assertions.assertEquals(decisionParams.get(7).getLoanTerm(), 7);
+        Assertions.assertEquals(decisionParams.get(7).getLoanPrincipalAmount(), BigDecimal.valueOf(775000));
+        Assertions.assertEquals(decisionParams.get(8).getLoanTerm(), 9);
+        Assertions.assertEquals(decisionParams.get(8).getLoanPrincipalAmount(), BigDecimal.valueOf(775000));
+        Assertions.assertEquals(decisionParams.get(9).getLoanTerm(), 10);
+        Assertions.assertEquals(decisionParams.get(9).getLoanPrincipalAmount(), BigDecimal.valueOf(775000));
+        Assertions.assertEquals(decisionParams.get(10).getLoanTerm(), 11);
+        Assertions.assertEquals(decisionParams.get(10).getLoanPrincipalAmount(), BigDecimal.valueOf(775000));
+        Assertions.assertEquals(decisionParams.get(11).getLoanTerm(), 12);
+        Assertions.assertEquals(decisionParams.get(11).getLoanPrincipalAmount(), BigDecimal.valueOf(775000));
+
+        Assertions.assertEquals(decisionParams.get(12).getLoanTerm(), 5);
+        Assertions.assertEquals(decisionParams.get(12).getLoanPrincipalAmount(), BigDecimal.valueOf(850000));
+        Assertions.assertEquals(decisionParams.get(13).getLoanTerm(), 7);
+        Assertions.assertEquals(decisionParams.get(13).getLoanPrincipalAmount(), BigDecimal.valueOf(850000));
+        Assertions.assertEquals(decisionParams.get(14).getLoanTerm(), 9);
+        Assertions.assertEquals(decisionParams.get(14).getLoanPrincipalAmount(), BigDecimal.valueOf(850000));
+        Assertions.assertEquals(decisionParams.get(15).getLoanTerm(), 10);
+        Assertions.assertEquals(decisionParams.get(15).getLoanPrincipalAmount(), BigDecimal.valueOf(850000));
+        Assertions.assertEquals(decisionParams.get(16).getLoanTerm(), 11);
+        Assertions.assertEquals(decisionParams.get(16).getLoanPrincipalAmount(), BigDecimal.valueOf(850000));
+        Assertions.assertEquals(decisionParams.get(17).getLoanTerm(), 12);
+        Assertions.assertEquals(decisionParams.get(17).getLoanPrincipalAmount(), BigDecimal.valueOf(850000));
+
+        Assertions.assertEquals(decisionParams.get(18).getLoanTerm(), 5);
+        Assertions.assertEquals(decisionParams.get(18).getLoanPrincipalAmount(), BigDecimal.valueOf(925000));
+        Assertions.assertEquals(decisionParams.get(19).getLoanTerm(), 7);
+        Assertions.assertEquals(decisionParams.get(19).getLoanPrincipalAmount(), BigDecimal.valueOf(925000));
+        Assertions.assertEquals(decisionParams.get(20).getLoanTerm(), 9);
+        Assertions.assertEquals(decisionParams.get(20).getLoanPrincipalAmount(), BigDecimal.valueOf(925000));
+        Assertions.assertEquals(decisionParams.get(21).getLoanTerm(), 10);
+        Assertions.assertEquals(decisionParams.get(21).getLoanPrincipalAmount(), BigDecimal.valueOf(925000));
+        Assertions.assertEquals(decisionParams.get(22).getLoanTerm(), 11);
+        Assertions.assertEquals(decisionParams.get(22).getLoanPrincipalAmount(), BigDecimal.valueOf(925000));
+        Assertions.assertEquals(decisionParams.get(23).getLoanTerm(), 12);
+        Assertions.assertEquals(decisionParams.get(23).getLoanPrincipalAmount(), BigDecimal.valueOf(925000));
+
+        Assertions.assertEquals(decisionParams.get(24).getLoanTerm(), 5);
+        Assertions.assertEquals(decisionParams.get(24).getLoanPrincipalAmount(), BigDecimal.valueOf(1000000));
+        Assertions.assertEquals(decisionParams.get(25).getLoanTerm(), 7);
+        Assertions.assertEquals(decisionParams.get(25).getLoanPrincipalAmount(), BigDecimal.valueOf(1000000));
+        Assertions.assertEquals(decisionParams.get(26).getLoanTerm(), 9);
+        Assertions.assertEquals(decisionParams.get(26).getLoanPrincipalAmount(), BigDecimal.valueOf(1000000));
+        Assertions.assertEquals(decisionParams.get(27).getLoanTerm(), 10);
+        Assertions.assertEquals(decisionParams.get(27).getLoanPrincipalAmount(), BigDecimal.valueOf(1000000));
+        Assertions.assertEquals(decisionParams.get(28).getLoanTerm(), 11);
+        Assertions.assertEquals(decisionParams.get(28).getLoanPrincipalAmount(), BigDecimal.valueOf(1000000));
+        Assertions.assertEquals(decisionParams.get(29).getLoanTerm(), 12);
+        Assertions.assertEquals(decisionParams.get(29).getLoanPrincipalAmount(), BigDecimal.valueOf(1000000));
+    }
+
+    @Test
+    void givenSinglePlan_when1To12Installment_thenGenerateDecisionParam() {
+        Mockito.when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
+
+        Mockito.when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
+                .thenReturn(List.of(productMockHandler.mockProductPlan(BigDecimal.valueOf(700000), BigDecimal.valueOf(700000), 1,
+                        1, 12, 12)));
+        ProductStatusDto statusDto = productMockHandler.mockProductStatusDto();
+        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(statusDto);
+
+        Assertions.assertEquals(decisionParams.size(), 12);
+
+        Assertions.assertEquals(decisionParams.get(0).getLoanTerm(), 1);
+        Assertions.assertEquals(decisionParams.get(0).getLoanPrincipalAmount(), BigDecimal.valueOf(700000));
+        Assertions.assertEquals(decisionParams.get(1).getLoanTerm(), 2);
+        Assertions.assertEquals(decisionParams.get(1).getLoanPrincipalAmount(), BigDecimal.valueOf(700000));
+        Assertions.assertEquals(decisionParams.get(2).getLoanTerm(), 3);
+        Assertions.assertEquals(decisionParams.get(2).getLoanPrincipalAmount(), BigDecimal.valueOf(700000));
+        Assertions.assertEquals(decisionParams.get(3).getLoanTerm(), 4);
+        Assertions.assertEquals(decisionParams.get(3).getLoanPrincipalAmount(), BigDecimal.valueOf(700000));
+        Assertions.assertEquals(decisionParams.get(4).getLoanTerm(), 5);
+        Assertions.assertEquals(decisionParams.get(4).getLoanPrincipalAmount(), BigDecimal.valueOf(700000));
+        Assertions.assertEquals(decisionParams.get(5).getLoanTerm(), 6);
+        Assertions.assertEquals(decisionParams.get(5).getLoanPrincipalAmount(), BigDecimal.valueOf(700000));
+        Assertions.assertEquals(decisionParams.get(6).getLoanTerm(), 7);
+        Assertions.assertEquals(decisionParams.get(6).getLoanPrincipalAmount(), BigDecimal.valueOf(700000));
+        Assertions.assertEquals(decisionParams.get(7).getLoanTerm(), 8);
+        Assertions.assertEquals(decisionParams.get(7).getLoanPrincipalAmount(), BigDecimal.valueOf(700000));
+        Assertions.assertEquals(decisionParams.get(8).getLoanTerm(), 9);
+        Assertions.assertEquals(decisionParams.get(8).getLoanPrincipalAmount(), BigDecimal.valueOf(700000));
+        Assertions.assertEquals(decisionParams.get(9).getLoanTerm(), 10);
+        Assertions.assertEquals(decisionParams.get(9).getLoanPrincipalAmount(), BigDecimal.valueOf(700000));
+        Assertions.assertEquals(decisionParams.get(10).getLoanTerm(), 11);
+        Assertions.assertEquals(decisionParams.get(10).getLoanPrincipalAmount(), BigDecimal.valueOf(700000));
+        Assertions.assertEquals(decisionParams.get(11).getLoanTerm(), 12);
+        Assertions.assertEquals(decisionParams.get(11).getLoanPrincipalAmount(), BigDecimal.valueOf(700000));
+    }
+
+    @Test
+    void givenPlan_whenStatusIsWhiteListAndPlanIsMoreExpandedThanProductStatusLimit_thenGenerateDecisions() {
+        ProductStatusDto productStatusDto = new ProductStatusDto();
+        productStatusDto.setInterestRate(BigDecimal.valueOf(12.5));
+        productStatusDto.setCode("5");
+        productStatusDto.setName("test");
+        productStatusDto.setMaxAmount(BigDecimal.valueOf(300_000_000));
+        productStatusDto.setMinAmount(BigDecimal.valueOf(200_000_000));
+        productStatusDto.setMinInstallmentCount(6);
+        productStatusDto.setMaxInstallmentCount(9);
+
+        Mockito.when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
+
+        ProductPlan productPlan = new ProductPlan();
+        productPlan.setProduct(productMockHandler.mockProduct(SectionType.PRIMARY));
+        productPlan.setFromAmount(BigDecimal.valueOf(100_000_000));
+        productPlan.setToAmount(BigDecimal.valueOf(400_000_000));
+        productPlan.setAmountDivider(3);
+        productPlan.setFromInstallment(6);
+        productPlan.setToInstallment(6);
+        productPlan.setInstallmentDivider(1);
+        productPlan.setEnabled(true);
+
+        Mockito.when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
+                .thenReturn(List.of(productPlan));
+
+        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(productStatusDto);
+
+        assertNotNull(decisionParams);
+        assertFalse(decisionParams.isEmpty());
+        assertTrue(decisionParams.stream().noneMatch(decisionParam -> BigDecimalUtils.isGreaterThan(decisionParam.getLoanPrincipalAmount(), productStatusDto.getMaxAmount())));
+        assertTrue(decisionParams.stream().noneMatch(decisionParam -> BigDecimalUtils.isLessThan(decisionParam.getLoanPrincipalAmount(), productStatusDto.getMinAmount())));
+        assertTrue(decisionParams.stream().noneMatch(decisionParam -> decisionParam.getLoanTerm() < productStatusDto.getMinInstallmentCount()));
+        assertTrue(decisionParams.stream().noneMatch(decisionParam -> decisionParam.getLoanTerm() > productStatusDto.getMaxInstallmentCount()));
+        assertTrue(BigDecimalUtils.areEqual(BigDecimalUtils.min(productPlan.getToAmount(), productStatusDto.getMaxAmount()), decisionParams.get(decisionParams.size() - 1).getLoanPrincipalAmount()));
+        assertTrue(BigDecimalUtils.areEqual(BigDecimalUtils.max(productPlan.getFromAmount(), productStatusDto.getMinAmount()), decisionParams.get(0).getLoanPrincipalAmount()));
+    }
+
+
+    @Test
+    void givenPlanList_whenAllAreActive_thenGenerateDecisionParam() {
+        Mockito.when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
+
+        Mockito.when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
+                .thenReturn(productMockHandler.mockProductPlanList());
+        ProductStatusDto statusDto = productMockHandler.mockProductStatusDto();
+        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(statusDto);
+    }
+
     @ParameterizedTest
     @MethodSource({"mockProductStatus"})
     void givenLimitedProductStatusWithInstallmentCountAndAmount_whenGeneratingDecisionParam_thenReturnListInLimitedValues(ProductStatusDto productStatusDto) {
@@ -118,7 +356,7 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         productPlan.setInstallmentDivider(2);
         productPlan.setEnabled(true);
 
-        Mockito.when(repository.findByEnabledAndProduct_CodeAndFromAmountGreaterThanEqualAndToAmountLessThanEqualOrderByFromAmountAsc(anyBoolean(), anyString(), any(), any()))
+        Mockito.when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
                 .thenReturn(List.of(productPlan));
 
         List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(productStatusDto);
@@ -161,7 +399,7 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
 
 
         var plans = List.of(productPlan, secondPlan);
-        Mockito.when(repository.findByEnabledAndProduct_CodeAndFromAmountGreaterThanEqualAndToAmountLessThanEqualOrderByFromAmountAsc(anyBoolean(), anyString(), any(), any()))
+        Mockito.when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
                 .thenReturn(plans);
 
         List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(productStatusDto);
@@ -201,7 +439,7 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         secondPlan.setInstallmentDivider(3);
         secondPlan.setEnabled(true);
 
-        Mockito.when(repository.findByEnabledAndProduct_CodeAndFromAmountGreaterThanEqualAndToAmountLessThanEqualOrderByFromAmountAsc(anyBoolean(), anyString(), any(), any()))
+        Mockito.when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
                 .thenReturn(List.of(firstPlan, secondPlan));
 
         assertThrows(LoanGeneralException.class, () -> {
@@ -239,7 +477,7 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         secondPlan.setInstallmentDivider(3);
         secondPlan.setEnabled(true);
 
-        Mockito.when(repository.findByEnabledAndProduct_CodeAndFromAmountGreaterThanEqualAndToAmountLessThanEqualOrderByFromAmountAsc(anyBoolean(), anyString(), any(), any()))
+        Mockito.when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
                 .thenReturn(List.of(firstPlan, secondPlan));
 
         assertThrows(LoanGeneralException.class, () -> {
@@ -277,7 +515,7 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         secondPlan.setInstallmentDivider(3);
         secondPlan.setEnabled(true);
 
-        Mockito.when(repository.findByEnabledAndProduct_CodeAndFromAmountGreaterThanEqualAndToAmountLessThanEqualOrderByFromAmountAsc(anyBoolean(), anyString(), any(), any()))
+        Mockito.when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
                 .thenReturn(List.of(firstPlan, secondPlan));
 
         assertThrows(LoanGeneralException.class, () -> {

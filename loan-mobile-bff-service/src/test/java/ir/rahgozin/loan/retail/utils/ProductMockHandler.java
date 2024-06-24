@@ -5,6 +5,7 @@ import ir.rahgozin.loan.retail.model.enumuration.GrayListCheckingType;
 import ir.rahgozin.loan.retail.model.enumuration.LoanLayoutType;
 import ir.rahgozin.loan.retail.model.enumuration.ProductAvailabilityStatus;
 import ir.rahgozin.loan.retail.model.enumuration.SectionType;
+import ir.rahgozin.loan.retail.repository.calculator.entity.ProductPlan;
 import ir.rahgozin.loan.retail.repository.product.entity.Product;
 import ir.rahgozin.loan.retail.repository.productproperty.entity.ProductProperty;
 import ir.rahgozin.loan.retail.repository.section.entity.Section;
@@ -27,6 +28,65 @@ public class ProductMockHandler {
         product.setSectionItem(sectionItem);
         product.setActionUri("www.test.com");
         return product;
+    }
+
+    public ProductPlan mockProductPlan(BigDecimal fromAmount, BigDecimal toAmount, Integer amountDivider,
+                                             Integer fromInstallment, Integer toInstallment, Integer installmentDivider) {
+
+        ProductPlan plan = new ProductPlan();
+        plan.setProduct(new Product());
+        plan.setFromAmount(fromAmount);
+        plan.setToAmount(toAmount);
+        plan.setAmountDivider(amountDivider);
+        plan.setFromInstallment(fromInstallment);
+        plan.setToInstallment(toInstallment);
+        plan.setInstallmentDivider(installmentDivider);
+        plan.setEnabled(true);
+
+        return plan;
+    }
+
+        public List<ProductPlan> mockProductPlanList() {
+        List<ProductPlan> list = new ArrayList<>();
+
+        ProductPlan plan1 = new ProductPlan();
+        plan1.setProduct(new Product());
+        plan1.setFromAmount(BigDecimal.valueOf(100_000L));
+        plan1.setToAmount(BigDecimal.valueOf(300_000L));
+        plan1.setAmountDivider(5);
+        plan1.setFromInstallment(1);
+        plan1.setToInstallment(6);
+        plan1.setInstallmentDivider(3);
+        plan1.setEnabled(true);
+
+        list.add(plan1);
+
+        ProductPlan plan2 = new ProductPlan();
+        plan2.setProduct(new Product());
+        plan2.setFromAmount(BigDecimal.valueOf(300_000L));
+        plan2.setToAmount(BigDecimal.valueOf(700_000L));
+        plan2.setAmountDivider(2);
+        plan2.setFromInstallment(1);
+        plan2.setToInstallment(6);
+        plan2.setInstallmentDivider(3);
+        plan2.setEnabled(true);
+
+        list.add(plan2);
+
+
+        ProductPlan plan3 = new ProductPlan();
+        plan3.setProduct(new Product());
+        plan3.setFromAmount(BigDecimal.valueOf(700_000L));
+        plan3.setToAmount(BigDecimal.valueOf(1_000_000L));
+        plan3.setAmountDivider(1);
+        plan3.setFromInstallment(1);
+        plan3.setToInstallment(12);
+        plan3.setInstallmentDivider(6);
+        plan3.setEnabled(true);
+
+        list.add(plan3);
+
+        return list;
     }
 
     public Product mockProduct(SectionType sectionType, GrayListCheckingType grayListCheckingType) {
@@ -59,9 +119,11 @@ public class ProductMockHandler {
         ProductStatusDto productStatusDto = new ProductStatusDto();
         productStatusDto.setCode("5");
         productStatusDto.setName("test");
+        productStatusDto.setMaxProductAmount(BigDecimal.valueOf(1_000_000));
         productStatusDto.setInterestRate(BigDecimal.valueOf(12.5));
         productStatusDto.setMaxAmount(BigDecimal.valueOf(1_000_000));
-        productStatusDto.setMaxProductAmount(BigDecimal.valueOf(1_000_000));
+        productStatusDto.setMinAmount(BigDecimal.valueOf(1_00_000));
+        productStatusDto.setMinInstallmentCount(1);
         productStatusDto.setMaxInstallmentCount(12);
         return productStatusDto;
     }
