@@ -13,6 +13,6 @@ import java.util.Locale;
 public class BaseUnitTest {
     @BeforeEach
     public void setUpLocale() {
-        LocaleContextHolder.setLocale(new Locale("en", "US"));
+        LocaleContextHolder.setLocale(new Locale("fa", "IR"));
     }
 }
