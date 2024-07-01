@@ -38,9 +38,9 @@ public class ProductPlanServiceImpl implements ProductPlanService {
     final BffSystemConfig bffSystemConfig;
 
     @Override
-    public List<ProductPlanDto> getByProductCodeAndAmountBetween(String code, BigDecimal fromAmount, BigDecimal toAmount) {
+    public List<ProductPlanDto> getByProductCode(String code) {
         return mapper.toCalculatorParamDtoList(
-                repository.findByEnabledAndProduct_CodeAndFromAmountGreaterThanEqualAndToAmountLessThanEqualOrderByFromAmountAsc(true, code, fromAmount, toAmount));
+                repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(code, true));
     }
 
     @Override
@@ -53,24 +53,21 @@ public class ProductPlanServiceImpl implements ProductPlanService {
         orderedPlanList.forEach(plan -> {
             if (BigDecimalUtils.isLessThan(plan.getFromAmount(), previousToAmount.get())) {
                 log.info("product plans is not sequential");
-                throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_IN_WHATIF_CONFIG);
+                throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_PLAN_INVALID_PRODUCT_PARAM);
             }
             if (BigDecimalUtils.isGreaterThan(plan.getFromAmount(), plan.getToAmount())) {
-                throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_IN_WHATIF_CONFIG);
+                throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_PLAN_INVALID_PRODUCT_PARAM);
             }
             validateDivider(plan);
 
             Set<Integer> installmentList = getInstallmentList(plan, productStatusDto);
 
-            // Please notice that according to our situation in some cases we have one amount value more than divider number
-            BigDecimal amountStep = plan.getToAmount().subtract(plan.getFromAmount()).divide(BigDecimal.valueOf(plan.getAmountDivider()), RoundingMode.DOWN);
-            getAmountList(previousToAmount.get(), BigDecimalUtils.max(plan.getFromAmount(), productStatusDto.getMinAmount()),
-                    amountStep, BigDecimalUtils.min(plan.getToAmount(), productStatusDto.getMaxAmount())).forEach(amount -> {
-                        installmentList.forEach(loanTerm -> {
-                            decisionParams.add(DecisionParam.builder()
-                                    .loanTerm(loanTerm).loanPrincipalAmount(amount).build());
-                        });
-                    });
+            getAmountList(previousToAmount.get(), plan, productStatusDto).forEach(amount -> {
+                installmentList.forEach(loanTerm -> {
+                    decisionParams.add(DecisionParam.builder()
+                            .loanTerm(loanTerm).loanPrincipalAmount(amount).build());
+                });
+            });
             previousToAmount.set(plan.getToAmount());
         });
 
@@ -86,6 +83,9 @@ public class ProductPlanServiceImpl implements ProductPlanService {
         Set<Integer> result = new TreeSet<>();
         int startInstallmentCount = Math.max(plan.getFromInstallment(), productStatusDto.getMinInstallmentCount());
         int endInstallmentCount = Math.min(plan.getToInstallment(), productStatusDto.getMaxInstallmentCount());
+        if (endInstallmentCount < startInstallmentCount) {
+            return result;
+        }
         int step = (endInstallmentCount - startInstallmentCount) / plan.getInstallmentDivider();
         int remaining = (endInstallmentCount - startInstallmentCount) % plan.getInstallmentDivider();
         int counter = startInstallmentCount;
@@ -130,7 +130,7 @@ public class ProductPlanServiceImpl implements ProductPlanService {
 
     private List<ProductPlanDto> findProductPlan(ProductStatusDto productStatusDto) {
 
-        List<ProductPlanDto> result = getByProductCodeAndAmountBetween(productStatusDto.getCode(), productStatusDto.getMinAmount(), productStatusDto.getMaxAmount());
+        List<ProductPlanDto> result = getByProductCode(productStatusDto.getCode());
 
         if (result.isEmpty()) {
             Integer amountDivider = productStatusDto.getMaxAmount().subtract(productStatusDto.getMinAmount()).divide(productStatusDto.getIntervalAmount(), RoundingMode.DOWN).intValue();
@@ -147,11 +147,19 @@ public class ProductPlanServiceImpl implements ProductPlanService {
         return result;
     }
 
-    private List<BigDecimal> getAmountList(BigDecimal previousToAmount, BigDecimal fromAmount, BigDecimal stepAmount, BigDecimal toAmount) {
+    private List<BigDecimal> getAmountList(BigDecimal previousAmount, ProductPlanDto plan, ProductStatusDto productStatusDto) {
         List<BigDecimal> amountList = new ArrayList<>();
 
+        BigDecimal fromAmount = BigDecimalUtils.max(plan.getFromAmount(), productStatusDto.getMinAmount());
+        BigDecimal toAmount = BigDecimalUtils.min(plan.getToAmount(), productStatusDto.getMaxAmount());
+        if (BigDecimalUtils.isLessThan(toAmount, fromAmount)) {
+            return amountList;
+        }
+
         BigDecimal amount = fromAmount;
-        if (BigDecimalUtils.isGreaterThan(fromAmount, previousToAmount)) {
+        BigDecimal stepAmount = toAmount.subtract(amount).divide(BigDecimal.valueOf(plan.getAmountDivider()), RoundingMode.DOWN);
+
+        if (BigDecimalUtils.isGreaterThan(amount, previousAmount)) {
             amountList.add(amount);
         }
 
