@@ -15,6 +15,7 @@ public class LoanApplicationMockHandler {
         List<GetLoanApplicationDto> getLoanApplicationDtoList = new ArrayList<>();
         GetLoanApplicationDto getLoanApplicationDto1 = new GetLoanApplicationDto();
         getLoanApplicationDto1.setCreditProductCode("10");
+        getLoanApplicationDto1.setCif("10003333");
         getLoanApplicationDto1.setLoanPrincipalAmount(BigDecimal.valueOf(1_000_000));
         getLoanApplicationDto1.setCreditProductName("test1");
         getLoanApplicationDto1.setInterestRate(BigDecimal.valueOf(12.5));
@@ -23,6 +24,7 @@ public class LoanApplicationMockHandler {
         getLoanApplicationDto1.setLastInquiryDate(CurrentDateUtils.getCurrentZonedDateTime().minusMinutes(1440));
         GetLoanApplicationDto getLoanApplicationDto2 = new GetLoanApplicationDto();
         getLoanApplicationDto2.setCreditProductCode("20");
+        getLoanApplicationDto2.setCif("10003333");
         getLoanApplicationDto2.setLoanPrincipalAmount(BigDecimal.valueOf(1_000_000));
         getLoanApplicationDto2.setCreditProductName("test2");
         getLoanApplicationDto2.setInterestRate(BigDecimal.valueOf(12.5));
