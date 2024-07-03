@@ -185,10 +185,10 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
 
         assertFalse(conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().isEmpty());
         assertEquals(2, conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().size());
-        assertEquals(Constants.CONDITION_INQUIRY_EXPIRED_RE_INQUIRY_TITLE, conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().get(0).getTitle());
-        assertEquals(Constants.CONDITION_INQUIRY_EXPIRED_RE_INQUIRY_URI, conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().get(0).getActionUri().getAbsoluteString());
-        assertEquals(Constants.CONDITION_INQUIRY_EXPIRED_CANCEL_TITLE, conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().get(1).getTitle());
-        assertEquals(Constants.CONDITION_INQUIRY_EXPIRED_CANCEL_URI, conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().get(1).getActionUri().getAbsoluteString());
+        assertEquals("Test Title 1", conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().get(0).getTitle());
+        assertEquals("Test Absolute Address 1", conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().get(0).getActionUri().getAbsoluteString());
+        assertEquals("Test Title 2", conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().get(1).getTitle());
+        assertEquals("Test Absolute Address 2", conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().get(1).getActionUri().getAbsoluteString());
 
     }
 
@@ -206,17 +206,17 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
         assertFalse(conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().isEmpty());
         assertEquals(1, conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().size());
         assertEquals(2, conditionTemplate.getLoanConditionTemplate().getSectionsCount());
-        assertEquals(Constants.CONDITION_WAITING_FOR_SIGN_STATE_LOAN_APPLICATION_PROCESS_EXPLANATION, conditionTemplate.getLoanConditionTemplate().getSections(0).getApplicationProcess().getExplanation());
+        assertEquals("Test Explanation", conditionTemplate.getLoanConditionTemplate().getSections(0).getApplicationProcess().getExplanation());
         String firstStepTitle = conditionTemplate.getLoanConditionTemplate().getSections(1).getStateOverview().getSteps(0).getTitle();
-        assertEquals(Constants.CONDITION_STEPS_OVERVIEW_FIRST_STEP_TITLE, firstStepTitle);
+        assertEquals("Test Title 1", firstStepTitle);
         String secondStepTitle = conditionTemplate.getLoanConditionTemplate().getSections(1).getStateOverview().getSteps(1).getTitle();
-        assertEquals(Constants.CONDITION_STEPS_OVERVIEW_SECOND_STEP_TITLE, secondStepTitle);
+        assertEquals("Test Title 2", secondStepTitle);
         String thirdStepTitle = conditionTemplate.getLoanConditionTemplate().getSections(1).getStateOverview().getSteps(2).getTitle();
-        assertEquals(Constants.CONDITION_STEPS_OVERVIEW_THIRD_STEP_TITLE, thirdStepTitle);
+        assertEquals("Test Title 3", thirdStepTitle);
         String fourthStepTitle = conditionTemplate.getLoanConditionTemplate().getSections(1).getStateOverview().getSteps(3).getTitle();
-        assertEquals(Constants.CONDITION_STEPS_OVERVIEW_FOURTH_STEP_TITLE, fourthStepTitle);
+        assertEquals("Test Title 4", fourthStepTitle);
         String fifthStepTitle = conditionTemplate.getLoanConditionTemplate().getSections(1).getStateOverview().getSteps(4).getTitle();
-        assertEquals(Constants.CONDITION_STEPS_OVERVIEW_FIFTH_STEP_TITLE, fifthStepTitle);
+        assertEquals("Test Title 5", fifthStepTitle);
 
     }
 
@@ -234,17 +234,17 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
         assertFalse(conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().isEmpty());
         assertEquals(2, conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().size());
         assertEquals(2, conditionTemplate.getLoanConditionTemplate().getSectionsCount());
-        assertEquals(Constants.CONDITION_WAITING_FOR_INQUIRY_STATE_LOAN_APPLICATION_PROCESS_EXPLANATION, conditionTemplate.getLoanConditionTemplate().getSections(0).getApplicationProcess().getExplanation());
+        assertEquals("Test Explanation", conditionTemplate.getLoanConditionTemplate().getSections(0).getApplicationProcess().getExplanation());
         String firstStepTitle = conditionTemplate.getLoanConditionTemplate().getSections(1).getStateOverview().getSteps(0).getTitle();
-        assertEquals(Constants.CONDITION_STEPS_OVERVIEW_FIRST_STEP_TITLE, firstStepTitle);
+        assertEquals("Test Title 1", firstStepTitle);
         String secondStepTitle = conditionTemplate.getLoanConditionTemplate().getSections(1).getStateOverview().getSteps(1).getTitle();
-        assertEquals(Constants.CONDITION_STEPS_OVERVIEW_SECOND_STEP_TITLE, secondStepTitle);
+        assertEquals("Test Title 2", secondStepTitle);
         String thirdStepTitle = conditionTemplate.getLoanConditionTemplate().getSections(1).getStateOverview().getSteps(2).getTitle();
-        assertEquals(Constants.CONDITION_STEPS_OVERVIEW_THIRD_STEP_TITLE, thirdStepTitle);
+        assertEquals("Test Title 3", thirdStepTitle);
         String fourthStepTitle = conditionTemplate.getLoanConditionTemplate().getSections(1).getStateOverview().getSteps(3).getTitle();
-        assertEquals(Constants.CONDITION_STEPS_OVERVIEW_FOURTH_STEP_TITLE, fourthStepTitle);
+        assertEquals("Test Title 4", fourthStepTitle);
         String fifthStepTitle = conditionTemplate.getLoanConditionTemplate().getSections(1).getStateOverview().getSteps(4).getTitle();
-        assertEquals(Constants.CONDITION_STEPS_OVERVIEW_FIFTH_STEP_TITLE, fifthStepTitle);
+        assertEquals("Test Title 5", fifthStepTitle);
     }
 
     @Test
@@ -261,7 +261,7 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
         assertFalse(conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().isEmpty());
         assertEquals(2, conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().size());
         assertEquals(2, conditionTemplate.getLoanConditionTemplate().getSectionsCount());
-        assertEquals(Constants.CONDITION_WAITING_FOR_ESTABLISHED_STATE_LOAN_APPLICATION_PROCESS_EXPLANATION, conditionTemplate.getLoanConditionTemplate().getSections(0).getApplicationProcess().getExplanation());
+        assertEquals("Test Explanation", conditionTemplate.getLoanConditionTemplate().getSections(0).getApplicationProcess().getExplanation());
     }
 
     @Test
@@ -278,7 +278,7 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
         assertFalse(conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().isEmpty());
         assertEquals(1, conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().size());
         assertEquals(1, conditionTemplate.getLoanConditionTemplate().getSectionsCount());
-        assertEquals(Constants.CONDITION_GRAY_LIST_STATE_ACTION_BUTTON_TITLE, conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().get(0).getTitle());
+        assertEquals("Test Title", conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().get(0).getTitle());
     }
 
     @Test
@@ -294,8 +294,8 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
 
         assertTrue(conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().isEmpty());
         assertEquals(4, conditionTemplate.getLoanConditionTemplate().getSectionsCount());
-        assertEquals(Constants.CONDITION_GRAY_LIST_STATE_MARKDOWN_TEXT, conditionTemplate.getLoanConditionTemplate().getSections(0).getMarkDown().getMarkdownText());
-        assertEquals(Constants.CONDITION_GRAY_LIST_STATE_ACTION_COMPONENT_CREDIT_STATUS_DESC, conditionTemplate.getLoanConditionTemplate().getSections(1).getActionComponent().getDescription());
+        assertEquals("Test Text", conditionTemplate.getLoanConditionTemplate().getSections(0).getMarkDown().getMarkdownText());
+        assertEquals("Test Description", conditionTemplate.getLoanConditionTemplate().getSections(1).getActionComponent().getDescription());
     }
 
     @Test
@@ -309,21 +309,21 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
         request.setConditionSectionChildId("");
         LoanGetConditionTemplateResponse conditionTemplate = conditionManagementService.getConditionTemplate(request);
         String actionTitle = conditionTemplate.getLoanConditionTemplate().getSections(1).getActionComponent().getAction().getTitle();
-        assertEquals(Constants.CONDITION_WHITE_LIST_STATE_REQUEST_LOAN_ACTION_COMPONENT, actionTitle);
+        assertEquals("Test Title", actionTitle);
         String title = conditionTemplate.getLoanConditionTemplate().getSections(2).getActionComponent().getTitle();
-        assertEquals(Constants.CONDITION_WHITE_LIST_STATE_LOAN_STATUS_ACTION_COMPONENT, title);
+        assertEquals("Test Title", title);
         String thirdActionTitle = conditionTemplate.getLoanConditionTemplate().getSections(3).getActionComponent().getAction().getTitle();
-        assertEquals(Constants.CONDITION_WHITE_LIST_STATE_LOAN_CALCULATOR_ACTION_COMPONENT, thirdActionTitle);
+        assertEquals("Test Title", thirdActionTitle);
         String firstStepTitle = conditionTemplate.getLoanConditionTemplate().getSections(4).getStateOverview().getSteps(0).getTitle();
-        assertEquals(Constants.CONDITION_STEPS_OVERVIEW_FIRST_STEP_TITLE, firstStepTitle);
+        assertEquals("Test Title 1", firstStepTitle);
         String secondStepTitle = conditionTemplate.getLoanConditionTemplate().getSections(4).getStateOverview().getSteps(1).getTitle();
-        assertEquals(Constants.CONDITION_STEPS_OVERVIEW_SECOND_STEP_TITLE, secondStepTitle);
+        assertEquals("Test Title 2", secondStepTitle);
         String thirdStepTitle = conditionTemplate.getLoanConditionTemplate().getSections(4).getStateOverview().getSteps(2).getTitle();
-        assertEquals(Constants.CONDITION_STEPS_OVERVIEW_THIRD_STEP_TITLE, thirdStepTitle);
+        assertEquals("Test Title 3", thirdStepTitle);
         String fourthStepTitle = conditionTemplate.getLoanConditionTemplate().getSections(4).getStateOverview().getSteps(3).getTitle();
-        assertEquals(Constants.CONDITION_STEPS_OVERVIEW_FOURTH_STEP_TITLE, fourthStepTitle);
+        assertEquals("Test Title 4", fourthStepTitle);
         String fifthStepTitle = conditionTemplate.getLoanConditionTemplate().getSections(4).getStateOverview().getSteps(4).getTitle();
-        assertEquals(Constants.CONDITION_STEPS_OVERVIEW_FIFTH_STEP_TITLE, fifthStepTitle);
+        assertEquals("Test Title 5", fifthStepTitle);
         assertTrue(conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().isEmpty());
         assertEquals(5, conditionTemplate.getLoanConditionTemplate().getSectionsCount());
     }
@@ -342,10 +342,10 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
         assertFalse(conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().isEmpty());
         assertEquals(2, conditionTemplate.getLoanConditionTemplate().getSectionsCount());
         assertEquals(2, conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsCount());
-        assertEquals(Constants.CONDITION_INQUIRY_EXPIRED_RE_INQUIRY_TITLE, conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().get(0).getTitle());
-        assertEquals(Constants.CONDITION_INQUIRY_EXPIRED_RE_INQUIRY_URI, conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().get(0).getActionUri().getAbsoluteString());
-        assertEquals(Constants.CONDITION_INQUIRY_EXPIRED_CANCEL_TITLE, conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().get(1).getTitle());
-        assertEquals(Constants.CONDITION_INQUIRY_EXPIRED_CANCEL_URI, conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().get(1).getActionUri().getAbsoluteString());
+        assertEquals("Test Title 1", conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().get(0).getTitle());
+        assertEquals("Test Absolute Address 1", conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().get(0).getActionUri().getAbsoluteString());
+        assertEquals("Test Title 2", conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().get(1).getTitle());
+        assertEquals("Test Absolute Address 2", conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().get(1).getActionUri().getAbsoluteString());
     }
 
     @AfterEach

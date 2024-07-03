@@ -29,7 +29,7 @@ public class ConditionSectionMockHandler {
         section1.setId(81L);
         ConditionSection conditionSection1 = new ConditionSection();
         conditionSection1.setId(81L);
-        conditionSection1.setContent("{\"explanation\": \"پس از تایید قرار داد توسط شما، واریز وام صورت می\u200Cگیرد.\", \"sectionImage\" : \"Waiting_For_Confirmation\", \"image\" : \"Waiting_For_Confirmation_Big\"  , \"buttonAction\": {\"title\":\"مشاهده قرارداد\", \"size\":\"MEDIUM\",\"style\":\"PRIMARY\",\"absoluteAddress\":\"action://loan/application/sign?application_id={{loanApplication.loanApplicationReference}}\",\"disabled\":\"false\"}}");
+        conditionSection1.setContent("{\"explanation\": \"Test Explanation\", \"sectionImage\" : \"Waiting_For_Confirmation\", \"image\" : \"Waiting_For_Confirmation_Big\"  , \"buttonAction\": {\"title\":\"Test Title\", \"size\":\"MEDIUM\",\"style\":\"PRIMARY\",\"absoluteAddress\":\"Test Absolute Address\",\"disabled\":\"false\"}}");
         conditionSection1.setType(Type.LOAN_APPLICATION_PROCESS);
         conditionSection1.setConditionSectionChild(null);
         conditionSection1.setHasPlaceHolder(true);
@@ -42,7 +42,7 @@ public class ConditionSectionMockHandler {
         ConditionSection conditionSection2 = new ConditionSection();
         conditionSection2.setId(83L);
         conditionSection2.setContent("""
-                {"actionButtons" : [{"title":"لغو درخواست", "size":"MEDIUM","style":"DESTRUCTIVE","absoluteAddress":"action://loan/application/cancel","disabled":"false"}]
+                {"actionButtons" : [{"title":"Test Title", "size":"MEDIUM","style":"DESTRUCTIVE","absoluteAddress":"Test Absolute Address","disabled":"false"}]
                 }""");
         conditionSection2.setType(Type.FOOTER_ACTION_BUTTON);
         conditionSection2.setConditionSectionChild(null);
@@ -71,7 +71,7 @@ public class ConditionSectionMockHandler {
         section1.setId(47L);
         ConditionSection conditionSection1 = new ConditionSection();
         conditionSection1.setId(47L);
-        conditionSection1.setContent("{\"explanation\": \"در این مرحله استعلام\u200Cهای قانونی، از سامانه\u200Cهای بانک مرکزی بررسی می\u200Cشود.\", \"sectionImage\" : \"Investigating_User_Waiting\", \"image\" : \"Investigating_User_Waiting_Big\"  , \"buttonAction\": {\"title\":\"مشاهده جزییات\", \"size\":\"MEDIUM\",\"style\":\"TERTIARY\",\"absoluteAddress\":\"blubank://app/navigate?page=loan/condition/sections/loan-application-process&product_id={{product.code}}&application_id={{loanApplication.loanApplicationReference}}\",\"disabled\":\"false\"}}");
+        conditionSection1.setContent("{\"explanation\": \"Test Explanation\", \"sectionImage\" : \"Investigating_User_Waiting\", \"image\" : \"Investigating_User_Waiting_Big\"  , \"buttonAction\": {\"title\":\"Test Title\", \"size\":\"MEDIUM\",\"style\":\"TERTIARY\",\"absoluteAddress\":\"Test Absolute Address\",\"disabled\":\"false\"}}");
         conditionSection1.setType(Type.LOAN_APPLICATION_PROCESS);
         conditionSection1.setConditionSectionChild(null);
         conditionSection1.setHasPlaceHolder(true);
@@ -83,7 +83,7 @@ public class ConditionSectionMockHandler {
         section2.setId(61L);
         ConditionSection conditionSection2 = new ConditionSection();
         conditionSection2.setId(61L);
-        conditionSection2.setContent("{\"actionButtons\" : [{\"title\":\"متوجه شدم\", \"size\":\"MEDIUM\",\"style\":\"PRIMARY\",\"absoluteAddress\":\"action://modal/dismiss\",\"disabled\":\"false\"}, {\"title\":\"لغو درخواست\", \"size\":\"MEDIUM\",\"style\":\"DESTRUCTIVE\",\"absoluteAddress\":\"action://loan/application/cancel\",\"disabled\":\"false\"}]\n" +
+        conditionSection2.setContent("{\"actionButtons\" : [{\"title\":\"Test Title\", \"size\":\"MEDIUM\",\"style\":\"PRIMARY\",\"absoluteAddress\":\"Test Absolute Address\",\"disabled\":\"false\"}, {\"title\":\"Test Title\", \"size\":\"MEDIUM\",\"style\":\"DESTRUCTIVE\",\"absoluteAddress\":\"Test Absolute Address\",\"disabled\":\"false\"}]\n" +
                 "}");
         conditionSection2.setType(Type.FOOTER_ACTION_BUTTON);
         conditionSection2.setConditionSectionChild(null);
@@ -110,7 +110,7 @@ public class ConditionSectionMockHandler {
         section1.setId(82L);
         ConditionSection conditionSection1 = new ConditionSection();
         conditionSection1.setId(82L);
-        conditionSection1.setContent("{\"explanation\": \"وام شما به زودی واریز می\u200Cشود\", \"sectionImage\" : \"Loan_Waiting\", \"image\" : \"Loan_Waiting_Big\"  , \"buttonAction\": null}");
+        conditionSection1.setContent("{\"explanation\": \"Test Explanation\", \"sectionImage\" : \"Loan_Waiting\", \"image\" : \"Loan_Waiting_Big\"  , \"buttonAction\": null}");
         conditionSection1.setType(Type.LOAN_APPLICATION_PROCESS);
         conditionSection1.setConditionSectionChild(null);
         conditionSection1.setHasPlaceHolder(true);
@@ -123,8 +123,8 @@ public class ConditionSectionMockHandler {
         ConditionSection conditionSection2 = new ConditionSection();
         conditionSection2.setId(84L);
         conditionSection2.setContent("""
-                {"actionButtons" : [{"title":"متوجه شدم", "size":"MEDIUM","style":"PRIMARY","absoluteAddress":"action://modal/dismiss","disabled":"false"},
-                  {"title":"دریافت قرارداد", "size":"MEDIUM","style":"SECONDARY","absoluteAddress":"action://loan/application/contract/download","disabled":"false"}]
+                {"actionButtons" : [{"title":"Test Title", "size":"MEDIUM","style":"PRIMARY","absoluteAddress":"Test Absolute Address","disabled":"false"},
+                  {"title":"Test Title", "size":"MEDIUM","style":"SECONDARY","absoluteAddress":"Test Absolute Address","disabled":"false"}]
                 }""");
         conditionSection2.setType(Type.FOOTER_ACTION_BUTTON);
         conditionSection2.setConditionSectionChild(null);
@@ -151,7 +151,7 @@ public class ConditionSectionMockHandler {
         section1.setId(5L);
         ConditionSection conditionSection1 = new ConditionSection();
         conditionSection1.setId(5L);
-        conditionSection1.setContent("{\"actionButtons\" : [{\"title\":\"متوجه شدم\", \"size\":\"MEDIUM\",\"style\":\"PRIMARY\",\"absoluteAddress\":\"action://modal/dismiss\",\"disabled\":\"false\"}]\n" +
+        conditionSection1.setContent("{\"actionButtons\" : [{\"title\":\"Test Title\", \"size\":\"MEDIUM\",\"style\":\"PRIMARY\",\"absoluteAddress\":\"Test Absolute Address\",\"disabled\":\"false\"}]\n" +
                 "}");
         conditionSection1.setType(Type.FOOTER_ACTION_BUTTON);
         conditionSection1.setConditionSectionChild(null);
@@ -178,7 +178,7 @@ public class ConditionSectionMockHandler {
         section1.setId(47L);
         ConditionSection conditionSection1 = new ConditionSection();
         conditionSection1.setId(47L);
-        conditionSection1.setContent("{\"explanation\": \"در این مرحله استعلام\u200Cهای قانونی، از سامانه\u200Cهای بانک مرکزی بررسی می\u200Cشود.\", \"sectionImage\" : \"Investigating_User_Waiting\", \"image\" : \"Investigating_User_Waiting_Big\"  , \"buttonAction\": {\"title\":\"مشاهده جزییات\", \"size\":\"MEDIUM\",\"style\":\"TERTIARY\",\"absoluteAddress\":\"blubank://app/navigate?page=loan/condition/sections/loan-application-process&product_id={{product.code}}&application_id={{loanApplication.loanApplicationReference}}\",\"disabled\":\"false\"}}");
+        conditionSection1.setContent("{\"explanation\": \"Test Explanation\", \"sectionImage\" : \"Investigating_User_Waiting\", \"image\" : \"Investigating_User_Waiting_Big\"  , \"buttonAction\": {\"title\":\"Test Title\", \"size\":\"MEDIUM\",\"style\":\"TERTIARY\",\"absoluteAddress\":\"Test Absolute Address\",\"disabled\":\"false\"}}");
         conditionSection1.setType(Type.LOAN_APPLICATION_PROCESS);
         conditionSection1.setConditionSectionChild(null);
         conditionSection1.setHasPlaceHolder(true);
@@ -194,18 +194,18 @@ public class ConditionSectionMockHandler {
                 {
                   "actionButtons": [
                     {
-                      "title": "استعلام دوباره",
+                      "title": "Test Title 1",
                       "size": "MEDIUM",
                       "style": "PRIMARY",
-                      "absoluteAddress": "action://loan/application/re-inquiry",
+                      "absoluteAddress": "Test Absolute Address 1",
                       "disabled": "false",
                       "disabledByExternalDecision": "true"
                     },
                     {
-                      "title": "لغو درخواست",
+                      "title": "Test Title 2",
                       "size": "MEDIUM",
                       "style": "DESTRUCTIVE",
-                      "absoluteAddress": "action://loan/application/cancel",
+                      "absoluteAddress": "Test Absolute Address 2",
                       "disabled": "false"
                     }
                   ]
@@ -243,10 +243,10 @@ public class ConditionSectionMockHandler {
         conditionSection2.setId(2L);
         conditionSection2.setContent("""
                 {
-                  "title": "وضعیت اعتبار",
-                  "description": "در مرحله اول براساس میانگین ماهانه موجودی، و بعد از آن درصورت بازپرداخت منظم و براساس رفتار مالی، اعتبار شما تعیین می\u200Cشود.",
+                  "title": "Test Title",
+                  "description": "Test Description",
                   "icon": "User_Credit",
-                  "buttonAction": {"title":"مشاهده وضعیت", "size":"MEDIUM","style":"PRIMARY","absoluteAddress":"blubank://app/navigate?page=loan/condition/sections/credit-state&product_id={{product.code}}","disabled":"false"}}""");
+                  "buttonAction": {"title":"Button Action Title", "size":"MEDIUM","style":"PRIMARY","absoluteAddress":"Test Absolute Address","disabled":"false"}}""");
         conditionSection2.setType(Type.COMPONENT);
         conditionSection2.setConditionSectionChild(null);
         conditionSection2.setHasPlaceHolder(true);
@@ -261,10 +261,10 @@ public class ConditionSectionMockHandler {
         conditionSection3.setId(3L);
         conditionSection3.setContent("""
                 {
-                  "title": "تا ۴۰۰ میلیون ریال",
-                  "description": "وام مرحله اول تا سقف ۱۰ میلیون تومان، و در\u200Cصورت بازپرداخت منظم، وام\u200Cهای بعدی تا ۴۰ میلیون اعطا می\u200Cشود.",
+                  "title": "Test Title",
+                  "description": "Test Description",
                   "icon": "Loan",
-                  "buttonAction": {"title":"محاسبه گر وام", "size":"SMALL","style":"TERTIARY","absoluteAddress":"blubank://app/navigate?page=loan/condition/sections/loan-calculator&product_id={{product.code}}","disabled":"false"}
+                  "buttonAction": {"title":"Test Title", "size":"SMALL","style":"TERTIARY","absoluteAddress":"Test Absolute Address","disabled":"false"}
                   }""");
         conditionSection3.setType(Type.COMPONENT);
         conditionSection3.setConditionSectionChild(null);
@@ -280,10 +280,10 @@ public class ConditionSectionMockHandler {
         conditionSection4.setId(4L);
         conditionSection4.setContent("""
                 {
-                  "title": "مراحل دریافت",
-                  "description": "بعد از تعیین اعتبار، در کم\u200Cتر از ۵ دقیقه و به\u200Cصورت کاملا آنلاین، وام به حساب شما واریز میشود.",
+                  "title": "Test Title",
+                  "description": "Test Description",
                   "icon": "Loan_Steps",
-                  "buttonAction": {"title":"مشاهده مراحل", "size":"SMALL","style":"TERTIARY","absoluteAddress":"blubank://app/navigate?page=loan/condition/sections&product_id={{product.code}}&child_id={{conditionSection.conditionSectionChild.id}}","disabled":"false"}
+                  "buttonAction": {"title":"Test Title", "size":"SMALL","style":"TERTIARY","absoluteAddress": "Test Absolute Address","disabled":"false"}
                   }""");
         conditionSection4.setType(Type.COMPONENT);
         conditionSection4.setConditionSectionChild(getStepsConditionSection());
@@ -315,15 +315,15 @@ public class ConditionSectionMockHandler {
         conditionSection2.setContent("""
                 {
                   "title": "",
-                  "description": "هم اکنون می\u200Cتوانید برای دریافت وام اقدام کنید.",
+                  "description": "Test Description",
                   "icon": "Loan",
                   "amountTitle" : "{{product.maxAmount}}",
                   "prefixTitle" : "تا ",
                   "buttonAction": {
-                    "title": "درخواست وام",
+                    "title": "Test Title",
                     "size": "MEDIUM",
                     "style": "PRIMARY",
-                    "absoluteAddress": "blubank://app/navigate?page=loan/application/initiate&product_id={{product.code}}",
+                    "absoluteAddress": "Test Absolute Address",
                     "disabled": "false"
                   }
                 }\s""");
@@ -341,10 +341,10 @@ public class ConditionSectionMockHandler {
         conditionSection3.setId(23L);
         conditionSection3.setContent("""
                 {
-                  "title": "وضعیت اعتبار",
-                  "description": "در مرحله اول براساس میانگین ماهانه موجودی، و بعد از آن درصورت بازپرداخت منظم و براساس رفتار مالی، اعتبار شما تعیین می\u200Cشود.",
+                  "title": "Test Title",
+                  "description": "Test Description",
                   "icon": "User_Credit",
-                  "buttonAction": {"title":"مشاهده وضعیت", "size":"SMALL","style":"TERTIARY","absoluteAddress":"blubank://app/navigate?page=loan/condition/sections/credit-state&product_id={{product.id}}","disabled":"false"}
+                  "buttonAction": {"title":"Test Title", "size":"SMALL","style":"TERTIARY","absoluteAddress":"Test Absolute Address","disabled":"false"}
                   }""");
         conditionSection3.setType(Type.COMPONENT);
         conditionSection3.setConditionSectionChild(null);
@@ -360,10 +360,10 @@ public class ConditionSectionMockHandler {
         conditionSection4.setId(43L);
         conditionSection4.setContent("""
                 {
-                  "title": "تا ۵۰۰ میلیون ریال",
-                  "description": "وام مرحله اول تا سقف ۱۰ میلیون تومان، و در\u200Cصورت بازپرداخت منظم، وام\u200Cهای بعدی تا ۴۰ میلیون اعطا می\u200Cشود.",
+                  "title": "Test Title",
+                  "description": "Test Description",
                   "icon": "Loan",
-                  "buttonAction": {"title":"محاسبه گر وام", "size":"SMALL","style":"TERTIARY","absoluteAddress":"blubank://app/navigate?page=loan/condition/sections/loan-calculator&product_id={{product.code}}","disabled":"false"}
+                  "buttonAction": {"title":"Test Title", "size":"SMALL","style":"TERTIARY","absoluteAddress":"Test Absolute Address","disabled":"false"}
                   }""");
         conditionSection4.setType(Type.COMPONENT);
         conditionSection4.setConditionSectionChild(getStepsConditionSection());
@@ -391,7 +391,7 @@ public class ConditionSectionMockHandler {
     private static @NotNull ConditionSection getMarkDownCondition() {
         ConditionSection conditionSection1 = new ConditionSection();
         conditionSection1.setId(1L);
-        conditionSection1.setContent("{\"text\":\"وام نقدی بلو، **بدون ضامن** و **وثیقه**، **براساس رفتار مالی** به حساب شما واریز می\u200Cشود.\\u0020\\u0020\\u000a[اطلاعات بیشتر…](https://blubank.sb24.ir/)\",\"style\":\"1\"}'\n");
+        conditionSection1.setContent("{\"text\":\"Test Text\",\"style\":\"1\"}'\n");
         conditionSection1.setType(Type.MARKDOWN);
         conditionSection1.setConditionSectionChild(null);
         conditionSection1.setHasPlaceHolder(true);
@@ -405,32 +405,32 @@ public class ConditionSectionMockHandler {
                 {
                   "loanConditionSteps": [
                     {
-                      "title": "فعال شدن وام",
-                      "description": "بلو براساس رفتار مالی شما، سقف مبلغ قابل دریافت را تعیین می\u200Cکند.",
+                      "title": "Test Title 1",
+                      "description": "Test Description 1",
                       "status": "DONE",
                       "name": "GRAY_LIST"
                     },
                     {
-                      "title": "درخواست وام",
-                      "description": "بعد از فعال شدن وام، می\u200Cتوانید برای دریافت وام درخواست بدهید.",
+                      "title": "Test Title 2",
+                      "description": "Test Description 2",
                       "status": "IN_PROGRESS",
                       "name" : "WHITE_LIST"
                     },
                     {
-                      "title": "استعلام امتیاز اعتباری",
-                      "description": "وضعیت چک برگشتی، اقساط معوق و امتیاز اعتباری شما از سامانه\u200Cهای بانک مرکزی استعلام می\u200Cشود.",
+                      "title": "Test Title 3",
+                      "description": "Test Description 3",
                       "status": "NOT_INITIATED",
                       "name": "WAITING_FOR_INQUIRY"
                     },
                     {
-                      "title": "تایید قرارداد",
-                      "description": "پس از تایید سامانه\u200Cهای بانک مرکزی، لازم است شرایط و ضوابط وام بلو را تایید کنید.",
+                      "title": "Test Title 4",
+                      "description": "Test Description 4",
                       "status": "NOT_INITIATED",
                       "name": "WAITING_FOR_SIGN"
                     },
                     {
-                      "title": "واریز وام",
-                      "description": "وام درخواستی اعطا می\u200Cشود.",
+                      "title": "Test Title 5",
+                      "description": "Test Description 5",
                       "status": "NOT_INITIATED",
                       "name": "WAITING_FOR_ESTABLISH"
                     }
@@ -459,18 +459,18 @@ public class ConditionSectionMockHandler {
                 {
                   "actionButtons": [
                     {
-                      "title": "استعلام دوباره",
+                      "title": "Test Title 1",
                       "size": "MEDIUM",
                       "style": "PRIMARY",
-                      "absoluteAddress": "action://loan/application/re-inquiry",
+                      "absoluteAddress": "Test Absolute Address 1",
                       "disabled": "false",
                       "disabledByExternalDecision": "true"
                     },
                     {
-                      "title": "لغو درخواست",
+                      "title": "Test Title 2",
                       "size": "MEDIUM",
                       "style": "DESTRUCTIVE",
-                      "absoluteAddress": "action://loan/application/cancel",
+                      "absoluteAddress": "Test Absolute Address 2",
                       "disabled": "false"
                     }
                   ]
@@ -485,7 +485,7 @@ public class ConditionSectionMockHandler {
         section3.setId(22L);
         ConditionSection conditionSection3 = new ConditionSection();
         conditionSection3.setId(22L);
-        conditionSection3.setContent("{\"explanation\": \"متاسفانه استعلام سوابق بانکی شما تایید نشد.\", \"sectionImage\" : \"Investigating_User_Failed\", \"image\" : \"Investigating_User_Failed_Big\"  , \"buttonAction\": {\"title\":\"مشاهده جزییات\", \"size\":\"MEDIUM\",\"style\":\"SECONDARY\",\"absoluteAddress\":\"blubank://app/navigate?page=loan/condition/sections/loan-application-process&product_id={{product.code}}&application_id={{loanApplication.loanApplicationReference}}\",\"disabled\":\"false\"}}");
+        conditionSection3.setContent("{\"explanation\": \"Test Explanation\", \"sectionImage\" : \"Investigating_User_Failed\", \"image\" : \"Investigating_User_Failed_Big\"  , \"buttonAction\": {\"title\":\"Test Title\", \"size\":\"MEDIUM\",\"style\":\"SECONDARY\",\"absoluteAddress\":\"Test Absolute Address\",\"disabled\":\"false\"}}");
         conditionSection3.setType(Type.LOAN_APPLICATION_PROCESS);
         conditionSection3.setHasPlaceHolder(true);
         section3.setConditionSection(conditionSection3);
@@ -501,16 +501,16 @@ public class ConditionSectionMockHandler {
 
     public ActionComponentDTO mockActionComponentDTO() {
         var actionComponentDTO = new ActionComponentDTO();
-        actionComponentDTO.setTitle("وضعیت اعتبار");
-        actionComponentDTO.setDescription("در مرحله اول براساس میانگین ماهانه موجودی، و بعد از آن درصورت بازپرداخت منظم و براساس رفتار مالی، اعتبار شما تعیین می\u200Cشود.");
+        actionComponentDTO.setTitle("Test Title");
+        actionComponentDTO.setDescription("Test Description");
         actionComponentDTO.setIconPath("User_Credit");
         var buttonAction = new ActionButton();
-        buttonAction.setTitle("مشاهده وضعیت");
+        buttonAction.setTitle("Test Title");
         buttonAction.setSize(ActionButton.LoanActionButtonSize.SMALL);
         buttonAction.setDisabledByExternalDecision(true);
         buttonAction.setDisabled(false);
         buttonAction.setStyle(ActionButton.LoanActionButtonStyle.TERTIARY);
-        buttonAction.setAbsoluteAddress("blubank://app/navigate?page=loan/condition/sections/credit-state&product_id={{product.id}}");
+        buttonAction.setAbsoluteAddress("Test Absolute Address");
         actionComponentDTO.setButtonAction(buttonAction);
 
         return actionComponentDTO;
@@ -518,16 +518,16 @@ public class ConditionSectionMockHandler {
 
     public ApplicationProcessDTO mockApplicationProcessDto() {
         var applicationProcessDTO = new ApplicationProcessDTO();
-        applicationProcessDTO.setExplanation("پس از تایید قرار داد توسط شما، واریز وام صورت می\u200Cگیرد.");
+        applicationProcessDTO.setExplanation("Test Explanation");
         applicationProcessDTO.setImage("test_image");
         applicationProcessDTO.setSectionImage("section_test_image");
         var buttonAction = new ActionButton();
-        buttonAction.setTitle("مشاهده وضعیت");
+        buttonAction.setTitle("Test Title");
         buttonAction.setSize(ActionButton.LoanActionButtonSize.MEDIUM);
         buttonAction.setDisabledByExternalDecision(true);
         buttonAction.setDisabled(false);
         buttonAction.setStyle(ActionButton.LoanActionButtonStyle.PRIMARY);
-        buttonAction.setAbsoluteAddress("action://loan/application/sign?application_id={{loanApplication.loanApplicationReference}}");
+        buttonAction.setAbsoluteAddress("Test Absolute Address");
         applicationProcessDTO.setButtonAction(buttonAction);
         return applicationProcessDTO;
     }
@@ -536,18 +536,18 @@ public class ConditionSectionMockHandler {
         var footerActionButton = new FooterActionButtonDTO();
         ArrayList<ActionButton> actionButtons = new ArrayList<>();
         ActionButton actionButton1 = new ActionButton();
-        actionButton1.setTitle("متوجه شدم");
+        actionButton1.setTitle("Test Title 1");
         actionButton1.setSize(LoanActionButtonSize.MEDIUM);
         actionButton1.setStyle(LoanActionButtonStyle.PRIMARY);
-        actionButton1.setAbsoluteAddress("action://modal/dismiss");
+        actionButton1.setAbsoluteAddress("Test Absolute Address 1");
         actionButton1.setDisabled(false);
         actionButtons.add(actionButton1);
 
         ActionButton actionButton2 = new ActionButton();
-        actionButton2.setTitle("دریافت قرارداد");
+        actionButton2.setTitle("Test Title 2");
         actionButton2.setSize(LoanActionButtonSize.MEDIUM);
         actionButton2.setStyle(LoanActionButtonStyle.SECONDARY);
-        actionButton2.setAbsoluteAddress("action://loan/application/contract/download");
+        actionButton2.setAbsoluteAddress("Test Absolute Address 2");
         actionButton2.setDisabled(false);
         actionButtons.add(actionButton2);
 
@@ -568,36 +568,36 @@ public class ConditionSectionMockHandler {
         OverviewDTO overviewDTO = new OverviewDTO();
         ArrayList<OverviewDTO.LoanConditionStep> loanConditionSteps = new ArrayList<>();
         OverviewDTO.LoanConditionStep step1 = new OverviewDTO.LoanConditionStep();
-        step1.setTitle("فعال شدن وام");
-        step1.setDescription("بلو براساس رفتار مالی شما، سقف مبلغ قابل دریافت را تعیین می\u200Cکند.");
+        step1.setTitle("Test Title 1");
+        step1.setDescription("Test Description 1");
         step1.setStatus(StepStatus.DONE);
         step1.setName(StepState.GRAY_LIST);
         loanConditionSteps.add(step1);
 
         OverviewDTO.LoanConditionStep step2 = new OverviewDTO.LoanConditionStep();
-        step2.setTitle("درخواست وام");
-        step2.setDescription("بعد از فعال شدن وام، می\u200Cتوانید برای دریافت وام درخواست بدهید.");
+        step2.setTitle("Test Title 1");
+        step2.setDescription("Test Description 2");
         step2.setStatus(StepStatus.IN_PROGRESS);
         step2.setName(StepState.WHITE_LIST);
         loanConditionSteps.add(step2);
 
         OverviewDTO.LoanConditionStep step3 = new OverviewDTO.LoanConditionStep();
-        step3.setTitle("استعلام امتیاز اعتباری");
-        step3.setDescription("وضعیت چک برگشتی، اقساط معوق و امتیاز اعتباری شما از سامانه\u200Cهای بانک مرکزی استعلام می\u200Cشود.");
+        step3.setTitle("Test Title 2");
+        step3.setDescription("Test Description 3");
         step3.setStatus(StepStatus.NOT_INITIATED);
         step3.setName(StepState.WAITING_FOR_INQUIRY);
         loanConditionSteps.add(step3);
 
         OverviewDTO.LoanConditionStep step4 = new OverviewDTO.LoanConditionStep();
-        step4.setTitle("تایید قرارداد");
-        step4.setDescription("پس از تایید سامانه\u200Cهای بانک مرکزی، لازم است شرایط و ضوابط وام بلو را تایید کنید.");
+        step4.setTitle("Test Title 3");
+        step4.setDescription("Test Description 4");
         step4.setStatus(StepStatus.NOT_INITIATED);
         step4.setName(StepState.WAITING_FOR_SIGN);
         loanConditionSteps.add(step4);
 
         OverviewDTO.LoanConditionStep step5 = new OverviewDTO.LoanConditionStep();
-        step5.setTitle("واریز وام");
-        step5.setDescription("وام درخواستی اعطا می\u200Cشود.");
+        step5.setTitle("Test Title 4");
+        step5.setDescription("Test Description 5");
         step5.setStatus(StepStatus.NOT_INITIATED);
         step5.setName(StepState.WAITING_FOR_ESTABLISH);
         loanConditionSteps.add(step5);
