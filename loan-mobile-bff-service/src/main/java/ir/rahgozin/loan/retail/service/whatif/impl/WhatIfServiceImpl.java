@@ -103,13 +103,15 @@ public class WhatIfServiceImpl implements WhatIfService {
         }
 
         GetWhatifDto whatIfDto = mapper.toGetWhatifDto(getWhatIfSteps(productStatusDto));
+        List<Hint> hints = productService.getProductHints(productStatusDto.getCode());
+
+        LoanApplicationStepCustomizeProduct.Builder customizeProductBuilder = LoanApplicationStepCustomizeProduct.newBuilder();
+        setProductDescription(productStatusDto, hints, customizeProductBuilder, cif);
 
         LoanApplication loanApplication = LoanApplication.newBuilder()
                 .setProduct(mapper.toLoanProduct(productStatusDto, BannerColorEnum.BLUE))
                 .setCurrentStep(LoanApplicationStep.newBuilder()
-                        .setCustomizeProduct(LoanApplicationStepCustomizeProduct.newBuilder()
-                                .setProductDescription(buildProductDescription(productStatusDto))
-                                .addAllHints(buildAllHints(productStatusDto))
+                        .setCustomizeProduct(customizeProductBuilder.addAllHints(buildAllHints(productStatusDto, hints))
                                 .addAllPrincipalCustomizations(whatIfDto.getLoanSchedules().stream()
                                         .map(whatifItem -> {
                                             var customizationPrincipal = mapper.toLoanApplicationCustomizationPrincipal(whatifItem, whatIfDto.getSettlementFullyGrantMonth());
@@ -240,11 +242,19 @@ public class WhatIfServiceImpl implements WhatIfService {
         }
     }
 
-    private String buildProductDescription(ProductStatusDto productStatusDto) {
-        return String.format(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_PRODUCT_DESCRIPTION),
-                productStatusDto.getName(),
-                NumberUtil.convertNumberToText(productStatusDto.getMaxAmount(), LocaleContextHolder.getLocale()).concat(MessageUtil.getMessage(MessageKey.IRAN_CURRENCY_WITH_SPACE)),
-                new BDecimalValue(productStatusDto.getMaxInstallmentCount().toString(), LocaleContextHolder.getLocale()).getLocalizedDescription());
+    private void setProductDescription(ProductStatusDto productStatusDto, List<Hint> hints, LoanApplicationStepCustomizeProduct.Builder builder, String cif) {
+        Product product = productService.getByCode(productStatusDto.getCode());
+        List<Hint> productDescHints = hints.stream().filter(hint -> hint.getType().equals(HintTypeEnum.PRODUCT_DESC_V2)).toList();
+
+        if (productGrayListManagementService.isGrayList(product, productStatusDto, cif)) {
+            log.info("User with cif {} is gray list for product by code {}", SecurityUtils.getCif(), productStatusDto.getCode());
+            productDescHints.stream().filter(hint -> Hint.State.GRAY_LIST.equals(hint.getState())).findFirst()
+                    .ifPresent(hint -> builder.setProductDescription(hint.getMessage()));
+        } else if (productStatusService.isWhiteList(productStatusDto)) {
+            log.info("User with cif {} is white list for product by code {}", SecurityUtils.getCif(), productStatusDto.getCode());
+            productDescHints.stream().filter(hint -> Hint.State.WHITE_LIST.equals(hint.getState())).findFirst()
+                    .ifPresent(hint -> builder.setProductDescription(hint.getMessage()));
+        }
     }
 
     private String buildProductHint(GetWhatifDto whatIfDto) {
@@ -252,13 +262,12 @@ public class WhatIfServiceImpl implements WhatIfService {
                 NumberFormatter.withLocale(LocaleContextHolder.getLocale()).format(whatIfDto.getSettlementFullyGrantMonth()).toString());
     }
 
-    private List<LoanApplicationStepCustomizeProductHint> buildAllHints(ProductStatusDto productStatusDto) {
-        List<Hint> hints = productService.getProductHints(productStatusDto.getCode());
+    private List<LoanApplicationStepCustomizeProductHint> buildAllHints(ProductStatusDto productStatusDto, List<Hint> hints) {
         return hints.stream().filter(hint -> getWhatIfHintTypes().contains(hint.getType())).map(hint -> generateHint(hint, productStatusDto)).collect(Collectors.toList());
     }
 
     private List<HintTypeEnum> getWhatIfHintTypes() {
-        return List.of(HintTypeEnum.PRODUCT_DESC, HintTypeEnum.LESS_FEE, HintTypeEnum.FEE_NOTE, HintTypeEnum.CONFIRMATION);
+        return List.of(HintTypeEnum.LESS_FEE, HintTypeEnum.FEE_NOTE, HintTypeEnum.CONFIRMATION, HintTypeEnum.PRODUCT_DESC_V1);
     }
 
     private LoanApplicationStepCustomizeProductHint generateHint(Hint hintEntity, ProductStatusDto productStatusDto) {
@@ -276,7 +285,7 @@ public class WhatIfServiceImpl implements WhatIfService {
         });
 
         switch (hintEntity.getType()) {
-            case PRODUCT_DESC -> productHintBuilder.generalPosition();
+            case PRODUCT_DESC_V1 -> productHintBuilder.generalPosition();
             case LESS_FEE -> productHintBuilder.generalPosition().addPlaceHolders(hintEntity.getMessage());
             case FEE_NOTE -> productHintBuilder.feeNotePosition();
             case CONFIRMATION -> productHintBuilder.confirmationPosition();
@@ -309,11 +318,14 @@ public class WhatIfServiceImpl implements WhatIfService {
                 caseBuilder.setFeeAmount(protoMapperUtil.mapAmount(feeAmount));
             }
             caseBuilder.setInterestRate(protoMapperUtil.mapPercent(interestRate));
+            //Todo set discount hints using Hint entity instead of MessageUtil
             if (!settlementFullyGrantMonth.equals(0)) {
                 if (option.getNumberOfRepayments() <= settlementFullyGrantMonth) {
                     caseBuilder.setDiscountAmount(protoMapperUtil.mapAmount(option.getLoanInterestAmount()));
-                    caseBuilder.setOutstandingAmount(protoMathUtil.subtract(caseBuilder.getOutstandingAmount(), caseBuilder.getDiscountAmount()));
                     caseBuilder.setDiscountHint(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_HINT_BEFORE_INTEREST_GRANT_MONTH));
+                    if (option.getNumberOfRepayments() > 1) {
+                        caseBuilder.setOutstandingAmount(protoMathUtil.subtract(caseBuilder.getOutstandingAmount(), caseBuilder.getDiscountAmount()));
+                    }
                 } else {
                     caseBuilder.setDiscountHint(String.format(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_HINT_AFTER_INTEREST_GRANT_MONTH),
                             NumberFormatter.withLocale(LocaleContextHolder.getLocale()).format(settlementFullyGrantMonth).toString()));

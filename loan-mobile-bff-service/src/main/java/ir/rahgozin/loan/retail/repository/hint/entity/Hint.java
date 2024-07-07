@@ -49,6 +49,10 @@ public class Hint implements Comparable {
     @Column(name = "ALERT_LEVEL")
     AlertLevelEnum alertLevel;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "STATE")
+    State state;
+
     @JsonIgnore
     public List<String> getListPlaceHolders() {
         if (StringUtils.isBlank(placeHolders)) {
@@ -64,5 +68,11 @@ public class Hint implements Comparable {
             return this.id.compareTo(hint.id);
         }
         throw new IllegalStateException("Input object is not comparable with Hint");
+    }
+
+    public enum State {
+        // Product State
+        GRAY_LIST,
+        WHITE_LIST,
     }
 }

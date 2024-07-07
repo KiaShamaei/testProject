@@ -57,24 +57,23 @@ public abstract class WhatIfServiceMapper {
         LoanApplicationCustomizationCase.Builder builder = LoanApplicationCustomizationCase.newBuilder()
                 .setInstallmentAmount(protoMapperUtil.mapAmount(repaymentOptions.getRepaymentAmount()))
                 .setInstallments(repaymentOptions.getNumberOfRepayments())
-                .setOutstandingAmount(protoMapperUtil.mapAmount(repaymentOptions.getLoanAmountPlusInterest()))
                 .addAllInstallmentRepayments(mapInstallmentRepayments(repaymentOptions));
+        //when we have one repayment we shouldn't set outstanding amount
+        if (repaymentOptions.getNumberOfRepayments() > 1) {
+            builder.setOutstandingAmount(protoMapperUtil.mapAmount(repaymentOptions.getLoanAmountPlusInterest()));
+        }
         return builder.build();
     }
 
     public List<LoanApplicationCustomizationInstallmentRepayment> mapInstallmentRepayments(GetWhatifDto.WhatifRepaymentOptions repaymentOption) {
-        String word = MessageUtil.getMessage(MessageKey.LOAN_WHATIF_PRODUCT_WORD);
-        if (repaymentOption.hasLastRepaymentAmount()) {
+        if (repaymentOption.getNumberOfRepayments() > 1) {
             return List.of(LoanApplicationCustomizationInstallmentRepayment.newBuilder()
-                            .setTitle(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_PRODUCT_REPAYMENT) + " " +
-                                    stringMapperUtil.generateCardinalInterval(1, repaymentOption.getNumberOfRepayments() - 1, word))
-                            .setAmount(protoMapperUtil.mapAmount(repaymentOption.getRepaymentAmount())).build(),
-                    LoanApplicationCustomizationInstallmentRepayment.newBuilder()
-                            .setTitle(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_PRODUCT_LAST_REPAYMENT))
-                            .setAmount(protoMapperUtil.mapAmount(repaymentOption.getLastRepaymentAmount())).build());
+                    .setTitle(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_PRODUCT_MULTIPLE_REPAYMENT))
+                    .setAmount(protoMapperUtil.mapAmount(repaymentOption.getRepaymentAmount())).build());
         }
+        //when we have one repayment we should set repayment message for single repayment
         return List.of(LoanApplicationCustomizationInstallmentRepayment.newBuilder()
-                .setTitle(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_PRODUCT_REPAYMENT))
+                .setTitle(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_PRODUCT_SINGLE_REPAYMENT))
                 .setAmount(protoMapperUtil.mapAmount(repaymentOption.getRepaymentAmount())).build());
     }
 
