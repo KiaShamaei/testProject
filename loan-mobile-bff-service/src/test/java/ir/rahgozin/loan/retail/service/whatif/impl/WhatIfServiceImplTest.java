@@ -59,6 +59,7 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
+import solutions.saman.base.Amount;
 import solutions.saman.base.RequestContext;
 import solutions.saman.bluebank.services.LoanInitiateApplicationRequest;
 
@@ -239,6 +240,13 @@ class WhatIfServiceImplTest extends BaseUnitTest {
 
         Hint descriptionHint = hints.stream().filter(hint -> hint.getType().equals(HintTypeEnum.PRODUCT_DESC_V2) && Hint.State.GRAY_LIST.equals(hint.getState())).findFirst().get();
         assertEquals(descriptionHint.getMessage(), whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getProductDescription());
+
+        BigDecimal outstandingAmount = new BigDecimal(whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getCases(0).getOutstandingAmount().getValue().getRawValue());
+        BigDecimal feeAmount = new BigDecimal(whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getCases(0).getFeeAmount().getValue().getRawValue());
+        BigDecimal totalRepaymentAmount = new BigDecimal(whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getCases(0).getTotalRepaymentAmount().getValue().getRawValue());
+        assertEquals(totalRepaymentAmount, feeAmount.add(outstandingAmount));
+
+        assertNotEquals(Amount.getDefaultInstance(), whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getCases(0).getOutstandingAmount());
     }
 
     @Test
@@ -297,6 +305,13 @@ class WhatIfServiceImplTest extends BaseUnitTest {
         assertEquals(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_PRODUCT_MULTIPLE_REPAYMENT), whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getCases(0).getInstallmentRepayments(0).getTitle());
         Hint descriptionHint = hints.stream().filter(hint -> hint.getType().equals(HintTypeEnum.PRODUCT_DESC_V2) && Hint.State.GRAY_LIST.equals(hint.getState())).findFirst().get();
         assertEquals(descriptionHint.getMessage(), whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getProductDescription());
+
+        BigDecimal outstandingAmount = new BigDecimal(whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getCases(0).getOutstandingAmount().getValue().getRawValue());
+        BigDecimal feeAmount = new BigDecimal(whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getCases(0).getFeeAmount().getValue().getRawValue());
+        BigDecimal totalRepaymentAmount = new BigDecimal(whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getCases(0).getTotalRepaymentAmount().getValue().getRawValue());
+        assertEquals(totalRepaymentAmount, feeAmount.add(outstandingAmount));
+
+        assertNotEquals(Amount.getDefaultInstance(), whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getCases(0).getOutstandingAmount());
     }
 
     @Test
@@ -361,6 +376,16 @@ class WhatIfServiceImplTest extends BaseUnitTest {
         assertEquals(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_PRODUCT_MULTIPLE_REPAYMENT), whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getCases(1).getInstallmentRepayments(0).getTitle());
         Hint descriptionHint = hints.stream().filter(hint -> hint.getType().equals(HintTypeEnum.PRODUCT_DESC_V2) && Hint.State.WHITE_LIST.equals(hint.getState())).findFirst().get();
         assertEquals(descriptionHint.getMessage(), whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getProductDescription());
+
+        //for case 0 we have a single repayment, so we don't set outstandingAmount
+        BigDecimal installmentAmount = new BigDecimal(whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getCases(0).getInstallmentAmount().getValue().getRawValue());
+        BigDecimal feeAmount = new BigDecimal(whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getCases(0).getFeeAmount().getValue().getRawValue());
+        BigDecimal totalRepaymentAmount = new BigDecimal(whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getCases(0).getTotalRepaymentAmount().getValue().getRawValue());
+        BigDecimal discountAmount = new BigDecimal(whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getCases(0).getDiscountAmount().getValue().getRawValue());
+        assertEquals(totalRepaymentAmount.add(discountAmount), feeAmount.add(installmentAmount));
+
+        //in single installment cases we don't initialize outstandingAmount
+        assertEquals(Amount.getDefaultInstance(), whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getCases(0).getOutstandingAmount());
     }
 
     @AfterEach

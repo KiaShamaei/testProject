@@ -141,7 +141,7 @@ public abstract class SelfFacadeServiceMapper {
     public LoanApplicationCustomizationCase toLoanApplicationCustomizationCase(GetWhatifDto.WhatifRepaymentOptions repaymentOptions) {
         LoanApplicationCustomizationCase.Builder builder = LoanApplicationCustomizationCase.newBuilder()
                 .setInstallmentAmount(protoMapperUtil.mapAmount(repaymentOptions.getRepaymentAmount()))
-                .setInstallments(repaymentOptions.getNumberOfRepayments())
+                .setLoanTerm(repaymentOptions.getNumberOfRepayments())
                 .setOutstandingAmount(protoMapperUtil.mapAmount(repaymentOptions.getLoanAmountPlusInterest()))
                 .addAllInstallmentRepayments(mapInstallmentRepayments(repaymentOptions));
         return builder.build();
