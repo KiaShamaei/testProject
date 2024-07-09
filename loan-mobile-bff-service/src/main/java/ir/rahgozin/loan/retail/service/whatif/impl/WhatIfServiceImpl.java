@@ -323,6 +323,7 @@ public class WhatIfServiceImpl implements WhatIfService {
                 if (option.getNumberOfRepayments() <= settlementFullyGrantMonth) {
                     caseBuilder.setDiscountAmount(protoMapperUtil.mapAmount(option.getLoanInterestAmount()));
                     caseBuilder.setDiscountHint(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_HINT_BEFORE_INTEREST_GRANT_MONTH));
+                    caseBuilder.setTotalRepaymentAmount(protoMathUtil.subtract(caseBuilder.getTotalRepaymentAmount(), caseBuilder.getDiscountAmount()));
                     if (option.getNumberOfRepayments() > 1) {
                         caseBuilder.setOutstandingAmount(protoMathUtil.subtract(caseBuilder.getOutstandingAmount(), caseBuilder.getDiscountAmount()));
                     }

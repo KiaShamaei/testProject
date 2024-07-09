@@ -56,9 +56,11 @@ public abstract class WhatIfServiceMapper {
     public LoanApplicationCustomizationCase toLoanApplicationCustomizationCase(GetWhatifDto.WhatifRepaymentOptions repaymentOptions) {
         LoanApplicationCustomizationCase.Builder builder = LoanApplicationCustomizationCase.newBuilder()
                 .setInstallmentAmount(protoMapperUtil.mapAmount(repaymentOptions.getRepaymentAmount()))
-                .setInstallments(repaymentOptions.getNumberOfRepayments())
+                .setLoanTerm(repaymentOptions.getNumberOfRepayments())
+                .setTotalRepaymentAmount(protoMapperUtil.mapAmount(repaymentOptions.getLoanAmountPlusInterest().add(repaymentOptions.getDisburseFeeAmount())))
+                .setInterestAmount(protoMapperUtil.mapAmount(repaymentOptions.getLoanInterestAmount()))
                 .addAllInstallmentRepayments(mapInstallmentRepayments(repaymentOptions));
-        //when we have one repayment we shouldn't set outstanding amount
+        //when we have single repayment, we shouldn't set outstanding amount
         if (repaymentOptions.getNumberOfRepayments() > 1) {
             builder.setOutstandingAmount(protoMapperUtil.mapAmount(repaymentOptions.getLoanAmountPlusInterest()));
         }
