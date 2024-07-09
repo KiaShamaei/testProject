@@ -57,6 +57,42 @@ public class HintMockHandler {
         hint5.setPosition(HintPositionEnum.GENERAL);
         hint5.setPlaceHolders("test");
         hintList.add(hint5);
+
+        Hint hint6 = new Hint();
+        hint6.setId(6L);
+        hint6.setType(HintTypeEnum.PRODUCT_DESC_V1);
+        hint6.setMessage("gray list hint test v1");
+        hint6.setAlertLevel(AlertLevelEnum.INFO);
+        hint6.setPosition(HintPositionEnum.GENERAL);
+        hint6.setState(Hint.State.GRAY_LIST);
+        hintList.add(hint6);
+
+        Hint hint7 = new Hint();
+        hint7.setId(6L);
+        hint7.setType(HintTypeEnum.PRODUCT_DESC_V2);
+        hint7.setMessage("white list hint test v2");
+        hint7.setAlertLevel(AlertLevelEnum.INFO);
+        hint7.setPosition(HintPositionEnum.GENERAL);
+        hint7.setState(Hint.State.WHITE_LIST);
+        hintList.add(hint7);
+
+        Hint hint8 = new Hint();
+        hint8.setId(6L);
+        hint8.setType(HintTypeEnum.PRODUCT_DESC_V2);
+        hint8.setMessage("gray list hint test v2");
+        hint8.setAlertLevel(AlertLevelEnum.INFO);
+        hint8.setPosition(HintPositionEnum.GENERAL);
+        hint8.setState(Hint.State.GRAY_LIST);
+        hintList.add(hint8);
+
+        Hint hint9 = new Hint();
+        hint9.setId(6L);
+        hint9.setType(HintTypeEnum.PRODUCT_DESC_V1);
+        hint9.setMessage("white list hint test v1");
+        hint9.setAlertLevel(AlertLevelEnum.INFO);
+        hint9.setPosition(HintPositionEnum.GENERAL);
+        hint9.setState(Hint.State.WHITE_LIST);
+        hintList.add(hint9);
         return hintList;
     }
 }
