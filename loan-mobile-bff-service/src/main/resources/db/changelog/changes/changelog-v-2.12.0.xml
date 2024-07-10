@@ -90,4 +90,8 @@
                 validate="true"/>
     </changeSet>
 
+    <changeSet id="DROP_NOT_NULL_CONSTRAINT_PRODUCT_ID_PRODUCT_PLAN" author="pouya">
+        <dropNotNullConstraint columnName="PRODUCT_ID" tableName="LR_PRODUCT_PLAN"/>
+    </changeSet>
+
 </databaseChangeLog>

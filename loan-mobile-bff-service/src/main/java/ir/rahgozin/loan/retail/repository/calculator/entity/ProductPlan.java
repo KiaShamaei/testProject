@@ -23,7 +23,7 @@ public class ProductPlan extends BaseFullAuditable {
     Long id;
 
     @ManyToOne
-    @JoinColumn(name = "PRODUCT_ID", nullable = false)
+    @JoinColumn(name = "PRODUCT_ID")
     Product product;
 
     @Column(name = "FROM_AMOUNT", nullable = false)
