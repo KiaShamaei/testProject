@@ -72,6 +72,17 @@ public class BFFConfiguration {
         return Arrays.stream(value.split(",")).map(String::trim).collect(Collectors.toList());
     }
 
+    @JsonIgnore
+    public List<Long> getLongListValue() {
+        if (StringUtils.isBlank(value)) {
+            log.error("value of config is blank! id={}, groupType={}, groupKey={}, key={}", this.getId(), this.getGroupType(), this.getGroupKey(), this.getKey());
+            return Collections.emptyList();
+        }
+        return Arrays.stream(value.split(",")).map(String::trim)
+                .map(Long::valueOf)
+                .toList();
+    }
+
 
     @JsonIgnore
     public BigDecimal getBigDecimalValue() {

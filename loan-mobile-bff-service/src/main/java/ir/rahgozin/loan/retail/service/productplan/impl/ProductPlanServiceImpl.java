@@ -8,7 +8,9 @@ import ir.rahgozin.loan.retail.infrastructure.exception.MobileExceptionErrorCode
 import ir.rahgozin.loan.retail.infrastructure.utils.BffSystemConfig;
 import ir.rahgozin.loan.retail.model.dto.AvailableProductDto;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
+import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.retail.repository.calculator.ProductPlanRepository;
+import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.retail.service.productplan.ProductPlanService;
 import ir.rahgozin.loan.retail.service.productplan.dto.ProductPlanDto;
 import ir.rahgozin.loan.retail.service.productplan.mapper.ProductPlanServiceMapper;
@@ -20,6 +22,7 @@ import lombok.extern.log4j.Log4j2;
 import net.objectlab.kit.datecalc.common.Tenor;
 import net.objectlab.kit.datecalc.common.TenorCode;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -36,6 +39,7 @@ public class ProductPlanServiceImpl implements ProductPlanService {
     final ProductPlanRepository repository;
     final ProductPlanServiceMapper mapper;
     final BffSystemConfig bffSystemConfig;
+    final BFFConfigurationService bffConfigurationService;
 
     @Override
     public List<ProductPlanDto> getByProductCode(String code) {
@@ -132,7 +136,13 @@ public class ProductPlanServiceImpl implements ProductPlanService {
 
         List<ProductPlanDto> result = getByProductCode(productStatusDto.getCode());
 
-        if (result.isEmpty()) {
+        if (CollectionUtils.isEmpty(result)) {
+            var defaultPlanIds = bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.DEFAULT_PRODUCT_PLAN_IDS);
+            result = repository.findAllByIdIn(defaultPlanIds.getLongListValue())
+                    .stream().map(mapper::toCalculatorParamDto).toList();
+        }
+
+        if (CollectionUtils.isEmpty(result)) {
             Integer amountDivider = productStatusDto.getMaxAmount().subtract(productStatusDto.getMinAmount()).divide(productStatusDto.getIntervalAmount(), RoundingMode.DOWN).intValue();
             result = List.of(ProductPlanDto.builder()
                     .fromAmount(productStatusDto.getMinAmount())
