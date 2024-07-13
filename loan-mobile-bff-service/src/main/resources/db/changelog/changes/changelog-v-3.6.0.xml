@@ -31,4 +31,59 @@
         </insert>
     </changeSet>
 
+    <changeSet id="add_INSTALLMENTS_CALCULATION_TYPE_LR_PRODUCT_PLAN" author="rasoul">
+        <addColumn tableName="LR_PRODUCT_PLAN">
+            <column name="INSTALLMENTS_CALCULATION_TYPE" type="VARCHAR2(255 CHAR)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="add_INSTALLMENTS_CALCULATION_TYPE_LR_PRODUCT_PLAN_AUD" author="rasoul">
+        <addColumn tableName="LR_PRODUCT_PLAN_AUD">
+            <column name="INSTALLMENTS_CALCULATION_TYPE" type="VARCHAR2(255 CHAR)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="update_exist_product_plans_installments_calculation_type_to_LR_PRODUCT_PLAN" author="rasoul">
+        <update tableName="LR_PRODUCT_PLAN">
+            <column name="INSTALLMENTS_CALCULATION_TYPE" value="DIVIDER"/>
+        </update>
+    </changeSet>
+
+    <changeSet id="add_not_null_constraints_on_INSTALLMENTS_CALCULATION_TYPE_LR_PRODUCT_PLAN" author="rasoul">
+        <addNotNullConstraint tableName="LR_PRODUCT_PLAN" columnName="INSTALLMENTS_CALCULATION_TYPE"/>
+    </changeSet>
+
+    <!--  copy the installment divider values to varchar(255) and set them into INSTALLMENTS_VALUE -->
+    <changeSet id="add_INSTALLMENTS_VALUE_LR_PRODUCT_PLAN" author="rasoul">
+        <addColumn tableName="LR_PRODUCT_PLAN">
+            <column name="INSTALLMENTS_VALUE" type="VARCHAR2(255 CHAR)"
+                    valueComputed="TO_CHAR(INSTALLMENT_DIVIDER)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="add_INSTALLMENTS_VALUE_LR_PRODUCT_PLAN_AUD" author="rasoul">
+        <addColumn tableName="LR_PRODUCT_PLAN_AUD">
+            <column name="INSTALLMENTS_VALUE" type="VARCHAR2(255 CHAR)"
+                    valueComputed="TO_CHAR(INSTALLMENT_DIVIDER)"/>
+        </addColumn>
+    </changeSet>
+
+
+    <changeSet id="rename_INSTALLMENT_DIVIDER_LR_PRODUCT_PLAN" author="rasoul">
+        <renameColumn
+                tableName="LR_PRODUCT_PLAN"
+                oldColumnName="INSTALLMENT_DIVIDER"
+                newColumnName="DEPRECATED_INSTALLMENT_DIVIDER"/>
+    </changeSet>
+
+    <changeSet id="rename_INSTALLMENT_DIVIDER_LR_PRODUCT_PLAN_AUD" author="rasoul">
+        <renameColumn
+                tableName="LR_PRODUCT_PLAN_AUD"
+                oldColumnName="INSTALLMENT_DIVIDER"
+                newColumnName="DEPRECATED_INSTALLMENT_DIVIDER"/>
+    </changeSet>
+
+    <changeSet id="add_not_null_constraints_on_INSTALLMENTS_VALUE_LR_PRODUCT_PLAN" author="rasoul">
+        <addNotNullConstraint tableName="LR_PRODUCT_PLAN" columnName="INSTALLMENTS_VALUE"/>
+    </changeSet>
 </databaseChangeLog>

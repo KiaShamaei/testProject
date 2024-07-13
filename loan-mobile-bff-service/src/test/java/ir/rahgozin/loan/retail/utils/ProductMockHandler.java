@@ -1,7 +1,8 @@
 package ir.rahgozin.loan.retail.utils;
 
+import ir.rahgozin.loan.retail.repository.calculator.entity.ProductPlan.InstallmentsCalculationType;
+
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate.State;
-import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate.Type;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
 import ir.rahgozin.loan.retail.repository.productproperty.entity.ProductProperty.StyleType;
 import ir.rahgozin.loan.retail.repository.productproperty.entity.ProductProperty.ValueType;
@@ -40,7 +41,7 @@ public class ProductMockHandler {
     }
 
     public ProductPlan mockProductPlan(BigDecimal fromAmount, BigDecimal toAmount, Integer amountDivider,
-                                             Integer fromInstallment, Integer toInstallment, Integer installmentDivider) {
+                                       Integer fromInstallment, Integer toInstallment, String installmentDeterminer) {
 
         ProductPlan plan = new ProductPlan();
         plan.setProduct(new Product());
@@ -49,13 +50,14 @@ public class ProductMockHandler {
         plan.setAmountDivider(amountDivider);
         plan.setFromInstallment(fromInstallment);
         plan.setToInstallment(toInstallment);
-        plan.setInstallmentDivider(installmentDivider);
+        plan.setInstallmentsValue(installmentDeterminer);
+        plan.setInstallmentsCalculationType(ProductPlan.InstallmentsCalculationType.DIVIDER);
         plan.setEnabled(true);
 
         return plan;
     }
 
-        public List<ProductPlan> mockProductPlanList() {
+    public List<ProductPlan> mockProductPlanList() {
         List<ProductPlan> list = new ArrayList<>();
 
         ProductPlan plan1 = new ProductPlan();
@@ -65,7 +67,8 @@ public class ProductMockHandler {
         plan1.setAmountDivider(5);
         plan1.setFromInstallment(1);
         plan1.setToInstallment(6);
-        plan1.setInstallmentDivider(3);
+        plan1.setInstallmentsValue("3");
+        plan1.setInstallmentsCalculationType(ProductPlan.InstallmentsCalculationType.DIVIDER);
         plan1.setEnabled(true);
 
         list.add(plan1);
@@ -77,7 +80,8 @@ public class ProductMockHandler {
         plan2.setAmountDivider(2);
         plan2.setFromInstallment(1);
         plan2.setToInstallment(6);
-        plan2.setInstallmentDivider(3);
+        plan2.setInstallmentsValue("3");
+        plan2.setInstallmentsCalculationType(ProductPlan.InstallmentsCalculationType.DIVIDER);
         plan2.setEnabled(true);
 
         list.add(plan2);
@@ -90,7 +94,8 @@ public class ProductMockHandler {
         plan3.setAmountDivider(1);
         plan3.setFromInstallment(1);
         plan3.setToInstallment(12);
-        plan3.setInstallmentDivider(6);
+        plan3.setInstallmentsValue("6");
+        plan3.setInstallmentsCalculationType(InstallmentsCalculationType.DIVIDER);
         plan3.setEnabled(true);
 
         list.add(plan3);
@@ -427,7 +432,7 @@ public class ProductMockHandler {
         conditionTemplate.setCode("1");
         conditionTemplate.setTitle("first condition template test");
         conditionTemplate.setDescription("it's a test for condition template");
-        conditionTemplate.setType(Type.MAIN);
+        conditionTemplate.setType(ConditionTemplate.Type.MAIN);
         conditionTemplate.setState(State.WAITING_FOR_SIGN);
         conditionTemplate.setProducts(Set.of(product));
         templates.add(conditionTemplate);
@@ -437,5 +442,46 @@ public class ProductMockHandler {
         product.setActionUri("test:action");
 
         return product;
+    }
+
+    public List<ProductPlan> mockProductPlans() {
+        List<ProductPlan> productPlans = new ArrayList<>();
+        ProductPlan productPlan1 = new ProductPlan();
+        productPlan1.setId(1L);
+        productPlan1.setFromAmount(BigDecimal.valueOf(10_000_000));
+        productPlan1.setToAmount(BigDecimal.valueOf(30_000_000));
+        productPlan1.setAmountDivider(4);
+        productPlan1.setFromInstallment(1);
+        productPlan1.setToInstallment(4);
+        productPlan1.setInstallmentsValue("1,2,3,4");
+        productPlan1.setEnabled(true);
+        productPlan1.setInstallmentsCalculationType(ProductPlan.InstallmentsCalculationType.FIXED);
+        productPlans.add(productPlan1);
+
+        ProductPlan productPlan2 = new ProductPlan();
+        productPlan2.setId(2L);
+        productPlan2.setFromAmount(BigDecimal.valueOf(40_000_000));
+        productPlan2.setToAmount(BigDecimal.valueOf(200_000_000));
+        productPlan2.setAmountDivider(4);
+        productPlan2.setFromInstallment(1);
+        productPlan2.setToInstallment(4);
+        productPlan2.setInstallmentsValue("4");
+        productPlan2.setEnabled(true);
+        productPlan2.setInstallmentsCalculationType(ProductPlan.InstallmentsCalculationType.DIVIDER);
+        productPlans.add(productPlan2);
+
+        ProductPlan productPlan3 = new ProductPlan();
+        productPlan3.setId(3L);
+        productPlan3.setFromAmount(BigDecimal.valueOf(220_000_000));
+        productPlan3.setToAmount(BigDecimal.valueOf(400_000_000));
+        productPlan3.setAmountDivider(3);
+        productPlan3.setFromInstallment(3);
+        productPlan3.setToInstallment(5);
+        productPlan3.setInstallmentsValue("3,4,5");
+        productPlan3.setEnabled(true);
+        productPlan3.setInstallmentsCalculationType(InstallmentsCalculationType.FIXED);
+        productPlans.add(productPlan3);
+
+        return productPlans;
     }
 }
