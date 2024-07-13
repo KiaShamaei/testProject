@@ -24,6 +24,8 @@ import ir.rahgozin.loan.retail.infrastructure.utils.*;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtilImpl;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtilImpl;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
+import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
+import ir.rahgozin.loan.retail.repository.bffconfiguration.entity.BFFConfiguration;
 import ir.rahgozin.loan.retail.model.enumuration.HintTypeEnum;
 import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
 import ir.rahgozin.loan.retail.repository.calculator.ProductPlanRepository;
@@ -64,6 +66,7 @@ import solutions.saman.base.RequestContext;
 import solutions.saman.bluebank.services.LoanInitiateApplicationRequest;
 
 import java.math.BigDecimal;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -117,6 +120,8 @@ class WhatIfServiceImplTest extends BaseUnitTest {
     ProductBulkFeignMockHandler productBulkFeignMockHandler;
     @Autowired
     ProductPlanService productPlanService;
+    @Autowired
+    BFFConfigurationMockHandler bffConfigurationMockHandler;
     @Autowired
     ProductMockHandler productMockHandler;
     @Autowired
@@ -177,6 +182,10 @@ class WhatIfServiceImplTest extends BaseUnitTest {
                 .thenReturn(imageAssetFactoryMockHandler.mockImageAsset());
         when(globalAppInfo.getProductCardBaseImagePath())
                 .thenReturn("product_base_image");
+        when(productPlanRepository.findAllByIdIn(anyList()))
+                .thenReturn(Collections.emptyList());
+        when(bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.DEFAULT_PRODUCT_PLAN_IDS))
+                .thenReturn(bffConfigurationMockHandler.mockGeneralConfig(BFFConfigurationEnum.DEFAULT_PRODUCT_PLAN_IDS, null));
         when(productGrayListManagementService.isGrayList(any(), any(), anyString()))
                 .thenReturn(true);
         when(productStatusService.isWhiteList(any(ProductStatusDto.class)))
