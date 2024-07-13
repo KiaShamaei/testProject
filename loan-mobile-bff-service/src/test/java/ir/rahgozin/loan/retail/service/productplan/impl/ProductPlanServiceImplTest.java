@@ -10,6 +10,7 @@ import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.retail.model.enumuration.SectionType;
 import ir.rahgozin.loan.retail.repository.calculator.ProductPlanRepository;
 import ir.rahgozin.loan.retail.repository.calculator.entity.ProductPlan;
+import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.retail.service.productplan.ProductPlanService;
 import ir.rahgozin.loan.retail.service.productplan.mapper.ProductPlanServiceMapper;
 import ir.rahgozin.loan.retail.service.productplan.mapper.ProductPlanServiceMapperImpl;
@@ -48,6 +49,8 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
     ProductPlanServiceMapper mapper;
     @MockBean
     BffSystemConfig systemConfig;
+    @MockBean
+    BFFConfigurationService bffConfigurationService;
 
     @Autowired
     ProductMockHandler productMockHandler;
