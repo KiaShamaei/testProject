@@ -41,9 +41,21 @@ public class ProductPlan extends BaseFullAuditable {
     @Column(name = "TO_INSTALLMENT", nullable = false)
     Integer toInstallment;
 
-    @Column(name = "INSTALLMENT_DIVIDER", nullable = false)
-    Integer installmentDivider;
+    // for FIXED type it contains a set of numbers e.g., 1,2,10,18 that it shows loan terms
+    // for DIVIDER type contains a single number e.g., 4 that it shows from installment and to installment should break to 4 loan term
+    @Column(name = "INSTALLMENTS_VALUE", nullable = false)
+    String installmentsValue;
 
     @Column(name = "ENABLED", nullable = false)
     boolean enabled;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "INSTALLMENTS_CALCULATION_TYPE", nullable = false)
+    InstallmentsCalculationType installmentsCalculationType;
+
+    public enum InstallmentsCalculationType {
+        // Installments Calculation Type
+        FIXED,
+        DIVIDER,
+    }
 }

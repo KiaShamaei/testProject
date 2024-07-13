@@ -29,6 +29,7 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.Collectors;
 
 @Service
 @Log4j2
@@ -85,13 +86,20 @@ public class ProductPlanServiceImpl implements ProductPlanService {
 
     private Set<Integer> getInstallmentList(ProductPlanDto plan, ProductStatusDto productStatusDto) {
         Set<Integer> result = new TreeSet<>();
+
         int startInstallmentCount = Math.max(plan.getFromInstallment(), productStatusDto.getMinInstallmentCount());
         int endInstallmentCount = Math.min(plan.getToInstallment(), productStatusDto.getMaxInstallmentCount());
+        if (plan.getInstallmentsCalculationType().equals(ProductPlanDto.InstallmentsCalculationType.FIXED)) {
+            return extractFixedLoanTerms(plan, startInstallmentCount, endInstallmentCount);
+        }
+
+        int installmentDivider = extractInstallmentDivider(plan);
         if (endInstallmentCount < startInstallmentCount) {
             return result;
         }
-        int step = (endInstallmentCount - startInstallmentCount) / plan.getInstallmentDivider();
-        int remaining = (endInstallmentCount - startInstallmentCount) % plan.getInstallmentDivider();
+
+        int step = (endInstallmentCount - startInstallmentCount) / installmentDivider;
+        int remaining = (endInstallmentCount - startInstallmentCount) % installmentDivider;
         int counter = startInstallmentCount;
         while (counter <= endInstallmentCount) {
             if (!isLoanTermValid(counter, productStatusDto)) {
@@ -101,11 +109,39 @@ public class ProductPlanServiceImpl implements ProductPlanService {
             counter = counter + step;
             if (remaining > 0) {
                 counter++;
-                remaining --;
+                remaining--;
             } else if (step == 0) {
                 break;
             }
         }
+        return result;
+    }
+
+    private int extractInstallmentDivider(ProductPlanDto plan) {
+        int installmentDivider;
+        try {
+            installmentDivider = Integer.parseInt(plan.getInstallmentsValue());
+        } catch (NumberFormatException e) {
+            log.error("Product plan installmentDivider is invalid product code = {}, invalid value = {}, installment type = {}", plan.getProductCode(), plan.getInstallmentsValue(), plan.getInstallmentsCalculationType());
+            throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_PLAN_INVALID_PRODUCT_PARAM);
+        }
+        return installmentDivider;
+    }
+
+    private Set<Integer> extractFixedLoanTerms(ProductPlanDto plan, int startInstallmentCount, int endInstallmentCount) {
+        Set<Integer> result;
+        try {
+            result = Arrays.stream(plan.getInstallmentsValue().split(","))
+                    .filter(s -> !s.isEmpty() && !s.isBlank()).map(String::strip)
+                    .map(Integer::valueOf).collect(Collectors.toSet());
+        } catch (NumberFormatException e) {
+            log.error("Product plan fixedInstallmentsValue are invalid product code = {}, invalid value = {}, installment type = {}", plan.getProductCode(), plan.getInstallmentsValue(), plan.getInstallmentsCalculationType());
+            throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_PLAN_INVALID_PRODUCT_PARAM);
+        }
+        //filter the result and return only in bound terms
+        result = result.stream().filter(installmentCount -> installmentCount >= startInstallmentCount &&
+                installmentCount <= endInstallmentCount).collect(Collectors.toSet());
+
         return result;
     }
 
@@ -150,7 +186,8 @@ public class ProductPlanServiceImpl implements ProductPlanService {
                     .amountDivider(amountDivider)
                     .fromInstallment(productStatusDto.getMinInstallmentCount())
                     .toInstallment(productStatusDto.getMaxInstallmentCount())
-                    .installmentDivider(Math.max(productStatusDto.getMaxInstallmentCount() - productStatusDto.getMinInstallmentCount(), 1))
+                    .installmentsValue(String.valueOf(Math.max(productStatusDto.getMaxInstallmentCount() - productStatusDto.getMinInstallmentCount(), 1)))
+                    .installmentsCalculationType(ProductPlanDto.InstallmentsCalculationType.DIVIDER)
                     .build());
         }
 

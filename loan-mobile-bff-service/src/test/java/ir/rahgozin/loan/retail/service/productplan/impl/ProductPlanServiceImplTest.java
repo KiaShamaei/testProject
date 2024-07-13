@@ -20,7 +20,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
@@ -110,14 +109,14 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
 
     @Test
     void givenSinglePlan_whenProductPlansHaveGap_thenGenerateDecisionParam() {
-        Mockito.when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
+        when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
 
         List<ProductPlan> plans = new ArrayList<>();
         plans.add(productMockHandler.mockProductPlan(BigDecimal.valueOf(700_000), BigDecimal.valueOf(800_000), 4,
-                3, 3, 1));
+                3, 3, "1"));
         plans.add(productMockHandler.mockProductPlan(BigDecimal.valueOf(900_000), BigDecimal.valueOf(1_000_000), 4,
-                1, 4, 2));
-        Mockito.when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
+                1, 4, "2"));
+        when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
                 .thenReturn(plans);
         ProductStatusDto statusDto = productMockHandler.mockProductStatusDto();
         List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(statusDto);
@@ -133,14 +132,14 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
 
     @Test
     void givenSinglePlan_whenProductStatusRangeIsWiderThanPlans_thenGenerateDecisionParam() {
-        Mockito.when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
+        when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
 
         List<ProductPlan> plans = new ArrayList<>();
         plans.add(productMockHandler.mockProductPlan(BigDecimal.valueOf(700_000), BigDecimal.valueOf(800_000), 1,
-                3, 3, 1));
+                3, 3, "1"));
         plans.add(productMockHandler.mockProductPlan(BigDecimal.valueOf(900_000), BigDecimal.valueOf(1_000_000), 4,
-                1, 4, 2));
-        Mockito.when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
+                1, 4, "2"));
+        when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
                 .thenReturn(plans);
         ProductStatusDto statusDto = productMockHandler.mockProductStatusDto();
         statusDto.setMinAmount(BigDecimal.valueOf(750_000));
@@ -162,14 +161,14 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
 
     @Test
     void givenSinglePlan_whenProductPlansAreNotOrdered_thenThrowException() {
-        Mockito.when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
+        when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
 
         List<ProductPlan> plans = new ArrayList<>();
         plans.add(productMockHandler.mockProductPlan(BigDecimal.valueOf(700_000), BigDecimal.valueOf(800_000), 1,
-                3, 3, 1));
+                3, 3, "1"));
         plans.add(productMockHandler.mockProductPlan(BigDecimal.valueOf(500_000), BigDecimal.valueOf(600_000), 4,
-                1, 4, 2));
-        Mockito.when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
+                1, 4, "2"));
+        when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
                 .thenReturn(plans);
         ProductStatusDto statusDto = productMockHandler.mockProductStatusDto();
         statusDto.setMinAmount(BigDecimal.valueOf(750_000));
@@ -183,11 +182,11 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
 
     @Test
     void givenSinglePlan_whenAllAreActive_thenGenerateDecisionParam() {
-        Mockito.when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
+        when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
 
-        Mockito.when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
+        when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
                 .thenReturn(List.of(productMockHandler.mockProductPlan(BigDecimal.valueOf(700000), BigDecimal.valueOf(1000000), 4,
-                        5, 12, 5)));
+                        5, 12, "5")));
         ProductStatusDto statusDto = productMockHandler.mockProductStatusDto();
         List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(statusDto);
 
@@ -259,11 +258,11 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
 
     @Test
     void givenSinglePlan_when1To12Installment_thenGenerateDecisionParam() {
-        Mockito.when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
+        when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
 
-        Mockito.when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
+        when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
                 .thenReturn(List.of(productMockHandler.mockProductPlan(BigDecimal.valueOf(700000), BigDecimal.valueOf(700000), 1,
-                        1, 12, 12)));
+                        1, 12, "12")));
         ProductStatusDto statusDto = productMockHandler.mockProductStatusDto();
         List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(statusDto);
 
@@ -306,7 +305,7 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         productStatusDto.setMinInstallmentCount(6);
         productStatusDto.setMaxInstallmentCount(9);
 
-        Mockito.when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
+        when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
 
         ProductPlan productPlan = new ProductPlan();
         productPlan.setProduct(productMockHandler.mockProduct(SectionType.PRIMARY));
@@ -315,10 +314,11 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         productPlan.setAmountDivider(3);
         productPlan.setFromInstallment(6);
         productPlan.setToInstallment(6);
-        productPlan.setInstallmentDivider(1);
+        productPlan.setInstallmentsValue("1");
+        productPlan.setInstallmentsCalculationType(ProductPlan.InstallmentsCalculationType.DIVIDER);
         productPlan.setEnabled(true);
 
-        Mockito.when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
+        when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
                 .thenReturn(List.of(productPlan));
 
         List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(productStatusDto);
@@ -336,9 +336,9 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
 
     @Test
     void givenPlanList_whenAllAreActive_thenGenerateDecisionParam() {
-        Mockito.when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
+        when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
 
-        Mockito.when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
+        when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
                 .thenReturn(productMockHandler.mockProductPlanList());
         ProductStatusDto statusDto = productMockHandler.mockProductStatusDto();
         List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(statusDto);
@@ -347,7 +347,7 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
     @ParameterizedTest
     @MethodSource({"mockProductStatus"})
     void givenLimitedProductStatusWithInstallmentCountAndAmount_whenGeneratingDecisionParam_thenReturnListInLimitedValues(ProductStatusDto productStatusDto) {
-        Mockito.when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
+        when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
 
         ProductPlan productPlan = new ProductPlan();
         productPlan.setProduct(productMockHandler.mockProduct(SectionType.PRIMARY));
@@ -356,10 +356,11 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         productPlan.setAmountDivider(3);
         productPlan.setFromInstallment(3);
         productPlan.setToInstallment(9);
-        productPlan.setInstallmentDivider(2);
+        productPlan.setInstallmentsValue("2");
+        productPlan.setInstallmentsCalculationType(ProductPlan.InstallmentsCalculationType.DIVIDER);
         productPlan.setEnabled(true);
 
-        Mockito.when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
+        when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
                 .thenReturn(List.of(productPlan));
 
         List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(productStatusDto);
@@ -378,7 +379,7 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
     @ParameterizedTest
     @MethodSource({"mockProductStatus"})
     void givenLimitedProductStatusWithInstallmentCountAndAmountAndMultiplePlan_whenGeneratingDecisionParam_thenReturnListInLimitedValues(ProductStatusDto productStatusDto) {
-        Mockito.when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
+        when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
 
         ProductPlan productPlan = new ProductPlan();
         productPlan.setProduct(productMockHandler.mockProduct(SectionType.PRIMARY));
@@ -387,7 +388,8 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         productPlan.setAmountDivider(4);
         productPlan.setFromInstallment(1);
         productPlan.setToInstallment(9);
-        productPlan.setInstallmentDivider(2);
+        productPlan.setInstallmentsValue("2");
+        productPlan.setInstallmentsCalculationType(ProductPlan.InstallmentsCalculationType.DIVIDER);
         productPlan.setEnabled(true);
 
         ProductPlan secondPlan = new ProductPlan();
@@ -397,12 +399,13 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         secondPlan.setAmountDivider(6);
         secondPlan.setFromInstallment(1);
         secondPlan.setToInstallment(18);
-        secondPlan.setInstallmentDivider(2);
+        secondPlan.setInstallmentsValue("2");
+        secondPlan.setInstallmentsCalculationType(ProductPlan.InstallmentsCalculationType.DIVIDER);
         secondPlan.setEnabled(true);
 
 
         var plans = List.of(productPlan, secondPlan);
-        Mockito.when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
+        when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
                 .thenReturn(plans);
 
         List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(productStatusDto);
@@ -420,7 +423,7 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
 
     @Test
     void givenSecondPlanFromAmountLessThanFirstPlanToAmount_whenGenerateDecision_thenThrowException() {
-        Mockito.when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
+        when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
 
         ProductPlan firstPlan = new ProductPlan();
         firstPlan.setProduct(productMockHandler.mockProduct(SectionType.PRIMARY));
@@ -429,7 +432,8 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         firstPlan.setAmountDivider(4);
         firstPlan.setFromInstallment(3);
         firstPlan.setToInstallment(9);
-        firstPlan.setInstallmentDivider(3);
+        firstPlan.setInstallmentsValue("3");
+        firstPlan.setInstallmentsCalculationType(ProductPlan.InstallmentsCalculationType.DIVIDER);
         firstPlan.setEnabled(true);
 
         ProductPlan secondPlan = new ProductPlan();
@@ -439,10 +443,11 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         secondPlan.setAmountDivider(4);
         secondPlan.setFromInstallment(3);
         secondPlan.setToInstallment(9);
-        secondPlan.setInstallmentDivider(3);
+        secondPlan.setInstallmentsValue("3");
+        secondPlan.setInstallmentsCalculationType(ProductPlan.InstallmentsCalculationType.DIVIDER);
         secondPlan.setEnabled(true);
 
-        Mockito.when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
+        when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
                 .thenReturn(List.of(firstPlan, secondPlan));
 
         assertThrows(LoanGeneralException.class, () -> {
@@ -458,7 +463,7 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
 
     @Test
     void givenDuplicatePlans_whenGenerateDecision_thenThrowException() {
-        Mockito.when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
+        when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
 
         ProductPlan firstPlan = new ProductPlan();
         firstPlan.setProduct(productMockHandler.mockProduct(SectionType.PRIMARY));
@@ -467,7 +472,8 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         firstPlan.setAmountDivider(4);
         firstPlan.setFromInstallment(3);
         firstPlan.setToInstallment(9);
-        firstPlan.setInstallmentDivider(3);
+        firstPlan.setInstallmentsValue("3");
+        firstPlan.setInstallmentsCalculationType(ProductPlan.InstallmentsCalculationType.DIVIDER);
         firstPlan.setEnabled(true);
 
         ProductPlan secondPlan = new ProductPlan();
@@ -477,10 +483,11 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         secondPlan.setAmountDivider(4);
         secondPlan.setFromInstallment(3);
         secondPlan.setToInstallment(9);
-        secondPlan.setInstallmentDivider(3);
+        secondPlan.setInstallmentsValue("3");
+        secondPlan.setInstallmentsCalculationType(ProductPlan.InstallmentsCalculationType.DIVIDER);
         secondPlan.setEnabled(true);
 
-        Mockito.when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
+        when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
                 .thenReturn(List.of(firstPlan, secondPlan));
 
         assertThrows(LoanGeneralException.class, () -> {
@@ -496,7 +503,7 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
 
     @Test
     void givenPlanWithFromAmountGraterThanToAmount_whenGenerateDecision_thenThrowException() {
-        Mockito.when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
+        when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
 
         ProductPlan firstPlan = new ProductPlan();
         firstPlan.setProduct(productMockHandler.mockProduct(SectionType.PRIMARY));
@@ -505,7 +512,8 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         firstPlan.setAmountDivider(4);
         firstPlan.setFromInstallment(3);
         firstPlan.setToInstallment(9);
-        firstPlan.setInstallmentDivider(3);
+        firstPlan.setInstallmentsValue("3");
+        firstPlan.setInstallmentsCalculationType(ProductPlan.InstallmentsCalculationType.DIVIDER);
         firstPlan.setEnabled(true);
 
         ProductPlan secondPlan = new ProductPlan();
@@ -515,10 +523,11 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         secondPlan.setAmountDivider(4);
         secondPlan.setFromInstallment(3);
         secondPlan.setToInstallment(9);
-        secondPlan.setInstallmentDivider(3);
+        secondPlan.setInstallmentsValue("3");
+        secondPlan.setInstallmentsCalculationType(ProductPlan.InstallmentsCalculationType.DIVIDER);
         secondPlan.setEnabled(true);
 
-        Mockito.when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
+        when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
                 .thenReturn(List.of(firstPlan, secondPlan));
 
         assertThrows(LoanGeneralException.class, () -> {
@@ -530,6 +539,94 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
             productPlanService.generateDecisionParams(productStatusDto);
         });
 
+    }
+
+    @Test
+    void givenPlansContainFixedAndDividerTypes_whenGenerateDecision_thenValidateTheGeneratedDecisionParams() {
+        when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
+
+        List<ProductPlan> plans = productMockHandler.mockProductPlans();
+        when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
+                .thenReturn(plans);
+
+        var productStatusDto = productMockHandler.mockProductStatusDto();
+        productStatusDto.setMinAmount(BigDecimal.valueOf(10_000_000));
+        productStatusDto.setMaxAmount(BigDecimal.valueOf(400_000_000));
+        productStatusDto.setMinInstallmentCount(1);
+        productStatusDto.setMaxInstallmentCount(9);
+        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(productStatusDto);
+
+        assertEquals(52, decisionParams.size());
+        assertTrue(decisionParams.stream().noneMatch(decisionParam -> BigDecimalUtils.isGreaterThan(decisionParam.getLoanPrincipalAmount(), productStatusDto.getMaxAmount())));
+        assertTrue(decisionParams.stream().noneMatch(decisionParam -> BigDecimalUtils.isLessThan(decisionParam.getLoanPrincipalAmount(), productStatusDto.getMinAmount())));
+        assertTrue(decisionParams.stream().noneMatch(decisionParam -> decisionParam.getLoanTerm() < productStatusDto.getMinInstallmentCount()));
+        assertTrue(decisionParams.stream().noneMatch(decisionParam -> decisionParam.getLoanTerm() > productStatusDto.getMaxInstallmentCount()));
+        assertTrue(BigDecimalUtils.areEqual(BigDecimalUtils.min(plans.get(plans.size() - 1).getToAmount(), productStatusDto.getMaxAmount()), decisionParams.get(decisionParams.size() - 1).getLoanPrincipalAmount()));
+        assertTrue(BigDecimalUtils.areEqual(BigDecimalUtils.max(plans.get(0).getFromAmount(), productStatusDto.getMinAmount()), decisionParams.get(0).getLoanPrincipalAmount()));
+    }
+
+    @Test
+    void givenPlanDeterminerWithCommaSeperatedAndTypeIsDivider_whenGenerateDecision_thenThrowException() {
+        when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
+
+        List<ProductPlan> plans = productMockHandler.mockProductPlans();
+        plans.get(1).setInstallmentsValue("1,2,4");
+        when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
+                .thenReturn(plans);
+
+        var productStatusDto = productMockHandler.mockProductStatusDto();
+        productStatusDto.setMinAmount(BigDecimal.valueOf(10_000_000));
+        productStatusDto.setMaxAmount(BigDecimal.valueOf(400_000_000));
+        productStatusDto.setMinInstallmentCount(1);
+        productStatusDto.setMaxInstallmentCount(9);
+        assertThrows(LoanGeneralException.class, () -> productPlanService.generateDecisionParams(productStatusDto));
+    }
+
+    @Test
+    void givenPlanDeterminerWithBlankAndEmptyValuesCommaSeperatedAndTypeIsFixed_whenGenerateDecision_thenDoNotThrowException() {
+        when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
+
+        List<ProductPlan> plans = productMockHandler.mockProductPlans();
+        plans.get(0).setInstallmentsValue(",1, ,2,4,,");
+        when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
+                .thenReturn(plans);
+
+        var productStatusDto = productMockHandler.mockProductStatusDto();
+        productStatusDto.setMinAmount(BigDecimal.valueOf(10_000_000));
+        productStatusDto.setMaxAmount(BigDecimal.valueOf(400_000_000));
+        productStatusDto.setMinInstallmentCount(1);
+        productStatusDto.setMaxInstallmentCount(9);
+        assertDoesNotThrow(() -> productPlanService.generateDecisionParams(productStatusDto));
+    }
+
+    @ParameterizedTest
+    @MethodSource({"mockProductStatus"})
+    void givenLimitedProductStatusWithInstallmentCountAndAmountAndDifferentPlanTypes_whenGeneratingDecisionParam_thenReturnListInLimitedValues(ProductStatusDto productStatusDto) {
+        when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
+
+        List<ProductPlan> plans = productMockHandler.mockProductPlans();
+        plans.get(0).setFromInstallment(1);
+        plans.get(0).setToInstallment(9);
+        plans.get(0).setInstallmentsValue("5,6,7,8,9");
+        plans.get(1).setFromInstallment(1);
+        plans.get(1).setToInstallment(9);
+        plans.get(2).setFromInstallment(1);
+        plans.get(2).setToInstallment(18);
+        plans.get(2).setInstallmentsValue("9,12,14,18");
+
+        when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
+                .thenReturn(plans);
+
+        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(productStatusDto);
+
+        assertNotNull(decisionParams);
+        assertFalse(decisionParams.isEmpty());
+        assertTrue(decisionParams.stream().noneMatch(decisionParam -> BigDecimalUtils.isGreaterThan(decisionParam.getLoanPrincipalAmount(), productStatusDto.getMaxAmount())));
+        assertTrue(decisionParams.stream().noneMatch(decisionParam -> BigDecimalUtils.isLessThan(decisionParam.getLoanPrincipalAmount(), productStatusDto.getMinAmount())));
+        assertTrue(decisionParams.stream().noneMatch(decisionParam -> decisionParam.getLoanTerm() < productStatusDto.getMinInstallmentCount()));
+        assertTrue(decisionParams.stream().noneMatch(decisionParam -> decisionParam.getLoanTerm() > productStatusDto.getMaxInstallmentCount()));
+        assertTrue(BigDecimalUtils.areEqual(BigDecimalUtils.min(plans.get(plans.size() - 1).getToAmount(), productStatusDto.getMaxAmount()), decisionParams.get(decisionParams.size() - 1).getLoanPrincipalAmount()));
+        assertTrue(BigDecimalUtils.areEqual(BigDecimalUtils.max(plans.get(0).getFromAmount(), productStatusDto.getMinAmount()), decisionParams.get(0).getLoanPrincipalAmount()));
     }
 
 }
