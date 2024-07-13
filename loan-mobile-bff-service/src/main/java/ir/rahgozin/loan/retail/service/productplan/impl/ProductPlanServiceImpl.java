@@ -138,7 +138,7 @@ public class ProductPlanServiceImpl implements ProductPlanService {
 
         if (CollectionUtils.isEmpty(result)) {
             var defaultPlanIds = bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.DEFAULT_PRODUCT_PLAN_IDS);
-            result = repository.findAllByIdIn(defaultPlanIds.getLongListValue())
+            result = repository.findAllByIdInOrderById(defaultPlanIds.getLongListValue())
                     .stream().map(mapper::toCalculatorParamDto).toList();
         }
 
