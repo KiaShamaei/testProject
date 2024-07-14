@@ -1,6 +1,6 @@
 async.enabled: true
 spring:
-  liquibase.enabled: true
+  liquibase.enabled: false
   datasource:
     url: jdbc:oracle:thin:@172.17.5.52:1521/cbstest
     username: loan_retail
