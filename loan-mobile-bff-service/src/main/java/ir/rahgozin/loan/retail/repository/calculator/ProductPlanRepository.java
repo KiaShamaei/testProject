@@ -11,6 +11,6 @@ import java.util.List;
 public interface ProductPlanRepository extends JpaRepository<ProductPlan, Long> {
     List<ProductPlan> findAllByProduct_CodeAndEnabledOrderByFromAmount(@Param("productCode") String productCode, @Param("enabled") boolean enabled);
 
-    List<ProductPlan> findAllByIdIn(List<Long> ids);
+    List<ProductPlan> findAllByIdInOrderById(List<Long> ids);
 }
 

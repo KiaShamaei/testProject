@@ -182,7 +182,7 @@ class WhatIfServiceImplTest extends BaseUnitTest {
                 .thenReturn(imageAssetFactoryMockHandler.mockImageAsset());
         when(globalAppInfo.getProductCardBaseImagePath())
                 .thenReturn("product_base_image");
-        when(productPlanRepository.findAllByIdIn(anyList()))
+        when(productPlanRepository.findAllByIdInOrderById(anyList()))
                 .thenReturn(Collections.emptyList());
         when(bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.DEFAULT_PRODUCT_PLAN_IDS))
                 .thenReturn(bffConfigurationMockHandler.mockGeneralConfig(BFFConfigurationEnum.DEFAULT_PRODUCT_PLAN_IDS, null));
