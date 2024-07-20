@@ -8,13 +8,14 @@ import lombok.ToString;
 import lombok.experimental.FieldDefaults;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 
 @ToString
 @Data
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public sealed class ProductStatusDto permits AvailableProductDto, NotAvailableProductDto {
+public class ProductStatusDto {
     String name;
     String code;
     String creditGroupName;
@@ -53,6 +54,12 @@ public sealed class ProductStatusDto permits AvailableProductDto, NotAvailablePr
     ProductAvailabilityStatus productStatus;
     Boolean isAssigned;
     Boolean revolvable;
+
+    String creditGroupCode; // optional
+    LocalDate expirationDate; // optional
+    LocalDate registrationDueDate; // optional
+    String samatProfileCode; // optional
+    BigDecimal totalRevolvedAmount; // optional
 
     public enum FrequencyTypeDto {
         DAILY, MONTHLY
