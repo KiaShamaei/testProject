@@ -7,6 +7,7 @@ import ir.rahgozin.loan.retail.client.loanproduct.model.DecisionParam;
 import ir.rahgozin.loan.retail.infrastructure.exception.MobileExceptionErrorCodeEnum;
 import ir.rahgozin.loan.retail.infrastructure.utils.BffSystemConfig;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
+import ir.rahgozin.loan.retail.model.enumuration.ProductAvailabilityStatus;
 import ir.rahgozin.loan.retail.model.enumuration.SectionType;
 import ir.rahgozin.loan.retail.repository.calculator.ProductPlanRepository;
 import ir.rahgozin.loan.retail.repository.calculator.entity.ProductPlan;
@@ -64,6 +65,7 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         first.setMinAmount(BigDecimal.valueOf(100_000_000));
         first.setMinInstallmentCount(6);
         first.setMaxInstallmentCount(9);
+        first.setProductStatus(ProductAvailabilityStatus.AVAILABLE);
 
         var second = new ProductStatusDto();
         second.setCode("5");
@@ -72,6 +74,7 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         second.setMinAmount(BigDecimal.valueOf(100_000_000));
         second.setMinInstallmentCount(6);
         second.setMaxInstallmentCount(18);
+        second.setProductStatus(ProductAvailabilityStatus.AVAILABLE);
 
         var third = new ProductStatusDto();
         third.setCode("5");
@@ -80,6 +83,7 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         third.setMinAmount(BigDecimal.valueOf(100_000_000));
         third.setMinInstallmentCount(1);
         third.setMaxInstallmentCount(9);
+        third.setProductStatus(ProductAvailabilityStatus.AVAILABLE);
 
         var fourth = new ProductStatusDto();
         fourth.setCode("5");
@@ -88,6 +92,7 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         fourth.setMinAmount(BigDecimal.valueOf(15_000_000));
         fourth.setMinInstallmentCount(6);
         fourth.setMaxInstallmentCount(9);
+        fourth.setProductStatus(ProductAvailabilityStatus.AVAILABLE);
 
         var fifth = new ProductStatusDto();
         fifth.setCode("5");
@@ -96,6 +101,7 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         fifth.setMinAmount(BigDecimal.valueOf(80_000_000));
         fifth.setMinInstallmentCount(6);
         fifth.setMaxInstallmentCount(9);
+        fifth.setProductStatus(ProductAvailabilityStatus.AVAILABLE);
 
         var last = new ProductStatusDto();
         last.setCode("5");
@@ -104,6 +110,7 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         last.setMinAmount(BigDecimal.valueOf(300_000_000));
         last.setMinInstallmentCount(6);
         last.setMaxInstallmentCount(9);
+        last.setProductStatus(ProductAvailabilityStatus.AVAILABLE);
 
         return Stream.of(Arguments.of(first), Arguments.of(second), Arguments.of(third), Arguments.of(fourth), Arguments.of(fifth), Arguments.of(last));
     }
@@ -305,6 +312,7 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         productStatusDto.setMinAmount(BigDecimal.valueOf(200_000_000));
         productStatusDto.setMinInstallmentCount(6);
         productStatusDto.setMaxInstallmentCount(9);
+        productStatusDto.setProductStatus(ProductAvailabilityStatus.AVAILABLE);
 
         Mockito.when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
 
