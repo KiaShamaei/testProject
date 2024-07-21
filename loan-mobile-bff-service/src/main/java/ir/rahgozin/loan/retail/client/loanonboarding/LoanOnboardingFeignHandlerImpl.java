@@ -22,7 +22,7 @@ public class LoanOnboardingFeignHandlerImpl implements ProductOnboardingFeignHan
                 .stream().filter(availableProductDto -> Optional.ofNullable(availableProductDto.getMinInstallmentCount()).isPresent() &&
                         availableProductDto.getMinInstallmentCount() > 0 &&
                         (Optional.ofNullable(availableProductDto.getRegistrationDueDate()).isEmpty() ||
-                        CurrentDateUtils.getCurrentLocalDate().isBefore(availableProductDto.getRegistrationDueDate())))
+                                !CurrentDateUtils.getCurrentLocalDate().isAfter(availableProductDto.getRegistrationDueDate())))
                 .toList();
     }
 
@@ -37,7 +37,7 @@ public class LoanOnboardingFeignHandlerImpl implements ProductOnboardingFeignHan
                 .stream().filter(productStatusDto -> Optional.ofNullable(productStatusDto.getMinInstallmentCount()).isPresent() &&
                         productStatusDto.getMinInstallmentCount() > 0 &&
                         (Optional.ofNullable(productStatusDto.getRegistrationDueDate()).isEmpty() ||
-                        CurrentDateUtils.getCurrentLocalDate().isBefore(productStatusDto.getRegistrationDueDate())))
+                                !CurrentDateUtils.getCurrentLocalDate().isAfter(productStatusDto.getRegistrationDueDate())))
                 .toList();
     }
 
