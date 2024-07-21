@@ -139,6 +139,7 @@ public class ProductMockHandler {
         productStatusDto.setMaxAmount(BigDecimal.valueOf(1_000_000));
         productStatusDto.setMinAmount(BigDecimal.valueOf(1_00_000));
         productStatusDto.setMinInstallmentCount(1);
+        productStatusDto.setProductStatus(ProductAvailabilityStatus.NOT_AVAILABLE);
         productStatusDto.setMaxInstallmentCount(12);
         return productStatusDto;
     }
