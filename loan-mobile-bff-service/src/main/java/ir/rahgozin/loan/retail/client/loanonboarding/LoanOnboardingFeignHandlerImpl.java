@@ -1,5 +1,6 @@
 package ir.rahgozin.loan.retail.client.loanonboarding;
 
+import ir.rahgozin.common.dateutils.CurrentDateUtils;
 import ir.rahgozin.loan.retail.client.loanonboarding.client.LoanOnboardingFeign;
 import ir.rahgozin.loan.retail.model.dto.AvailableProductDto;
 import ir.rahgozin.loan.retail.model.dto.GetWhatifDto;
@@ -8,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -16,7 +18,12 @@ public class LoanOnboardingFeignHandlerImpl implements ProductOnboardingFeignHan
 
     @Override
     public List<AvailableProductDto> getAvailableProducts(String cif) {
-        return loanOnboardingFeign.getAvailableProduct(cif, null);
+        return loanOnboardingFeign.getAvailableProduct(cif, null)
+                .stream().filter(availableProductDto -> Optional.ofNullable(availableProductDto.getMinInstallmentCount()).isPresent() &&
+                        availableProductDto.getMinInstallmentCount() > 0 &&
+                        (Optional.ofNullable(availableProductDto.getRegistrationDueDate()).isEmpty() ||
+                        CurrentDateUtils.getCurrentLocalDate().isBefore(availableProductDto.getRegistrationDueDate())))
+                .toList();
     }
 
     @Override
@@ -26,7 +33,12 @@ public class LoanOnboardingFeignHandlerImpl implements ProductOnboardingFeignHan
 
     @Override
     public List<ProductStatusDto> getProductStatus(String cif, List<String> productCodes) {
-        return loanOnboardingFeign.getProductStatus(cif, productCodes);
+        return loanOnboardingFeign.getProductStatus(cif, productCodes)
+                .stream().filter(productStatusDto -> Optional.ofNullable(productStatusDto.getMinInstallmentCount()).isPresent() &&
+                        productStatusDto.getMinInstallmentCount() > 0 &&
+                        (Optional.ofNullable(productStatusDto.getRegistrationDueDate()).isEmpty() ||
+                        CurrentDateUtils.getCurrentLocalDate().isBefore(productStatusDto.getRegistrationDueDate())))
+                .toList();
     }
 
     @Override
