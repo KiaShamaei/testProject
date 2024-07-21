@@ -6,9 +6,9 @@ import ir.rahgozin.loan.common.utils.BigDecimalUtils;
 import ir.rahgozin.loan.retail.client.loanproduct.model.DecisionParam;
 import ir.rahgozin.loan.retail.infrastructure.exception.MobileExceptionErrorCodeEnum;
 import ir.rahgozin.loan.retail.infrastructure.utils.BffSystemConfig;
-import ir.rahgozin.loan.retail.model.dto.AvailableProductDto;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
+import ir.rahgozin.loan.retail.model.enumuration.ProductAvailabilityStatus;
 import ir.rahgozin.loan.retail.repository.calculator.ProductPlanRepository;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.retail.service.productplan.ProductPlanService;
@@ -111,8 +111,8 @@ public class ProductPlanServiceImpl implements ProductPlanService {
 
     private boolean isLoanTermValid(int loanTerm, ProductStatusDto productDto) {
         LocalDate endDate = DayUtils.moveByTenor(CurrentDateUtils.getCurrentLocalDate(), new Tenor(loanTerm, TenorCode.MONTH));
-        if (productDto instanceof AvailableProductDto availableProductDtoExpireDate && (Objects.nonNull(availableProductDtoExpireDate.getExpirationDate())
-                && availableProductDtoExpireDate.getExpirationDate().isBefore(endDate))) {
+        if (productDto.getProductStatus().equals(ProductAvailabilityStatus.AVAILABLE) && (Objects.nonNull(productDto.getExpirationDate())
+                && productDto.getExpirationDate().isBefore(endDate))) {
             return false;
         }
 
