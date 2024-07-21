@@ -25,6 +25,7 @@ public enum BFFConfigurationEnum {
     CAN_ACCESS_LOAN_SUMMARY_OVERVIEW_DATA(Set.of(ConfigGroupType.GENERAL)),
     DEFAULT_PRODUCT_ACTION_URI(Set.of(ConfigGroupType.GENERAL)),
     UPDATE_REQUIRED_PRODUCT_ACTION_URI(Set.of(ConfigGroupType.GENERAL)),
+    DEFAULT_PRODUCT_PLAN_IDS(Set.of(ConfigGroupType.GENERAL)),
     ;
 
     private final Set<ConfigGroupType> eligibleGroupTypes;

@@ -93,6 +93,7 @@ public enum MessageKey {
     LOAN_CARD_IS_DISABLE("loan.card.is.disable"),
     LOAN_UNCHANGEABLE_AUTOMATIC_REPAYMENT("loan.unchangeable.automatic.repayment"),
     LOAN_UNCHANGEABLE_MANUAL_REPAYMENT("loan.unchangeable.manual.repayment"),
+    LOAN_AUTO_REPAYMENT_PROFILE_INTERVAL_TEXT("loan.auto.repayment.profile.interval.text"),
 
 
     //loan alert banner

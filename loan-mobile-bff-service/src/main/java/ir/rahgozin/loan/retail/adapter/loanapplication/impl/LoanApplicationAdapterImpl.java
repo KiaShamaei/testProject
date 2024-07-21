@@ -2,13 +2,16 @@ package ir.rahgozin.loan.retail.adapter.loanapplication.impl;
 
 import com.blubank.commons.types.types.BIban;
 import com.blubank.commons.types.types.BluAccountNumber;
+import com.blubank.commons.types.util.NumberUtil;
 import ir.rahgozin.common.dateutils.CurrentDateUtils;
+import ir.rahgozin.common.dateutils.DateUtils;
+import ir.rahgozin.loan.common.utils.BigDecimalUtils;
 import ir.rahgozin.loan.retail.adapter.loanapplication.LoanApplicationAdapter;
 import ir.rahgozin.loan.retail.adapter.loanapplication.mapper.LoanApplicationMapper;
+import ir.rahgozin.loan.retail.adapter.loanapplication.model.ReInquiryAvailabilityDto;
 import ir.rahgozin.loan.retail.client.account.AccountFeignHandler;
 import ir.rahgozin.loan.retail.client.config.ConfigFeignHandler;
 import ir.rahgozin.loan.retail.client.loanestablishment.LoanEstablishmentFeignHandler;
-import ir.rahgozin.loan.retail.model.dto.ActionButton;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.retail.model.dto.LoanSummaryDto;
 import ir.rahgozin.loan.retail.model.enumuration.*;
@@ -76,12 +79,23 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
     }
 
     @Override
-    public boolean isInquiryAvailable(GetLoanApplicationDto loanApplicationDto) {
+    public ReInquiryAvailabilityDto isInquiryAvailable(GetLoanApplicationDto loanApplicationDto) {
+        ReInquiryAvailabilityDto reInquiryAvailabilityDto = new ReInquiryAvailabilityDto(false, null);
+
         if (Optional.ofNullable(loanApplicationDto.getLastInquiryDate()).isPresent()) {
-            return !loanApplicationDto.getLastInquiryDate().plusMinutes(configFeignHandler.getInquiryCoolDownCuration().getValue())
-                .isAfter(CurrentDateUtils.getCurrentZonedDateTime());
+            Long inquiryCoolDown = configFeignHandler.getInquiryCoolDownCuration().getValue();
+            reInquiryAvailabilityDto.setAvailable(!loanApplicationDto.getLastInquiryDate().plusMinutes(inquiryCoolDown)
+                    .isAfter(CurrentDateUtils.getCurrentZonedDateTime()));
+            if (!reInquiryAvailabilityDto.isAvailable()) {
+                long daysBetweenInquiries = DateUtils.calculateDaysBetween(CurrentDateUtils.getCurrentZonedDateTime(), loanApplicationDto.getLastInquiryDate().plusMinutes(inquiryCoolDown));
+                daysBetweenInquiries = BigDecimalUtils.max(BigDecimal.ONE, BigDecimal.valueOf(daysBetweenInquiries)).intValue();
+                String message = String.format(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_REJECTED_SCORE_NO_RETRY),
+                        NumberUtil.getFarsiNumber(String.valueOf(Math.toIntExact(daysBetweenInquiries))));
+                reInquiryAvailabilityDto.setDisabledMessage(message);
+            }
+            return reInquiryAvailabilityDto;
         }
-        return false;
+        return reInquiryAvailabilityDto;
     }
 
 
@@ -166,16 +180,6 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
                 .stream().filter(inquiryResultKey -> inquiryResultKey.equals(InquiryResultErrorKeysEnum.SCORING_FAILED.name())).findFirst();
 
             if (scoringInquiryKey.isPresent()) {
-                String descriptionLink = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.SCORING_DESCRIPTION_LINK).getValue();
-                if (StringUtils.isNotBlank(descriptionLink)) {
-                    ActionButton button = new ActionButton();
-                    button.setSize(ActionButton.LoanActionButtonSize.MEDIUM);
-                    button.setStyle(ActionButton.LoanActionButtonStyle.TEXT);
-                    button.setTitle(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_WHAT_IS_CREDIT_SCORE_ACTION_BUTTON_TITLE));
-                    button.setDisabled(false);
-                    button.setAbsoluteAddress(descriptionLink);
-                    stepBuilder.setHelpLinkAction(mapper.toLoanActionButton(button));
-                }
                 message = MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_SCORING_FAILED);
             } else {
                 List<String> parameters = new ArrayList<>();
@@ -195,7 +199,7 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
 
         stepBuilder.setMessage(Optional.ofNullable(message).orElse(""));
         stepBuilder.setMessageMarkdown(Optional.ofNullable(message).orElse(""));
-        stepBuilder.setInquiryAvailable(isInquiryAvailable(loanApplicationDto));
+        stepBuilder.setInquiryAvailable(isInquiryAvailable(loanApplicationDto).isAvailable());
 
         return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto), globalAppInfo.getWhiteListProductImagePath()).toBuilder()
             .setCurrentStep(LoanApplicationStep.newBuilder().setInquiryResult(stepBuilder))
@@ -438,6 +442,7 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
 
     private LoanAutoPaymentProfile fillAutoRepaymentProfile(LoanSummaryDto loanSummaryDto) {
         LoanAutoPaymentProfile.Builder autoRepaymentProfile = LoanAutoPaymentProfile.newBuilder();
+        autoRepaymentProfile.setDescription(MessageUtil.getMessage(MessageKey.LOAN_AUTO_REPAYMENT_PROFILE_INTERVAL_TEXT));
         autoRepaymentProfile.setIntervalText(StringMapperUtil.formatToOrdinalDate(loanSummaryDto.getDisburseDate()));
         if (!loanSummaryDto.getAutoRepaymentChangeLevel().equals(AutoRepaymentChangeLevel.SELF)) {
             if (loanSummaryDto.getAutomaticRepaymentStatus() == AutomaticRepaymentStatus.AUTOMATIC) {

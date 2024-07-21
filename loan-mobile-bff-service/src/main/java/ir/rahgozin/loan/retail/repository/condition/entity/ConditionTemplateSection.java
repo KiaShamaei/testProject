@@ -12,12 +12,12 @@ import java.io.Serializable;
 @Getter
 @Setter
 @Entity
-@Table(name = TableConstant.BFF_CONDITION_TEMPLATE_SECTION)
+@Table(name = TableConstant.LR_CONDITION_TEMPLATE_SECTION)
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class ConditionTemplateSection implements Serializable {
 
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "id_Sequence")
-    @SequenceGenerator(name = "id_Sequence", sequenceName = "BFF_CONDITION_TEMPLATE_SECTION_SEQUENCE", allocationSize = 1)
+    @SequenceGenerator(name = "id_Sequence", sequenceName = "LR_CONDITION_TEMPLATE_SECTION_SEQUENCE", allocationSize = 1)
     @Column(updatable = false, nullable = false)
     @Id
     Long id;

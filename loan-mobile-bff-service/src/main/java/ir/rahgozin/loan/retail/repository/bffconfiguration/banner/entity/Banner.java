@@ -14,13 +14,13 @@ import java.io.Serializable;
 @Getter
 @Setter
 @FieldDefaults(level = AccessLevel.PRIVATE)
-@Table(name = TableConstant.BFF_BANNER)
+@Table(name = TableConstant.LR_BANNER)
 @Entity
 public class Banner implements Serializable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "id_Sequence")
-    @SequenceGenerator(name = "id_Sequence", sequenceName = "BFF_BANNER_SEQUENCE", allocationSize = 1)
+    @SequenceGenerator(name = "id_Sequence", sequenceName = "LR_BANNER_SEQUENCE", allocationSize = 1)
     Long id;
 
     @Column(name = "TITLE")

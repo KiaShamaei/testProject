@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <property name="now" value="sysdate" dbms="oracle"/>
+    <property name="now" value="CURRENT_TIMESTAMP()" dbms="h2"/>
+
+    <changeSet id="add_LR_PRODUCT_PLAN_SEQUENCE" author="z.khazaei">
+        <createSequence cacheSize="20"
+                        incrementBy="1"
+                        maxValue="9223372036854775807"
+                        minValue="1"
+                        ordered="true"
+                        sequenceName="LR_PRODUCT_PLAN_SEQUENCE"
+                        startValue="1"/>
+    </changeSet>
+
+    <changeSet id="create_LR_PRODUCT_PLAN_table" author="z.khazaei">
+        <createTable tableName="LR_PRODUCT_PLAN">
+            <column name="ID" type="NUMERIC(19,0)">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="PK_LR_PRODUCT_PLAN"/>
+            </column>
+            <column name="PRODUCT_ID" type="NUMBER(29, 0)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="FROM_AMOUNT" type="NUMBER(29,0)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="TO_AMOUNT" type="NUMBER(29,0)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="AMOUNT_DIVIDER" type="NUMBER(19,0)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="FROM_INSTALLMENT" type="NUMBER(19,0)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="TO_INSTALLMENT" type="NUMBER(19,0)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="INSTALLMENT_DIVIDER" type="NUMBER(19,0)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ENABLED" type="boolean">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="CREATED_BY" type="NUMBER(19, 0)"/>
+            <column name="LAST_MODIFIED_BY" type="NUMBER(19, 0)"/>
+            <column name="CREATED_DATE" type="TIMESTAMP(6)"/>
+            <column name="LAST_MODIFIED_DATE" type="TIMESTAMP(6)"/>
+            <column name="CREATED_BY_UN" type="varchar2(255)"/>
+            <column name="LAST_MODIFIED_BY_UN" type="varchar2(255)"/>
+        </createTable>
+
+        <createTable tableName="LR_PRODUCT_PLAN_AUD">
+            <column name="ID" type="NUMBER(19, 0)"/>
+            <column name="PRODUCT_ID" type="NUMBER(29, 0)"/>
+            <column name="FROM_AMOUNT" type="NUMBER(29, 0)"/>
+            <column name="TO_AMOUNT" type="NUMBER(29, 0)"/>
+            <column name="AMOUNT_DIVIDER" type="NUMBER(19, 0)"/>
+            <column name="FROM_INSTALLMENT" type="NUMBER(19, 0)"/>
+            <column name="TO_INSTALLMENT" type="NUMBER(19, 0)"/>
+            <column name="INSTALLMENT_DIVIDER" type="NUMBER(19, 0)"/>
+            <column name="ENABLED" type="boolean"/>
+
+            <column name="REV" type="NUMBER(10)"/>
+            <column name="REVTYPE" type="NUMBER(10)"/>
+            <column name="CREATED_BY" type="NUMBER(19, 0)"/>
+            <column name="LAST_MODIFIED_BY" type="NUMBER(19, 0)"/>
+            <column name="CREATED_DATE" type="TIMESTAMP(6)"/>
+            <column name="LAST_MODIFIED_DATE" type="TIMESTAMP(6)"/>
+            <column name="CREATED_BY_UN" type="VARCHAR2(255 CHAR)"/>
+            <column name="LAST_MODIFIED_BY_UN" type="VARCHAR2(255 CHAR)"/>
+        </createTable>
+    </changeSet>
+    <changeSet id="create_FK_LR_PRODUCT_in_PRODUCT_PLAN" author="z.khazaei">
+        <addForeignKeyConstraint
+                baseColumnNames="PRODUCT_ID"
+                baseTableName="LR_PRODUCT_PLAN"
+                constraintName="FK_LR_PRODUCT_ID_IN_PRODUCT_PLAN"
+                deferrable="false"
+                initiallyDeferred="false"
+                onDelete="RESTRICT"
+                onUpdate="RESTRICT"
+                referencedColumnNames="ID"
+                referencedTableName="LR_PRODUCT"
+                validate="true"/>
+    </changeSet>
+
+    <changeSet id="DROP_NOT_NULL_CONSTRAINT_PRODUCT_ID_PRODUCT_PLAN" author="pouya">
+        <dropNotNullConstraint columnName="PRODUCT_ID" tableName="LR_PRODUCT_PLAN"/>
+    </changeSet>
+
+</databaseChangeLog>

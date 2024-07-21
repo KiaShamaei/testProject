@@ -7,6 +7,7 @@ import ir.rahgozin.loan.common.exception.BluErrorResponse;
 import ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum;
 import ir.rahgozin.loan.common.exception.LogUtils;
 import ir.rahgozin.loan.retail.client.exception.ExternalServiceErrorCodeEnums;
+import ir.rahgozin.loan.retail.infrastructure.exception.ExternalServicesExceptionEnum;
 import ir.rahgozin.loan.retail.infrastructure.utils.MessageUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
@@ -116,8 +117,9 @@ public class LoanRestControllerAdvice {
         if (!message.contains("503 Service Temporarily Unavailable")) {
             BluErrorResponse bluErrorResponse;
             try {
-                Object errorMessage = mapper.readValue(message, HashMap.class).get("message");
-                bluErrorResponse = getFeignError(request, errorMessage.toString());
+                HashMap<String, Object> messageHashMap = mapper.readValue(message, HashMap.class);
+                String code = messageHashMap.get("code").toString();
+                bluErrorResponse = getFeignError(request, MessageUtil.getErrorMessage(ExternalServicesExceptionEnum.of(code).map(ExternalServicesExceptionEnum::getErrorName).orElse(null)).orElse(messageHashMap.get("message").toString()));
             } catch (JsonProcessingException ex) {
                 bluErrorResponse = getDefaultFeignError(request, e);
             }

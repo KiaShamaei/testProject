@@ -3,6 +3,7 @@ package ir.rahgozin.loan.retail.adapter.condition.impl;
 import ir.rahgozin.loan.retail.adapter.condition.LoanConditionSectionAdapter;
 import ir.rahgozin.loan.retail.adapter.condition.model.LoanConditionSectionAdapterDTO;
 import ir.rahgozin.loan.retail.adapter.loanapplication.LoanApplicationAdapter;
+import ir.rahgozin.loan.retail.adapter.loanapplication.model.ReInquiryAvailabilityDto;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.retail.service.condition.dto.FooterActionButtonDTO;
@@ -28,9 +29,10 @@ public class FooterActionButtonAdapter implements LoanConditionSectionAdapter<Lo
     public LoanConditionTemplateFooter adapt(LoanConditionSectionAdapterDTO dto) {
         Optional<GetLoanApplicationDto> loanApplicationOptional = Optional.ofNullable(dto.getBundle().get(ConditionSectionBundle.LOAN_APPLICATION))
             .map(GetLoanApplicationDto.class::cast);
-        Boolean isInquiryAvailable = loanApplicationOptional
-            .map(loanApplicationAdapter::isInquiryAvailable)
-            .orElse(null);
-        return conditionTemplateMapper.toFooterActionButton((FooterActionButtonDTO) dto.getObject(), isInquiryAvailable);
+
+        ReInquiryAvailabilityDto reInquiryAvailabilityDto = loanApplicationOptional.map(loanApplicationAdapter::isInquiryAvailable)
+                .orElse(null);
+
+        return conditionTemplateMapper.toFooterActionButton((FooterActionButtonDTO) dto.getObject(), reInquiryAvailabilityDto);
     }
 }

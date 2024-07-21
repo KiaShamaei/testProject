@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
 
 @Log4j2
 @Entity
-@Table(name = "BFF_CONFIGURATION")
+@Table(name = "LR_CONFIGURATION")
 //@Cacheable
 //@Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
 @Getter
@@ -27,7 +27,7 @@ public class BFFConfiguration {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "id_Sequence")
-    @SequenceGenerator(name = "id_Sequence", sequenceName = "BFF_CONFIGURATION_SEQUENCE", allocationSize = 1)
+    @SequenceGenerator(name = "id_Sequence", sequenceName = "LR_CONFIGURATION_SEQUENCE", allocationSize = 1)
     @Column(updatable = false, nullable = false)
     private Long id;
     @Enumerated(EnumType.STRING)
@@ -70,6 +70,17 @@ public class BFFConfiguration {
             return Collections.emptyList();
         }
         return Arrays.stream(value.split(",")).map(String::trim).collect(Collectors.toList());
+    }
+
+    @JsonIgnore
+    public List<Long> getLongListValue() {
+        if (StringUtils.isBlank(value)) {
+            log.error("value of config is blank! id={}, groupType={}, groupKey={}, key={}", this.getId(), this.getGroupType(), this.getGroupKey(), this.getKey());
+            return Collections.emptyList();
+        }
+        return Arrays.stream(value.split(",")).map(String::trim)
+                .map(Long::valueOf)
+                .toList();
     }
 
 

@@ -1,10 +1,19 @@
 package ir.rahgozin.loan.retail.utils;
 
+import ir.rahgozin.common.dateutils.CurrentDateUtils;
+import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate.State;
+import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate.Type;
+import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
+import ir.rahgozin.loan.retail.repository.productproperty.entity.ProductProperty.StyleType;
+import ir.rahgozin.loan.retail.repository.productproperty.entity.ProductProperty.ValueType;
+import ir.rahgozin.loan.retail.model.enumuration.SectionStatus;
+
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.retail.model.enumuration.GrayListCheckingType;
 import ir.rahgozin.loan.retail.model.enumuration.LoanLayoutType;
 import ir.rahgozin.loan.retail.model.enumuration.ProductAvailabilityStatus;
 import ir.rahgozin.loan.retail.model.enumuration.SectionType;
+import ir.rahgozin.loan.retail.repository.calculator.entity.ProductPlan;
 import ir.rahgozin.loan.retail.repository.product.entity.Product;
 import ir.rahgozin.loan.retail.repository.productproperty.entity.ProductProperty;
 import ir.rahgozin.loan.retail.repository.section.entity.Section;
@@ -13,7 +22,9 @@ import org.springframework.context.annotation.Profile;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Profile("test")
 public class ProductMockHandler {
@@ -27,6 +38,65 @@ public class ProductMockHandler {
         product.setSectionItem(sectionItem);
         product.setActionUri("www.test.com");
         return product;
+    }
+
+    public ProductPlan mockProductPlan(BigDecimal fromAmount, BigDecimal toAmount, Integer amountDivider,
+                                             Integer fromInstallment, Integer toInstallment, Integer installmentDivider) {
+
+        ProductPlan plan = new ProductPlan();
+        plan.setProduct(new Product());
+        plan.setFromAmount(fromAmount);
+        plan.setToAmount(toAmount);
+        plan.setAmountDivider(amountDivider);
+        plan.setFromInstallment(fromInstallment);
+        plan.setToInstallment(toInstallment);
+        plan.setInstallmentDivider(installmentDivider);
+        plan.setEnabled(true);
+
+        return plan;
+    }
+
+        public List<ProductPlan> mockProductPlanList() {
+        List<ProductPlan> list = new ArrayList<>();
+
+        ProductPlan plan1 = new ProductPlan();
+        plan1.setProduct(new Product());
+        plan1.setFromAmount(BigDecimal.valueOf(100_000L));
+        plan1.setToAmount(BigDecimal.valueOf(300_000L));
+        plan1.setAmountDivider(5);
+        plan1.setFromInstallment(1);
+        plan1.setToInstallment(6);
+        plan1.setInstallmentDivider(3);
+        plan1.setEnabled(true);
+
+        list.add(plan1);
+
+        ProductPlan plan2 = new ProductPlan();
+        plan2.setProduct(new Product());
+        plan2.setFromAmount(BigDecimal.valueOf(300_000L));
+        plan2.setToAmount(BigDecimal.valueOf(700_000L));
+        plan2.setAmountDivider(2);
+        plan2.setFromInstallment(1);
+        plan2.setToInstallment(6);
+        plan2.setInstallmentDivider(3);
+        plan2.setEnabled(true);
+
+        list.add(plan2);
+
+
+        ProductPlan plan3 = new ProductPlan();
+        plan3.setProduct(new Product());
+        plan3.setFromAmount(BigDecimal.valueOf(700_000L));
+        plan3.setToAmount(BigDecimal.valueOf(1_000_000L));
+        plan3.setAmountDivider(1);
+        plan3.setFromInstallment(1);
+        plan3.setToInstallment(12);
+        plan3.setInstallmentDivider(6);
+        plan3.setEnabled(true);
+
+        list.add(plan3);
+
+        return list;
     }
 
     public Product mockProduct(SectionType sectionType, GrayListCheckingType grayListCheckingType) {
@@ -59,9 +129,12 @@ public class ProductMockHandler {
         ProductStatusDto productStatusDto = new ProductStatusDto();
         productStatusDto.setCode("5");
         productStatusDto.setName("test");
+        productStatusDto.setMaxProductAmount(BigDecimal.valueOf(1_000_000));
         productStatusDto.setInterestRate(BigDecimal.valueOf(12.5));
         productStatusDto.setMaxAmount(BigDecimal.valueOf(1_000_000));
-        productStatusDto.setMaxProductAmount(BigDecimal.valueOf(1_000_000));
+        productStatusDto.setMinAmount(BigDecimal.valueOf(1_00_000));
+        productStatusDto.setMinInstallmentCount(1);
+        productStatusDto.setProductStatus(ProductAvailabilityStatus.NOT_AVAILABLE);
         productStatusDto.setMaxInstallmentCount(12);
         return productStatusDto;
     }
@@ -229,8 +302,29 @@ public class ProductMockHandler {
         List<ProductStatusDto> productStatusDtoList = new ArrayList<>();
         ProductStatusDto productStatusDto1 = new ProductStatusDto();
         productStatusDto1.setCode("10");
+        productStatusDto1.setName("test1");
+        productStatusDto1.setSettlementFullyGrantMonth(10);
+        productStatusDto1.setMaxInstallmentCount(9);
+        productStatusDto1.setMinInstallmentCount(6);
+        productStatusDto1.setInstallmentType(ProductStatusDto.InstallmentType.MULTIPLE_EQUAL);
+        productStatusDto1.setInterestRate(BigDecimal.valueOf(8.5));
+        productStatusDto1.setProductStatus(ProductAvailabilityStatus.AVAILABLE);
+        productStatusDto1.setMaxAmount(BigDecimal.valueOf(400_000_000));
+        productStatusDto1.setMinAmount(BigDecimal.valueOf(100_000_000));
+        productStatusDto1.setIntervalAmount(BigDecimal.valueOf(50_000_000));
+
         ProductStatusDto productStatusDto2 = new ProductStatusDto();
         productStatusDto2.setCode("20");
+        productStatusDto2.setName("test2");
+        productStatusDto2.setMaxInstallmentCount(9);
+        productStatusDto2.setMinInstallmentCount(6);
+        productStatusDto2.setInstallmentType(ProductStatusDto.InstallmentType.MULTIPLE_EQUAL);
+        productStatusDto2.setInterestRate(BigDecimal.valueOf(8.5));
+        productStatusDto2.setProductStatus(ProductAvailabilityStatus.AVAILABLE);
+        productStatusDto2.setMaxAmount(BigDecimal.valueOf(400_000_000));
+        productStatusDto2.setMinAmount(BigDecimal.valueOf(100_000_000));
+        productStatusDto1.setIntervalAmount(BigDecimal.valueOf(50_000_000));
+
         productStatusDtoList.add(productStatusDto1);
         productStatusDtoList.add(productStatusDto2);
         return productStatusDtoList;
@@ -241,17 +335,28 @@ public class ProductMockHandler {
         ProductStatusDto productStatusDto1 = new ProductStatusDto();
         productStatusDto1.setCode("10");
         productStatusDto1.setName("test1");
+        productStatusDto1.setSettlementFullyGrantMonth(10);
         productStatusDto1.setMaxInstallmentCount(10);
+        productStatusDto1.setMinInstallmentCount(3);
+        productStatusDto1.setInstallmentType(ProductStatusDto.InstallmentType.MULTIPLE_EQUAL);
         productStatusDto1.setInterestRate(BigDecimal.valueOf(12.5));
         productStatusDto1.setProductStatus(ProductAvailabilityStatus.AVAILABLE);
         productStatusDto1.setMaxAmount(BigDecimal.valueOf(1_000_000));
+        productStatusDto1.setMinAmount(BigDecimal.valueOf(500_000));
+        productStatusDto1.setRegistrationDueDate(CurrentDateUtils.getCurrentLocalDate().plusMonths(1));
+        productStatusDto1.setIntervalAmount(BigDecimal.valueOf(100_000));
         ProductStatusDto productStatusDto2 = new ProductStatusDto();
         productStatusDto2.setCode("20");
         productStatusDto2.setName("test2");
         productStatusDto2.setMaxInstallmentCount(12);
+        productStatusDto2.setMinInstallmentCount(3);
+        productStatusDto2.setInstallmentType(ProductStatusDto.InstallmentType.MULTIPLE_EQUAL);
         productStatusDto2.setInterestRate(BigDecimal.valueOf(12.5));
         productStatusDto2.setProductStatus(ProductAvailabilityStatus.AVAILABLE);
         productStatusDto2.setMaxAmount(BigDecimal.valueOf(1_000_000));
+        productStatusDto2.setMinAmount(BigDecimal.valueOf(500_000));
+        productStatusDto2.setRegistrationDueDate(CurrentDateUtils.getCurrentLocalDate().plusMonths(1));
+        productStatusDto1.setIntervalAmount(BigDecimal.valueOf(100_000));
         productStatusDtoList.add(productStatusDto1);
         productStatusDtoList.add(productStatusDto2);
         return productStatusDtoList;
@@ -263,18 +368,22 @@ public class ProductMockHandler {
         productStatusDto1.setCode("10");
         productStatusDto1.setName("test1");
         productStatusDto1.setMaxInstallmentCount(10);
+        productStatusDto1.setMinInstallmentCount(1);
         productStatusDto1.setInterestRate(BigDecimal.valueOf(12.5));
         productStatusDto1.setProductStatus(ProductAvailabilityStatus.NOT_AVAILABLE);
         productStatusDto1.setMaxAmount(BigDecimal.valueOf(1_000_000));
         productStatusDto1.setMaxProductAmount(BigDecimal.valueOf(1_000_000));
+        productStatusDto1.setRegistrationDueDate(CurrentDateUtils.getCurrentLocalDate().plusMonths(1));
         ProductStatusDto productStatusDto2 = new ProductStatusDto();
         productStatusDto2.setCode("20");
         productStatusDto2.setName("test2");
         productStatusDto2.setMaxInstallmentCount(12);
+        productStatusDto2.setMinInstallmentCount(1);
         productStatusDto2.setInterestRate(BigDecimal.valueOf(12.5));
         productStatusDto2.setProductStatus(ProductAvailabilityStatus.NOT_AVAILABLE);
         productStatusDto2.setMaxAmount(BigDecimal.valueOf(1_000_000));
         productStatusDto2.setMaxProductAmount(BigDecimal.valueOf(1_000_000));
+        productStatusDto2.setRegistrationDueDate(CurrentDateUtils.getCurrentLocalDate().plusMonths(1));
         productStatusDtoList.add(productStatusDto1);
         productStatusDtoList.add(productStatusDto2);
         return productStatusDtoList;
@@ -284,5 +393,115 @@ public class ProductMockHandler {
         Product product = new Product();
         product.setInstallmentLayoutType(LoanLayoutType.REGULAR);
         return product;
+    }
+
+    public Product mockProductForCondition() {
+        Product product = new Product();
+        product.setId(0L);
+        product.setCode("123");
+        product.setHintProfileId(0L);
+        product.setVisibleInLoanList(true);
+        product.setVisibleBanner(true);
+        product.setInstallmentLayoutType(LoanLayoutType.REGULAR);
+        product.setCancelable(true);
+
+        SectionItem sectionItem = new SectionItem();
+        sectionItem.setId(0L);
+        sectionItem.setPriority(0);
+        sectionItem.setVisible(true);
+        Section section = new Section();
+        section.setId(0L);
+        section.setTitle("test section");
+        section.setType(SectionType.PRIMARY);
+        section.setPriority(0);
+        section.setStatus(SectionStatus.ACTIVE);
+        sectionItem.setSection(section);
+        product.setSectionItem(sectionItem);
+
+        List<ProductProperty> productPropertyList = new ArrayList<>();
+        ProductProperty productProperty = new ProductProperty();
+        productProperty.setId(0L);
+        productProperty.setName("first property");
+        productProperty.setStyleType(StyleType.PROMINENT);
+        productProperty.setValueType(ValueType.FIXED);
+        productProperty.setValue("4");
+        productPropertyList.add(productProperty);
+        product.setProperties(productPropertyList);
+        product.setMinSupportedVersion("0");
+
+        Set<ConditionTemplate> templates = new HashSet<>();
+        ConditionTemplate conditionTemplate = new ConditionTemplate();
+        conditionTemplate.setId(0L);
+        conditionTemplate.setCode("1");
+        conditionTemplate.setTitle("first condition template test");
+        conditionTemplate.setDescription("it's a test for condition template");
+        conditionTemplate.setType(Type.MAIN);
+        conditionTemplate.setState(State.WAITING_FOR_SIGN);
+        conditionTemplate.setProducts(Set.of(product));
+        templates.add(conditionTemplate);
+
+        product.setConditionTemplates(templates);
+        product.setGrayListCheckingType(GrayListCheckingType.INTERNAL_LIST);
+        product.setActionUri("test:action");
+
+        return product;
+    }
+
+    public List<ProductStatusDto> mockProductStatusDtoListContainsOverDueRegistrationDateForWhiteList() {
+        List<ProductStatusDto> productStatusDtoList = new ArrayList<>();
+        ProductStatusDto productStatusDto1 = new ProductStatusDto();
+        productStatusDto1.setCode("10");
+        productStatusDto1.setName("test1");
+        productStatusDto1.setSettlementFullyGrantMonth(10);
+        productStatusDto1.setMaxInstallmentCount(10);
+        productStatusDto1.setMinInstallmentCount(3);
+        productStatusDto1.setInstallmentType(ProductStatusDto.InstallmentType.MULTIPLE_EQUAL);
+        productStatusDto1.setInterestRate(BigDecimal.valueOf(12.5));
+        productStatusDto1.setProductStatus(ProductAvailabilityStatus.AVAILABLE);
+        productStatusDto1.setMaxAmount(BigDecimal.valueOf(1_000_000));
+        productStatusDto1.setMinAmount(BigDecimal.valueOf(500_000));
+        productStatusDto1.setIntervalAmount(BigDecimal.valueOf(100_000));
+        productStatusDto1.setRegistrationDueDate(CurrentDateUtils.getCurrentLocalDate().minusDays(1));
+        ProductStatusDto productStatusDto2 = new ProductStatusDto();
+        productStatusDto2.setCode("20");
+        productStatusDto2.setName("test2");
+        productStatusDto2.setMaxInstallmentCount(12);
+        productStatusDto2.setMinInstallmentCount(0);
+        productStatusDto2.setInstallmentType(ProductStatusDto.InstallmentType.MULTIPLE_EQUAL);
+        productStatusDto2.setInterestRate(BigDecimal.valueOf(12.5));
+        productStatusDto2.setProductStatus(ProductAvailabilityStatus.AVAILABLE);
+        productStatusDto2.setMaxAmount(BigDecimal.valueOf(1_000_000));
+        productStatusDto2.setMinAmount(BigDecimal.valueOf(500_000));
+        productStatusDto2.setIntervalAmount(BigDecimal.valueOf(100_000));
+        productStatusDto2.setRegistrationDueDate(CurrentDateUtils.getCurrentLocalDate().plusMonths(1));
+        ProductStatusDto productStatusDto3 = new ProductStatusDto();
+        productStatusDto3.setCode("10");
+        productStatusDto3.setName("test3");
+        productStatusDto3.setMaxInstallmentCount(12);
+        productStatusDto3.setMinInstallmentCount(3);
+        productStatusDto3.setInstallmentType(ProductStatusDto.InstallmentType.MULTIPLE_EQUAL);
+        productStatusDto3.setInterestRate(BigDecimal.valueOf(12.5));
+        productStatusDto3.setProductStatus(ProductAvailabilityStatus.AVAILABLE);
+        productStatusDto3.setMaxAmount(BigDecimal.valueOf(1_000_000));
+        productStatusDto3.setMinAmount(BigDecimal.valueOf(500_000));
+        productStatusDto3.setIntervalAmount(BigDecimal.valueOf(100_000));
+        productStatusDto3.setRegistrationDueDate(CurrentDateUtils.getCurrentLocalDate().plusMonths(1));
+        ProductStatusDto productStatusDto4 = new ProductStatusDto();
+        productStatusDto4.setCode("10");
+        productStatusDto4.setName("test4");
+        productStatusDto4.setMaxInstallmentCount(12);
+        productStatusDto4.setMinInstallmentCount(3);
+        productStatusDto4.setInstallmentType(ProductStatusDto.InstallmentType.MULTIPLE_EQUAL);
+        productStatusDto4.setInterestRate(BigDecimal.valueOf(12.5));
+        productStatusDto4.setProductStatus(ProductAvailabilityStatus.AVAILABLE);
+        productStatusDto4.setMaxAmount(BigDecimal.valueOf(1_000_000));
+        productStatusDto4.setMinAmount(BigDecimal.valueOf(500_000));
+        productStatusDto4.setIntervalAmount(BigDecimal.valueOf(100_000));
+        productStatusDto4.setRegistrationDueDate(CurrentDateUtils.getCurrentLocalDate().minusDays(1));
+        productStatusDtoList.add(productStatusDto1);
+        productStatusDtoList.add(productStatusDto2);
+        productStatusDtoList.add(productStatusDto3);
+        productStatusDtoList.add(productStatusDto4);
+        return productStatusDtoList;
     }
 }

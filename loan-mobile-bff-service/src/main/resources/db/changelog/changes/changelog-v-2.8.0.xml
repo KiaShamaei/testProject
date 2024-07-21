@@ -5,7 +5,7 @@
         xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
 
     <!--    bff tables-->
-    <include file="/db/changelog/changes/v-2.8.0/create_BFF_CONFIGURATION_table.xml"/>
+    <include file="/db/changelog/changes/v-2.8.0/create_LR_CONFIGURATION_table.xml"/>
     <include file="/db/changelog/changes/v-2.8.0/create_LOYALTY_CARD_BLACK_LIST_table.xml"/>
 
     <!--BLU-21003-->
@@ -61,9 +61,9 @@
 
     <changeSet id="rename_MOBILE_PRODUCT_CONFIG_tables_and_sequences" author="Hanieh">
         <renameTable oldTableName="LN_MOBILE_PRODUCT_CONFIG"
-                     newTableName="BFF_PRODUCT"/>
+                     newTableName="LR_PRODUCT"/>
         <renameTable oldTableName="LN_MOBILE_PRODUCT_CONFIG_AUD"
-                     newTableName="BFF_PRODUCT_AUD"/>
+                     newTableName="LR_PRODUCT_AUD"/>
         <renameSequence
                 oldSequenceName="LN_MOBILE_PRODUCT_CONFIG_SEQUENCE"
                 newSequenceName="PRODUCT_CONFIG_SEQUENCE"/>
@@ -157,11 +157,11 @@
 
     <changeSet id="rename_HINTS_tables_and_sequences" author="Hanieh">
         <renameTable oldTableName="LN_HINT"
-                     newTableName="BFF_HINT"/>
+                     newTableName="LR_HINT"/>
         <renameTable oldTableName="LN_HINT_PROFILE"
-                     newTableName="BFF_HINT_PROFILE"/>
+                     newTableName="LR_HINT_PROFILE"/>
         <renameTable oldTableName="LN_HINT_PROFILE_HINTS"
-                     newTableName="BFF_HINT_PROFILE_HINTS"/>
+                     newTableName="LR_HINT_PROFILE_HINTS"/>
         <renameSequence
                 oldSequenceName="LN_HINT_SEQUENCE"
                 newSequenceName="HINT_SEQUENCE"/>
@@ -170,14 +170,14 @@
                 newSequenceName="HINT_PROFILE_SEQUENCE"/>
     </changeSet>
 
-    <changeSet id="add_ALERT_LEVEL_to_BFF_HINT" author="Hanieh">
-        <addColumn tableName="BFF_HINT">
+    <changeSet id="add_ALERT_LEVEL_to_LR_HINT" author="Hanieh">
+        <addColumn tableName="LR_HINT">
             <column name="ALERT_LEVEL" type="VARCHAR2(20 CHAR)"/>
         </addColumn>
     </changeSet>
 
     <changeSet id="insert_default_values_to_hint_related_tables" author="Hanieh">
-        <insert tableName="BFF_HINT">
+        <insert tableName="LR_HINT">
             <column name="ID" valueSequenceNext="HINT_SEQUENCE"/>
             <column name="MESSAGE" value="این طرح برای  %s در نظر گرفته شده است و شما می‌توانید از این وام تا %s و بازپرداخت تا %s ماه استفاده کنید."/>
             <column name="PLACEHOLDERS" value="PRODUCT_NAME, PRODUCT_MAX_AMOUNT, PRODUCT_MAX_INSTALLMENT"/>
@@ -186,7 +186,7 @@
             <column name="ALERT_LEVEL" value="UNSPECIFIED"/>
         </insert>
 
-        <insert tableName="BFF_HINT">
+        <insert tableName="LR_HINT">
             <column name="ID" valueSequenceNext="HINT_SEQUENCE"/>
             <column name="MESSAGE" value="۱۲٪ کارمزد کمتر برای شما که کاربر فعال هستید"/>
             <column name="PLACEHOLDERS"/>
@@ -195,7 +195,7 @@
             <column name="ALERT_LEVEL" value="INFO"/>
         </insert>
 
-        <insert tableName="BFF_HINT">
+        <insert tableName="LR_HINT">
             <column name="ID" valueSequenceNext="HINT_SEQUENCE"/>
             <column name="MESSAGE" value="این مبلغ شامل هزینه‌های تشکیل پرونده و اعتبارسنجی است"/>
             <column name="PLACEHOLDERS"/>
@@ -204,7 +204,7 @@
             <column name="ALERT_LEVEL" value="INFO"/>
         </insert>
 
-        <insert tableName="BFF_HINT">
+        <insert tableName="LR_HINT">
             <column name="ID" valueSequenceNext="HINT_SEQUENCE"/>
             <column name="MESSAGE" value="در مرحله درخواست وام، نیاز به پرداخت هیچ هزینه‌ای نیست، کارمزد وام به صورت خودکار بعد از واریز وام از حساب شما کسر می‌شود."/>
             <column name="PLACEHOLDERS"/>
@@ -213,14 +213,14 @@
             <column name="ALERT_LEVEL" value="WARNING"/>
         </insert>
 
-        <insert tableName="BFF_HINT_PROFILE">
+        <insert tableName="LR_HINT_PROFILE">
             <column name="ID" valueNumeric="1"/>
             <column name="NAME" value="GENERAL_HINTS"/>
         </insert>
 
-        <insert tableName="BFF_HINT_PROFILE_HINTS">
+        <insert tableName="LR_HINT_PROFILE_HINTS">
             <column name="HINT_PROFILE_ID" valueNumeric="1"/>
-            <column name="HINT_ID" valueComputed="(select id from BFF_HINT where POSITION = 'GENERAL' and TYPE='PRODUCT_DESC')"/>
+            <column name="HINT_ID" valueComputed="(select id from LR_HINT where POSITION = 'GENERAL' and TYPE='PRODUCT_DESC')"/>
         </insert>
     </changeSet>
     <!--BPL-387-->
@@ -230,43 +230,43 @@
     <include file="/db/changelog/changes/v-2.8.0/data_management.xml"/>
 
     <!--BPL-1100-->
-    <changeSet id="insert-BFF_CONFIGURATION_LoanBox-configs" author="Hanieh">
-        <insert tableName="BFF_CONFIGURATION">
-            <column name="ID" valueSequenceNext="BFF_CONFIGURATION_SEQUENCE"/>
+    <changeSet id="insert-LR_CONFIGURATION_LoanBox-configs" author="Hanieh">
+        <insert tableName="LR_CONFIGURATION">
+            <column name="ID" valueSequenceNext="LR_CONFIGURATION_SEQUENCE"/>
             <column name="KEY" value="BOX_LOGO_PATH"/>
             <column name="VALUE" value="box-logo"/>
             <column name="DESCRIPTION" value="لوگو باکس"/>
             <column name="VALUE_TYPE" value="GENERAL"/>
             <column name="GROUP_TYPE" value="GENERAL"/>
-            <column name="CREATED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
+            <column name="CREATED_BY" valueComputed="(select id from LR_APP_USER where NAME='loan-retail')"/>
             <column name="CREATED_DATE" valueDate="${now}"/>
-            <column name="LAST_MODIFIED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
+            <column name="LAST_MODIFIED_BY" valueComputed="(select id from LR_APP_USER where NAME='loan-retail')"/>
             <column name="LAST_MODIFIED_DATE" valueDate="${now}"/>
         </insert>
 
-        <insert tableName="BFF_CONFIGURATION">
-            <column name="ID" valueSequenceNext="BFF_CONFIGURATION_SEQUENCE"/>
+        <insert tableName="LR_CONFIGURATION">
+            <column name="ID" valueSequenceNext="LR_CONFIGURATION_SEQUENCE"/>
             <column name="KEY" value="BOX_INFO_TITLE"/>
             <column name="VALUE" value="مشاهده باکس وام"/>
             <column name="DESCRIPTION" value="مشاهده باکس وام"/>
             <column name="VALUE_TYPE" value="GENERAL"/>
             <column name="GROUP_TYPE" value="GENERAL"/>
-            <column name="CREATED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
+            <column name="CREATED_BY" valueComputed="(select id from LR_APP_USER where NAME='loan-retail')"/>
             <column name="CREATED_DATE" valueDate="${now}"/>
-            <column name="LAST_MODIFIED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
+            <column name="LAST_MODIFIED_BY" valueComputed="(select id from LR_APP_USER where NAME='loan-retail')"/>
             <column name="LAST_MODIFIED_DATE" valueDate="${now}"/>
         </insert>
 
-        <insert tableName="BFF_CONFIGURATION">
-            <column name="ID" valueSequenceNext="BFF_CONFIGURATION_SEQUENCE"/>
+        <insert tableName="LR_CONFIGURATION">
+            <column name="ID" valueSequenceNext="LR_CONFIGURATION_SEQUENCE"/>
             <column name="KEY" value="BOX_INFO_DEEP_LINK"/>
             <column name="VALUE" value="blubank://app/navigate?page=dashboard/vault/details&amp;number=%s"/>
             <column name="DESCRIPTION" value="دیپ لینک رفتن به باکس وام"/>
             <column name="VALUE_TYPE" value="GENERAL"/>
             <column name="GROUP_TYPE" value="GENERAL"/>
-            <column name="CREATED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
+            <column name="CREATED_BY" valueComputed="(select id from LR_APP_USER where NAME='loan-retail')"/>
             <column name="CREATED_DATE" valueDate="${now}"/>
-            <column name="LAST_MODIFIED_BY" valueComputed="(select id from LN_APP_USER where NAME='loan')"/>
+            <column name="LAST_MODIFIED_BY" valueComputed="(select id from LR_APP_USER where NAME='loan-retail')"/>
             <column name="LAST_MODIFIED_DATE" valueDate="${now}"/>
         </insert>
     </changeSet>

@@ -1,5 +1,6 @@
 package ir.rahgozin.loan.retail.service.condition.mapper;
 
+import ir.rahgozin.loan.retail.adapter.loanapplication.model.ReInquiryAvailabilityDto;
 import ir.rahgozin.loan.retail.model.dto.ActionButton;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
@@ -31,11 +32,13 @@ public abstract class ConditionTemplateMapper {
     public abstract ConditionTemplate.State toTemplateState(GetLoanApplicationDto.Status status);
 
     @SuppressWarnings({"UnusedDeclaration"})
-    public LoanConditionTemplateFooter toFooterActionButton(FooterActionButtonDTO footerActionButtonDTO, Boolean enabled) {
+    public LoanConditionTemplateFooter toFooterActionButton(FooterActionButtonDTO footerActionButtonDTO, ReInquiryAvailabilityDto reInquiryAvailabilityDto) {
         footerActionButtonDTO.getActionButtons().forEach(actionButton -> {
-            if (Boolean.TRUE.equals(actionButton.getDisabledByExternalDecision())
-                && enabled != null) {
-                actionButton.setDisabled(!enabled);
+            if (Boolean.TRUE.equals(actionButton.getDisabledByExternalDecision()) && reInquiryAvailabilityDto != null) {
+                actionButton.setDisabled(!reInquiryAvailabilityDto.isAvailable());
+                if (reInquiryAvailabilityDto.getDisabledMessage() != null) {
+                    actionButton.setAbsoluteAddress(reInquiryAvailabilityDto.getDisabledMessage());
+                }
             }
         });
         List<solutions.saman.presentation.ActionButton> actionButtons = footerActionButtonDTO.getActionButtons().stream()

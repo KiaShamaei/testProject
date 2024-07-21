@@ -4,23 +4,23 @@
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
 
-    <changeSet id="add_BFF_LOYALTY_CARD_BLACK_LIST_SEQUENCE" author="b.bazghale">
+    <changeSet id="add_LR_LOYALTY_CARD_BLACK_LIST_SEQUENCE" author="b.bazghale">
         <createSequence cacheSize="20"
                         incrementBy="1"
                         maxValue="9223372036854775807"
                         minValue="1"
                         ordered="true"
-                        sequenceName="BFF_LOYALTY_CARD_BLACK_LIST_SEQUENCE"
+                        sequenceName="LR_LOYALTY_CARD_BLACK_LIST_SEQUENCE"
                         startValue="1"/>
     </changeSet>
 
-    <changeSet id="create_BFF_LOYALTY_CARD_BLACK_LIST_table" author="b.bazghale">
-        <createTable tableName="BFF_LOYALTY_CARD_BLACK_LIST">
+    <changeSet id="create_LR_LOYALTY_CARD_BLACK_LIST_table" author="b.bazghale">
+        <createTable tableName="LR_LOYALTY_CARD_BLACK_LIST">
             <column name="ID" type="NUMBER(19, 0)">
-                <constraints nullable="false" primaryKey="true" primaryKeyName="BFF_LOYALTY_CARD_BLACK_LIST_PRIMARY_KEY"/>
+                <constraints nullable="false" primaryKey="true" primaryKeyName="LR_LOYALTY_CARD_BLACK_LIST_PRIMARY_KEY"/>
             </column>
             <column name="CIF" type="varchar2(255)">
-                <constraints nullable="false" notNullConstraintName="BFF_LOYALTY_CARD_BLACK_LIST_CIF_CONST"/>
+                <constraints nullable="false" notNullConstraintName="LR_LOYALTY_CARD_BLACK_LIST_CIF_CONST"/>
             </column>
             <column name="IS_ACTIVE" type="bit(1)">
             </column>

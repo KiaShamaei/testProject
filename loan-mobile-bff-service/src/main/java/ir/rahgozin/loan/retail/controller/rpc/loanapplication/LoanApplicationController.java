@@ -44,12 +44,6 @@ public class LoanApplicationController {
         return loanService.getPdfContractHash(requestId, request);
     }
 
-    @PostMapping("initiate")
-    public LoanInitiateApplicationResponse getWhatIf(@RequestBody LoanInitiateApplicationRequest request) {
-        log.info("getWhatIf, productCode={}", request.getLoanProductId());
-        return loanService.getWhatIfDataList(request);
-    }
-
     @PostMapping("list/archive")
     public LoanApplicationListArchiveResponse getAllArchiveList(@RequestBody LoanApplicationListArchiveRequest request) {
         return loanApplicationInquiryService.archiveLoanApplicationInquiry(request);

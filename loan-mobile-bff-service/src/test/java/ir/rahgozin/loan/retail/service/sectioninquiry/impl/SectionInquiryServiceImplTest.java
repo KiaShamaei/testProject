@@ -10,21 +10,24 @@ import ir.rahgozin.loan.retail.adapter.loanproduct.LoanProductAdapter;
 import ir.rahgozin.loan.retail.adapter.loanproduct.impl.LoanProductAdapterImpl;
 import ir.rahgozin.loan.retail.adapter.loanproduct.mapper.LoanProductMapper;
 import ir.rahgozin.loan.retail.adapter.loanproduct.mapper.LoanProductMapperImpl;
+import ir.rahgozin.loan.retail.adapter.loanproduct.template.LoanProductTemplate;
 import ir.rahgozin.loan.retail.adapter.loansummary.LoanSummaryAdapter;
 import ir.rahgozin.loan.retail.base.BaseUnitTest;
 import ir.rahgozin.loan.retail.client.account.AccountFeignHandler;
 import ir.rahgozin.loan.retail.client.config.ConfigFeignHandler;
 import ir.rahgozin.loan.retail.client.loanestablishment.LoanEstablishmentFeignHandler;
+import ir.rahgozin.loan.retail.client.loanonboarding.LoanOnboardingFeignHandlerImpl;
 import ir.rahgozin.loan.retail.client.loanonboarding.ProductOnboardingFeignHandler;
+import ir.rahgozin.loan.retail.client.loanonboarding.client.LoanOnboardingFeign;
 import ir.rahgozin.loan.retail.client.loanorigination.LoanOriginationFeignHandler;
-import ir.rahgozin.loan.retail.infrastructure.utils.GlobalAppInfo;
-import ir.rahgozin.loan.retail.infrastructure.utils.ImageAssetFactory;
-import ir.rahgozin.loan.retail.infrastructure.utils.PlaceHolderUtil;
-import ir.rahgozin.loan.retail.infrastructure.utils.ProtoMathUtil;
+import ir.rahgozin.loan.retail.infrastructure.constants.MessageConstant;
+import ir.rahgozin.loan.retail.infrastructure.utils.*;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtil;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtilImpl;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtil;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtilImpl;
+import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
+import ir.rahgozin.loan.retail.model.enumuration.SectionType;
 import ir.rahgozin.loan.retail.service.app.AppManagementService;
 import ir.rahgozin.loan.retail.service.banner.BannerService;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
@@ -71,6 +74,7 @@ import static org.mockito.ArgumentMatchers.any;
         PlaceHolderUtil.class,
         LoanProductMapperImpl.class,
         BFFConfigurationMockHandler.class,
+        LoanOnboardingFeignHandlerImpl.class,
         HintMockHandler.class
 })
 public class SectionInquiryServiceImplTest extends BaseUnitTest {
@@ -82,8 +86,10 @@ public class SectionInquiryServiceImplTest extends BaseUnitTest {
     private ProductService productService;
     @MockBean
     private LoanOriginationFeignHandler loanOriginationFeignHandler;
-    @MockBean
+    @Autowired
     private ProductOnboardingFeignHandler productOnboardingFeignHandler;
+    @MockBean
+    private LoanOnboardingFeign loanOnboardingFeign;
     @MockBean
     private BannerService bannerService;
     @MockBean
@@ -172,7 +178,7 @@ public class SectionInquiryServiceImplTest extends BaseUnitTest {
     void givenRequestContext_whenSectionInquiryServiceCalled_thenReturnGetSectionsResponseForVisibleInLoanListTrue() {
         Mockito.when(productService.getAllVisibleProductsByActiveSectionTypes(any()))
                 .thenReturn(productMockHandler.mockActiveVisibleProductListWithVisibleInLoanListTrue());
-        Mockito.when(productOnboardingFeignHandler.getProductStatus(any(String.class), any()))
+        Mockito.when(loanOnboardingFeign.getProductStatus(any(String.class), any()))
                 .thenReturn(productMockHandler.mockProductStatusDtoList());
         Mockito.when(globalAppInfo.getWhiteListProductImagePath())
                 .thenReturn("products/white-list/");
@@ -185,7 +191,7 @@ public class SectionInquiryServiceImplTest extends BaseUnitTest {
         Assertions.assertEquals(loanApplicationMockHandler.mockGetLoanApplicationDto().get(0).getCreditProductCode(), getSectionsResponse.getSections(0).getItems(0).getLoanApplication().getProduct().getId());
         Assertions.assertEquals(loanApplicationMockHandler.mockGetLoanApplicationDto().get(0).getCreditProductName(), getSectionsResponse.getSections(0).getItems(0).getLoanApplication().getProduct().getName());
         Assertions.assertEquals(loanApplicationMockHandler.mockGetLoanApplicationDto().get(0).getInterestRate().doubleValue(), getSectionsResponse.getSections(0).getItems(0).getLoanApplication().getProduct().getInterestRate().getRawValue());
-        Assertions.assertEquals(Constants.PRIMARY_LOAN_APPLICATION_STATUS_WAITING_FOR_SIGN_V2, getSectionsResponse.getSections(0).getItems(0).getLoanApplication().getStatus().getLocalizedDescription());
+        Assertions.assertEquals(MessageUtil.getMessage(MessageKey.PRIMARY_LOAN_APPLICATION_STATUS_WAITING_FOR_SIGN_V2), getSectionsResponse.getSections(0).getItems(0).getLoanApplication().getStatus().getLocalizedDescription());
         Assertions.assertEquals(loanApplicationMockHandler.mockGetLoanApplicationDto().get(0).getLoanPrincipalAmount().toString(), getSectionsResponse.getSections(0).getItems(0).getLoanApplication().getPrincipalAmount().getValue().getRawValue());
 
         Assertions.assertEquals(sectionMockHandler.mockActiveSectionList().get(1).getTitle(), getSectionsResponse.getSections(1).getTitle());
@@ -194,7 +200,7 @@ public class SectionInquiryServiceImplTest extends BaseUnitTest {
         Assertions.assertEquals(loanApplicationMockHandler.mockGetLoanApplicationDto().get(1).getCreditProductCode(), getSectionsResponse.getSections(1).getItems(0).getLoanApplication().getProduct().getId());
         Assertions.assertEquals(loanApplicationMockHandler.mockGetLoanApplicationDto().get(1).getCreditProductName(), getSectionsResponse.getSections(1).getItems(0).getLoanApplication().getProduct().getName());
         Assertions.assertEquals(loanApplicationMockHandler.mockGetLoanApplicationDto().get(1).getInterestRate().doubleValue(), getSectionsResponse.getSections(1).getItems(0).getLoanApplication().getProduct().getInterestRate().getRawValue());
-        Assertions.assertEquals(Constants.SECONDARY_LOAN_APPLICATION_STATUS_WAITING_FOR_SIGN_V2, getSectionsResponse.getSections(1).getItems(0).getLoanApplication().getStatus().getLocalizedDescription());
+        Assertions.assertEquals(MessageUtil.getMessage(MessageKey.SECONDARY_LOAN_APPLICATION_STATUS_WAITING_FOR_SIGN_V2), getSectionsResponse.getSections(1).getItems(0).getLoanApplication().getStatus().getLocalizedDescription());
         Assertions.assertEquals(loanApplicationMockHandler.mockGetLoanApplicationDto().get(1).getLoanPrincipalAmount().toString(), getSectionsResponse.getSections(1).getItems(0).getLoanApplication().getPrincipalAmount().getValue().getRawValue());
     }
 
@@ -202,7 +208,7 @@ public class SectionInquiryServiceImplTest extends BaseUnitTest {
     void givenRequestContext_whenSectionInquiryServiceCalled_thenReturnGetSectionsResponseForWhiteList() {
         Mockito.when(productService.getAllVisibleProductsByActiveSectionTypes(any()))
                 .thenReturn(productMockHandler.mockActiveVisibleProductListWithVisibleInLoanListFalseAndWhiteList());
-        Mockito.when(productOnboardingFeignHandler.getProductStatus(any(String.class), any()))
+        Mockito.when(loanOnboardingFeign.getProductStatus(any(String.class), any()))
                 .thenReturn(productMockHandler.mockProductStatusDtoListForWhiteList());
         Mockito.when(globalAppInfo.getWhiteListProductImagePath())
                 .thenReturn("products/white-list/");
@@ -238,7 +244,7 @@ public class SectionInquiryServiceImplTest extends BaseUnitTest {
     void givenRequestContext_whenSectionInquiryServiceCalled_thenReturnGetSectionsResponseForGrayList() {
         Mockito.when(productService.getAllVisibleProductsByActiveSectionTypes(any()))
                 .thenReturn(productMockHandler.mockActiveVisibleProductListWithVisibleInLoanListFalseAndGrayList());
-        Mockito.when(productOnboardingFeignHandler.getProductStatus(any(String.class), any()))
+        Mockito.when(loanOnboardingFeign.getProductStatus(any(String.class), any()))
                 .thenReturn(productMockHandler.mockProductStatusDtoListForGrayList());
         Mockito.when(globalAppInfo.getGrayListProductImagePath())
                 .thenReturn("products/gray-list/");
@@ -254,7 +260,11 @@ public class SectionInquiryServiceImplTest extends BaseUnitTest {
         Assertions.assertEquals(productMockHandler.mockProductStatusDtoListForGrayList().get(0).getMaxAmount().toString(), getSectionsResponse.getSections(0).getItems(0).getLoanProduct().getMaximumAmount().getValue().getRawValue());
         Assertions.assertEquals(productMockHandler.mockProductStatusDtoListForGrayList().get(0).getMaxInstallmentCount(), getSectionsResponse.getSections(0).getItems(0).getLoanProduct().getMaximumInstallments());
         Assertions.assertEquals(productMockHandler.mockProductStatusDtoListForGrayList().get(0).getInterestRate().doubleValue(), getSectionsResponse.getSections(0).getItems(0).getLoanProduct().getInterestRate().getRawValue());
-        Assertions.assertEquals(Constants.LOAN_PRODUCT_HOMEPAGE_PRIMARY_GRAYLIST_TITLE, getSectionsResponse.getSections(0).getItems(0).getLoanProduct().getAction().getTitle());
+        Assertions.assertEquals(MessageUtil.getMessage(LoanProductTemplate.builder()
+                .type(SectionType.PRIMARY.name())
+                .status(MessageConstant.GRAY_LIST)
+                .key(MessageConstant.TITLE)
+                .build()), getSectionsResponse.getSections(0).getItems(0).getLoanProduct().getAction().getTitle());
         Assertions.assertEquals(productMockHandler.mockActiveVisibleProductListWithVisibleInLoanListFalseAndWhiteList().get(0).getProperties().get(0).getValue(), getSectionsResponse.getSections(0).getItems(0).getLoanProduct().getProperties(0).getValue());
         Assertions.assertEquals(productMockHandler.mockActiveVisibleProductListWithVisibleInLoanListFalseAndWhiteList().get(0).getProperties().get(0).getValueType().ordinal(), getSectionsResponse.getSections(0).getItems(0).getLoanProduct().getProperties(0).getType().ordinal());
         Assertions.assertEquals(hintMockHandler.mockHintList().get(0).getMessage(), getSectionsResponse.getSections(0).getItems(0).getLoanProduct().getHint().getMessage());
@@ -266,10 +276,34 @@ public class SectionInquiryServiceImplTest extends BaseUnitTest {
         Assertions.assertEquals(productMockHandler.mockProductStatusDtoListForGrayList().get(1).getMaxAmount().toString(), getSectionsResponse.getSections(1).getItems(0).getLoanProduct().getMaximumAmount().getValue().getRawValue());
         Assertions.assertEquals(productMockHandler.mockProductStatusDtoListForGrayList().get(1).getMaxInstallmentCount(), getSectionsResponse.getSections(1).getItems(0).getLoanProduct().getMaximumInstallments());
         Assertions.assertEquals(productMockHandler.mockProductStatusDtoListForGrayList().get(1).getInterestRate().doubleValue(), getSectionsResponse.getSections(1).getItems(0).getLoanProduct().getInterestRate().getRawValue());
-        Assertions.assertEquals(Constants.LOAN_PRODUCT_HOMEPAGE_SECONDARY_GRAYLIST_TITLE, getSectionsResponse.getSections(1).getItems(0).getLoanProduct().getAction().getTitle());
+        Assertions.assertEquals(MessageUtil.getMessage(MessageKey.SECONDARY_LOAN_APPLICATION_STATUS_EXPIRED_V2), getSectionsResponse.getSections(1).getItems(0).getLoanProduct().getAction().getTitle());
         Assertions.assertEquals(productMockHandler.mockActiveVisibleProductListWithVisibleInLoanListFalseAndWhiteList().get(1).getProperties().get(0).getValue(), getSectionsResponse.getSections(1).getItems(0).getLoanProduct().getProperties(0).getValue());
         Assertions.assertEquals(productMockHandler.mockActiveVisibleProductListWithVisibleInLoanListFalseAndWhiteList().get(1).getProperties().get(0).getValueType().ordinal(), getSectionsResponse.getSections(1).getItems(0).getLoanProduct().getProperties(0).getType().ordinal());
         Assertions.assertEquals(hintMockHandler.mockHintList().get(0).getMessage(), getSectionsResponse.getSections(1).getItems(0).getLoanProduct().getHint().getMessage());
+    }
+
+    @Test
+    void givenRequestContext_whenGetProductStatusContainsZeroInstallmentCountAndOverdueRegistrationDueDate_thenReturnGetSectionsResponseForWhiteList() {
+        Mockito.when(productService.getAllVisibleProductsByActiveSectionTypes(any()))
+                .thenReturn(productMockHandler.mockActiveVisibleProductListWithVisibleInLoanListFalseAndWhiteList());
+        Mockito.when(loanOnboardingFeign.getProductStatus(any(String.class), any()))
+                .thenReturn(productMockHandler.mockProductStatusDtoListContainsOverDueRegistrationDateForWhiteList());
+        Mockito.when(globalAppInfo.getWhiteListProductImagePath())
+                .thenReturn("products/white-list/");
+        Mockito.when(productService.getProductHints(any(String.class)))
+                .thenReturn(hintMockHandler.mockHintList());
+
+        GetSectionsResponse getSectionsResponse = sectionInquiryService.sectionInquiry(null);
+
+        Assertions.assertEquals(1, getSectionsResponse.getSectionsCount());
+        Assertions.assertEquals(sectionMockHandler.mockActiveSectionList().get(0).getTitle(), getSectionsResponse.getSections(0).getTitle());
+        Assertions.assertEquals(sectionMockHandler.mockActiveSectionList().get(0).getType().ordinal(), getSectionsResponse.getSections(0).getSectionType().ordinal());
+        Assertions.assertEquals(productMockHandler.mockProductStatusDtoListContainsOverDueRegistrationDateForWhiteList().get(2).getCode(), getSectionsResponse.getSections(0).getItems(0).getLoanProduct().getId());
+        Assertions.assertEquals(productMockHandler.mockProductStatusDtoListContainsOverDueRegistrationDateForWhiteList().get(2).getName(), getSectionsResponse.getSections(0).getItems(0).getLoanProduct().getName());
+        Assertions.assertEquals(productMockHandler.mockProductStatusDtoListContainsOverDueRegistrationDateForWhiteList().get(2).getMaxAmount().toString(), getSectionsResponse.getSections(0).getItems(0).getLoanProduct().getMaximumAmount().getValue().getRawValue());
+        Assertions.assertEquals(productMockHandler.mockProductStatusDtoListContainsOverDueRegistrationDateForWhiteList().get(2).getMaxInstallmentCount(), getSectionsResponse.getSections(0).getItems(0).getLoanProduct().getMaximumInstallments());
+        Assertions.assertEquals(productMockHandler.mockProductStatusDtoListContainsOverDueRegistrationDateForWhiteList().get(2).getInterestRate().doubleValue(), getSectionsResponse.getSections(0).getItems(0).getLoanProduct().getInterestRate().getRawValue());
+        Assertions.assertEquals(hintMockHandler.mockHintList().get(0).getMessage(), getSectionsResponse.getSections(0).getItems(0).getLoanProduct().getHint().getMessage());
     }
 
     @AfterEach

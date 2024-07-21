@@ -12,12 +12,12 @@ import javax.persistence.*;
 @Getter
 @Setter
 @Entity
-@Table(name = TableConstant.BFF_CONDITION_SECTION)
+@Table(name = TableConstant.LR_CONDITION_SECTION)
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class ConditionSection extends BaseFullAuditable {
 
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "id_Sequence")
-    @SequenceGenerator(name = "id_Sequence", sequenceName = "BFF_CONDITION_SECTION_SEQUENCE", allocationSize = 1)
+    @SequenceGenerator(name = "id_Sequence", sequenceName = "LR_CONDITION_SECTION_SEQUENCE", allocationSize = 1)
     @Column(updatable = false, nullable = false)
     @Id
     Long id;

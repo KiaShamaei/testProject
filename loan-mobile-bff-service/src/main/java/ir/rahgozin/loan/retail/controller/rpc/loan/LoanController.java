@@ -1,6 +1,7 @@
 package ir.rahgozin.loan.retail.controller.rpc.loan;
 
 import ir.rahgozin.loan.retail.service.facade.SelfFacadeService;
+import ir.rahgozin.loan.retail.service.loanautorepayment.LoanAutoRepaymentService;
 import ir.rahgozin.loan.retail.service.loaninquiry.LoanInquiryService;
 import lombok.AllArgsConstructor;
 import lombok.extern.log4j.Log4j2;
@@ -21,6 +22,7 @@ import java.util.Optional;
 public class LoanController {
     private SelfFacadeService loanService;
     private LoanInquiryService loanInquiryService;
+    private LoanAutoRepaymentService loanAutoRepaymentService;
 
     @PostMapping("list/all")
     public LoanListAllResponse getListAll(@RequestBody LoanListAllRequest request) {
@@ -55,6 +57,12 @@ public class LoanController {
     @PostMapping("list/archive")
     public LoanListArchiveResponse getAllArchiveList(@RequestBody LoanListArchiveRequest request) {
         return loanInquiryService.archivedLoanInquiry(request);
+    }
+
+    @PostMapping("auto-repayment/status/update")
+    public LoanAutoRepaymentStatusUpdateResponse autoRepaymentStatusUpdate(@RequestHeader("x-request-id") String requestId,
+                                                                           @RequestBody LoanAutoRepaymentStatusUpdateRequest request) {
+        return loanAutoRepaymentService.updateAutoRepaymentStatus(requestId, request);
     }
 
     private String getVersionFormatted(RequestContext context) {

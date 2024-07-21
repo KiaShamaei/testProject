@@ -110,3 +110,4 @@ application:
     loggingUrls: ${LOGGING_URLS:/loan/**,/terms/**}
     oauth_grant_type: client_credentials
     oauth_scope: openid
+    what-if-max-modes: ${WHAT_IF_MAX_MODES:300}

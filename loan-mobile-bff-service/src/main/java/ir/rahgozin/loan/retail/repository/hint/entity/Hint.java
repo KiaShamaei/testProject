@@ -20,7 +20,7 @@ import java.util.stream.Collectors;
 
 @Log4j2
 @Entity
-@Table(name = TableConstant.BFF_HINT)
+@Table(name = TableConstant.LR_HINT)
 @Getter
 @Setter
 @FieldDefaults(level = AccessLevel.PRIVATE)
