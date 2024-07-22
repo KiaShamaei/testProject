@@ -182,7 +182,7 @@ class WhatIfServiceImplTest extends BaseUnitTest {
     @Test
     void givenLoanInitiateApplicationRequest_whenDecisionParamsAreGeneratedBasedOnProductStatus_thenVerifyTheWhatIfResponsePrincipalAmountsAndTheirCases() {
         List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoListForWhiteList();
-        when(productOnboardingFeignHandler.getProductStatus(anyString(), anyList()))
+        when(productOnboardingFeignHandler.getEligibleProductStatus(anyString(), anyList()))
                 .thenReturn(productStatusDtos);
 
         List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(productStatusDtos.get(0));
@@ -234,7 +234,7 @@ class WhatIfServiceImplTest extends BaseUnitTest {
     @Test
     void givenLoanInitiateApplicationRequest_whenDecisionParamsAreGeneratedBasedOnAnotherProductStatus_thenVerifyTheWhatIfResponsePrincipalAmountsAndTheirCases() {
         List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoList();
-        when(productOnboardingFeignHandler.getProductStatus(anyString(), anyList()))
+        when(productOnboardingFeignHandler.getEligibleProductStatus(anyString(), anyList()))
                 .thenReturn(productStatusDtos);
 
         List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(productStatusDtos.get(0));

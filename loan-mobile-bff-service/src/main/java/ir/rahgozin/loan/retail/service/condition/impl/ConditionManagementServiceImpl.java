@@ -71,7 +71,9 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         Set<ConditionTemplate> templates = product.getConditionTemplates();
         log.debug("For the Product Code {} there are these templates {}", product.getCode(), templates.stream().map(ConditionTemplate::getCode).toList());
 
-        ProductStatusDto productStatusDto = getProductStatusDto(product.getCode(), cif);
+        ProductStatusDto productStatusDto = getLoanApplicationDto.isPresent() ?
+                getProductStatusDto(getLoanApplicationDto.get(), cif) : getEligableProductStatusDto(product.getCode(), cif);
+
         log.info("Status of Product Code {} is {}", productStatusDto.getCode(), productStatusDto.getProductStatus().name());
 
         ConditionTemplate.State templateState = getTemplateState(getLoanApplicationDto, product, productStatusDto);
@@ -144,11 +146,16 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         return note;
     }
 
-    private ProductStatusDto getProductStatusDto(String productCode, String cif) {
-        return productOnboardingFeignHandler.getProductStatus(cif, List.of(productCode))
-            .stream()
-            .findFirst()
-            .orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));
+    private ProductStatusDto getProductStatusDto(GetLoanApplicationDto getLoanApplicationDto, String cif) {
+        return productOnboardingFeignHandler.getProductStatus(cif, List.of(getLoanApplicationDto.getCreditProductCode())).stream()
+                .findFirst()
+                .orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));
+    }
+
+    private ProductStatusDto getEligableProductStatusDto(String productCode, String cif) {
+        return productOnboardingFeignHandler.getEligibleProductStatus(cif, List.of(productCode)).stream()
+                .findFirst()
+                .orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));
     }
 
     private List<ConditionSection> getConditionSectionsOfTemplate(ConditionTemplate template) {

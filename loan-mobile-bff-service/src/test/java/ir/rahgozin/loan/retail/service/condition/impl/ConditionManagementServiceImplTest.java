@@ -161,7 +161,7 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
         grayList.add("100");
         when(productGrayListService.findAllByCif(anyString()))
                 .thenReturn(productGrayListMockHandler.mockProductGrayList(grayList));
-        when(productOnboardingFeignHandler.getProductStatus(anyString(), any(List.class)))
+        when(productOnboardingFeignHandler.getEligibleProductStatus(anyString(), any(List.class)))
                 .thenReturn(productMockHandler.mockProductStatusDtoListForWhiteList());
         when(conditionTemplateSectionRepository.findByConditionTemplate(any(ConditionTemplate.class)))
                 .thenReturn(conditionSectionMockHandler.getSectionsForWaitingForSign());
