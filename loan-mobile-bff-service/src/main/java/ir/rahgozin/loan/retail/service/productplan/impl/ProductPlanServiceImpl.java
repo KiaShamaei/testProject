@@ -53,6 +53,7 @@ public class ProductPlanServiceImpl implements ProductPlanService {
         List<DecisionParam> decisionParams = new ArrayList<>();
 
         List<ProductPlanDto> orderedPlanList = findProductPlan(productStatusDto);
+        log.info("{} plans fetched for product status code {}", orderedPlanList.size(), productStatusDto.getCode());
 
         AtomicReference<BigDecimal> previousToAmount = new AtomicReference<>(BigDecimal.ZERO);
         orderedPlanList.forEach(plan -> {
@@ -61,6 +62,7 @@ public class ProductPlanServiceImpl implements ProductPlanService {
                 throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_PLAN_INVALID_PRODUCT_PARAM);
             }
             if (BigDecimalUtils.isGreaterThan(plan.getFromAmount(), plan.getToAmount())) {
+                log.error("assigned plans for product status by code {} is invalid, reason: {}", productStatusDto.getCode(), MobileExceptionErrorCodeEnum.ERROR_PLAN_INVALID_PRODUCT_PARAM);
                 throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_PLAN_INVALID_PRODUCT_PARAM);
             }
             validateDivider(plan);
@@ -173,12 +175,14 @@ public class ProductPlanServiceImpl implements ProductPlanService {
         List<ProductPlanDto> result = getByProductCode(productStatusDto.getCode());
 
         if (CollectionUtils.isEmpty(result)) {
+            log.info("assigned plans for product status code {} was empty", productStatusDto.getCode());
             var defaultPlanIds = bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.DEFAULT_PRODUCT_PLAN_IDS);
             result = repository.findAllByIdInOrderById(defaultPlanIds.getLongListValue())
                     .stream().map(mapper::toCalculatorParamDto).toList();
         }
 
         if (CollectionUtils.isEmpty(result)) {
+            log.info("default plans for product status code {} was empty", productStatusDto.getCode());
             Integer amountDivider = productStatusDto.getMaxAmount().subtract(productStatusDto.getMinAmount()).divide(productStatusDto.getIntervalAmount(), RoundingMode.DOWN).intValue();
             result = List.of(ProductPlanDto.builder()
                     .fromAmount(productStatusDto.getMinAmount())
