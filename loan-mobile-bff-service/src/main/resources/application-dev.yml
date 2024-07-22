@@ -21,7 +21,8 @@ spring:
     port: 6379
     cluster:
       nodes: 172.17.5.44:6379,172.17.5.44:6380,172.17.5.44:6381
-
+  cache:
+    type: REDIS
     #########
 
 address:

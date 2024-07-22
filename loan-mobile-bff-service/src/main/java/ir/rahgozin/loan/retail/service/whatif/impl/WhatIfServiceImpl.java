@@ -95,6 +95,7 @@ public class WhatIfServiceImpl implements WhatIfService {
 
         ProductStatusDto productStatusDto = productOnboardingFeignHandler.getProductStatus(cif, List.of(productCode))
                 .stream().findFirst().orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));
+        log.info("product status fetched with code {} for cif {}", productStatusDto.getCode(), cif);
 
         validateProduct(productStatusDto, cif);
 
@@ -147,6 +148,7 @@ public class WhatIfServiceImpl implements WhatIfService {
         List<String> visibleProductCodes = productService.getVisibleBannerProductCodes().stream().map(Product::getCode).toList();
 
         if (BigDecimalUtils.areEqual(dto.getMaxAmount(), BigDecimal.ZERO)) {
+            log.error("product status max amount equals zero, code {} for cif {}", dto.getCode(), cif);
             throw new LoanGeneralException(ExternalServiceErrorCodeEnums.ERROR_LOAN_APPLICATION_HAS_NOT_REMINDED_CREDIT);
         }
 
@@ -158,6 +160,8 @@ public class WhatIfServiceImpl implements WhatIfService {
 
         LoanScheduleTypeEnum scheduleType = mapper.toLoanScheduleTypeEnumGrayListProduct(productStatusDto.getInstallmentType());
         List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(productStatusDto);
+        log.info("decision params generated, product status code {}, generated decisions count is {}", productStatusDto.getCode(), decisionParams.size());
+
         List<DecisionResultDto> decisionResultList = productFeign.getBulkDecision(ProductBulkDecisionMakerRequest.builder()
                 .productCode(productStatusDto.getCode())
                 .decisionParams(decisionParams).build()).getDecisionList();
