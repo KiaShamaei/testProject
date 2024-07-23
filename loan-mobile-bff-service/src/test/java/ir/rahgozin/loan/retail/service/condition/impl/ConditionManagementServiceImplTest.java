@@ -163,6 +163,8 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
                 .thenReturn(productGrayListMockHandler.mockProductGrayList(grayList));
         when(productOnboardingFeignHandler.getEligibleProductStatus(anyString(), any(List.class)))
                 .thenReturn(productMockHandler.mockProductStatusDtoListForWhiteList());
+        when(productOnboardingFeignHandler.getProductStatus(anyString(), any(List.class)))
+                .thenReturn(productMockHandler.mockProductStatusDtoListForGrayList());
         when(conditionTemplateSectionRepository.findByConditionTemplate(any(ConditionTemplate.class)))
                 .thenReturn(conditionSectionMockHandler.getSectionsForWaitingForSign());
         when(imageAssetFactory.createImagePath(any(String.class), any(String.class)))
