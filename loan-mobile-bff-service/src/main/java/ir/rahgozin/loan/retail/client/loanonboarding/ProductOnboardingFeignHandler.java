@@ -12,6 +12,8 @@ public interface ProductOnboardingFeignHandler {
 
     AvailableProductDto getAvailableProduct(String cif, String productCode);
 
+    List<ProductStatusDto> getEligibleProductStatus(String cif, List<String> productCodes);
+
     List<ProductStatusDto> getProductStatus(String cif, List<String> productCodes);
 
     GetWhatifDto getWhatIf(String productCode, String cif);

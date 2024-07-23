@@ -32,13 +32,18 @@ public class LoanOnboardingFeignHandlerImpl implements ProductOnboardingFeignHan
     }
 
     @Override
-    public List<ProductStatusDto> getProductStatus(String cif, List<String> productCodes) {
+    public List<ProductStatusDto> getEligibleProductStatus(String cif, List<String> productCodes) {
         return loanOnboardingFeign.getProductStatus(cif, productCodes)
                 .stream().filter(productStatusDto -> Optional.ofNullable(productStatusDto.getMinInstallmentCount()).isPresent() &&
                         productStatusDto.getMinInstallmentCount() > 0 &&
                         (Optional.ofNullable(productStatusDto.getRegistrationDueDate()).isEmpty() ||
                                 !CurrentDateUtils.getCurrentLocalDate().isAfter(productStatusDto.getRegistrationDueDate())))
                 .toList();
+    }
+
+    @Override
+    public List<ProductStatusDto> getProductStatus(String cif, List<String> productCodes) {
+        return loanOnboardingFeign.getProductStatus(cif, productCodes);
     }
 
     @Override

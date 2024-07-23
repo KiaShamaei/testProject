@@ -93,7 +93,7 @@ public class WhatIfServiceImpl implements WhatIfService {
             productCode = request.getLoanProductId();
         }
 
-        ProductStatusDto productStatusDto = productOnboardingFeignHandler.getProductStatus(cif, List.of(productCode))
+        ProductStatusDto productStatusDto = productOnboardingFeignHandler.getEligibleProductStatus(cif, List.of(productCode))
                 .stream().findFirst().orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));
         log.info("product status fetched with code {} for cif {}", productStatusDto.getCode(), cif);
 

@@ -359,7 +359,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         } else {
             productCode = request.getLoanProductId();
         }
-        ProductStatusDto productStatusDto = productOnboardingFeignHandler.getProductStatus(cif, List.of(productCode))
+        ProductStatusDto productStatusDto = productOnboardingFeignHandler.getEligibleProductStatus(cif, List.of(productCode))
                 .stream().findFirst().orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));
 
         productPlanService.generateDecisionParams(productStatusDto).stream().filter(param ->

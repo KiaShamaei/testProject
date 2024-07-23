@@ -75,7 +75,7 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
             .filter(loanApplicationValidationService::hasValidStatus)
             .filter(loanApplicationDto -> activeVisibleProductCodes.contains(loanApplicationDto.getCreditProductCode())).toList();
 
-        List<ProductStatusDto> visibleProductStatusList = productOnboardingFeignHandler.getProductStatus(cif, activeVisibleProductCodes);
+        List<ProductStatusDto> visibleProductStatusList = productOnboardingFeignHandler.getEligibleProductStatus(cif, activeVisibleProductCodes);
 
         List<solutions.saman.bluebank.Section> finalSections = new ArrayList<>();
 

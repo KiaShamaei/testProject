@@ -195,7 +195,7 @@ class WhatIfServiceImplTest extends BaseUnitTest {
     @Test
     void givenLoanInitiateApplicationRequest_whenDecisionParamsAreGeneratedBasedOnProductStatus_thenVerifyTheWhatIfResponsePrincipalAmountsAndTheirCases() {
         List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoListForWhiteList();
-        when(productOnboardingFeignHandler.getProductStatus(anyString(), anyList()))
+        when(productOnboardingFeignHandler.getEligibleProductStatus(anyString(), anyList()))
                 .thenReturn(productStatusDtos);
         List<Hint> hints = hintMockHandler.mockHintList();
         when(productService.getProductHints(anyString()))
@@ -261,7 +261,7 @@ class WhatIfServiceImplTest extends BaseUnitTest {
     @Test
     void givenLoanInitiateApplicationRequest_whenDecisionParamsAreGeneratedBasedOnAnotherProductStatus_thenVerifyTheWhatIfResponsePrincipalAmountsAndTheirCases() {
         List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoList();
-        when(productOnboardingFeignHandler.getProductStatus(anyString(), anyList()))
+        when(productOnboardingFeignHandler.getEligibleProductStatus(anyString(), anyList()))
                 .thenReturn(productStatusDtos);
         List<Hint> hints = hintMockHandler.mockHintList();
         when(productService.getProductHints(anyString()))
