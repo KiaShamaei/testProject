@@ -274,7 +274,9 @@ public class WhatIfServiceImpl implements WhatIfService {
         return List.of(HintTypeEnum.LESS_FEE, HintTypeEnum.FEE_NOTE, HintTypeEnum.CONFIRMATION, HintTypeEnum.PRODUCT_DESC_V1);
     }
 
+    // Todo remove different methods for mapping Hint entity, create a single mapper for it
     private LoanApplicationStepCustomizeProductHint generateHint(Hint hintEntity, ProductStatusDto productStatusDto) {
+        // Todo don't use ProductHint
         ProductHint.ProductHintBuilder productHintBuilder = ProductHint.builder();
         ProductHint productHint;
         List<HintPlaceHoldersEnum> placeHolders = hintProfileService.getHintParameters(hintEntity);

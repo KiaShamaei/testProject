@@ -3,6 +3,7 @@ package ir.rahgozin.loan.retail.repository.hint.entity;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import ir.rahgozin.loan.retail.infrastructure.constants.TableConstant;
 import ir.rahgozin.loan.retail.model.enumuration.AlertLevelEnum;
+import ir.rahgozin.loan.retail.model.enumuration.HintKey;
 import ir.rahgozin.loan.retail.model.enumuration.HintPositionEnum;
 import ir.rahgozin.loan.retail.model.enumuration.HintTypeEnum;
 import lombok.AccessLevel;
@@ -37,9 +38,14 @@ public class Hint implements Comparable {
     @Column(name = "PLACEHOLDERS")
     String placeHolders;
 
+    @Deprecated
     @Enumerated(EnumType.STRING)
     @Column(name = "TYPE")
     HintTypeEnum type;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "KEY", nullable = false)
+    HintKey key;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "POSITION")
@@ -52,6 +58,22 @@ public class Hint implements Comparable {
     @Enumerated(EnumType.STRING)
     @Column(name = "STATE")
     State state;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "PAGE", nullable = false)
+    Page page;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "MESSAGE_ALIGNMENT", nullable = false)
+    MessageAlignment messageAlignment;
+
+    @Column(name = "HAS_ICON", nullable = false)
+    boolean hasIcon;
+
+    @Column(name = "POSITION_NUMBER", nullable = false)
+    int positionNumber;
+
+    // Todo add is enabled
 
     @JsonIgnore
     public List<String> getListPlaceHolders() {
@@ -74,5 +96,26 @@ public class Hint implements Comparable {
         // Product State
         GRAY_LIST,
         WHITE_LIST,
+    }
+
+    public enum Page {
+        UNSPECIFIED,
+        CALCULATOR_PAGE,
+        CONDITION_PAGE,
+        HOME_PAGE,
+        CONFIRM_PAGE,
+        CREDIT_STATE, //deprecated and in new design, it moved to condition page
+        LOAN_ESTABLISHED,
+        LOAN_DETAILS,
+        LOAN_APPLICATION_REGISTER,
+    }
+
+    public enum MessageAlignment {
+        // The unspecified alignment
+        UNSPECIFIED,
+        // Text will show center
+        CENTER,
+        // Text will show RTL
+        LEADING,
     }
 }

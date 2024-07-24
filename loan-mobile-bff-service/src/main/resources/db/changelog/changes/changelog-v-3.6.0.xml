@@ -86,4 +86,36 @@
     <changeSet id="add_not_null_constraints_on_INSTALLMENTS_VALUE_LR_PRODUCT_PLAN" author="rasoul">
         <addNotNullConstraint tableName="LR_PRODUCT_PLAN" columnName="INSTALLMENTS_VALUE"/>
     </changeSet>
+
+    <!--    Hint Changes   -->
+    <changeSet id="add_KEY_LR_HINT" author="rasoul">
+        <addColumn tableName="LR_HINT">
+            <column name="KEY" type="VARCHAR2(255 CHAR)"
+                    valueComputed="TYPE"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="add_HAS_ICON_LR_HINT" author="rasoul">
+        <addColumn tableName="LR_HINT">
+            <column name="HAS_ICON" type="boolean"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="add_MESSAGE_ALIGNMENT_LR_HINT" author="rasoul">
+        <addColumn tableName="LR_HINT">
+            <column name="MESSAGE_ALIGNMENT" type="VARCHAR2(255 CHAR)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="add_POSITION_NUMBER_LR_HINT" author="rasoul">
+        <addColumn tableName="LR_HINT">
+            <column name="POSITION_NUMBER" type="NUMBER(3,0)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="add_PAGE_LR_HINT" author="rasoul">
+        <addColumn tableName="LR_HINT">
+            <column name="PAGE" type="VARCHAR2(255 CHAR)"/>
+        </addColumn>
+    </changeSet>
 </databaseChangeLog>
