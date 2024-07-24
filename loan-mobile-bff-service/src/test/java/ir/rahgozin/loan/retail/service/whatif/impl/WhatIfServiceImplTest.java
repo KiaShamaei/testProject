@@ -329,6 +329,8 @@ class WhatIfServiceImplTest extends BaseUnitTest {
         productStatusDtos.get(0).setMinInstallmentCount(1);
         when(productOnboardingFeignHandler.getProductStatus(anyString(), anyList()))
                 .thenReturn(productStatusDtos);
+        when(productOnboardingFeignHandler.getEligibleProductStatus(anyString(), anyList()))
+                .thenReturn(productStatusDtos);
         List<Hint> hints = hintMockHandler.mockHintList();
         when(productService.getProductHints(anyString()))
                 .thenReturn(hints);
