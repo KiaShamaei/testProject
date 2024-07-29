@@ -120,5 +120,6 @@ public abstract class LoanApplicationMapper {
     @ValueMapping(target = "LOAN_ALERT_LEVEL_INFO", source = "INFO")
     @ValueMapping(target = "LOAN_ALERT_LEVEL_WARNING", source = "WARNING")
     @ValueMapping(target = "LOAN_ALERT_LEVEL_DANGER", source = "DANGER")
+    @ValueMapping(target = MappingConstants.THROW_EXCEPTION, source = MappingConstants.ANY_UNMAPPED) //Todo map new types when protobuf upgraded
     public abstract LoanAlertLevel mapLoanAlertLevel(AlertLevelEnum levelEnum);
 }
