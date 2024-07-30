@@ -134,7 +134,6 @@ public class ProductMockHandler {
         ProductStatusDto productStatusDto = new ProductStatusDto();
         productStatusDto.setCode("5");
         productStatusDto.setName("test");
-        productStatusDto.setMaxProductAmount(BigDecimal.valueOf(1_000_000));
         productStatusDto.setInterestRate(BigDecimal.valueOf(12.5));
         productStatusDto.setMaxAmount(BigDecimal.valueOf(1_000_000));
         productStatusDto.setMinAmount(BigDecimal.valueOf(1_00_000));
@@ -149,7 +148,6 @@ public class ProductMockHandler {
         productStatusDto.setCode("5");
         productStatusDto.setInterestRate(BigDecimal.valueOf(12.5));
         productStatusDto.setMaxAmount(maxAmount);
-        productStatusDto.setMaxProductAmount(BigDecimal.valueOf(1_000_000));
         productStatusDto.setMaxInstallmentCount(12);
         productStatusDto.setIsAssigned(isAssigned);
         productStatusDto.setProductStatus(status);
@@ -377,7 +375,6 @@ public class ProductMockHandler {
         productStatusDto1.setInterestRate(BigDecimal.valueOf(12.5));
         productStatusDto1.setProductStatus(ProductAvailabilityStatus.NOT_AVAILABLE);
         productStatusDto1.setMaxAmount(BigDecimal.valueOf(1_000_000));
-        productStatusDto1.setMaxProductAmount(BigDecimal.valueOf(1_000_000));
         productStatusDto1.setRegistrationDueDate(CurrentDateUtils.getCurrentLocalDate().plusMonths(1));
         ProductStatusDto productStatusDto2 = new ProductStatusDto();
         productStatusDto2.setCode("20");
@@ -387,7 +384,6 @@ public class ProductMockHandler {
         productStatusDto2.setInterestRate(BigDecimal.valueOf(12.5));
         productStatusDto2.setProductStatus(ProductAvailabilityStatus.NOT_AVAILABLE);
         productStatusDto2.setMaxAmount(BigDecimal.valueOf(1_000_000));
-        productStatusDto2.setMaxProductAmount(BigDecimal.valueOf(1_000_000));
         productStatusDto2.setRegistrationDueDate(CurrentDateUtils.getCurrentLocalDate().plusMonths(1));
         productStatusDtoList.add(productStatusDto1);
         productStatusDtoList.add(productStatusDto2);
