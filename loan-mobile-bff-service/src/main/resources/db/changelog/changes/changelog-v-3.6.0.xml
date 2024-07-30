@@ -118,4 +118,90 @@
             <column name="PAGE" type="VARCHAR2(255 CHAR)"/>
         </addColumn>
     </changeSet>
+
+    <!--  Hint migration  -->
+    <changeSet id="fill_PAGE_FOR_PRESENT_ENTITIES_LR_HINT" author="rasoul">
+        <update tableName="LR_HINT">
+            <column name="PAGE" value="CREDIT_STATE"/>
+            <where>
+                KEY='CREDIT_STATE_CURRENT_STATE_NOT_PASS'
+                or
+                KEY='CREDIT_STATE_CURRENT_STATE_PASS'
+                or
+                KEY='CREDIT_STATE_COMPLETED'
+            </where>
+        </update>
+        <update tableName="LR_HINT">
+            <column name="PAGE" value="HOME_PAGE"/>
+            <where>KEY='HOME_PAGE'</where>
+        </update>
+        <update tableName="LR_HINT">
+            <column name="PAGE" value="CONFIRM_PAGE"/>
+            <where>KEY='CONFIRMATION'</where>
+        </update>
+        <update tableName="LR_HINT">
+            <column name="PAGE" value="CONDITION_PAGE"/>
+            <where>KEY='WAITING_FOR_ESTABLISH'</where>
+        </update>
+        <update tableName="LR_HINT">
+            <column name="PAGE" value="CALCULATOR_PAGE"/>
+            <where>
+                KEY='FEE_NOTE'
+                or
+                KEY='LESS_FEE'
+                or
+                KEY='PRODUCT_DESC_V1'
+                or
+                KEY='PRODUCT_DESC_V2'
+            </where>
+        </update>
+        <update tableName="LR_HINT">
+            <column name="PAGE" value="UNSPECIFIED"/>
+            <where>
+                PAGE is Null
+            </where>
+        </update>
+    </changeSet>
+
+    <changeSet id="fill_HAS_ICON_LR_HINT" author="rasoul">
+        <update tableName="LR_HINT">
+            <column name="HAS_ICON" value="1"/>
+            <where>
+                ALERT_LEVEL='INFO'
+                or
+                ALERT_LEVEL='WARNING'
+                or
+                ALERT_LEVEL='SUCCESS'
+                or
+                ALERT_LEVEL='DANGER'
+            </where>
+        </update>
+        <update tableName="LR_HINT">
+            <column name="HAS_ICON" value="0"/>
+            <where>
+                ALERT_LEVEL='UNSPECIFIED'
+            </where>
+        </update>
+    </changeSet>
+
+    <changeSet id="fill_MESSAGE_ALIGNMENT_LR_HINT" author="rasoul">
+        <update tableName="LR_HINT">
+            <column name="MESSAGE_ALIGNMENT" value="LEADING"/>
+        </update>
+    </changeSet>
+
+    <changeSet id="fill_POSITION_NUMBER_LR_HINT" author="rasoul">
+        <update tableName="LR_HINT">
+            <column name="POSITION_NUMBER" value="0"/>
+        </update>
+    </changeSet>
+
+    <changeSet id="add_NULL_CONSTRAINT_TO_HAS_ICON_AND_KEY_AND_POSITION_NUMBER_AND_PAGE_AND_MESSAGE_ALIGNMENT_LR_HINT" author="rasoul">
+        <addNotNullConstraint tableName="LR_HINT" columnName="HAS_ICON"/>
+        <addNotNullConstraint tableName="LR_HINT" columnName="KEY"/>
+        <addNotNullConstraint tableName="LR_HINT" columnName="POSITION_NUMBER"/>
+        <addNotNullConstraint tableName="LR_HINT" columnName="PAGE"/>
+        <addNotNullConstraint tableName="LR_HINT" columnName="MESSAGE_ALIGNMENT"/>
+    </changeSet>
+
 </databaseChangeLog>
