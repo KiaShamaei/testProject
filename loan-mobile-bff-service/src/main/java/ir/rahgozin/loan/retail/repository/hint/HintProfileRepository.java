@@ -9,5 +9,5 @@ import java.util.List;
 
 @Repository
 public interface HintProfileRepository extends JpaRepository<HintProfile, Long> {
-    List<HintProfile> findByIdAndHints_PageIn(Long id, List<Hint.Page> pages);
+    List<HintProfile> findDistinctByIdAndHints_PageIn(Long id, List<Hint.Page> pages);
 }
