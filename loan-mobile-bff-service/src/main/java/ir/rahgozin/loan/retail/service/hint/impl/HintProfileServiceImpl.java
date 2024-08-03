@@ -36,7 +36,7 @@ public class HintProfileServiceImpl implements HintProfileService {
 
     @Override
     public List<Hint> getHintsByPages(Long id, List<Hint.Page> pages) {
-        List<Hint> hints = repository.findByIdAndHints_PageIn(id, pages).stream()
+        List<Hint> hints = repository.findDistinctByIdAndHints_PageIn(id, pages).stream()
                 .flatMap(hintProfile -> Optional.ofNullable(hintProfile.getHints())
                         .orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND)).stream())
                 .collect(Collectors.toList());

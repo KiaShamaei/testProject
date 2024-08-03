@@ -338,13 +338,13 @@ public class WhatIfServiceImpl implements WhatIfService {
 
         if (productGrayListManagementService.isGrayList(product, productStatusDto, cif)) {
             log.info("Try to set hints in GrayList State for cif :{} and productCode :{}", SecurityUtils.getCif(), productStatusDto.getCode());
-            filteredHints.stream().filter(hint -> Hint.State.GRAY_LIST.equals(hint.getState())).findFirst()
-                    .ifPresent(hint -> loanHints.add(hintMapper.toLoanHint(hint)));
+            filteredHints.stream().filter(hint -> Hint.State.GRAY_LIST.equals(hint.getState()))
+                    .forEach(hint -> loanHints.add(hintMapper.toLoanHint(hint)));
 
         } else if (productStatusService.isWhiteList(productStatusDto)) {
             log.info("Try to set hints in WhiteList State for cif :{} and productCode :{}", SecurityUtils.getCif(), productStatusDto.getCode());
-            filteredHints.stream().filter(hint -> Hint.State.WHITE_LIST.equals(hint.getState())).findFirst()
-                    .ifPresent(hint -> loanHints.add(hintMapper.toLoanHint(hint)));
+            filteredHints.stream().filter(hint -> Hint.State.WHITE_LIST.equals(hint.getState()))
+                    .forEach(hint -> loanHints.add(hintMapper.toLoanHint(hint)));
         }
         return loanHints;
     }
