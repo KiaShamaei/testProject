@@ -6,9 +6,11 @@ import ir.rahgozin.loan.retail.client.creditengine.model.CreditEngineResponseDto
 import ir.rahgozin.loan.retail.client.creditengine.model.CreditStateScoreDto;
 import ir.rahgozin.loan.retail.infrastructure.constants.ConditionConstant;
 import ir.rahgozin.loan.retail.infrastructure.constants.MessageConstant;
+import ir.rahgozin.loan.retail.model.enumuration.HintPage;
 import ir.rahgozin.loan.retail.repository.hint.entity.Hint;
 import ir.rahgozin.loan.retail.model.enumuration.HintTypeEnum;
 import ir.rahgozin.loan.retail.service.creditstate.dto.CreditMessageTemplateDto;
+import ir.rahgozin.loan.retail.service.hint.mapper.HintMapper;
 import ir.rahgozin.loan.retail.service.product.ProductService;
 import ir.rahgozin.loan.retail.infrastructure.utils.GlobalAppInfo;
 import ir.rahgozin.loan.retail.infrastructure.utils.ImageAssetFactory;
@@ -25,6 +27,8 @@ import solutions.saman.bluebank.LoanProductCreditStateBadgeStatus;
 import solutions.saman.bluebank.LoanProductCreditStateInform;
 import solutions.saman.presentation.ImageAsset;
 
+import java.util.List;
+
 @Log4j2
 @RequiredArgsConstructor
 @Service
@@ -35,6 +39,7 @@ public class ProductCreditStateAdapterImpl implements ProductCreditStateAdapter 
     final ProtoMapperUtil protoMapperUtil;
     final ProductCreditStateMapper productCreditStateMapper;
     final ProductService productService;
+    final HintMapper hintMapper;
 
     @Override
     public LoanProductCreditStateAchievement buildLoanProductCreditStateAchievement(CreditEngineResponseDto responseDto, String productCode) {
@@ -98,8 +103,9 @@ public class ProductCreditStateAdapterImpl implements ProductCreditStateAdapter 
 
     private void setCreditStateHint(LoanProductCreditStateAchievement.Builder loanProductCreditStateAchievementBuilder, String productCode, String reason) {
         HintTypeEnum hintTypeEnum = productCreditStateMapper.mapToHintType(reason);
-        Hint hint = productService.getProductHints(productCode).stream()
+        Hint hint = productService.getProductHintsByPages(productCode,
+                        hintMapper.toHintPages(List.of(HintPage.CREDIT_STATE))).stream()
                 .filter(hint1 -> hint1.getType().equals(hintTypeEnum)).findFirst().get();
-        loanProductCreditStateAchievementBuilder.setHint(productCreditStateMapper.mapLoanHint(hint));
+        loanProductCreditStateAchievementBuilder.addHints(hintMapper.toLoanHint(hint));
     }
 }

@@ -31,6 +31,8 @@ import ir.rahgozin.loan.retail.service.condition.mapper.ConditionTemplateMapperI
 import ir.rahgozin.loan.retail.service.condition.strategy.ConditionSectionStrategy;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.retail.service.creditstate.impl.ProductCreditStateManagementServiceImpl;
+import ir.rahgozin.loan.retail.service.hint.mapper.HintMapper;
+import ir.rahgozin.loan.retail.service.hint.mapper.HintMapperImpl;
 import ir.rahgozin.loan.retail.service.loanapplicationinquiry.impl.LoanApplicationInquiryServiceImpl;
 import ir.rahgozin.loan.retail.service.loansummary.impl.LoanSummaryServiceImpl;
 import ir.rahgozin.loan.retail.service.loansummary.mapper.LoanSummaryServiceMapperImpl;
@@ -98,7 +100,8 @@ import static org.mockito.Mockito.*;
         ProductGrayListMockHandler.class,
         ConditionSectionTypeFactory.class,
         HintMockHandler.class,
-        ProductGrayListManagementServiceImpl.class
+        ProductGrayListManagementServiceImpl.class,
+        HintMapperImpl.class
 })
 class ConditionManagementServiceImplTest extends BaseUnitTest {
     @Autowired
@@ -113,6 +116,8 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
     LoanApplicationMockHandler loanApplicationMockHandler;
     @Autowired
     ProductMockHandler productMockHandler;
+    @Autowired
+    HintMapper hintMapper;
     @MockBean
     AccountFeignHandler accountFeignHandler;
     @MockBean

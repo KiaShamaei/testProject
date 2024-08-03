@@ -10,6 +10,8 @@ import ir.rahgozin.loan.retail.infrastructure.utils.GlobalAppInfo;
 import ir.rahgozin.loan.retail.infrastructure.utils.ImageAssetFactory;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtilImpl;
 import ir.rahgozin.loan.retail.repository.bffconfiguration.banner.entity.Banner;
+import ir.rahgozin.loan.retail.service.hint.mapper.HintMapper;
+import ir.rahgozin.loan.retail.service.hint.mapper.HintMapperImpl;
 import ir.rahgozin.loan.retail.service.product.ProductService;
 import ir.rahgozin.loan.retail.service.sectioninquiry.model.BannerDTO;
 import ir.rahgozin.loan.retail.utils.*;
@@ -40,6 +42,7 @@ import static org.mockito.Mockito.when;
         ProductCreditStateMapperImpl.class,
         LoanBannerMapperImpl.class,
         BannerMockHandler.class,
+        HintMapperImpl.class,
 })
 class LoanBannerAdapterImplTest extends BaseUnitTest {
     @Autowired
@@ -48,6 +51,8 @@ class LoanBannerAdapterImplTest extends BaseUnitTest {
     ImageAssetFactoryMockHandler imageAssetFactoryMockHandler;
     @Autowired
     BannerMockHandler bannerMockHandler;
+    @Autowired
+    HintMapper hintMapper;
     @MockBean
     ImageAssetFactory imageAssetFactory;
     @MockBean

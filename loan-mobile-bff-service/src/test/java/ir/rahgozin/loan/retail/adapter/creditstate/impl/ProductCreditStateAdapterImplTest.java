@@ -10,6 +10,8 @@ import ir.rahgozin.loan.retail.infrastructure.utils.ImageAssetFactory;
 import ir.rahgozin.loan.retail.infrastructure.utils.MessageUtil;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtilImpl;
 import ir.rahgozin.loan.retail.service.creditstate.dto.CreditMessageTemplateDto;
+import ir.rahgozin.loan.retail.service.hint.mapper.HintMapper;
+import ir.rahgozin.loan.retail.service.hint.mapper.HintMapperImpl;
 import ir.rahgozin.loan.retail.service.product.ProductService;
 import ir.rahgozin.loan.retail.utils.*;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,6 +34,7 @@ import static org.mockito.Mockito.*;
         ProductCreditStateMapperImpl.class,
         ProductMockHandler.class,
         HintMockHandler.class,
+        HintMapperImpl.class,
 })
 class ProductCreditStateAdapterImplTest extends BaseUnitTest {
     @Autowired
@@ -48,6 +51,8 @@ class ProductCreditStateAdapterImplTest extends BaseUnitTest {
     private GlobalAppInfo globalAppInfo;
     @Autowired
     private HintMockHandler hintMockHandler;
+    @Autowired
+    HintMapper hintMapper;
 
     @BeforeEach
     void setUp() {
@@ -59,7 +64,7 @@ class ProductCreditStateAdapterImplTest extends BaseUnitTest {
                 .thenReturn("products/gray-list/");
         when(globalAppInfo.getCreditStateImagePath())
                 .thenReturn("credit-state/image/");
-        when(productService.getProductHints(anyString()))
+        when(productService.getProductHintsByPages(anyString(),any()))
                 .thenReturn(hintMockHandler.mockHintList());
     }
 

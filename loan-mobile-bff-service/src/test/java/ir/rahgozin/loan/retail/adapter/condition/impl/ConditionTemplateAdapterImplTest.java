@@ -8,6 +8,8 @@ import ir.rahgozin.loan.retail.infrastructure.utils.GlobalAppInfo;
 import ir.rahgozin.loan.retail.infrastructure.utils.ImageAssetFactory;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtilImpl;
 import ir.rahgozin.loan.retail.service.condition.mapper.ConditionTemplateMapperImpl;
+import ir.rahgozin.loan.retail.service.hint.mapper.HintMapper;
+import ir.rahgozin.loan.retail.service.hint.mapper.HintMapperImpl;
 import ir.rahgozin.loan.retail.service.product.ProductService;
 import ir.rahgozin.loan.retail.utils.ConditionSectionMockHandler;
 import ir.rahgozin.loan.retail.utils.ImageAssetFactoryMockHandler;
@@ -38,12 +40,15 @@ import static org.mockito.Mockito.when;
         ImageAssetFactoryMockHandler.class,
         ConditionSectionMockHandler.class,
         LoanApplicationMockHandler.class,
+        HintMapperImpl.class
 })
 class ConditionTemplateAdapterImplTest extends BaseUnitTest {
     @Autowired
     ConditionTemplateAdapter conditionTemplateAdapter;
     @Autowired
     ImageAssetFactoryMockHandler imageAssetFactoryMockHandler;
+    @Autowired
+    HintMapper hintMapper;
     @MockBean
     ImageAssetFactory imageAssetFactory;
     @MockBean

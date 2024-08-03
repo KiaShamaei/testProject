@@ -21,6 +21,8 @@ import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.retail.model.enumuration.SectionType;
 import ir.rahgozin.loan.retail.service.banneralert.BannerAlertService;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
+import ir.rahgozin.loan.retail.service.hint.mapper.HintMapper;
+import ir.rahgozin.loan.retail.service.hint.mapper.HintMapperImpl;
 import ir.rahgozin.loan.retail.service.loanapplicationinquiry.LoanApplicationInquiryService;
 import ir.rahgozin.loan.retail.service.loansummary.impl.LoanSummaryServiceImpl;
 import ir.rahgozin.loan.retail.service.loansummary.mapper.LoanSummaryServiceMapperImpl;
@@ -69,7 +71,8 @@ import static org.mockito.Mockito.when;
         GetConfigDtoMockHandler.class,
         ProtoMathUtil.class,
         StringMapperUtilImpl.class,
-        LoanSummaryServiceMapperImpl.class
+        LoanSummaryServiceMapperImpl.class,
+        HintMapperImpl.class,
 })
 class LoanApplicationInquiryServiceImplTest extends BaseUnitTest {
     @Autowired
@@ -108,6 +111,8 @@ class LoanApplicationInquiryServiceImplTest extends BaseUnitTest {
     BannerAlertService bannerAlertService;
     @Autowired
     BannerAlertMockHandler bannerAlertMockHandler;
+    @Autowired
+    HintMapper hintMapper;
     MockedStatic<SecurityUtils> securityUtilsMockedStatic;
 
     @BeforeEach

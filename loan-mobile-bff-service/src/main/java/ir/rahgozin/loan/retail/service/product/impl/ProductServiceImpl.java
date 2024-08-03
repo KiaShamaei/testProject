@@ -3,6 +3,7 @@ package ir.rahgozin.loan.retail.service.product.impl;
 import ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
 import ir.rahgozin.loan.retail.infrastructure.config.cacheconfig.ProductCacheConfig;
+import ir.rahgozin.loan.retail.model.enumuration.HintPage;
 import ir.rahgozin.loan.retail.repository.hint.entity.Hint;
 import ir.rahgozin.loan.retail.repository.product.entity.Product;
 import ir.rahgozin.loan.retail.model.enumuration.SectionType;
@@ -32,6 +33,13 @@ public class ProductServiceImpl implements ProductService {
         Product product = repository.findByCode(code).orElseThrow(() ->
             new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));
         return hintProfileService.getHints(product.getHintProfileId());
+    }
+
+    @Override
+    public List<Hint> getProductHintsByPages(String code, List<Hint.Page> pages) {
+        Product product = repository.findByCode(code).orElseThrow(() ->
+                new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));
+        return hintProfileService.getHintsByPages(product.getHintProfileId(), pages);
     }
 
     @Override
