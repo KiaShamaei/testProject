@@ -17,6 +17,8 @@ import ir.rahgozin.loan.retail.model.enumuration.LoanLayoutType;
 import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
 import ir.rahgozin.loan.retail.service.banneralert.BannerAlertService;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
+import ir.rahgozin.loan.retail.service.hint.mapper.HintMapper;
+import ir.rahgozin.loan.retail.service.hint.mapper.HintMapperImpl;
 import ir.rahgozin.loan.retail.service.product.ProductService;
 import ir.rahgozin.loan.retail.utils.*;
 import lombok.AccessLevel;
@@ -50,6 +52,7 @@ import static org.mockito.Mockito.when;
         LoanSummaryMockHandler.class,
         LoanSummaryMockHandler.class,
         BFFConfigurationMockHandler.class,
+        HintMapperImpl.class,
 })
 class LoanAdapterImplTest extends BaseUnitTest {
     @Autowired
@@ -60,6 +63,8 @@ class LoanAdapterImplTest extends BaseUnitTest {
     LoanSummaryMockHandler loanSummaryMockHandler;
     @Autowired
     ProtoMapperUtil protoMapperUtil;
+    @Autowired
+    HintMapper hintMapper;
     @MockBean
     ImageAssetFactory imageAssetFactory;
     @MockBean

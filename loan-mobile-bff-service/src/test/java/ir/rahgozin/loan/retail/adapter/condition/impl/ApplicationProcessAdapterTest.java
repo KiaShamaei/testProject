@@ -20,6 +20,8 @@ import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
 import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.retail.service.condition.mapper.ConditionTemplateMapperImpl;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
+import ir.rahgozin.loan.retail.service.hint.mapper.HintMapper;
+import ir.rahgozin.loan.retail.service.hint.mapper.HintMapperImpl;
 import ir.rahgozin.loan.retail.service.product.ProductService;
 import ir.rahgozin.loan.retail.utils.ConditionSectionMockHandler;
 import ir.rahgozin.loan.retail.utils.ImageAssetFactoryMockHandler;
@@ -38,10 +40,9 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.*;
 import static org.mockito.Mockito.when;
 
 @FieldDefaults(level = AccessLevel.PRIVATE)
@@ -59,7 +60,8 @@ import static org.mockito.Mockito.when;
         LoanApplicationMockHandler.class,
         LoanApplicationAdapterImpl.class,
         ProtoMathUtil.class,
-        StringMapperUtilImpl.class
+        StringMapperUtilImpl.class,
+        HintMapperImpl.class
 })
 class ApplicationProcessAdapterTest extends BaseUnitTest {
     @Autowired
@@ -72,6 +74,8 @@ class ApplicationProcessAdapterTest extends BaseUnitTest {
     ProductMockHandler productMockHandler;
     @Autowired
     ConditionSectionMockHandler conditionSectionMockHandler;
+    @Autowired
+    HintMapper hintMapper;
     @MockBean
     ImageAssetFactory imageAssetFactory;
     @MockBean

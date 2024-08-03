@@ -49,6 +49,7 @@ public class Hint implements Comparable {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "POSITION")
+    @Deprecated
     HintPositionEnum position;
 
     @Enumerated(EnumType.STRING)

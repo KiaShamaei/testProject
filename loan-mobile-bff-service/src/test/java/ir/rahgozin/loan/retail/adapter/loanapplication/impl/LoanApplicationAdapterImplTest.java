@@ -22,6 +22,8 @@ import ir.rahgozin.loan.retail.model.enumuration.InquiryResultErrorKeysEnum;
 import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
 import ir.rahgozin.loan.retail.model.enumuration.SectionType;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
+import ir.rahgozin.loan.retail.service.hint.mapper.HintMapper;
+import ir.rahgozin.loan.retail.service.hint.mapper.HintMapperImpl;
 import ir.rahgozin.loan.retail.service.product.ProductService;
 import ir.rahgozin.loan.retail.utils.*;
 import org.apache.commons.lang3.StringUtils;
@@ -61,7 +63,8 @@ import static org.mockito.Mockito.when;
         AccountMockHandler.class,
         LoanSummaryMockHandler.class,
         ProtoMockHandler.class,
-        StringMapperUtilImpl.class
+        StringMapperUtilImpl.class,
+        HintMapperImpl.class,
 })
 class LoanApplicationAdapterImplTest extends BaseUnitTest {
 
@@ -69,6 +72,8 @@ class LoanApplicationAdapterImplTest extends BaseUnitTest {
     private LoanApplicationMockHandler loanApplicationMockHandler;
     @Autowired
     private LoanApplicationAdapterImpl loanApplicationAdapter;
+    @Autowired
+    HintMapper hintMapper;
     @MockBean
     private AccountFeignHandler accountFeignHandler;
     @MockBean

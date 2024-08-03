@@ -29,6 +29,7 @@ import ir.rahgozin.loan.retail.model.enumuration.*;
 import ir.rahgozin.loan.retail.repository.bffconfiguration.entity.BFFConfiguration;
 import ir.rahgozin.loan.retail.repository.hint.entity.Hint;
 import ir.rahgozin.loan.retail.repository.product.entity.Product;
+import ir.rahgozin.loan.retail.service.hint.mapper.HintMapper;
 import ir.rahgozin.loan.retail.service.product.ProductStatusService;
 import ir.rahgozin.loan.retail.service.productgraylist.ProductGrayListManagementService;
 import ir.rahgozin.loan.retail.service.productplan.ProductPlanService;
@@ -81,6 +82,7 @@ public class WhatIfServiceImpl implements WhatIfService {
     final ProtoMathUtil protoMathUtil;
     final ProductFeign productFeign;
     final WhatIfServiceMapper mapper;
+    final HintMapper hintMapper;
 
     public LoanInitiateApplicationResponse whatIf(LoanInitiateApplicationRequest request) {
         String productCode;
@@ -97,17 +99,21 @@ public class WhatIfServiceImpl implements WhatIfService {
                 .stream().findFirst().orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));
         log.info("product status fetched with code {} for cif {}", productStatusDto.getCode(), cif);
 
-        validateProduct(productStatusDto, cif);
+        Product product = productService.getByCode(productStatusDto.getCode());
+
+        validateProduct(productStatusDto, cif, product);
 
         if (BigDecimalUtils.areEqual(productStatusDto.getMaxAmount(), BigDecimal.ZERO)) {
             return buildAlertResponse(ErrorMessageKey.LOAN_APPLICATION_HAS_NOT_REMINDED_CREDIT, request.getContext().getRequestId());
         }
 
         GetWhatifDto whatIfDto = mapper.toGetWhatifDto(getWhatIfSteps(productStatusDto));
-        List<Hint> hints = productService.getProductHints(productStatusDto.getCode());
+        List<Hint> hints = productService.getProductHintsByPages(productStatusDto.getCode(),
+                hintMapper.toHintPages(List.of(HintPage.CALCULATOR_PAGE,HintPage.LOAN_APPLICATION_REGISTER)));
 
         LoanApplicationStepCustomizeProduct.Builder customizeProductBuilder = LoanApplicationStepCustomizeProduct.newBuilder();
-        setProductDescription(productStatusDto, hints, customizeProductBuilder, cif);
+        setProductDescription(productStatusDto, hints, customizeProductBuilder, cif, product);
+        setHintList(customizeProductBuilder, hints, product, productStatusDto, cif);
 
         LoanApplication loanApplication = LoanApplication.newBuilder()
                 .setProduct(mapper.toLoanProduct(productStatusDto, BannerColorEnum.BLUE))
@@ -116,7 +122,9 @@ public class WhatIfServiceImpl implements WhatIfService {
                                 .addAllPrincipalCustomizations(whatIfDto.getLoanSchedules().stream()
                                         .map(whatifItem -> {
                                             var customizationPrincipal = mapper.toLoanApplicationCustomizationPrincipal(whatifItem, whatIfDto.getSettlementFullyGrantMonth());
-                                            customizationPrincipal = fillDiscountAmountsAndHints(whatifItem, whatIfDto.getSettlementFullyGrantMonth(), customizationPrincipal.toBuilder());
+                                            customizationPrincipal = fillDiscountAmountsAndHints(hints, product, productStatusDto, cif,
+                                                    whatifItem, whatIfDto.getSettlementFullyGrantMonth(),
+                                                    customizationPrincipal.toBuilder());
                                             return customizationPrincipal;
                                         }).collect(Collectors.toList()))
                                 .build()))
@@ -144,7 +152,7 @@ public class WhatIfServiceImpl implements WhatIfService {
         }
     }
 
-    private void validateProduct(ProductStatusDto dto, String cif) {
+    private void validateProduct(ProductStatusDto dto, String cif, Product product) {
         List<String> visibleProductCodes = productService.getVisibleBannerProductCodes().stream().map(Product::getCode).toList();
 
         if (BigDecimalUtils.areEqual(dto.getMaxAmount(), BigDecimal.ZERO)) {
@@ -152,7 +160,7 @@ public class WhatIfServiceImpl implements WhatIfService {
             throw new LoanGeneralException(ExternalServiceErrorCodeEnums.ERROR_LOAN_APPLICATION_HAS_NOT_REMINDED_CREDIT);
         }
 
-        validateAccess(visibleProductCodes, dto, cif);
+        validateAccess(visibleProductCodes, dto, cif, product);
 
         productOnboardingFeignHandler.validateProduct(dto.getCode(), cif);
     }
@@ -228,12 +236,11 @@ public class WhatIfServiceImpl implements WhatIfService {
         return whatIfLoanScheduleItems;
     }
 
-    private void validateAccess(List<String> visibleProductCodes, ProductStatusDto productStatusDto, String cif) {
+    private void validateAccess(List<String> visibleProductCodes, ProductStatusDto productStatusDto, String cif, Product product) {
         if (visibleProductCodes.contains(productStatusDto.getCode())) {
             boolean isWhiteList = productStatusService.isWhiteList(productStatusDto);
             if (!isWhiteList) {
                 log.error("customer with cif :{} is not whiteList for productCode :{}", cif , productStatusDto.getCode() );
-                Product product = productService.getByCode(productStatusDto.getCode());
                 boolean isGrayList = productGrayListManagementService.isGrayList(product, productStatusDto, cif);
                 if (!isGrayList) {
                     log.error("customer with cif :{} is not grayList for productCode :{}", cif , productStatusDto.getCode() );
@@ -246,8 +253,8 @@ public class WhatIfServiceImpl implements WhatIfService {
         }
     }
 
-    private void setProductDescription(ProductStatusDto productStatusDto, List<Hint> hints, LoanApplicationStepCustomizeProduct.Builder builder, String cif) {
-        Product product = productService.getByCode(productStatusDto.getCode());
+    private void setProductDescription(ProductStatusDto productStatusDto, List<Hint> hints, LoanApplicationStepCustomizeProduct.Builder builder,
+                                       String cif, Product product) {
         List<Hint> productDescHints = hints.stream().filter(hint -> hint.getType().equals(HintTypeEnum.PRODUCT_DESC_V2)).toList();
 
         if (productGrayListManagementService.isGrayList(product, productStatusDto, cif)) {
@@ -291,11 +298,12 @@ public class WhatIfServiceImpl implements WhatIfService {
         });
 
         switch (hintEntity.getType()) {
-            case PRODUCT_DESC_V1 -> productHintBuilder.generalPosition();
-            case LESS_FEE -> productHintBuilder.generalPosition().addPlaceHolders(hintEntity.getMessage());
-            case FEE_NOTE -> productHintBuilder.feeNotePosition();
-            case CONFIRMATION -> productHintBuilder.confirmationPosition();
-            default -> throw new IllegalArgumentException("Unexpected enum constant: " + hintEntity.getType());
+            case PRODUCT_DESC_V1 : productHintBuilder.generalPosition();
+            case LESS_FEE : productHintBuilder.generalPosition().addPlaceHolders(hintEntity.getMessage());
+            case FEE_NOTE : productHintBuilder.feeNotePosition();
+            case CONFIRMATION: productHintBuilder.confirmationPosition();
+            case UNSPECIFIED : break;
+            default : throw new IllegalArgumentException("Unexpected enum constant: " + hintEntity.getType());
         }
 
         productHint = switch (hintEntity.getAlertLevel()) {
@@ -313,7 +321,36 @@ public class WhatIfServiceImpl implements WhatIfService {
                 .orElse(LoanApplicationStepCustomizeProductHint.getDefaultInstance());
     }
 
-    private LoanApplicationCustomizationPrincipal fillDiscountAmountsAndHints(GetWhatifDto.WhatifItem whatifItem, Integer settlementFullyGrantMonth,
+//    TODO: we should implement general hint mapping (tech-debt)
+    private void setHintList(LoanApplicationStepCustomizeProduct.Builder builder,List<Hint> hints, Product product,
+                              ProductStatusDto productStatusDto, String cif) {
+        Set<HintKey> hintKeys = Set.of(HintKey.PRODUCT_OVERVIEW_DETAIL, HintKey.LOAN_APPLICATION_DEADLINE, HintKey.FEE_NOTE);
+        List<LoanHint> loanHints = getLoanHintsByKeys(hints, product, productStatusDto, cif, hintKeys);
+        builder.addAllHintList(loanHints);
+    }
+
+//    TODO: we should implement general hint mapping (tech-debt)
+    private List<LoanHint> getLoanHintsByKeys(List<Hint> hints, Product product,
+                             ProductStatusDto productStatusDto, String cif, Set<HintKey> hintKeys) {
+        List<LoanHint> loanHints = new ArrayList<>();
+        List<Hint> filteredHints = hints.stream().filter(hint ->
+                hintKeys.contains(hint.getKey())).toList();
+
+        if (productGrayListManagementService.isGrayList(product, productStatusDto, cif)) {
+            log.info("Try to set hints in GrayList State for cif :{} and productCode :{}", SecurityUtils.getCif(), productStatusDto.getCode());
+            filteredHints.stream().filter(hint -> Hint.State.GRAY_LIST.equals(hint.getState())).findFirst()
+                    .ifPresent(hint -> loanHints.add(hintMapper.toLoanHint(hint)));
+
+        } else if (productStatusService.isWhiteList(productStatusDto)) {
+            log.info("Try to set hints in WhiteList State for cif :{} and productCode :{}", SecurityUtils.getCif(), productStatusDto.getCode());
+            filteredHints.stream().filter(hint -> Hint.State.WHITE_LIST.equals(hint.getState())).findFirst()
+                    .ifPresent(hint -> loanHints.add(hintMapper.toLoanHint(hint)));
+        }
+        return loanHints;
+    }
+
+    private LoanApplicationCustomizationPrincipal fillDiscountAmountsAndHints(List<Hint> hints, Product product, ProductStatusDto productStatusDto, String cif ,
+                                                                              GetWhatifDto.WhatifItem whatifItem, Integer settlementFullyGrantMonth,
                                                                               LoanApplicationCustomizationPrincipal.Builder builder) {
         IntStream.range(0, builder.getCasesList().size()).forEach(i -> {
             LoanApplicationCustomizationCase.Builder caseBuilder = builder.getCases(i).toBuilder();
@@ -329,6 +366,7 @@ public class WhatIfServiceImpl implements WhatIfService {
                 if (option.getNumberOfRepayments() <= settlementFullyGrantMonth) {
                     caseBuilder.setDiscountAmount(protoMapperUtil.mapAmount(option.getLoanInterestAmount()));
                     caseBuilder.setDiscountHint(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_HINT_BEFORE_INTEREST_GRANT_MONTH));
+                    caseBuilder.addAllHints(getLoanHintsByKeys(hints, product , productStatusDto, cif, Set.of(HintKey.DISCOUNT_APPLIED_NOTE)));
                     caseBuilder.setTotalRepaymentAmount(protoMathUtil.subtract(caseBuilder.getTotalRepaymentAmount(), caseBuilder.getDiscountAmount()));
                     if (option.getNumberOfRepayments() > 1) {
                         caseBuilder.setOutstandingAmount(protoMathUtil.subtract(caseBuilder.getOutstandingAmount(), caseBuilder.getDiscountAmount()));
@@ -336,6 +374,7 @@ public class WhatIfServiceImpl implements WhatIfService {
                 } else {
                     caseBuilder.setDiscountHint(String.format(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_HINT_AFTER_INTEREST_GRANT_MONTH),
                             NumberFormatter.withLocale(LocaleContextHolder.getLocale()).format(settlementFullyGrantMonth).toString()));
+                    caseBuilder.addAllHints(getLoanHintsByKeys(hints, product , productStatusDto, cif, Set.of(HintKey.DISCOUNT_NOT_APPLIED_NOTE)));
                 }
             }
             builder.setCases(i, caseBuilder.build());

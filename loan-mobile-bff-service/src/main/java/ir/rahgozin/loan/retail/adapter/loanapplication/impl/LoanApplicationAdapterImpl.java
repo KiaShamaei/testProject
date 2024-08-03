@@ -17,6 +17,7 @@ import ir.rahgozin.loan.retail.model.dto.LoanSummaryDto;
 import ir.rahgozin.loan.retail.model.enumuration.*;
 import ir.rahgozin.loan.retail.model.enumuration.SectionType;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
+import ir.rahgozin.loan.retail.service.hint.mapper.HintMapper;
 import ir.rahgozin.loan.retail.service.product.ProductService;
 import ir.rahgozin.loan.retail.infrastructure.utils.GlobalAppInfo;
 import ir.rahgozin.loan.retail.infrastructure.utils.ImageAssetFactory;
@@ -48,6 +49,7 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
     final ImageAssetFactory imageAssetFactory;
     final ProductService productService;
     final LoanApplicationMapper mapper;
+    final HintMapper hintMapper;
     final GlobalAppInfo globalAppInfo;
 
     public LoanApplication adaptLoanApplication(GetLoanApplicationDto loanApplicationDto, SectionType sectionType) {
@@ -286,9 +288,10 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
 
     private LoanApplication buildWaitingForEstablishedLoanApplication(GetLoanApplicationDto loanApplicationDto, SectionType sectionType) {
         String localizedDescription = MessageUtil.getMessage(MessageKey.PRIMARY_LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH);
-        LoanHint loanHint = productService.getProductHints(loanApplicationDto.getCreditProductCode())
+        LoanHint loanHint = productService.getProductHintsByPages(loanApplicationDto.getCreditProductCode(),
+                        hintMapper.toHintPages(List.of(HintPage.CONDITION_PAGE)))
                 .stream().filter(hint -> hint.getType() == HintTypeEnum.WAITING_FOR_ESTABLISH).findFirst()
-                .map(mapper::mapLoanHint)
+                .map(hintMapper::toLoanHint)
                 .orElse(LoanHint.getDefaultInstance());
         return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto), globalAppInfo.getWhiteListProductImagePath()).toBuilder()
             .setCurrentStep(LoanApplicationStep.newBuilder()

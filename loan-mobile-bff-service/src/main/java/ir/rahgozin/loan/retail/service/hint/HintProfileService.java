@@ -10,4 +10,6 @@ public interface HintProfileService {
     List<HintPlaceHoldersEnum> getHintParameters(Hint hint);
 
     List<Hint> getHints(Long id);
+
+    List<Hint> getHintsByPages(Long id, List<Hint.Page> pages);
 }

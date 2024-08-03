@@ -110,10 +110,6 @@ public abstract class LoanApplicationMapper {
     @ValueMapping(target = "ACTION_BUTTON_SIZE_MEDIUM", source = "MEDIUM")
     public abstract ActionButtonSize toActionButtonSize(ActionButton.LoanActionButtonSize loanActionButtonSize);
 
-    @Mapping(target = "message", source = "message")
-    @Mapping(target = "level", source = "alertLevel", qualifiedByName = "mapLoanAlertLevel")
-    public abstract LoanHint mapLoanHint(Hint productHint);
-
     @Named("mapLoanAlertLevel")
     @ValueMapping(target = "LOAN_ALERT_LEVEL_UNSPECIFIED", source = "UNSPECIFIED")
     @ValueMapping(target = "LOAN_ALERT_LEVEL_SUCCESS", source = "SUCCESS")

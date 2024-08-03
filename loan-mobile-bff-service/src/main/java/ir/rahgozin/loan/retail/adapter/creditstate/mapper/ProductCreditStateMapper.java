@@ -2,11 +2,13 @@ package ir.rahgozin.loan.retail.adapter.creditstate.mapper;
 
 import ir.rahgozin.loan.retail.client.creditengine.model.CreditEngineResponseDto;
 import ir.rahgozin.loan.retail.client.creditengine.model.LoanProductCreditStateDto;
-import ir.rahgozin.loan.retail.repository.hint.entity.Hint;
 import ir.rahgozin.loan.retail.model.enumuration.AlertLevelEnum;
 import ir.rahgozin.loan.retail.model.enumuration.HintTypeEnum;
 import org.mapstruct.*;
-import solutions.saman.bluebank.*;
+import solutions.saman.bluebank.CreditStateStepStatus;
+import solutions.saman.bluebank.LoanAlertLevel;
+import solutions.saman.bluebank.LoanProductCreditStateAchievement;
+import solutions.saman.bluebank.LoanProductCreditStateStep;
 
 import java.util.List;
 
@@ -38,11 +40,6 @@ public interface ProductCreditStateMapper {
     @ValueMapping(target = "CREDIT_STATE_STEP_STATUS_PASSED", source = "PASSED")
     @ValueMapping(source = MappingConstants.ANY_UNMAPPED, target = "CREDIT_STATE_STEP_STATUS_UNSPECIFIED")
     CreditStateStepStatus toCreditStateStep(LoanProductCreditStateDto.Status status);
-
-    @Mapping(target = "message", source = "message")
-    @Mapping(target = "level", source = "alertLevel", qualifiedByName = "mapLoanAlertLevel")
-    LoanHint mapLoanHint(Hint productHint);
-
 
     @Named("mapLoanAlertLevel")
     @ValueMapping(target = "LOAN_ALERT_LEVEL_UNSPECIFIED", source = "UNSPECIFIED")

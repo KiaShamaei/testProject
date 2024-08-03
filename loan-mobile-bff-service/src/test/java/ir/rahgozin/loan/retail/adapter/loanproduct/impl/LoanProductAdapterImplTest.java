@@ -15,6 +15,8 @@ import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
 import ir.rahgozin.loan.retail.model.enumuration.SectionType;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
+import ir.rahgozin.loan.retail.service.hint.mapper.HintMapper;
+import ir.rahgozin.loan.retail.service.hint.mapper.HintMapperImpl;
 import ir.rahgozin.loan.retail.service.product.ProductService;
 import ir.rahgozin.loan.retail.utils.*;
 import org.junit.jupiter.api.Assertions;
@@ -37,7 +39,8 @@ import static org.mockito.ArgumentMatchers.any;
         LoanProductMapperImpl.class,
         ProtoMapperUtilImpl.class,
         ProtoMathUtil.class,
-        StringMapperUtilImpl.class
+        StringMapperUtilImpl.class,
+        HintMapperImpl.class,
 })
 public class LoanProductAdapterImplTest extends BaseUnitTest {
     @MockBean
@@ -69,6 +72,8 @@ public class LoanProductAdapterImplTest extends BaseUnitTest {
     private ProtoMathUtil protoMathUtil;
     @Autowired
     private StringMapperUtil stringMapperUtil;
+    @Autowired
+    HintMapper hintMapper;
 
     @BeforeEach
     public void beforeEach() {

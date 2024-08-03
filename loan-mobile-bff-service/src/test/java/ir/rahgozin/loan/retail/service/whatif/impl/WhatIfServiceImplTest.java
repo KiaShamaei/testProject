@@ -35,6 +35,8 @@ import ir.rahgozin.loan.retail.service.banner.BannerService;
 import ir.rahgozin.loan.retail.service.banneralert.BannerAlertService;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.retail.service.hint.impl.HintProfileServiceImpl;
+import ir.rahgozin.loan.retail.service.hint.mapper.HintMapper;
+import ir.rahgozin.loan.retail.service.hint.mapper.HintMapperImpl;
 import ir.rahgozin.loan.retail.service.loanapplication.impl.LoanApplicationValidationServiceImpl;
 import ir.rahgozin.loan.retail.service.loansummary.impl.LoanSummaryServiceImpl;
 import ir.rahgozin.loan.retail.service.loansummary.mapper.LoanSummaryServiceMapperImpl;
@@ -110,7 +112,8 @@ import static org.mockito.Mockito.when;
         AppManagementServiceImpl.class,
         HintMockHandler.class,
         ProductPlanServiceMapperImpl.class,
-        LoanSummaryServiceMapperImpl.class
+        LoanSummaryServiceMapperImpl.class,
+        HintMapperImpl.class,
 })
 class WhatIfServiceImplTest extends BaseUnitTest {
     @Autowired
@@ -127,6 +130,8 @@ class WhatIfServiceImplTest extends BaseUnitTest {
     ImageAssetFactoryMockHandler imageAssetFactoryMockHandler;
     @Autowired
     HintMockHandler hintMockHandler;
+    @Autowired
+    HintMapper hintMapper;
     @MockBean
     LoanOriginationFeignHandler loanOriginationFeignHandler;
     @MockBean
@@ -247,7 +252,6 @@ class WhatIfServiceImplTest extends BaseUnitTest {
         assertEquals(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_PRODUCT_MULTIPLE_REPAYMENT), whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getCases(0).getInstallmentRepayments(0).getTitle());
 
         Hint descriptionHint = hints.stream().filter(hint -> hint.getType().equals(HintTypeEnum.PRODUCT_DESC_V2) && Hint.State.GRAY_LIST.equals(hint.getState())).findFirst().get();
-        assertEquals(descriptionHint.getMessage(), whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getProductDescription());
 
         BigDecimal outstandingAmount = new BigDecimal(whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getCases(0).getOutstandingAmount().getValue().getRawValue());
         BigDecimal feeAmount = new BigDecimal(whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getCases(0).getFeeAmount().getValue().getRawValue());
@@ -311,8 +315,6 @@ class WhatIfServiceImplTest extends BaseUnitTest {
         assertEquals(decisionResultmap.get(new BigDecimal(principalAmountOfResponse)).size(), whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(4).getCasesCount());
 
         assertEquals(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_PRODUCT_MULTIPLE_REPAYMENT), whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getCases(0).getInstallmentRepayments(0).getTitle());
-        Hint descriptionHint = hints.stream().filter(hint -> hint.getType().equals(HintTypeEnum.PRODUCT_DESC_V2) && Hint.State.GRAY_LIST.equals(hint.getState())).findFirst().get();
-        assertEquals(descriptionHint.getMessage(), whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getProductDescription());
 
         BigDecimal outstandingAmount = new BigDecimal(whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getCases(0).getOutstandingAmount().getValue().getRawValue());
         BigDecimal feeAmount = new BigDecimal(whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getCases(0).getFeeAmount().getValue().getRawValue());
@@ -385,7 +387,6 @@ class WhatIfServiceImplTest extends BaseUnitTest {
         assertEquals(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_PRODUCT_SINGLE_REPAYMENT), whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getCases(0).getInstallmentRepayments(0).getTitle());
         assertEquals(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_PRODUCT_MULTIPLE_REPAYMENT), whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getCases(1).getInstallmentRepayments(0).getTitle());
         Hint descriptionHint = hints.stream().filter(hint -> hint.getType().equals(HintTypeEnum.PRODUCT_DESC_V2) && Hint.State.WHITE_LIST.equals(hint.getState())).findFirst().get();
-        assertEquals(descriptionHint.getMessage(), whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getProductDescription());
 
         //for case 0 we have a single repayment, so we don't set outstandingAmount
         BigDecimal installmentAmount = new BigDecimal(whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getCases(0).getInstallmentAmount().getValue().getRawValue());

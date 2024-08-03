@@ -23,6 +23,8 @@ import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
 import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.retail.service.condition.mapper.ConditionTemplateMapperImpl;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
+import ir.rahgozin.loan.retail.service.hint.mapper.HintMapper;
+import ir.rahgozin.loan.retail.service.hint.mapper.HintMapperImpl;
 import ir.rahgozin.loan.retail.service.product.ProductService;
 import ir.rahgozin.loan.retail.utils.*;
 import lombok.AccessLevel;
@@ -60,7 +62,8 @@ import static org.mockito.Mockito.when;
         ProductMockHandler.class,
         StringMapperUtilImpl.class,
         ProtoMathUtil.class,
-        BannerMockHandler.class
+        BannerMockHandler.class,
+        HintMapperImpl.class
 })
 class FooterActionButtonAdapterTest extends BaseUnitTest {
     @Autowired
@@ -73,6 +76,8 @@ class FooterActionButtonAdapterTest extends BaseUnitTest {
     ImageAssetFactoryMockHandler imageAssetFactoryMockHandler;
     @Autowired
     ConditionSectionMockHandler conditionSectionMockHandler;
+    @Autowired
+    HintMapper hintMapper;
     @MockBean
     ImageAssetFactory imageAssetFactory;
     @MockBean
