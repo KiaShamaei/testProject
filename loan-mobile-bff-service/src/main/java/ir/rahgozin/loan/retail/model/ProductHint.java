@@ -66,6 +66,14 @@ public class ProductHint {
             return build(LoanAlertLevel.LOAN_ALERT_LEVEL_WARNING);
         }
 
+        public ProductHint trivial() {
+            return build(LoanAlertLevel.LOAN_ALERT_LEVEL_TRIVIAL);
+        }
+
+        public ProductHint highEmphasis() {
+            return build(LoanAlertLevel.LOAN_ALERT_LEVEL_HIGH_EMPHASIS);
+        }
+
         public ProductHint danger() {
             return build(LoanAlertLevel.LOAN_ALERT_LEVEL_DANGER);
         }

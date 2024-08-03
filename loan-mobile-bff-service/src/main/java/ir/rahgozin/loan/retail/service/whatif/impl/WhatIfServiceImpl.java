@@ -311,7 +311,8 @@ public class WhatIfServiceImpl implements WhatIfService {
             case SUCCESS -> productHintBuilder.success();
             case INFO -> productHintBuilder.info();
             case WARNING -> productHintBuilder.warning();
-            case DANGER -> productHintBuilder.danger();
+            case TRIVIAL -> productHintBuilder.trivial();
+            case HIGH_EMPHASIS -> productHintBuilder.highEmphasis();
             default -> throw new IllegalArgumentException("Unexpected enum constant: " + hintEntity.getType());
         };
 
