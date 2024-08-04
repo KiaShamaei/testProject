@@ -114,6 +114,8 @@ public class WhatIfServiceImpl implements WhatIfService {
         LoanApplicationStepCustomizeProduct.Builder customizeProductBuilder = LoanApplicationStepCustomizeProduct.newBuilder();
         setProductDescription(productStatusDto, hints, customizeProductBuilder, cif, product);
         setHintList(customizeProductBuilder, hints, product, productStatusDto, cif);
+        List<LoanHint> discountHints = getLoanHintsByKeys(hints, product , productStatusDto, cif,
+                Set.of(HintKey.DISCOUNT_APPLIED_NOTE, HintKey.DISCOUNT_NOT_APPLIED_NOTE));
 
         LoanApplication loanApplication = LoanApplication.newBuilder()
                 .setProduct(mapper.toLoanProduct(productStatusDto, BannerColorEnum.BLUE))
@@ -122,7 +124,7 @@ public class WhatIfServiceImpl implements WhatIfService {
                                 .addAllPrincipalCustomizations(whatIfDto.getLoanSchedules().stream()
                                         .map(whatifItem -> {
                                             var customizationPrincipal = mapper.toLoanApplicationCustomizationPrincipal(whatifItem, whatIfDto.getSettlementFullyGrantMonth());
-                                            customizationPrincipal = fillDiscountAmountsAndHints(hints, product, productStatusDto, cif,
+                                            customizationPrincipal = fillDiscountAmountsAndHints(discountHints,
                                                     whatifItem, whatIfDto.getSettlementFullyGrantMonth(),
                                                     customizationPrincipal.toBuilder());
                                             return customizationPrincipal;
@@ -350,8 +352,7 @@ public class WhatIfServiceImpl implements WhatIfService {
         return loanHints;
     }
 
-    private LoanApplicationCustomizationPrincipal fillDiscountAmountsAndHints(List<Hint> hints, Product product, ProductStatusDto productStatusDto, String cif ,
-                                                                              GetWhatifDto.WhatifItem whatifItem, Integer settlementFullyGrantMonth,
+    private LoanApplicationCustomizationPrincipal fillDiscountAmountsAndHints(List<LoanHint> discountHints, GetWhatifDto.WhatifItem whatifItem, Integer settlementFullyGrantMonth,
                                                                               LoanApplicationCustomizationPrincipal.Builder builder) {
         IntStream.range(0, builder.getCasesList().size()).forEach(i -> {
             LoanApplicationCustomizationCase.Builder caseBuilder = builder.getCases(i).toBuilder();
@@ -365,17 +366,23 @@ public class WhatIfServiceImpl implements WhatIfService {
             //Todo set discount hints using Hint entity instead of MessageUtil
             if (!settlementFullyGrantMonth.equals(0)) {
                 if (option.getNumberOfRepayments() <= settlementFullyGrantMonth) {
+                    List<LoanHint> discountAppliedNotes = discountHints.stream().filter(discountHint ->
+                            discountHint.getId().equals(HintKey.DISCOUNT_APPLIED_NOTE.toString())).toList();
+
                     caseBuilder.setDiscountAmount(protoMapperUtil.mapAmount(option.getLoanInterestAmount()));
                     caseBuilder.setDiscountHint(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_HINT_BEFORE_INTEREST_GRANT_MONTH));
-                    caseBuilder.addAllHints(getLoanHintsByKeys(hints, product , productStatusDto, cif, Set.of(HintKey.DISCOUNT_APPLIED_NOTE)));
+                    caseBuilder.addAllHints(discountAppliedNotes);
                     caseBuilder.setTotalRepaymentAmount(protoMathUtil.subtract(caseBuilder.getTotalRepaymentAmount(), caseBuilder.getDiscountAmount()));
                     if (option.getNumberOfRepayments() > 1) {
                         caseBuilder.setOutstandingAmount(protoMathUtil.subtract(caseBuilder.getOutstandingAmount(), caseBuilder.getDiscountAmount()));
                     }
                 } else {
+                    List<LoanHint> discountNotAppliedNotes = discountHints.stream().filter(discountHint ->
+                            discountHint.getId().equals(HintKey.DISCOUNT_NOT_APPLIED_NOTE.toString())).toList();
+
                     caseBuilder.setDiscountHint(String.format(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_HINT_AFTER_INTEREST_GRANT_MONTH),
                             NumberFormatter.withLocale(LocaleContextHolder.getLocale()).format(settlementFullyGrantMonth).toString()));
-                    caseBuilder.addAllHints(getLoanHintsByKeys(hints, product , productStatusDto, cif, Set.of(HintKey.DISCOUNT_NOT_APPLIED_NOTE)));
+                    caseBuilder.addAllHints(discountNotAppliedNotes);
                 }
             }
             builder.setCases(i, caseBuilder.build());

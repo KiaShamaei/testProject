@@ -1,9 +1,8 @@
 package ir.rahgozin.loan.retail.service.product;
 
-import ir.rahgozin.loan.retail.model.enumuration.HintPage;
+import ir.rahgozin.loan.retail.model.enumuration.SectionType;
 import ir.rahgozin.loan.retail.repository.hint.entity.Hint;
 import ir.rahgozin.loan.retail.repository.product.entity.Product;
-import ir.rahgozin.loan.retail.model.enumuration.SectionType;
 
 import java.util.List;
 
