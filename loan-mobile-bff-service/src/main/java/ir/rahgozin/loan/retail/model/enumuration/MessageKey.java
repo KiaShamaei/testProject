@@ -107,7 +107,12 @@ public enum MessageKey {
     LOAN_ALERT_DANGER("loan.alert.danger"),
     LOAN_EXTRA_AMOUNT_TITLE("loan.extra.amount.title"),
     LOAN_EXTRA_AMOUNT_SUB_TITLE("loan.extra.amount.sub.title"),
-    ;
+
+    //badge text
+    CONDITION_CREDIT_STATE_BADGE_ACTIVE("condition.credit.state.badge.active"),
+    CONDITION_CREDIT_STATE_BADGE_INACTIVE("condition.credit.state.badge.inactive"),
+    CONDITION_CREDIT_STATE_BADGE_WAITING_FOR_ACTIVATION("condition.credit.state.badge.waiting_for_activation"),
+    CONDITION_CREDIT_STATE_TITLE_VIP("condition.credit.state.title.vip");
 
     final String key;
 

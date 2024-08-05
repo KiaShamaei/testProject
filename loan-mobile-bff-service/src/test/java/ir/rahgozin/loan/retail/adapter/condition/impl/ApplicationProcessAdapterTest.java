@@ -17,10 +17,11 @@ import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtilImpl
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
+import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
 import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.retail.service.condition.mapper.ConditionTemplateMapperImpl;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
-import ir.rahgozin.loan.retail.service.hint.mapper.HintMapper;
+import ir.rahgozin.loan.retail.service.hint.impl.HintProfileServiceImpl;
 import ir.rahgozin.loan.retail.service.hint.mapper.HintMapperImpl;
 import ir.rahgozin.loan.retail.service.product.ProductService;
 import ir.rahgozin.loan.retail.utils.ConditionSectionMockHandler;
@@ -40,7 +41,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
@@ -50,6 +51,8 @@ import static org.mockito.Mockito.when;
         ProductCreditStateAdapterImpl.class,
         ImageAssetFactoryMockHandler.class,
         ProtoMapperUtilImpl.class,
+        HintMapperImpl.class,
+        HintProfileServiceImpl.class,
         ProductCreditStateMapperImpl.class,
         ConditionTemplateMapperImpl.class,
         ApplicationProcessAdapter.class,
@@ -60,8 +63,7 @@ import static org.mockito.Mockito.when;
         LoanApplicationMockHandler.class,
         LoanApplicationAdapterImpl.class,
         ProtoMathUtil.class,
-        StringMapperUtilImpl.class,
-        HintMapperImpl.class
+        StringMapperUtilImpl.class
 })
 class ApplicationProcessAdapterTest extends BaseUnitTest {
     @Autowired
@@ -74,8 +76,6 @@ class ApplicationProcessAdapterTest extends BaseUnitTest {
     ProductMockHandler productMockHandler;
     @Autowired
     ConditionSectionMockHandler conditionSectionMockHandler;
-    @Autowired
-    HintMapper hintMapper;
     @MockBean
     ImageAssetFactory imageAssetFactory;
     @MockBean
@@ -90,6 +90,8 @@ class ApplicationProcessAdapterTest extends BaseUnitTest {
     ConfigFeignHandler configFeignHandler;
     @MockBean
     BFFConfigurationService bffConfigurationService;
+    @MockBean
+    HintProfileRepository hintProfileRepository;
 
     @BeforeEach
     void setUp() {
@@ -104,7 +106,7 @@ class ApplicationProcessAdapterTest extends BaseUnitTest {
         when(globalAppInfo.getCreditStateImagePath())
                 .thenReturn("credit-state/image/");
         when(productService.getByCode(any(String.class)))
-                .thenReturn(productMockHandler.mockProductForCondition());
+                .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.WAITING_FOR_SIGN));
         when(imageAssetFactory.createImagePath(anyString(), anyString()))
                 .thenReturn(imageAssetFactoryMockHandler.mockImageAsset());
     }

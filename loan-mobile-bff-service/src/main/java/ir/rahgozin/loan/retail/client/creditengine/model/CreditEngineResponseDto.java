@@ -11,8 +11,11 @@ import java.util.List;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @AllArgsConstructor
 @NoArgsConstructor
+@ToString
 public class CreditEngineResponseDto {
     BigDecimal availableAmount;
+    BigDecimal maxLevelAmount;
+    BigDecimal currentStepAmount;
     CreditStateScoreDto state;
     int allocationCount;
     int whitelistCount;

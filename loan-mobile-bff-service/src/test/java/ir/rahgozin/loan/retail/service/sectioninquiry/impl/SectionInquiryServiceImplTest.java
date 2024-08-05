@@ -28,10 +28,11 @@ import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtil;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtilImpl;
 import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
 import ir.rahgozin.loan.retail.model.enumuration.SectionType;
+import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
 import ir.rahgozin.loan.retail.service.app.AppManagementService;
 import ir.rahgozin.loan.retail.service.banner.BannerService;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
-import ir.rahgozin.loan.retail.service.hint.mapper.HintMapper;
+import ir.rahgozin.loan.retail.service.hint.impl.HintProfileServiceImpl;
 import ir.rahgozin.loan.retail.service.hint.mapper.HintMapperImpl;
 import ir.rahgozin.loan.retail.service.loanapplication.LoanApplicationValidationService;
 import ir.rahgozin.loan.retail.service.loanapplication.impl.LoanApplicationValidationServiceImpl;
@@ -44,6 +45,8 @@ import ir.rahgozin.loan.retail.service.productgraylist.impl.ProductGrayListManag
 import ir.rahgozin.loan.retail.service.section.SectionService;
 import ir.rahgozin.loan.retail.service.sectioninquiry.SectionInquiryService;
 import ir.rahgozin.loan.retail.utils.*;
+import lombok.AccessLevel;
+import lombok.experimental.FieldDefaults;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -57,6 +60,7 @@ import solutions.saman.bluebank.services.GetSectionsResponse;
 
 import static org.mockito.ArgumentMatchers.any;
 
+@FieldDefaults(level = AccessLevel.PRIVATE)
 @SpringJUnitConfig({
         SectionInquiryServiceImpl.class,
         SectionMockHandler.class,
@@ -64,6 +68,8 @@ import static org.mockito.ArgumentMatchers.any;
         LoanApplicationMockHandler.class,
         LoanApplicationValidationServiceImpl.class,
         LoanApplicationAdapterImpl.class,
+        HintMapperImpl.class,
+        HintProfileServiceImpl.class,
         ProductStatusServiceImpl.class,
         ProductGrayListManagementServiceImpl.class,
         GetConfigDtoMockHandler.class,
@@ -77,8 +83,7 @@ import static org.mockito.ArgumentMatchers.any;
         LoanProductMapperImpl.class,
         BFFConfigurationMockHandler.class,
         LoanOnboardingFeignHandlerImpl.class,
-        HintMockHandler.class,
-        HintMapperImpl.class,
+        HintMockHandler.class
 })
 public class SectionInquiryServiceImplTest extends BaseUnitTest {
     @MockBean
@@ -152,8 +157,8 @@ public class SectionInquiryServiceImplTest extends BaseUnitTest {
     private BFFConfigurationMockHandler bffConfigurationMockHandler;
     @Autowired
     private HintMockHandler hintMockHandler;
-    @Autowired
-    HintMapper hintMapper;
+    @MockBean
+    HintProfileRepository hintProfileRepository;
 
     MockedStatic<SecurityUtils> securityUtilsMockedStatic;
 

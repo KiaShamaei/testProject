@@ -10,7 +10,8 @@ public enum MobileExceptionErrorCodeEnum implements ErrorCodeEnumInterface {
     ERROR_CLASS_TYPE_NOT_MATCH(HttpStatus.INTERNAL_SERVER_ERROR, "unhandled_error", "010-00008"),
     ERROR_PLAN_INVALID_PRODUCT_PARAM(HttpStatus.INTERNAL_SERVER_ERROR, "error.msg.mobile.invalid.product.plan.param", "010-00009"),
     ERROR_IN_WHATIF_CONFIG(HttpStatus.INTERNAL_SERVER_ERROR, "error.msg.loan.error.in.config.the.number.of.modes.is.too.much", "010-00010"),
-    ;
+    ERROR_CREDIT_ENGINE_RESPONSE_NOT_FOUND(HttpStatus.INTERNAL_SERVER_ERROR, "error.msg.credit.engine.response.not.found", "010-00011"),
+    ERROR_CREDIT_ENGINE_RESPONSE_BAD_DATA(HttpStatus.INTERNAL_SERVER_ERROR, "error.msg.credit.engine.response.bad.data", "010-00012");
 
     private HttpStatus httpStatus;
     private String errorName;

@@ -62,8 +62,12 @@ public class ConditionTemplate extends BaseFullAuditable {
 
     public enum State {
         // Product State
-        GRAY_LIST,
-        WHITE_LIST,
+        GRAY_LIST_FIRST_STEP,
+        GRAY_LIST_NEXT_STEP,
+        WHITE_LIST_FIRST_STEP,
+        WHITE_LIST_NEXT_STEP,
+        BLOCK_USER,
+        BLOCK_LOAN,
         /*Loan Application State*/
         WAITING_FOR_INQUIRY,
         WAITING_FOR_SIGN,

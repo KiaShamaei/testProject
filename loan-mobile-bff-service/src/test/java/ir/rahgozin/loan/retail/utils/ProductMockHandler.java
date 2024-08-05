@@ -396,7 +396,7 @@ public class ProductMockHandler {
         return product;
     }
 
-    public Product mockProductForCondition() {
+    public Product mockProductForCondition(State state) {
         Product product = new Product();
         product.setId(0L);
         product.setCode("123");
@@ -437,7 +437,7 @@ public class ProductMockHandler {
         conditionTemplate.setTitle("first condition template test");
         conditionTemplate.setDescription("it's a test for condition template");
         conditionTemplate.setType(ConditionTemplate.Type.MAIN);
-        conditionTemplate.setState(State.WAITING_FOR_SIGN);
+        conditionTemplate.setState(state);
         conditionTemplate.setProducts(Set.of(product));
         templates.add(conditionTemplate);
 

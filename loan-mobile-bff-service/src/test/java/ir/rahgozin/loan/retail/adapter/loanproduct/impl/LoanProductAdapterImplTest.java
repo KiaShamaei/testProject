@@ -14,11 +14,14 @@ import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtilImpl
 import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
 import ir.rahgozin.loan.retail.model.enumuration.SectionType;
+import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
-import ir.rahgozin.loan.retail.service.hint.mapper.HintMapper;
+import ir.rahgozin.loan.retail.service.hint.impl.HintProfileServiceImpl;
 import ir.rahgozin.loan.retail.service.hint.mapper.HintMapperImpl;
 import ir.rahgozin.loan.retail.service.product.ProductService;
 import ir.rahgozin.loan.retail.utils.*;
+import lombok.AccessLevel;
+import lombok.experimental.FieldDefaults;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,6 +33,7 @@ import solutions.saman.bluebank.LoanProduct;
 
 import static org.mockito.ArgumentMatchers.any;
 
+@FieldDefaults(level = AccessLevel.PRIVATE)
 @SpringJUnitConfig({
         LoanProductAdapterImpl.class,
         HintMockHandler.class,
@@ -38,9 +42,10 @@ import static org.mockito.ArgumentMatchers.any;
         BFFConfigurationMockHandler.class,
         LoanProductMapperImpl.class,
         ProtoMapperUtilImpl.class,
-        ProtoMathUtil.class,
-        StringMapperUtilImpl.class,
         HintMapperImpl.class,
+        HintProfileServiceImpl.class,
+        ProtoMathUtil.class,
+        StringMapperUtilImpl.class
 })
 public class LoanProductAdapterImplTest extends BaseUnitTest {
     @MockBean
@@ -72,8 +77,8 @@ public class LoanProductAdapterImplTest extends BaseUnitTest {
     private ProtoMathUtil protoMathUtil;
     @Autowired
     private StringMapperUtil stringMapperUtil;
-    @Autowired
-    HintMapper hintMapper;
+    @MockBean
+    HintProfileRepository hintProfileRepository;
 
     @BeforeEach
     public void beforeEach() {

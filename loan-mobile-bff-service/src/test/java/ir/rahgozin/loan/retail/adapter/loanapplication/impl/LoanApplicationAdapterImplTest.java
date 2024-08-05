@@ -21,7 +21,9 @@ import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.retail.model.enumuration.InquiryResultErrorKeysEnum;
 import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
 import ir.rahgozin.loan.retail.model.enumuration.SectionType;
+import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
+import ir.rahgozin.loan.retail.service.hint.impl.HintProfileServiceImpl;
 import ir.rahgozin.loan.retail.service.hint.mapper.HintMapper;
 import ir.rahgozin.loan.retail.service.hint.mapper.HintMapperImpl;
 import ir.rahgozin.loan.retail.service.product.ProductService;
@@ -55,6 +57,8 @@ import static org.mockito.Mockito.when;
         ProtoMapperUtilImpl.class,
         BFFConfigurationMockHandler.class,
         GetConfigDtoMockHandler.class,
+        HintMapperImpl.class,
+        HintProfileServiceImpl.class,
         ImageAssetFactoryMockHandler.class,
         ProductMockHandler.class,
         LoanApplicationMapperImpl.class,
@@ -63,8 +67,7 @@ import static org.mockito.Mockito.when;
         AccountMockHandler.class,
         LoanSummaryMockHandler.class,
         ProtoMockHandler.class,
-        StringMapperUtilImpl.class,
-        HintMapperImpl.class,
+        StringMapperUtilImpl.class
 })
 class LoanApplicationAdapterImplTest extends BaseUnitTest {
 
@@ -72,8 +75,6 @@ class LoanApplicationAdapterImplTest extends BaseUnitTest {
     private LoanApplicationMockHandler loanApplicationMockHandler;
     @Autowired
     private LoanApplicationAdapterImpl loanApplicationAdapter;
-    @Autowired
-    HintMapper hintMapper;
     @MockBean
     private AccountFeignHandler accountFeignHandler;
     @MockBean
@@ -108,6 +109,8 @@ class LoanApplicationAdapterImplTest extends BaseUnitTest {
     ProtoMapperUtil protoMapperUtil;
     @Autowired
     ProtoMockHandler protoMockHandler;
+    @MockBean
+    HintProfileRepository hintProfileRepository;
 
 
     @BeforeEach

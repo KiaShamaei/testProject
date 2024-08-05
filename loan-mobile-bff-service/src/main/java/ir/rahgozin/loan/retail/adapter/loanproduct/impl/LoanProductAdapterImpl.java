@@ -118,7 +118,7 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
                 hintMapper.toHintPages(List.of(HintPage.HOME_PAGE)));
         productHints.stream()
             .filter(hint -> hint.getType().equals(HintTypeEnum.HOME_PAGE)).findFirst().ifPresent(hint -> {
-                loanProductBuilder.setHint(hintMapper.toLoanHint(hint));
+                loanProductBuilder.setHint(hintMapper.mapLoanHintWithoutPlaceHolder(hint));
             });
     }
 
