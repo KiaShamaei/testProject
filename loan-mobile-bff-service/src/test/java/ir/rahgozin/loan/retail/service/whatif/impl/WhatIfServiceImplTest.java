@@ -336,7 +336,7 @@ class WhatIfServiceImplTest extends BaseUnitTest {
         when(productService.getProductHints(anyString()))
                 .thenReturn(hints);
         List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(productStatusDtos.get(0));
-        when(productGrayListManagementService.isGrayList(any(),any(),anyString()))
+        when(productGrayListManagementService.isGrayList(any(), any(), anyString()))
                 .thenReturn(false);
         when(productStatusService.isWhiteList(any(ProductStatusDto.class)))
                 .thenReturn(true);

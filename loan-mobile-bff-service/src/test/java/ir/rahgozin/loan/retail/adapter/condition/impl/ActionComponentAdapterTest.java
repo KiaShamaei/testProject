@@ -107,7 +107,7 @@ class ActionComponentAdapterTest extends BaseUnitTest {
     void givenLoanConditionSectionAdapterDTO_whenLoanApplicationStateIsGrayList_thenVerifyAdaptedComponentWithInputActionComponent() {
         List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoListForWhiteList();
         Map<ConditionSectionBundle, Object> note = new EnumMap<>(ConditionSectionBundle.class);
-        note.put(ConditionSectionBundle.TEMPLATE_STATE, ConditionTemplate.State.GRAY_LIST);
+        note.put(ConditionSectionBundle.TEMPLATE_STATE, ConditionTemplate.State.GRAY_LIST_FIRST_STEP);
         note.put(ConditionSectionBundle.PRODUCT, productStatusDtos.get(0));
         note.put(ConditionSectionBundle.CONDITION_SECTION, "1");
 

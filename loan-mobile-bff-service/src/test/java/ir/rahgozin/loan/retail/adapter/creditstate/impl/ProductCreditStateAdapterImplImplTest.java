@@ -9,11 +9,14 @@ import ir.rahgozin.loan.retail.infrastructure.utils.GlobalAppInfo;
 import ir.rahgozin.loan.retail.infrastructure.utils.ImageAssetFactory;
 import ir.rahgozin.loan.retail.infrastructure.utils.MessageUtil;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtilImpl;
+import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
 import ir.rahgozin.loan.retail.service.creditstate.dto.CreditMessageTemplateDto;
-import ir.rahgozin.loan.retail.service.hint.mapper.HintMapper;
+import ir.rahgozin.loan.retail.service.hint.impl.HintProfileServiceImpl;
 import ir.rahgozin.loan.retail.service.hint.mapper.HintMapperImpl;
 import ir.rahgozin.loan.retail.service.product.ProductService;
 import ir.rahgozin.loan.retail.utils.*;
+import lombok.AccessLevel;
+import lombok.experimental.FieldDefaults;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +29,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+@FieldDefaults(level = AccessLevel.PRIVATE)
 @SpringJUnitConfig({
         ProductCreditStateAdapterImpl.class,
         ImageAssetFactoryMockHandler.class,
@@ -33,10 +37,11 @@ import static org.mockito.Mockito.*;
         CreditEngineMockHandler.class,
         ProductCreditStateMapperImpl.class,
         ProductMockHandler.class,
-        HintMockHandler.class,
         HintMapperImpl.class,
+        HintProfileServiceImpl.class,
+        HintMockHandler.class,
 })
-class ProductCreditStateAdapterImplTest extends BaseUnitTest {
+class ProductCreditStateAdapterImplImplTest extends BaseUnitTest {
     @Autowired
     private ProductCreditStateAdapter productCreditStateAdapter;
     @Autowired
@@ -51,8 +56,8 @@ class ProductCreditStateAdapterImplTest extends BaseUnitTest {
     private GlobalAppInfo globalAppInfo;
     @Autowired
     private HintMockHandler hintMockHandler;
-    @Autowired
-    HintMapper hintMapper;
+    @MockBean
+    HintProfileRepository hintProfileRepository;
 
     @BeforeEach
     void setUp() {
@@ -64,7 +69,7 @@ class ProductCreditStateAdapterImplTest extends BaseUnitTest {
                 .thenReturn("products/gray-list/");
         when(globalAppInfo.getCreditStateImagePath())
                 .thenReturn("credit-state/image/");
-        when(productService.getProductHintsByPages(anyString(),any()))
+        when(productService.getProductHintsByPages(anyString(), any()))
                 .thenReturn(hintMockHandler.mockHintList());
     }
 

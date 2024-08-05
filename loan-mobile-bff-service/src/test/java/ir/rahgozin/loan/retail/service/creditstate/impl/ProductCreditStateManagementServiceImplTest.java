@@ -23,11 +23,12 @@ import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtilImpl;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtilImpl;
 import ir.rahgozin.loan.retail.model.dto.PrimaryLoanSummaryDto;
 import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
+import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
 import ir.rahgozin.loan.retail.service.banneralert.BannerAlertService;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.retail.service.creditstate.ProductCreditStateManagementService;
 import ir.rahgozin.loan.retail.service.creditstate.dto.CreditMessageTemplateDto;
-import ir.rahgozin.loan.retail.service.hint.mapper.HintMapper;
+import ir.rahgozin.loan.retail.service.hint.impl.HintProfileServiceImpl;
 import ir.rahgozin.loan.retail.service.hint.mapper.HintMapperImpl;
 import ir.rahgozin.loan.retail.service.loanapplicationinquiry.impl.LoanApplicationInquiryServiceImpl;
 import ir.rahgozin.loan.retail.service.loansummary.impl.LoanSummaryServiceImpl;
@@ -79,9 +80,10 @@ import static org.mockito.Mockito.when;
         ProductCreditStateManagementServiceImpl.class,
         ProtoMathUtil.class,
         StringMapperUtilImpl.class,
-        HintMockHandler.class,
-        LoanSummaryServiceMapperImpl.class,
         HintMapperImpl.class,
+        HintProfileServiceImpl.class,
+        HintMockHandler.class,
+        LoanSummaryServiceMapperImpl.class
 })
 class ProductCreditStateManagementServiceImplTest extends BaseUnitTest {
     @Autowired
@@ -108,8 +110,6 @@ class ProductCreditStateManagementServiceImplTest extends BaseUnitTest {
     ImageAssetFactory imageAssetFactory;
     @Autowired
     ImageAssetFactoryMockHandler imageAssetFactoryMockHandler;
-    @Autowired
-    HintMapper hintMapper;
     @MockBean
     ProductService productService;
     @Autowired
@@ -128,6 +128,9 @@ class ProductCreditStateManagementServiceImplTest extends BaseUnitTest {
     HintMockHandler hintMockHandler;
     @Autowired
     CreditEngineMockHandler creditEngineMockHandler;
+    @MockBean
+    HintProfileRepository hintProfileRepository;
+
     MockedStatic<SecurityUtils> securityUtilsMockedStatic;
 
     @BeforeEach

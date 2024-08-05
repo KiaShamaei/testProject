@@ -5,10 +5,7 @@ import ir.rahgozin.loan.retail.client.creditengine.model.LoanProductCreditStateD
 import ir.rahgozin.loan.retail.model.enumuration.AlertLevelEnum;
 import ir.rahgozin.loan.retail.model.enumuration.HintTypeEnum;
 import org.mapstruct.*;
-import solutions.saman.bluebank.CreditStateStepStatus;
-import solutions.saman.bluebank.LoanAlertLevel;
-import solutions.saman.bluebank.LoanProductCreditStateAchievement;
-import solutions.saman.bluebank.LoanProductCreditStateStep;
+import solutions.saman.bluebank.*;
 
 import java.util.List;
 
@@ -47,7 +44,8 @@ public interface ProductCreditStateMapper {
     @ValueMapping(target = "LOAN_ALERT_LEVEL_INFO", source = "INFO")
     @ValueMapping(target = "LOAN_ALERT_LEVEL_WARNING", source = "WARNING")
     @ValueMapping(target = "LOAN_ALERT_LEVEL_DANGER", source = "DANGER")
-    @ValueMapping(target = MappingConstants.THROW_EXCEPTION, source = MappingConstants.ANY_UNMAPPED) //Todo map new types when protobuf upgraded
+    @ValueMapping(target = "LOAN_ALERT_LEVEL_HIGH_EMPHASIS", source = "HIGH_EMPHASIS")
+    @ValueMapping(target = "LOAN_ALERT_LEVEL_TRIVIAL", source = "TRIVIAL")
     LoanAlertLevel mapLoanAlertLevel(AlertLevelEnum levelEnum);
 
     default HintTypeEnum mapToHintType(String reason) {
@@ -66,4 +64,11 @@ public interface ProductCreditStateMapper {
         }
         throw new IllegalStateException("wrong reason.");
     }
+
+    @Named("mapLoanProductCreditStateBadgeStatus")
+    @ValueMapping(target = "LOAN_PRODUCT_CREDIT_STATE_BADGE_STATUS_INACTIVE", source = "BLOCK")
+    @ValueMapping(target = "LOAN_PRODUCT_CREDIT_STATE_BADGE_STATUS_COMPLETED", source = "COMPLETED")
+    @ValueMapping(target = "LOAN_PRODUCT_CREDIT_STATE_BADGE_STATUS_INACTIVE", source = "INPROGRESS")
+    @ValueMapping(target = "LOAN_PRODUCT_CREDIT_STATE_BADGE_STATUS_IN_PROGRESS", source = "WAITING")
+    LoanProductCreditStateBadgeStatus mapLoanProductCreditStateBadgeStatus(CreditEngineResponseDto.CreditStateScoreStatus status);
 }

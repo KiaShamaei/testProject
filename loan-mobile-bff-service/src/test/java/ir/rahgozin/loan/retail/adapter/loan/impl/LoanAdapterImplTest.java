@@ -15,8 +15,10 @@ import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtilImpl;
 import ir.rahgozin.loan.retail.model.dto.LoanSummaryDto;
 import ir.rahgozin.loan.retail.model.enumuration.LoanLayoutType;
 import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
+import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
 import ir.rahgozin.loan.retail.service.banneralert.BannerAlertService;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
+import ir.rahgozin.loan.retail.service.hint.impl.HintProfileServiceImpl;
 import ir.rahgozin.loan.retail.service.hint.mapper.HintMapper;
 import ir.rahgozin.loan.retail.service.hint.mapper.HintMapperImpl;
 import ir.rahgozin.loan.retail.service.product.ProductService;
@@ -53,6 +55,7 @@ import static org.mockito.Mockito.when;
         LoanSummaryMockHandler.class,
         BFFConfigurationMockHandler.class,
         HintMapperImpl.class,
+        HintProfileServiceImpl.class,
 })
 class LoanAdapterImplTest extends BaseUnitTest {
     @Autowired
@@ -75,6 +78,8 @@ class LoanAdapterImplTest extends BaseUnitTest {
     BFFConfigurationService bffConfigurationService;
     @MockBean
     BannerAlertService bannerAlertService;
+    @MockBean
+    HintProfileRepository hintProfileRepository;
 
 
     @BeforeEach

@@ -19,10 +19,11 @@ import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtilImpl
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
+import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
 import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.retail.service.condition.mapper.ConditionTemplateMapperImpl;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
-import ir.rahgozin.loan.retail.service.hint.mapper.HintMapper;
+import ir.rahgozin.loan.retail.service.hint.impl.HintProfileServiceImpl;
 import ir.rahgozin.loan.retail.service.hint.mapper.HintMapperImpl;
 import ir.rahgozin.loan.retail.service.product.ProductService;
 import ir.rahgozin.loan.retail.utils.*;
@@ -56,14 +57,15 @@ import static org.mockito.Mockito.when;
         ImageAssetFactoryMockHandler.class,
         ConditionSectionMockHandler.class,
         LoanApplicationAdapterImpl.class,
+        HintMapperImpl.class,
         LoanBannerAdapterImpl.class,
+        HintProfileServiceImpl.class,
         LoanBannerMapperImpl.class,
         LoanApplicationMapperImpl.class,
         ProductMockHandler.class,
         StringMapperUtilImpl.class,
         ProtoMathUtil.class,
-        BannerMockHandler.class,
-        HintMapperImpl.class,
+        BannerMockHandler.class
 })
 class MarkdownAdapterTest extends BaseUnitTest {
     @Autowired
@@ -76,8 +78,6 @@ class MarkdownAdapterTest extends BaseUnitTest {
     ImageAssetFactoryMockHandler imageAssetFactoryMockHandler;
     @Autowired
     ConditionSectionMockHandler conditionSectionMockHandler;
-    @Autowired
-    HintMapper hintMapper;
     @MockBean
     ImageAssetFactory imageAssetFactory;
     @MockBean
@@ -92,6 +92,8 @@ class MarkdownAdapterTest extends BaseUnitTest {
     ConfigFeignHandler configFeignHandler;
     @MockBean
     BFFConfigurationService bffConfigurationService;
+    @MockBean
+    HintProfileRepository hintProfileRepository;
 
     @BeforeEach
     void setUp() {

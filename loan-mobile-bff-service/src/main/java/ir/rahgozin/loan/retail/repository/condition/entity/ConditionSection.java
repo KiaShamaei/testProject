@@ -49,6 +49,8 @@ public class ConditionSection extends BaseFullAuditable {
         /*States of loan application workflow */
         LOAN_APPLICATION_PROCESS,
         /*Call to Action*/
-        FOOTER_ACTION_BUTTON
+        FOOTER_ACTION_BUTTON,
+        /*Credit State*/
+        CREDIT_STATE
     }
 }

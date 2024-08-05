@@ -29,6 +29,12 @@ import solutions.saman.presentation.ImageAsset;
 
 import java.util.List;
 
+
+/**
+ * @deprecated
+ * This class is deprecated and a new condition section created instead it.
+ */
+@Deprecated
 @Log4j2
 @RequiredArgsConstructor
 @Service
@@ -106,6 +112,6 @@ public class ProductCreditStateAdapterImpl implements ProductCreditStateAdapter 
         Hint hint = productService.getProductHintsByPages(productCode,
                         hintMapper.toHintPages(List.of(HintPage.CREDIT_STATE))).stream()
                 .filter(hint1 -> hint1.getType().equals(hintTypeEnum)).findFirst().get();
-        loanProductCreditStateAchievementBuilder.addHints(hintMapper.toLoanHint(hint));
+        loanProductCreditStateAchievementBuilder.addHints(hintMapper.mapLoanHintWithoutPlaceHolder(hint));
     }
 }
