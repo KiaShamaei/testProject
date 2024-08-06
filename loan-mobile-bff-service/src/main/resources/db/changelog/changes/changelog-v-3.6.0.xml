@@ -204,16 +204,4 @@
         <addNotNullConstraint tableName="LR_HINT" columnName="MESSAGE_ALIGNMENT"/>
     </changeSet>
 
-
-    <!--  Condition template migration  -->
-    <changeSet id="update_GRAY_LIST_AND_WHITE_LIST_STATES_LR_CONDITION_TEMPLATE" author="rasoul">
-        <update tableName="LR_CONDITION_TEMPLATE">
-            <column name="STATE" value="GRAY_LIST_FIRST_STEP"/>
-            <where>STATE='GRAY_LIST'</where>
-        </update>
-        <update tableName="LR_CONDITION_TEMPLATE">
-            <column name="STATE" value="WHITE_LIST_FIRST_STEP"/>
-            <where>STATE='WHITE_LIST'</where>
-        </update>
-    </changeSet>
 </databaseChangeLog>
