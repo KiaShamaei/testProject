@@ -3,10 +3,7 @@ package ir.rahgozin.loan.retail.adapter.condition.impl;
 import com.blubank.commons.types.util.NumberUtil;
 import ir.rahgozin.loan.retail.adapter.condition.creditstate.impl.CreditStateAdapterImpl;
 import ir.rahgozin.loan.retail.adapter.condition.creditstate.strategy.CreditStateAdapterFactory;
-import ir.rahgozin.loan.retail.adapter.condition.creditstate.strategy.impl.BlockCreditStateAdapterStrategyImpl;
-import ir.rahgozin.loan.retail.adapter.condition.creditstate.strategy.impl.CompletedCreditStateAdapterStrategyImpl;
-import ir.rahgozin.loan.retail.adapter.condition.creditstate.strategy.impl.InProgressCreditStateAdapterStrategyImpl;
-import ir.rahgozin.loan.retail.adapter.condition.creditstate.strategy.impl.WaitingCreditStateAdapterStrategyImpl;
+import ir.rahgozin.loan.retail.adapter.condition.creditstate.strategy.impl.*;
 import ir.rahgozin.loan.retail.adapter.condition.model.LoanConditionSectionAdapterDTO;
 import ir.rahgozin.loan.retail.adapter.creditstate.mapper.ProductCreditStateMapperImpl;
 import ir.rahgozin.loan.retail.base.BaseUnitTest;
@@ -69,7 +66,8 @@ import static org.mockito.Mockito.when;
         BlockCreditStateAdapterStrategyImpl.class,
         WaitingCreditStateAdapterStrategyImpl.class,
         InProgressCreditStateAdapterStrategyImpl.class,
-        CompletedCreditStateAdapterStrategyImpl.class
+        CompletedCreditStateAdapterStrategyImpl.class,
+        CompletedPendingCreditStateAdapterStrategyImpl.class
 })
 class CreditStateAdapterImplTest extends BaseUnitTest {
     @Autowired
@@ -393,6 +391,39 @@ class CreditStateAdapterImplTest extends BaseUnitTest {
         assertEquals(MessageUtil.getMessage(MessageKey.CONDITION_CREDIT_STATE_BADGE_INACTIVE), adaptedSection.getCreditState().getBadgeStatus().getText());
         assertEquals(Amount.getDefaultInstance(), adaptedSection.getCreditState().getAvailableAmount());
         assertTrue(adaptedSection.getCreditState().getAvailableAmountDescription().isEmpty());
+        assertEquals(hint.getMessage(), adaptedSection.getCreditState().getHints(0).getMessage());
+        assertEquals(hint.isHasIcon(), adaptedSection.getCreditState().getHints(0).getHasIcon());
+        assertEquals(0, adaptedSection.getCreditState().getCreditStateStepsCount());
+    }
+
+    @Test
+    void givenCreditEnginResponse_whenConditionTemplateIsGrayListAndCreditEnginStatusIsVipCompleted_thenValidateAdaptedSection() {
+        CreditEngineResponseDto creditEngineResponseDto = creditEngineMockHandler.mockVipCreditStates();
+        List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoListForGrayList();
+        Map<ConditionSectionBundle, Object> note = new EnumMap<>(ConditionSectionBundle.class);
+        note.put(ConditionSectionBundle.TEMPLATE_STATE, ConditionTemplate.State.GRAY_LIST_NEXT_STEP);
+        note.put(ConditionSectionBundle.PRODUCT, productStatusDtos.get(0));
+        note.put(ConditionSectionBundle.CREDIT_STATE, creditEngineResponseDto);
+        note.put(ConditionSectionBundle.CONDITION_SECTION, "1");
+
+        var creditStateDTO = conditionSectionMockHandler.mockNextStepLoanGrayListCreditStateDto();
+        var dto = LoanConditionSectionAdapterDTO.builder()
+                .sectionId("1")
+                .object(creditStateDTO)
+                .bundle(note)
+                .sectionChileId("")
+                .build();
+
+        LoanConditionSection adaptedSection = creditStateAdapterImpl.adapt(dto);
+
+        HintKey hintKey = hintMapper.mapToHintType(creditEngineResponseDto.getState());
+        Hint hint = hintMockHandler.mockHintList().stream().filter(h -> h.getKey().equals(hintKey)).findFirst().get();
+
+        assertEquals(1, adaptedSection.getCreditState().getActionButtonsCount());
+        assertEquals(MessageUtil.getMessage(MessageKey.CONDITION_CREDIT_STATE_TITLE_VIP), adaptedSection.getCreditState().getTitle());
+        assertEquals(MessageUtil.getMessage(MessageKey.CONDITION_CREDIT_STATE_BADGE_WAITING_FOR_ACTIVATION), adaptedSection.getCreditState().getBadgeStatus().getText());
+        assertEquals(creditEngineResponseDto.getAvailableAmount().toString(), adaptedSection.getCreditState().getAvailableAmount().getValue().getRawValue());
+        assertEquals(creditStateDTO.getAvailableAmountDescription(), adaptedSection.getCreditState().getAvailableAmountDescription());
         assertEquals(hint.getMessage(), adaptedSection.getCreditState().getHints(0).getMessage());
         assertEquals(hint.isHasIcon(), adaptedSection.getCreditState().getHints(0).getHasIcon());
         assertEquals(0, adaptedSection.getCreditState().getCreditStateStepsCount());

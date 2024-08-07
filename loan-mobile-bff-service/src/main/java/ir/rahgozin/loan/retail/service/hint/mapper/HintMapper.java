@@ -32,7 +32,7 @@ public interface HintMapper {
 
     @Mapping(target = "message", source = "message")
     @Mapping(target = "level", source = "level", qualifiedByName = "mapLoanAlertLevel")
-    @Mapping(target = "positionNumber", source = "priorityOrder")
+    @Mapping(target = "positionNumber", source = "positionNumber")
     @Mapping(target = "hasIcon", source = "hasIcon")
     @Mapping(target = "messageAlignment", source = "messageAlignment", qualifiedByName = "mapTextAlignment")
     LoanHint mapLoanHint(HintDto hint);
@@ -89,7 +89,7 @@ public interface HintMapper {
     @Mapping(target = "id", source = "key")
     @Mapping(target = "messageAlignment", source = "messageAlignment", qualifiedByName = "mapTextAlignment")
     @Mapping(target = "level", source = "alertLevel", qualifiedByName = "mapLoanAlertLevel")
-    LoanHint mapLoanHintWithoutPlaceHolder(Hint hint);
+    LoanHint mapLoanHint(Hint hint);
 
     default HintKey mapToHintType(CreditStateScoreDto reason) {
         CreditEngineReason creditEngineReason = CreditEngineReason.of(reason.getReason());

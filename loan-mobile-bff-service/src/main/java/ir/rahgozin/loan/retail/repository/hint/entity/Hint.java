@@ -97,6 +97,7 @@ public class Hint implements Comparable {
         // Product State
         GRAY_LIST,
         WHITE_LIST,
+        GENERAL
     }
 
     public enum Page {

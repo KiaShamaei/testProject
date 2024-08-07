@@ -693,21 +693,13 @@ public class ConditionSectionMockHandler {
         creditStateDTO.setAvailableAmountDescription("مبلغ نهایی وام");
 
         ArrayList<ActionButton> actionButtons = new ArrayList<>();
-        ActionButton actionButton1 = new ActionButton();
-        actionButton1.setTitle("درخواست");
-        actionButton1.setSize(LoanActionButtonSize.MEDIUM);
-        actionButton1.setStyle(LoanActionButtonStyle.PRIMARY);
-        actionButton1.setAbsoluteAddress("Test Absolute Address 1");
-        actionButton1.setDisabled(false);
-        actionButtons.add(actionButton1);
-
-        ActionButton actionButton2 = new ActionButton();
-        actionButton2.setTitle("مبلغ بیشتر");
-        actionButton2.setSize(LoanActionButtonSize.MEDIUM);
-        actionButton2.setStyle(LoanActionButtonStyle.SECONDARY);
-        actionButton2.setAbsoluteAddress("Test Absolute Address 2");
-        actionButton2.setDisabled(false);
-        actionButtons.add(actionButton2);
+        ActionButton actionButton = new ActionButton();
+        actionButton.setTitle("مبلغ بیشتر");
+        actionButton.setSize(LoanActionButtonSize.MEDIUM);
+        actionButton.setStyle(LoanActionButtonStyle.SECONDARY);
+        actionButton.setAbsoluteAddress("Test Absolute Address 2");
+        actionButton.setDisabled(false);
+        actionButtons.add(actionButton);
         creditStateDTO.setActionButtons(actionButtons);
         return creditStateDTO;
     }

@@ -3,6 +3,7 @@ package ir.rahgozin.loan.retail.adapter.condition.creditstate.strategy;
 import ir.rahgozin.loan.retail.client.creditengine.model.CreditEngineResponseDto;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -11,6 +12,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Component
+@Log4j2
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class CreditStateAdapterFactory {
     Map<CreditStateStrategyName, CreditStateAdapterStrategy> creditStateAdapters;
@@ -26,6 +28,7 @@ public class CreditStateAdapterFactory {
 
     public CreditStateAdapterStrategy getAdapterByCreditState(CreditEngineResponseDto.CreditStateScoreStatus creditStateStatus) {
         CreditStateStrategyName strategyName;
+        log.info("get credit state adapter strategy by credit state status: {}", creditStateStatus);
         switch (creditStateStatus) {
             case BLOCK -> strategyName = CreditStateStrategyName.BLOCK;
             case WAITING -> strategyName = CreditStateStrategyName.WAITING;
@@ -33,6 +36,7 @@ public class CreditStateAdapterFactory {
             case COMPLETED -> strategyName = CreditStateStrategyName.COMPLETED;
             default -> throw new IllegalArgumentException("Unknown credit state adapter strategy");
         }
+        log.info("return credit state adapter strategy by credit state status: {}, strategy name: {}", creditStateStatus, strategyName);
         return creditStateAdapters.get(strategyName);
     }
 }

@@ -82,7 +82,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         log.info("Status of Product Code {} is {}", productStatusDto.getCode(), productStatusDto.getProductStatus().name());
 
         Optional<CreditEngineResponseDto> creditState;
-        if (getLoanApplicationDto.isEmpty()) {
+        if (getLoanApplicationDto.isEmpty() && product.isCreditEngineInquiryRequired()) {
             log.info("Call credit engin for product: getting credit state");
             creditState = Optional.ofNullable(creditEngineFeignHandler.getConditionCreditState(cif, product.getCode()));
         } else {
@@ -205,28 +205,41 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         //Todo add a use case service
         return getLoanApplicationDto.map(dto -> conditionTemplateMapper.toTemplateState(dto.getLoanApplicationStatus()))
             .orElseGet(() -> {
+                if (!product.isCreditEngineInquiryRequired()) {
+                    return getTemplateStateWithoutCreditState(productStatusDto, product, cif);
+                }
                 CreditEngineResponseDto creditState = optionalCreditState
                         .orElseThrow(() -> new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_CREDIT_ENGINE_RESPONSE_NOT_FOUND));
                 CreditEngineReason creditEngineReason = CreditEngineReason.of(creditState.getState().getReason());
-
-                //todo order of checking must be 1-is-gray list, 2-is-white list, 3-block
-                if (creditState.getState().getStatus().equals(CreditEngineResponseDto.CreditStateScoreStatus.BLOCK)) {
-                    return getTemplateStateForBlockStatus(creditEngineReason);
-                }
-
-                boolean isGrayList = productGrayListManagementService.isGrayList(product, productStatusDto, cif);
-                if (isGrayList) {
-                    return getTemplateStateForInProgressStatus(creditState);
-                }
 
                 boolean isWhiteList = productStatusService.isWhiteList(productStatusDto);
                 if (isWhiteList) {
                     return getTemplateStateForCompleteStatus(creditEngineReason, creditState);
                 }
 
+                if (creditState.getState().getStatus().equals(CreditEngineResponseDto.CreditStateScoreStatus.BLOCK)) {
+                    return getTemplateStateForBlockStatus(creditEngineReason);
+                }
+
+                boolean isGrayList = productGrayListManagementService.isGrayList(product, productStatusDto, cif);
+                if (isGrayList) {
+                    return getTemplateStateForGrayList(creditState, creditEngineReason);
+                }
+
                 log.info("No suitable condition state was found for product {} and cif {}, credit state={}", product.getCode(), cif, creditState);
                 throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_PRODUCT_EMPTY_STATE);
             });
+    }
+
+    private ConditionTemplate.State getTemplateStateWithoutCreditState(ProductStatusDto productStatusDto, Product product, String cif) {
+        log.info("getting template state without calling credit engine for product {} and cif {}", product.getCode(), cif);
+        if (productStatusService.isWhiteList(productStatusDto)) {
+            return ConditionTemplate.State.WHITE_LIST_FIRST_STEP;
+        }
+        return Optional.of(productGrayListManagementService.isGrayList(product, productStatusDto, cif))
+                .filter(Boolean.TRUE::equals)
+                .map(ignored -> ConditionTemplate.State.GRAY_LIST_FIRST_STEP)
+                .orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_PRODUCT_EMPTY_STATE));
     }
 
     private ConditionTemplate.State getTemplateStateForCompleteStatus(CreditEngineReason creditEngineReason, CreditEngineResponseDto creditState) {
@@ -240,9 +253,9 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         return state;
     }
 
-    private ConditionTemplate.State getTemplateStateForInProgressStatus(CreditEngineResponseDto creditState) {
+    private ConditionTemplate.State getTemplateStateForGrayList(CreditEngineResponseDto creditState, CreditEngineReason creditEngineReason) {
         ConditionTemplate.State state;
-        if (creditState.getAllocationCount() < 1) {
+        if (creditState.getAllocationCount() < 1 && !creditEngineReason.equals(CreditEngineReason.VIP)) {
             state = ConditionTemplate.State.GRAY_LIST_FIRST_STEP;
         } else {
             state = ConditionTemplate.State.GRAY_LIST_NEXT_STEP;

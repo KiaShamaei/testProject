@@ -8,7 +8,6 @@ import ir.rahgozin.loan.retail.adapter.creditstate.mapper.ProductCreditStateMapp
 import ir.rahgozin.loan.retail.client.creditengine.model.CreditEngineResponseDto;
 import ir.rahgozin.loan.retail.infrastructure.utils.ImageAssetFactory;
 import ir.rahgozin.loan.retail.infrastructure.utils.MessageUtil;
-import ir.rahgozin.loan.retail.model.dto.ActionButton;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.retail.model.enumuration.HintKey;
 import ir.rahgozin.loan.retail.model.enumuration.HintPlaceHoldersEnum;
@@ -58,7 +57,7 @@ public class WaitingCreditStateAdapterStrategyImpl implements CreditStateAdapter
         log.info("Setting badge in WaitingCreditStateAdapter for product {}", productStatusDto.getCode());
         creditStateBuilder.setBadgeStatus(LoanBadgeStatus.newBuilder()
                 .setText(MessageUtil.getMessage(MessageKey.CONDITION_CREDIT_STATE_BADGE_INACTIVE))
-                .setScoreStatus(productCreditStateMapper.mapLoanProductCreditStateBadgeStatus(creditState.getState().getStatus()))
+                .setScoreStatus(productCreditStateMapper.mapLoanProductCreditStateBadgeStatus(creditState.getState()))
                 .build());
 
         log.info("Setting title in WaitingCreditStateAdapter for product {}", productStatusDto.getCode());
@@ -85,13 +84,14 @@ public class WaitingCreditStateAdapterStrategyImpl implements CreditStateAdapter
             log.info("Setting action buttons is ignored in WaitingCreditStateAdapter, state={}, reason={}", creditState.getState(), creditState.getState().getReason());
             return;
         }
-        ActionButton moreAmountGuideButton = creditStateDTO.getActionButtons().get(1);
-        creditStateBuilder.addActionButtons(actionButtonMapper.toActionButton(moreAmountGuideButton));
+        creditStateDTO.getActionButtons().forEach(actionButton ->
+                creditStateBuilder.addActionButtons(actionButtonMapper.toActionButton(actionButton))
+        );
     }
 
     private void setHints(ProductStatusDto productStatusDto, CreditEngineResponseDto creditState, LoanProductCreditStateAchievement.Builder creditStateBuilder) {
         HintKey hintKey = hintMapper.mapToHintType(creditState.getState());
-        List<Hint> hints = productService.getProductHints(productStatusDto.getCode())
+        List<Hint> hints = productService.getProductHintsByPages(productStatusDto.getCode(), List.of(Hint.Page.CONDITION_PAGE))
                 .stream().filter(hint -> hintKey.equals(hint.getKey())).toList();
 
         hints.forEach(hint -> {

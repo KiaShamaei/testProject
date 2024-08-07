@@ -15,7 +15,7 @@ public class HintDto {
     @Setter
     private AlertLevelEnum level;
     @Setter
-    private Integer priorityOrder;
+    private Integer positionNumber;
     @Setter
     private boolean hasIcon;
 
