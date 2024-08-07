@@ -1,13 +1,17 @@
 package ir.rahgozin.loan.retail.adapter.creditstate.mapper;
 
 import ir.rahgozin.loan.retail.client.creditengine.model.CreditEngineResponseDto;
+import ir.rahgozin.loan.retail.client.creditengine.model.CreditStateScoreDto;
 import ir.rahgozin.loan.retail.client.creditengine.model.LoanProductCreditStateDto;
 import ir.rahgozin.loan.retail.model.enumuration.AlertLevelEnum;
+import ir.rahgozin.loan.retail.model.enumuration.CreditEngineReason;
 import ir.rahgozin.loan.retail.model.enumuration.HintTypeEnum;
 import org.mapstruct.*;
 import solutions.saman.bluebank.*;
 
 import java.util.List;
+
+import static solutions.saman.bluebank.LoanProductCreditStateBadgeStatus.*;
 
 @Mapper(componentModel = "spring")
 public interface ProductCreditStateMapper {
@@ -66,9 +70,23 @@ public interface ProductCreditStateMapper {
     }
 
     @Named("mapLoanProductCreditStateBadgeStatus")
-    @ValueMapping(target = "LOAN_PRODUCT_CREDIT_STATE_BADGE_STATUS_INACTIVE", source = "BLOCK")
-    @ValueMapping(target = "LOAN_PRODUCT_CREDIT_STATE_BADGE_STATUS_COMPLETED", source = "COMPLETED")
-    @ValueMapping(target = "LOAN_PRODUCT_CREDIT_STATE_BADGE_STATUS_INACTIVE", source = "INPROGRESS")
-    @ValueMapping(target = "LOAN_PRODUCT_CREDIT_STATE_BADGE_STATUS_IN_PROGRESS", source = "WAITING")
-    LoanProductCreditStateBadgeStatus mapLoanProductCreditStateBadgeStatus(CreditEngineResponseDto.CreditStateScoreStatus status);
+    default LoanProductCreditStateBadgeStatus mapLoanProductCreditStateBadgeStatus(CreditStateScoreDto state) {
+        CreditEngineReason creditEngineReason = CreditEngineReason.of(state.getReason());
+        return switch (state.getStatus()) {
+            case INPROGRESS, WAITING:
+                yield LOAN_PRODUCT_CREDIT_STATE_BADGE_STATUS_INACTIVE;
+            case BLOCK:
+                if (creditEngineReason.equals(CreditEngineReason.BAD_USER) || creditEngineReason.equals(CreditEngineReason.BLACK_LIST)) {
+                    yield LOAN_PRODUCT_CREDIT_STATE_BADGE_STATUS_UNSPECIFIED;
+                } else {
+                    yield LOAN_PRODUCT_CREDIT_STATE_BADGE_STATUS_INACTIVE;
+                }
+            case COMPLETED:
+                if (creditEngineReason.equals(CreditEngineReason.PENDING_WHITELIST)) {
+                    yield LOAN_PRODUCT_CREDIT_STATE_BADGE_STATUS_IN_PROGRESS;
+                } else {
+                    yield LOAN_PRODUCT_CREDIT_STATE_BADGE_STATUS_COMPLETED;
+                }
+        };
+    }
 }

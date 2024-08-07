@@ -291,7 +291,7 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
         LoanHint loanHint = productService.getProductHintsByPages(loanApplicationDto.getCreditProductCode(),
                         hintMapper.toHintPages(List.of(HintPage.CONDITION_PAGE)))
                 .stream().filter(hint -> hint.getType() == HintTypeEnum.WAITING_FOR_ESTABLISH).findFirst()
-                .map(hintMapper::mapLoanHintWithoutPlaceHolder)
+                .map(hintMapper::mapLoanHint)
                 .orElse(LoanHint.getDefaultInstance());
         return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto), globalAppInfo.getWhiteListProductImagePath()).toBuilder()
             .setCurrentStep(LoanApplicationStep.newBuilder()

@@ -85,6 +85,9 @@ public class Product implements Serializable {
     @Column(name = "ACTION_URI")
     String actionUri;
 
+    @Column(name = "IS_CREDIT_ENGINE_INQUIRY_REQUIRED", nullable = false)
+    boolean isCreditEngineInquiryRequired;
+
     public boolean isVisibleBanner() {
         return visibleBanner;
     }

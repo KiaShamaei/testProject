@@ -112,6 +112,6 @@ public class ProductCreditStateAdapterImpl implements ProductCreditStateAdapter 
         Hint hint = productService.getProductHintsByPages(productCode,
                         hintMapper.toHintPages(List.of(HintPage.CREDIT_STATE))).stream()
                 .filter(hint1 -> hint1.getType().equals(hintTypeEnum)).findFirst().get();
-        loanProductCreditStateAchievementBuilder.addHints(hintMapper.mapLoanHintWithoutPlaceHolder(hint));
+        loanProductCreditStateAchievementBuilder.addHints(hintMapper.mapLoanHint(hint));
     }
 }

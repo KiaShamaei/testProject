@@ -68,12 +68,12 @@ public class CompletedCreditStateAdapterStrategyImpl implements CreditStateAdapt
         if (templateState.equals(ConditionTemplate.State.WHITE_LIST_FIRST_STEP)) {
             productCreditStateMapper.toLoanProductCreditStateAchievement(creditStateBuilder, creditState);
         }
-
+        List<Hint> hints = productService.getProductHintsByPages(productStatusDto.getCode(), List.of(Hint.Page.CONDITION_PAGE));
         log.info("Setting title in CompleteCreditStateAdapter for product {}", productStatusDto.getCode());
-        setTitle(creditStateDTO, creditStateBuilder, creditState);
+        setTitle(creditStateDTO, creditStateBuilder, creditState, hints);
 
         log.info("Setting hints in CompleteCreditStateAdapter for product {}", productStatusDto.getCode());
-        setHints(productStatusDto, creditState, creditStateBuilder);
+        setHints(productStatusDto, hints, creditState, creditStateBuilder);
 
         log.info("Setting action buttons in CompleteCreditStateAdapter for product {}", productStatusDto.getCode());
         setActionButtons(creditStateDTO, creditState, productStatusDto, creditStateBuilder);
@@ -94,10 +94,12 @@ public class CompletedCreditStateAdapterStrategyImpl implements CreditStateAdapt
         return CreditStateStrategyName.COMPLETED;
     }
 
-    private void setTitle(CreditStateDTO creditStateDTO, LoanProductCreditStateAchievement.Builder creditStateBuilder, CreditEngineResponseDto creditState) {
+    private void setTitle(CreditStateDTO creditStateDTO, LoanProductCreditStateAchievement.Builder creditStateBuilder, CreditEngineResponseDto creditState, List<Hint> hints) {
         CreditEngineReason creditEngineReason = CreditEngineReason.of(creditState.getState().getReason());
-        if (creditEngineReason == CreditEngineReason.VIP) {
-            creditStateBuilder.setTitle(MessageUtil.getMessage(MessageKey.CONDITION_CREDIT_STATE_TITLE_VIP));
+        // this case already doesn't run, but may gray-list and white-list checking order change
+        if (creditEngineReason.equals(CreditEngineReason.VIP)) {
+            hints.stream().filter(hint -> hint.getKey().equals(HintKey.CREDIT_STATE_VIP_TITLE)).findFirst()
+                    .ifPresent(hint -> creditStateBuilder.setTitle(hint.getMessage()));
         } else {
             creditStateBuilder.setTitle(creditStateDTO.getTitle().formatted(NumberUtil.convertNumberToText(creditState.getMaxLevelAmount(), LocaleContextHolder.getLocale()).concat(MessageUtil.getMessage(MessageKey.IRAN_CURRENCY_WITH_SPACE))));
         }
@@ -109,14 +111,14 @@ public class CompletedCreditStateAdapterStrategyImpl implements CreditStateAdapt
         text = switch (creditEngineReason) {
             case PENDING_WHITELIST ->
                     MessageUtil.getMessage(MessageKey.CONDITION_CREDIT_STATE_BADGE_WAITING_FOR_ACTIVATION);
-            case STEP_PASS -> MessageUtil.getMessage(MessageKey.CONDITION_CREDIT_STATE_BADGE_ACTIVE);
-            case VIP -> MessageUtil.getMessage(MessageKey.CONDITION_CREDIT_STATE_BADGE_ACTIVE);
-            case SETTLEMENT_LOAN_BY_GOOD_CUSTOMER -> MessageUtil.getMessage(MessageKey.CONDITION_CREDIT_STATE_BADGE_ACTIVE);
-            default -> throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_CREDIT_ENGINE_RESPONSE_BAD_DATA);
+            case STEP_PASS, VIP, SETTLEMENT_LOAN_BY_GOOD_CUSTOMER ->
+                    MessageUtil.getMessage(MessageKey.CONDITION_CREDIT_STATE_BADGE_ACTIVE);
+            default ->
+                    throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_CREDIT_ENGINE_RESPONSE_BAD_DATA);
         };
         creditStateBuilder.setBadgeStatus(LoanBadgeStatus.newBuilder()
                 .setText(text)
-                .setScoreStatus(productCreditStateMapper.mapLoanProductCreditStateBadgeStatus(state.getStatus()))
+                .setScoreStatus(productCreditStateMapper.mapLoanProductCreditStateBadgeStatus(state))
                 .build());
     }
 
@@ -137,11 +139,9 @@ public class CompletedCreditStateAdapterStrategyImpl implements CreditStateAdapt
         }
     }
 
-    private void setHints(ProductStatusDto productStatusDto, CreditEngineResponseDto creditState, LoanProductCreditStateAchievement.Builder creditStateBuilder) {
+    private void setHints(ProductStatusDto productStatusDto, List<Hint> hints, CreditEngineResponseDto creditState, LoanProductCreditStateAchievement.Builder creditStateBuilder) {
         HintKey hintKey = hintMapper.mapToHintType(creditState.getState());
-        List<Hint> hints = productService.getProductHints(productStatusDto.getCode())
-                .stream().filter(hint -> hintKey.equals(hint.getKey())).toList();
-
+        hints = hints.stream().filter(hint -> hintKey.equals(hint.getKey())).toList();
         hints.forEach(hint -> {
             List<HintPlaceHoldersEnum> hintPlaceHolders = hintProfileService.getHintParameters(hint);
             HintDto hintDto = hintMapper.mapToHintDtoAndSetPlaceHolders(hint, Optional.of(productStatusDto), Optional.of(creditState), hintPlaceHolders);

@@ -79,15 +79,16 @@ public class BlockCreditStateAdapterStrategyImpl implements CreditStateAdapterSt
 
     private void setBadgeStatus(CreditStateScoreDto state, LoanProductCreditStateAchievement.Builder creditStateBuilder) {
         CreditEngineReason creditEngineReason = CreditEngineReason.of(state.getReason());
-        if (creditEngineReason.equals(CreditEngineReason.WHITELIST_LOAN) || creditEngineReason.equals(CreditEngineReason.IN_PROGRESS_LOAN)) {
+        LoanBadgeStatus.Builder badgeBuilder = LoanBadgeStatus.newBuilder()
+                .setScoreStatus(productCreditStateMapper.mapLoanProductCreditStateBadgeStatus(state));
+        if (creditEngineReason.equals(CreditEngineReason.WHITELIST_LOAN) || creditEngineReason.equals(CreditEngineReason.IN_PROGRESS_LOAN) ||
+                creditEngineReason.equals(CreditEngineReason.OPEN_LOAN)) {
             String text = MessageUtil.getMessage(MessageKey.CONDITION_CREDIT_STATE_BADGE_INACTIVE);
-            creditStateBuilder.setBadgeStatus(LoanBadgeStatus.newBuilder()
-                    .setText(text)
-                    .setScoreStatus(productCreditStateMapper.mapLoanProductCreditStateBadgeStatus(state.getStatus()))
-                    .build());
+            badgeBuilder.setText(text);
         } else {
-            log.info("Setting badge status is ignored in BlockCreditStateAdapter, state={}, reason={}", state.getStatus(), state.getReason());
+            log.info("Setting badge text is ignored in BlockCreditStateAdapter, state={}, reason={}", state.getStatus(), state.getReason());
         }
+        creditStateBuilder.setBadgeStatus(badgeBuilder.build());
     }
 
     private void setTitle(CreditStateDTO creditStateDTO, LoanProductCreditStateAchievement.Builder creditStateBuilder, CreditEngineResponseDto creditState) {
@@ -109,7 +110,7 @@ public class BlockCreditStateAdapterStrategyImpl implements CreditStateAdapterSt
 
     private void setHints(ProductStatusDto productStatusDto, CreditEngineResponseDto creditState, LoanProductCreditStateAchievement.Builder creditStateBuilder) {
         HintKey hintKey = hintMapper.mapToHintType(creditState.getState());
-        List<Hint> hints = productService.getProductHints(productStatusDto.getCode())
+        List<Hint> hints = productService.getProductHintsByPages(productStatusDto.getCode(), List.of(Hint.Page.CONDITION_PAGE))
                 .stream().filter(hint -> hintKey.equals(hint.getKey())).toList();
 
         hints.forEach(hint -> {

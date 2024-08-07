@@ -444,7 +444,7 @@ public class ProductMockHandler {
         product.setConditionTemplates(templates);
         product.setGrayListCheckingType(GrayListCheckingType.INTERNAL_LIST);
         product.setActionUri("test:action");
-
+        product.setCreditEngineInquiryRequired(true);
         return product;
     }
 

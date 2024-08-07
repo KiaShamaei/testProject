@@ -15,4 +15,20 @@
             update LR_CONDITION_TEMPLATE SET STATE='GRAY_LIST_FIRST_STEP' where STATE = 'GRAY_LIST';
         </sql>
     </changeSet>
+
+    <changeSet id="add_IS_CALL_CREDIT_ENGINE_REQUIRED_COLUMN_LR_PRODUCT" author="rasoul">
+        <sql>
+            ALTER TABLE LR_PRODUCT ADD IS_CREDIT_ENGINE_INQUIRY_REQUIRED NUMBER(1) DEFAULT 0 NOT NULL;
+        </sql>
+    </changeSet>
+
+    <changeSet id="insert_CREDIT_STATE_VIP_TITLE_HINT_LR_HINT" author="rasoul">
+        <sql>
+            INSERT INTO LR_HINT (ID, MESSAGE, PLACEHOLDERS, TYPE, POSITION, ALERT_LEVEL, STATE, KEY, HAS_ICON,
+                                 MESSAGE_ALIGNMENT,
+                                 POSITION_NUMBER, PAGE)
+            VALUES (HINT_SEQUENCE.nextval, 'وام نقدی بلو', null, 'CREDIT_STATE_VIP_TITLE', 'UNSPECIFIED', 'UNSPECIFIED',
+                    'WHITE_LIST', 'CREDIT_STATE_VIP_TITLE', 0, 'CENTER', 0, 'CONDITION_PAGE');
+        </sql>
+    </changeSet>
 </databaseChangeLog>
