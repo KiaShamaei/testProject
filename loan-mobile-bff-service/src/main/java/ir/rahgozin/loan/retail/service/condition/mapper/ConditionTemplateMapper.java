@@ -13,8 +13,10 @@ import solutions.saman.base.URI;
 import solutions.saman.bluebank.*;
 import solutions.saman.presentation.ActionButtonSize;
 import solutions.saman.presentation.ActionButtonStyle;
+import solutions.saman.presentation.ImageAsset;
 
 import java.util.List;
+import java.util.Objects;
 
 @Mapper(componentModel = "spring")
 public abstract class ConditionTemplateMapper {
@@ -77,8 +79,18 @@ public abstract class ConditionTemplateMapper {
 
     @SuppressWarnings({"UnusedDeclaration"})
     @Mapping(source = "markdownDTO.text", target = "markdownText")
+    @Mapping(source = "title", target = "title", defaultValue = "")
+    @Mapping(source = "imagePath", target = "image", qualifiedByName = "setMarkdownImage")
     @Mapping(expression = "java(toLoanConditionMarkDownStyle(markdownDTO.getStyle()))", target = "style")
     public abstract LoanConditionMarkDown toLoanConditionMarkDown(MarkdownDTO markdownDTO);
+
+    @Named("setMarkdownImage")
+    public ImageAsset setMarkdownImage(String imagePath) {
+        if (Objects.isNull(imagePath)) {
+            return ImageAsset.getDefaultInstance();
+        }
+        return imageAssetFactory.createImagePath(imagePath, imagePath);
+    }
 
     @SuppressWarnings({"UnusedDeclaration"})
     @ValueMapping(target = "LOAN_CONDITION_MARKDOWN_STYLE_UNSPECIFIED", source = "UNSPECIFIED")
@@ -106,7 +118,8 @@ public abstract class ConditionTemplateMapper {
     public abstract LoanConditionStepStatus toLoanConditionStepStatus(OverviewDTO.StepStatus status);
 
     @SuppressWarnings({"UnusedDeclaration"})
-    @Mapping(source = "actionComponentDTO.description", target = "description")
+    @Mapping(source = "actionComponentDTO.description", target = "description", defaultValue = "")
+    @Mapping(source = "actionComponentDTO.markdownDescription", target = "markdownDescription", defaultValue = "")
     @Mapping(target = "iconImage", expression = "java(imageAssetFactory.createImagePath(actionComponentDTO.getIconPath(), actionComponentDTO.getIconPath()))")
     @Mapping(expression = "java(toLoanActionButton(actionComponentDTO.getButtonAction()))", target = "action")
     public abstract LoanConditionActionComponent toLoanConditionActionComponent(ActionComponentDTO actionComponentDTO);

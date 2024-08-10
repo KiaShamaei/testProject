@@ -123,5 +123,6 @@ class ActionComponentAdapterTest extends BaseUnitTest {
         assertEquals(actionComponentDTO.getTitle(), adaptedSection.getActionComponent().getTitle());
         assertEquals(actionComponentDTO.getButtonAction().getAbsoluteAddress(), adaptedSection.getActionComponent().getAction().getActionUri().getAbsoluteString());
         assertEquals(actionComponentDTO.getButtonAction().getTitle(), adaptedSection.getActionComponent().getAction().getTitle());
+        assertEquals(actionComponentDTO.getMarkdownDescription(), adaptedSection.getActionComponent().getMarkdownDescription());
     }
 }

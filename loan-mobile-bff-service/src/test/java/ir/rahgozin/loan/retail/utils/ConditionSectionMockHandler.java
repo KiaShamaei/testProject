@@ -503,6 +503,7 @@ public class ConditionSectionMockHandler {
         var actionComponentDTO = new ActionComponentDTO();
         actionComponentDTO.setTitle("Test Title");
         actionComponentDTO.setDescription("Test Description");
+        actionComponentDTO.setMarkdownDescription("Test Markdown Description");
         actionComponentDTO.setIconPath("User_Credit");
         var buttonAction = new ActionButton();
         buttonAction.setTitle("Test Title");
@@ -559,6 +560,7 @@ public class ConditionSectionMockHandler {
     public MarkdownDTO mockMarkdownDto() {
         MarkdownDTO markdownDTO = new MarkdownDTO();
         markdownDTO.setText("Test Markdown Text");
+        markdownDTO.setTitle("Test Markdown Title");
         markdownDTO.setStyle(MarkDownStyle.BORDERED);
 
         return markdownDTO;
