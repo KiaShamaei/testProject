@@ -18,10 +18,10 @@ import ir.rahgozin.loan.retail.model.mapper.ActionButtonMapper;
 import ir.rahgozin.loan.retail.repository.hint.entity.Hint;
 import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.retail.service.condition.dto.CreditStateDTO;
+import ir.rahgozin.loan.retail.service.hint.HintManagementService;
 import ir.rahgozin.loan.retail.service.hint.HintProfileService;
 import ir.rahgozin.loan.retail.service.hint.dto.HintDto;
 import ir.rahgozin.loan.retail.service.hint.mapper.HintMapper;
-import ir.rahgozin.loan.retail.service.product.ProductService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -40,12 +40,12 @@ import java.util.Optional;
 @Component
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class BlockCreditStateAdapterStrategyImpl implements CreditStateAdapterStrategy {
-    final ProductService productService;
     final HintMapper hintMapper;
     final ActionButtonMapper actionButtonMapper;
     final ProductCreditStateMapper productCreditStateMapper;
     final ImageAssetFactory imageAssetFactory;
     final HintProfileService hintProfileService;
+    final HintManagementService hintManagementService;
 
     @Override
     public LoanProductCreditStateAchievement adapt(LoanConditionSectionAdapterDTO dto) {
@@ -110,8 +110,7 @@ public class BlockCreditStateAdapterStrategyImpl implements CreditStateAdapterSt
 
     private void setHints(ProductStatusDto productStatusDto, CreditEngineResponseDto creditState, LoanProductCreditStateAchievement.Builder creditStateBuilder) {
         HintKey hintKey = hintMapper.mapToHintType(creditState.getState());
-        List<Hint> hints = productService.getProductHintsByPages(productStatusDto.getCode(), List.of(Hint.Page.CONDITION_PAGE))
-                .stream().filter(hint -> hintKey.equals(hint.getKey())).toList();
+        List<Hint> hints = hintManagementService.getHintsByProductStateCheckingAndKeysInAndPagesIn(productStatusDto, List.of(hintKey), List.of(Hint.Page.CONDITION_PAGE));
 
         hints.forEach(hint -> {
             List<HintPlaceHoldersEnum> hintPlaceHolders = hintProfileService.getHintParameters(hint);
