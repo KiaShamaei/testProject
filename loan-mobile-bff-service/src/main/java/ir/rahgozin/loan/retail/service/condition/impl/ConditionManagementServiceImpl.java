@@ -105,7 +105,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         }
 
         log.info("Start deserializing adn adapting sections");
-        List<AdaptedResult<?>> adaptedResults = conditionSections.parallelStream()
+        List<AdaptedResult<?>> adaptedResults = conditionSections.stream()
             .map(conditionSection -> {
                 Map<ConditionSectionBundle, Object> bundle = generateConditionSectionBundle(productStatusDto, template, getLoanApplicationDto, creditState, conditionSection);
                 Object dto = conditionSectionTypeFactory.createDTO(conditionSection, bundle);
