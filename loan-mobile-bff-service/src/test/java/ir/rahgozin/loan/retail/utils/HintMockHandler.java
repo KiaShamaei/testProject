@@ -138,7 +138,7 @@ public class HintMockHandler {
         hint10.setPosition(HintPositionEnum.GENERAL);
         hint10.setPositionNumber(1);
         hint10.setPage(Hint.Page.CONDITION_PAGE);
-        hint10.setState(Hint.State.WHITE_LIST);
+        hint10.setState(Hint.State.GENERAL);
         hintList.add(hint10);
 
         Hint hint11 = new Hint();
@@ -151,7 +151,7 @@ public class HintMockHandler {
         hint11.setPosition(HintPositionEnum.GENERAL);
         hint11.setPositionNumber(1);
         hint11.setPage(Hint.Page.CONDITION_PAGE);
-        hint11.setState(Hint.State.WHITE_LIST);
+        hint11.setState(Hint.State.GENERAL);
         hintList.add(hint11);
 
         Hint hint12 = new Hint();
@@ -164,7 +164,7 @@ public class HintMockHandler {
         hint12.setPosition(HintPositionEnum.GENERAL);
         hint12.setPositionNumber(1);
         hint12.setPage(Hint.Page.CONDITION_PAGE);
-        hint12.setState(Hint.State.WHITE_LIST);
+        hint12.setState(Hint.State.GENERAL);
         hintList.add(hint12);
 
         Hint hint13 = new Hint();
@@ -177,7 +177,7 @@ public class HintMockHandler {
         hint13.setPosition(HintPositionEnum.GENERAL);
         hint13.setPositionNumber(1);
         hint13.setPage(Hint.Page.CONDITION_PAGE);
-        hint13.setState(Hint.State.WHITE_LIST);
+        hint13.setState(Hint.State.GENERAL);
         hintList.add(hint13);
 
         Hint hint14 = new Hint();
@@ -190,7 +190,7 @@ public class HintMockHandler {
         hint14.setPosition(HintPositionEnum.GENERAL);
         hint14.setPositionNumber(1);
         hint14.setPage(Hint.Page.CONDITION_PAGE);
-        hint14.setState(Hint.State.WHITE_LIST);
+        hint14.setState(Hint.State.GENERAL);
         hintList.add(hint14);
 
         Hint hint15 = new Hint();
@@ -256,7 +256,7 @@ public class HintMockHandler {
         hint20.setPosition(HintPositionEnum.GENERAL);
         hint20.setPositionNumber(1);
         hint20.setPage(Hint.Page.CONDITION_PAGE);
-        hint20.setState(Hint.State.WHITE_LIST);
+        hint20.setState(Hint.State.GRAY_LIST);
         hint20.setPlaceHolders("CREDIT_STATE_CURRENT_STEP_AMOUNT");
         hintList.add(hint20);
 
@@ -271,7 +271,7 @@ public class HintMockHandler {
         hint21.setPosition(HintPositionEnum.GENERAL);
         hint21.setPositionNumber(1);
         hint21.setPage(Hint.Page.CONDITION_PAGE);
-        hint21.setState(Hint.State.WHITE_LIST);
+        hint21.setState(Hint.State.GRAY_LIST);
         hint21.setPlaceHolders("CREDIT_STATE_CURRENT_STEP_AMOUNT");
         hintList.add(hint21);
 
@@ -286,7 +286,7 @@ public class HintMockHandler {
         hint22.setPosition(HintPositionEnum.GENERAL);
         hint22.setPositionNumber(1);
         hint22.setPage(Hint.Page.CONDITION_PAGE);
-        hint22.setState(Hint.State.WHITE_LIST);
+        hint22.setState(Hint.State.GRAY_LIST);
         hint22.setPlaceHolders("CREDIT_STATE_CURRENT_STEP_AMOUNT");
         hintList.add(hint22);
 
@@ -301,7 +301,7 @@ public class HintMockHandler {
         hint23.setPosition(HintPositionEnum.GENERAL);
         hint23.setPositionNumber(1);
         hint23.setPage(Hint.Page.CONDITION_PAGE);
-        hint23.setState(Hint.State.WHITE_LIST);
+        hint23.setState(Hint.State.GRAY_LIST);
         hint23.setPlaceHolders("CREDIT_STATE_CURRENT_STEP_AMOUNT");
         hintList.add(hint23);
 
@@ -316,7 +316,7 @@ public class HintMockHandler {
         hint24.setPosition(HintPositionEnum.GENERAL);
         hint24.setPositionNumber(1);
         hint24.setPage(Hint.Page.CONDITION_PAGE);
-        hint24.setState(Hint.State.WHITE_LIST);
+        hint24.setState(Hint.State.GRAY_LIST);
         hint24.setPlaceHolders("CREDIT_STATE_CURRENT_STEP_AMOUNT");
         hintList.add(hint24);
 
@@ -331,7 +331,7 @@ public class HintMockHandler {
         hint25.setPosition(HintPositionEnum.GENERAL);
         hint25.setPositionNumber(1);
         hint25.setPage(Hint.Page.CONDITION_PAGE);
-        hint25.setState(Hint.State.WHITE_LIST);
+        hint25.setState(Hint.State.GRAY_LIST);
         hint25.setPlaceHolders("CREDIT_STATE_CURRENT_STEP_AMOUNT");
         hintList.add(hint25);
 
@@ -345,8 +345,21 @@ public class HintMockHandler {
         hint26.setPosition(HintPositionEnum.GENERAL);
         hint26.setPositionNumber(1);
         hint26.setPage(Hint.Page.CONDITION_PAGE);
-        hint26.setState(Hint.State.WHITE_LIST);
+        hint26.setState(Hint.State.GRAY_LIST);
         hintList.add(hint26);
+
+        Hint hint27 = new Hint();
+        hint27.setId(6L);
+        hint27.setKey(HintKey.CREDIT_STATE_VIP_TITLE);
+        hint27.setType(HintTypeEnum.UNSPECIFIED);
+        hint27.setMessage("Vip credit state title");
+        hint27.setAlertLevel(AlertLevelEnum.INFO);
+        hint27.setMessageAlignment(Hint.MessageAlignment.LEADING);
+        hint27.setPosition(HintPositionEnum.GENERAL);
+        hint27.setPositionNumber(1);
+        hint27.setPage(Hint.Page.CONDITION_PAGE);
+        hint27.setState(Hint.State.WHITE_LIST);
+        hintList.add(hint27);
         return hintList;
     }
 }

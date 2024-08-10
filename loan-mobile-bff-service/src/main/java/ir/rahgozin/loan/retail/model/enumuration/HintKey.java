@@ -17,18 +17,21 @@ public enum HintKey {
     CREDIT_STATE_CURRENT_STATE_NOT_PASS,
     WAITING_FOR_ESTABLISH,
 
-    //Hint keys, block state
+    // Hint keys, block state
     BLOCK_OPEN_LOAN,
     BLOCK_IN_PROGRESS_LOAN,
     BLOCK_WHITE_LIST_LOAN,
     BLOCK_BLACK_LIST,
     BLOCK_BAD_USER,
 
-    //Hint keys, completed state
+    // Hint keys, completed state
     COMPLETED_SETTLEMENT_LOAN_BY_GOOD_CUSTOMER,
     COMPLETED_STEP_PASS,
     COMPLETED_VIP,
     COMPLETED_PENDING_WHITE_LIST,
+
+    // Title For Credit-State Vip
+    CREDIT_STATE_VIP_TITLE,
 
     //Hint keys, in progress state
     IN_PROGRESS_0_STEP_PASSED_CURRENT_STEP_PASS,
@@ -38,8 +41,6 @@ public enum HintKey {
     IN_PROGRESS_2_STEP_PASSED_CURRENT_STEP_PASS,
     IN_PROGRESS_2_STEP_PASSED_CURRENT_STEP_NOT_PASS,
 
-    //Hint keys, in progress state
-    WAITING_PENDING_WHITE_LIST,
-
-    CREDIT_STATE_VIP_TITLE
+    // Hint keys, in progress state
+    WAITING_PENDING_WHITE_LIST
 }

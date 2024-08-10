@@ -23,10 +23,10 @@ import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
 import ir.rahgozin.loan.retail.repository.hint.entity.Hint;
 import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.retail.service.condition.dto.CreditStateDTO;
+import ir.rahgozin.loan.retail.service.hint.HintManagementService;
 import ir.rahgozin.loan.retail.service.hint.HintProfileService;
 import ir.rahgozin.loan.retail.service.hint.dto.HintDto;
 import ir.rahgozin.loan.retail.service.hint.mapper.HintMapper;
-import ir.rahgozin.loan.retail.service.product.ProductService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -45,13 +45,16 @@ import java.util.Optional;
 @Component
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class CompletedCreditStateAdapterStrategyImpl implements CreditStateAdapterStrategy {
-    final ProductService productService;
     final HintMapper hintMapper;
     final ActionButtonMapper actionButtonMapper;
     final ProductCreditStateMapper productCreditStateMapper;
     final ImageAssetFactory imageAssetFactory;
     final ProtoMapperUtil protoMapperUtil;
     final HintProfileService hintProfileService;
+    final HintManagementService hintManagementService;
+    static final List<HintKey> keys = List.of(HintKey.COMPLETED_SETTLEMENT_LOAN_BY_GOOD_CUSTOMER,
+            HintKey.COMPLETED_STEP_PASS, HintKey.COMPLETED_VIP, HintKey.COMPLETED_PENDING_WHITE_LIST, HintKey.CREDIT_STATE_VIP_TITLE);
+
 
     @Override
     public LoanProductCreditStateAchievement adapt(LoanConditionSectionAdapterDTO dto) {
@@ -68,7 +71,8 @@ public class CompletedCreditStateAdapterStrategyImpl implements CreditStateAdapt
         if (templateState.equals(ConditionTemplate.State.WHITE_LIST_FIRST_STEP)) {
             productCreditStateMapper.toLoanProductCreditStateAchievement(creditStateBuilder, creditState);
         }
-        List<Hint> hints = productService.getProductHintsByPages(productStatusDto.getCode(), List.of(Hint.Page.CONDITION_PAGE));
+        List<Hint> hints = hintManagementService.getHintsByProductStateCheckingAndKeysInAndPagesIn(productStatusDto, keys,
+                List.of(Hint.Page.CONDITION_PAGE));
         log.info("Setting title in CompleteCreditStateAdapter for product {}", productStatusDto.getCode());
         setTitle(creditStateDTO, creditStateBuilder, creditState, hints);
 
@@ -142,6 +146,7 @@ public class CompletedCreditStateAdapterStrategyImpl implements CreditStateAdapt
     private void setHints(ProductStatusDto productStatusDto, List<Hint> hints, CreditEngineResponseDto creditState, LoanProductCreditStateAchievement.Builder creditStateBuilder) {
         HintKey hintKey = hintMapper.mapToHintType(creditState.getState());
         hints = hints.stream().filter(hint -> hintKey.equals(hint.getKey())).toList();
+
         hints.forEach(hint -> {
             List<HintPlaceHoldersEnum> hintPlaceHolders = hintProfileService.getHintParameters(hint);
             HintDto hintDto = hintMapper.mapToHintDtoAndSetPlaceHolders(hint, Optional.of(productStatusDto), Optional.of(creditState), hintPlaceHolders);

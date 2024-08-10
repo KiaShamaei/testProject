@@ -36,6 +36,7 @@ import ir.rahgozin.loan.retail.repository.condition.ConditionTemplateSectionRepo
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
 import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
 import ir.rahgozin.loan.retail.repository.hint.entity.Hint;
+import ir.rahgozin.loan.retail.repository.product.entity.Product;
 import ir.rahgozin.loan.retail.service.banneralert.BannerAlertService;
 import ir.rahgozin.loan.retail.service.condition.ConditionManagementService;
 import ir.rahgozin.loan.retail.service.condition.dto.GetConditionTemplateCommand;
@@ -44,6 +45,7 @@ import ir.rahgozin.loan.retail.service.condition.mapper.ConditionTemplateMapperI
 import ir.rahgozin.loan.retail.service.condition.strategy.ConditionSectionStrategy;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.retail.service.creditstate.impl.ProductCreditStateManagementServiceImpl;
+import ir.rahgozin.loan.retail.service.hint.impl.HintManagementServiceImpl;
 import ir.rahgozin.loan.retail.service.hint.impl.HintProfileServiceImpl;
 import ir.rahgozin.loan.retail.service.hint.mapper.HintMapper;
 import ir.rahgozin.loan.retail.service.hint.mapper.HintMapperImpl;
@@ -52,6 +54,7 @@ import ir.rahgozin.loan.retail.service.loansummary.impl.LoanSummaryServiceImpl;
 import ir.rahgozin.loan.retail.service.loansummary.mapper.LoanSummaryServiceMapperImpl;
 import ir.rahgozin.loan.retail.service.product.ProductService;
 import ir.rahgozin.loan.retail.service.product.impl.ProductStatusServiceImpl;
+import ir.rahgozin.loan.retail.service.productgraylist.ProductGrayListManagementService;
 import ir.rahgozin.loan.retail.service.productgraylist.ProductGrayListService;
 import ir.rahgozin.loan.retail.service.productgraylist.impl.ProductGrayListManagementServiceImpl;
 import ir.rahgozin.loan.retail.utils.*;
@@ -131,6 +134,7 @@ import static org.mockito.Mockito.*;
         WaitingCreditStateAdapterStrategyImpl.class,
         InProgressCreditStateAdapterStrategyImpl.class,
         CompletedCreditStateAdapterStrategyImpl.class,
+        HintManagementServiceImpl.class
 })
 class ConditionManagementServiceImplTest extends BaseUnitTest {
     @Autowired
@@ -179,6 +183,8 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
     ProductOnboardingFeignHandler productOnboardingFeignHandler;
     @MockBean
     HintProfileRepository hintProfileRepository;
+    @MockBean
+    ProductGrayListManagementService productGrayListManagementService;
 
     MockedStatic<SecurityUtils> securityUtilsMockedStatic;
 
@@ -215,6 +221,8 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
         when(configFeignHandler.getInquiryCoolDownCuration())
                 .thenReturn(new GetConfigDto("COOL_DOWN_DURATION", 14L));
         when(productService.getProductHints(anyString()))
+                .thenReturn(hintMockHandler.mockHintList());
+        when(productService.getProductHintsByPages(anyString(), anyList()))
                 .thenReturn(hintMockHandler.mockHintList());
 
     }
@@ -405,6 +413,8 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
 
     @Test
     void givenGetConditionTemplateCommand_whenLoanApplicationStateIsWhiteListFirstStep_thenVerifyResponse() {
+        when(productGrayListManagementService.isGrayList(any(Product.class), any(ProductStatusDto.class), anyString()))
+                .thenReturn(false);
         when(conditionTemplateSectionRepository.findByConditionTemplate(any(ConditionTemplate.class)))
                 .thenReturn(conditionSectionMockHandler.getSectionsForWhiteListFirstStep());
         CreditEngineResponseDto creditEngineResponseDto = creditEngineMockHandler.mockCompletedCreditStates(0).get(0);
@@ -437,6 +447,8 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
 
     @Test
     void givenGetConditionTemplateCommand_whenLoanApplicationStateIsWhiteListNextStep_thenVerifyResponse() {
+        when(productGrayListManagementService.isGrayList(any(Product.class), any(ProductStatusDto.class), anyString()))
+                .thenReturn(false);
         when(conditionTemplateSectionRepository.findByConditionTemplate(any(ConditionTemplate.class)))
                 .thenReturn(conditionSectionMockHandler.getSectionsForWhiteListNextStep());
         CreditEngineResponseDto creditEngineResponseDto = creditEngineMockHandler.mockCompletedCreditStates(1).get(0);
@@ -469,7 +481,8 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
 
     @Test
     void givenGetConditionTemplateCommand_whenLoanApplicationStateIsGrayListFirstStep_thenVerifyResponse() {
-
+        when(productGrayListManagementService.isGrayList(any(Product.class), any(ProductStatusDto.class), anyString()))
+                .thenReturn(true);
         when(conditionTemplateSectionRepository.findByConditionTemplate(any(ConditionTemplate.class)))
                 .thenReturn(conditionSectionMockHandler.getSectionsForGrayListFirstStep());
         CreditEngineResponseDto creditEngineResponseDto = creditEngineMockHandler.mockInProgressCreditStates().get(0);
@@ -504,7 +517,8 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
     @ParameterizedTest
     @MethodSource("mockUserBlockCreditStatesMethodSource")
     void givenGetConditionTemplateCommand_whenConditionStateIsBlockUser_thenVerifyResponse(CreditEngineResponseDto creditEngineResponseDto) {
-
+        when(productGrayListManagementService.isGrayList(any(Product.class), any(ProductStatusDto.class), anyString()))
+                .thenReturn(false);
         when(conditionTemplateSectionRepository.findByConditionTemplate(any(ConditionTemplate.class)))
                 .thenReturn(conditionSectionMockHandler.getSectionsForBlock());
         when(creditEngineFeignHandler.getConditionCreditState(anyString(), anyString()))
@@ -539,7 +553,8 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
     @ParameterizedTest
     @MethodSource("mockLoanBlockCreditStatesMethodSource")
     void givenGetConditionTemplateCommand_whenConditionStateIsLoanUser_thenVerifyResponse(CreditEngineResponseDto creditEngineResponseDto) {
-
+        when(productGrayListManagementService.isGrayList(any(Product.class), any(ProductStatusDto.class), anyString()))
+                .thenReturn(false);
         when(conditionTemplateSectionRepository.findByConditionTemplate(any(ConditionTemplate.class)))
                 .thenReturn(conditionSectionMockHandler.getSectionsForBlock());
         when(creditEngineFeignHandler.getConditionCreditState(anyString(), anyString()))
@@ -573,7 +588,8 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
 
     @Test
     void givenGetConditionTemplateCommand_whenLoanApplicationStateIsVip_thenVerifyResponse() {
-
+        when(productGrayListManagementService.isGrayList(any(Product.class), any(ProductStatusDto.class), anyString()))
+                .thenReturn(false);
         when(conditionTemplateSectionRepository.findByConditionTemplate(any(ConditionTemplate.class)))
                 .thenReturn(conditionSectionMockHandler.getSectionsForWhiteListNextStep());
         CreditEngineResponseDto creditEngineResponseDto = creditEngineMockHandler.mockVipCreditStates();

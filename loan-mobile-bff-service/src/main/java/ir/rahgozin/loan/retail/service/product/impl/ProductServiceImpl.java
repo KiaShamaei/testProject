@@ -22,6 +22,7 @@ import java.util.List;
 @Log4j2
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
+//TODO:Refactor this service in order to fetch only products
 public class ProductServiceImpl implements ProductService {
 
     final ProductRepository repository;
@@ -39,6 +40,11 @@ public class ProductServiceImpl implements ProductService {
         Product product = repository.findByCode(code).orElseThrow(() ->
                 new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));
         return hintProfileService.getHintsByPages(product.getHintProfileId(), pages);
+    }
+
+    @Override
+    public List<Hint> getProductHintsByHintProfileIdAndPages(Long hintProfileId, List<Hint.Page> pages) {
+        return hintProfileService.getHintsByPages(hintProfileId, pages);
     }
 
     @Override
