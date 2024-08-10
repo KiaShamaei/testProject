@@ -35,6 +35,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import solutions.saman.bluebank.LoanConditionSection;
+import solutions.saman.presentation.ImageAsset;
 
 import java.util.EnumMap;
 import java.util.List;
@@ -132,5 +133,7 @@ class MarkdownAdapterTest extends BaseUnitTest {
         LoanConditionSection adaptedMarkdown = markdownAdapter.adapt(dto);
 
         assertEquals(markdownDTO.getText(), adaptedMarkdown.getMarkDown().getMarkdownText());
+        assertEquals(markdownDTO.getTitle(), adaptedMarkdown.getMarkDown().getTitle());
+        assertEquals(ImageAsset.getDefaultInstance(), adaptedMarkdown.getMarkDown().getImage());
     }
 }
