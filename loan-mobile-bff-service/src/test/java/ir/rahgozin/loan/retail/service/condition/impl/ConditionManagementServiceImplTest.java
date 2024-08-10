@@ -224,6 +224,8 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
                 .thenReturn(hintMockHandler.mockHintList());
         when(productService.getProductHintsByPages(anyString(), anyList()))
                 .thenReturn(hintMockHandler.mockHintList());
+        when(productService.getProductHintsByHintProfileIdAndPages(anyLong(), anyList()))
+                .thenReturn(hintMockHandler.mockHintList());
 
     }
 

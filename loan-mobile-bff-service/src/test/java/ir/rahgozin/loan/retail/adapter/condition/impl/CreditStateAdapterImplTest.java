@@ -107,7 +107,7 @@ class CreditStateAdapterImplTest extends BaseUnitTest {
     void setUp() {
         when(productService.getProductHints(anyString()))
                 .thenReturn(hintMockHandler.mockHintList());
-        when(productService.getProductHintsByPages(anyString(), anyList()))
+        when(productService.getProductHintsByHintProfileIdAndPages(anyLong(), anyList()))
                 .thenReturn(hintMockHandler.mockHintList());
         when(imageAssetFactory.createIconPath(anyString()))
                 .thenReturn(imageAssetFactoryMockHandler.mockImageAsset());
