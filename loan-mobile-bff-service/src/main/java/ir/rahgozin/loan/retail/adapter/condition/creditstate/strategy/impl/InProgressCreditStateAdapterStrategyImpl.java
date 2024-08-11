@@ -6,6 +6,7 @@ import ir.rahgozin.loan.retail.adapter.condition.creditstate.strategy.CreditStat
 import ir.rahgozin.loan.retail.adapter.condition.model.LoanConditionSectionAdapterDTO;
 import ir.rahgozin.loan.retail.adapter.creditstate.mapper.ProductCreditStateMapper;
 import ir.rahgozin.loan.retail.client.creditengine.model.CreditEngineResponseDto;
+import ir.rahgozin.loan.retail.infrastructure.utils.GlobalAppInfo;
 import ir.rahgozin.loan.retail.infrastructure.utils.ImageAssetFactory;
 import ir.rahgozin.loan.retail.infrastructure.utils.MessageUtil;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtil;
@@ -30,6 +31,7 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Component;
 import solutions.saman.bluebank.LoanBadgeStatus;
 import solutions.saman.bluebank.LoanProductCreditStateAchievement;
+import solutions.saman.presentation.ImageAsset;
 
 import java.util.List;
 import java.util.Objects;
@@ -47,6 +49,7 @@ public class InProgressCreditStateAdapterStrategyImpl implements CreditStateAdap
     final ProtoMapperUtil protoMapperUtil;
     final HintProfileService hintProfileService;
     final HintManagementService hintManagementService;
+    final GlobalAppInfo globalAppInfo;
 
     @Override
     public LoanProductCreditStateAchievement adapt(LoanConditionSectionAdapterDTO dto) {
@@ -83,7 +86,9 @@ public class InProgressCreditStateAdapterStrategyImpl implements CreditStateAdap
         log.info("Setting available amount in InProgressCreditStateAdapter for product {}", productStatusDto.getCode());
         creditStateBuilder.setAvailableAmount(protoMapperUtil.mapAmount(creditState.getAvailableAmount()));
 
-        creditStateBuilder.setIcon(imageAssetFactory.createIconPath(creditStateDTO.getIconPath()));
+        ImageAsset imageAsset = imageAssetFactory.createImagePath(globalAppInfo
+                .getGrayListProductImagePath().concat(productStatusDto.getCode()), productStatusDto.getCode());
+        creditStateBuilder.setIcon(imageAsset);
 
         return creditStateBuilder.build();
     }

@@ -226,7 +226,10 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
                 .thenReturn(hintMockHandler.mockHintList());
         when(productService.getProductHintsByHintProfileIdAndPages(anyLong(), anyList()))
                 .thenReturn(hintMockHandler.mockHintList());
-
+        when(globalAppInfo.getWhiteListProductImagePath())
+                .thenReturn("white-list-path");
+        when(globalAppInfo.getGrayListProductImagePath())
+                .thenReturn("gray-list-path");
     }
 
     public static Stream<Arguments> mockUserBlockCreditStatesMethodSource() {

@@ -17,9 +17,6 @@ public class CreditStateDTO {
     @JsonProperty("title")
     String title;
 
-    @JsonProperty("icon")
-    String iconPath;
-
     @JsonProperty("availableAmountDescription")
     String availableAmountDescription;
 
