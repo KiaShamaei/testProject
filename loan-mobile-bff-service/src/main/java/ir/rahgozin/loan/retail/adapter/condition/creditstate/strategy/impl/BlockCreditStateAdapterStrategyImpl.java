@@ -7,6 +7,7 @@ import ir.rahgozin.loan.retail.adapter.condition.model.LoanConditionSectionAdapt
 import ir.rahgozin.loan.retail.adapter.creditstate.mapper.ProductCreditStateMapper;
 import ir.rahgozin.loan.retail.client.creditengine.model.CreditEngineResponseDto;
 import ir.rahgozin.loan.retail.client.creditengine.model.CreditStateScoreDto;
+import ir.rahgozin.loan.retail.infrastructure.utils.GlobalAppInfo;
 import ir.rahgozin.loan.retail.infrastructure.utils.ImageAssetFactory;
 import ir.rahgozin.loan.retail.infrastructure.utils.MessageUtil;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
@@ -30,6 +31,7 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Component;
 import solutions.saman.bluebank.LoanBadgeStatus;
 import solutions.saman.bluebank.LoanProductCreditStateAchievement;
+import solutions.saman.presentation.ImageAsset;
 
 import java.util.List;
 import java.util.Objects;
@@ -46,6 +48,7 @@ public class BlockCreditStateAdapterStrategyImpl implements CreditStateAdapterSt
     final ImageAssetFactory imageAssetFactory;
     final HintProfileService hintProfileService;
     final HintManagementService hintManagementService;
+    final GlobalAppInfo globalAppInfo;
 
     @Override
     public LoanProductCreditStateAchievement adapt(LoanConditionSectionAdapterDTO dto) {
@@ -67,7 +70,10 @@ public class BlockCreditStateAdapterStrategyImpl implements CreditStateAdapterSt
         log.info("Setting action buttons in BlockCreditStateAdapter for product {}", productStatusDto.getCode());
         setActionButtons(creditStateDTO, creditState, creditStateBuilder);
 
-        creditStateBuilder.setIcon(imageAssetFactory.createIconPath(creditStateDTO.getIconPath()));
+        ImageAsset imageAsset = imageAssetFactory.createImagePath(globalAppInfo
+                .getGrayListProductImagePath().concat(productStatusDto.getCode()), productStatusDto.getCode());
+        creditStateBuilder.setIcon(imageAsset);
+
         return creditStateBuilder.build();
     }
 

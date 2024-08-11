@@ -9,6 +9,7 @@ import ir.rahgozin.loan.retail.adapter.condition.model.LoanConditionSectionAdapt
 import ir.rahgozin.loan.retail.adapter.creditstate.mapper.ProductCreditStateMapperImpl;
 import ir.rahgozin.loan.retail.base.BaseUnitTest;
 import ir.rahgozin.loan.retail.client.creditengine.model.CreditEngineResponseDto;
+import ir.rahgozin.loan.retail.infrastructure.utils.GlobalAppInfo;
 import ir.rahgozin.loan.retail.infrastructure.utils.ImageAssetFactory;
 import ir.rahgozin.loan.retail.infrastructure.utils.MessageUtil;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtilImpl;
@@ -101,6 +102,8 @@ class CreditStateAdapterImplTest extends BaseUnitTest {
     ImageAssetFactory imageAssetFactory;
     @MockBean
     ProductGrayListManagementService productGrayListManagementService;
+    @MockBean
+    GlobalAppInfo globalAppInfo;
     MockedStatic<SecurityUtils> securityUtilsMockedStatic;
 
     @BeforeEach
@@ -111,11 +114,17 @@ class CreditStateAdapterImplTest extends BaseUnitTest {
                 .thenReturn(hintMockHandler.mockHintList());
         when(imageAssetFactory.createIconPath(anyString()))
                 .thenReturn(imageAssetFactoryMockHandler.mockImageAsset());
+        when(imageAssetFactory.createImagePath(anyString(), anyString()))
+                .thenReturn(imageAssetFactoryMockHandler.mockImageAsset());
         when(productService.getByCode(anyString()))
                 .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.WHITE_LIST_FIRST_STEP));
         securityUtilsMockedStatic = Mockito.mockStatic(SecurityUtils.class);
         when(SecurityUtils.getCif())
                 .thenReturn("10003333");
+        when(globalAppInfo.getWhiteListProductImagePath())
+                .thenReturn("white-list-path");
+        when(globalAppInfo.getGrayListProductImagePath())
+                .thenReturn("gray-list-path");
     }
 
     public static Stream<Arguments> mockInProgressCreditStatesMethodSource() {

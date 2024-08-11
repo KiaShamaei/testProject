@@ -9,6 +9,7 @@ import ir.rahgozin.loan.retail.adapter.creditstate.mapper.ProductCreditStateMapp
 import ir.rahgozin.loan.retail.client.creditengine.model.CreditEngineResponseDto;
 import ir.rahgozin.loan.retail.client.creditengine.model.CreditStateScoreDto;
 import ir.rahgozin.loan.retail.infrastructure.exception.MobileExceptionErrorCodeEnum;
+import ir.rahgozin.loan.retail.infrastructure.utils.GlobalAppInfo;
 import ir.rahgozin.loan.retail.infrastructure.utils.ImageAssetFactory;
 import ir.rahgozin.loan.retail.infrastructure.utils.MessageUtil;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtil;
@@ -35,6 +36,7 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Component;
 import solutions.saman.bluebank.LoanBadgeStatus;
 import solutions.saman.bluebank.LoanProductCreditStateAchievement;
+import solutions.saman.presentation.ImageAsset;
 
 import java.util.List;
 import java.util.Objects;
@@ -54,6 +56,7 @@ public class CompletedCreditStateAdapterStrategyImpl implements CreditStateAdapt
     final HintManagementService hintManagementService;
     static final List<HintKey> keys = List.of(HintKey.COMPLETED_SETTLEMENT_LOAN_BY_GOOD_CUSTOMER,
             HintKey.COMPLETED_STEP_PASS, HintKey.COMPLETED_VIP, HintKey.COMPLETED_PENDING_WHITE_LIST, HintKey.CREDIT_STATE_VIP_TITLE);
+    final GlobalAppInfo globalAppInfo;
 
 
     @Override
@@ -88,7 +91,8 @@ public class CompletedCreditStateAdapterStrategyImpl implements CreditStateAdapt
         log.info("Setting available amount in CompleteCreditStateAdapter for product {}", productStatusDto.getCode());
         creditStateBuilder.setAvailableAmount(protoMapperUtil.mapAmount(productStatusDto.getMaxAmount()));
 
-        creditStateBuilder.setIcon(imageAssetFactory.createIconPath(creditStateDTO.getIconPath()));
+        log.info("Setting icon in CompleteCreditStateAdapter for product {}", productStatusDto.getCode());
+        setIcon(productStatusDto.getCode(), creditState, creditStateBuilder);
 
         return creditStateBuilder.build();
     }
@@ -96,6 +100,19 @@ public class CompletedCreditStateAdapterStrategyImpl implements CreditStateAdapt
     @Override
     public CreditStateStrategyName getStrategy() {
         return CreditStateStrategyName.COMPLETED;
+    }
+
+    private void setIcon(String productCode, CreditEngineResponseDto creditState, LoanProductCreditStateAchievement.Builder creditStateBuilder) {
+        ImageAsset imageAsset;
+        CreditEngineReason creditEngineReason = CreditEngineReason.of(creditState.getState().getReason());
+        if (CreditEngineReason.PENDING_WHITELIST.equals(creditEngineReason)) {
+            imageAsset = imageAssetFactory.createImagePath(globalAppInfo
+                    .getGrayListProductImagePath().concat(productCode), productCode);
+        } else {
+            imageAsset = imageAssetFactory.createImagePath(globalAppInfo
+                    .getWhiteListProductImagePath().concat(productCode), productCode);
+        }
+        creditStateBuilder.setIcon(imageAsset);
     }
 
     private void setTitle(CreditStateDTO creditStateDTO, LoanProductCreditStateAchievement.Builder creditStateBuilder, CreditEngineResponseDto creditState, List<Hint> hints) {

@@ -611,7 +611,6 @@ public class ConditionSectionMockHandler {
     public CreditStateDTO mockFirstLoanGrayListCreditStateDto() {
         CreditStateDTO creditStateDTO = new CreditStateDTO();
         creditStateDTO.setTitle("وام اول تا سقف %s");
-        creditStateDTO.setIconPath("gray-list-icon");
         creditStateDTO.setAvailableAmountDescription("مبلغ محاسبه شده تا امروز");
 
         ArrayList<ActionButton> actionButtons = new ArrayList<>();
@@ -630,7 +629,6 @@ public class ConditionSectionMockHandler {
     public CreditStateDTO mockFirstLoanWhiteListCreditStateDto() {
         CreditStateDTO creditStateDTO = new CreditStateDTO();
         creditStateDTO.setTitle("وام اول تا سقف %s");
-        creditStateDTO.setIconPath("white-list-icon");
         creditStateDTO.setAvailableAmountDescription("مبلغ محاسبه شده تا امروز");
 
         ArrayList<ActionButton> actionButtons = new ArrayList<>();
@@ -657,7 +655,6 @@ public class ConditionSectionMockHandler {
     public CreditStateDTO mockNextLoanWhiteListCreditStateDto() {
         CreditStateDTO creditStateDTO = new CreditStateDTO();
         creditStateDTO.setTitle("وام تا سقف %s");
-        creditStateDTO.setIconPath("white-list-icon");
         creditStateDTO.setAvailableAmountDescription("مبلغ نهایی وام");
 
         ArrayList<ActionButton> actionButtons = new ArrayList<>();
@@ -684,14 +681,12 @@ public class ConditionSectionMockHandler {
     public CreditStateDTO mockBlockCreditStateDto() {
         CreditStateDTO creditStateDTO = new CreditStateDTO();
         creditStateDTO.setTitle("وام تا سقف %s");
-        creditStateDTO.setIconPath("gray-list-icon");
         return creditStateDTO;
     }
 
     public CreditStateDTO mockNextStepLoanGrayListCreditStateDto() {
         CreditStateDTO creditStateDTO = new CreditStateDTO();
         creditStateDTO.setTitle("وام تا سقف %s");
-        creditStateDTO.setIconPath("white-list-icon");
         creditStateDTO.setAvailableAmountDescription("مبلغ نهایی وام");
 
         ArrayList<ActionButton> actionButtons = new ArrayList<>();
@@ -716,7 +711,6 @@ public class ConditionSectionMockHandler {
         conditionSection1.setContent("""
                 {
                   "title": "وام اول تا سقف %s",
-                  "icon": "white-list-icon-path",
                   "availableAmountDescription": "مبلغ ماسبه شده تا امروز",
                   "actionButtons": [
                     {
@@ -830,7 +824,6 @@ public class ConditionSectionMockHandler {
         conditionSection1.setContent("""
                 {
                   "title": "وام تا سقف %s",
-                  "icon": "white-list-icon-path",
                   "availableAmountDescription": "مبلغ نهایی وام",
                   "actionButtons": [
                     {
@@ -944,7 +937,6 @@ public class ConditionSectionMockHandler {
         conditionSection1.setContent("""
                 {
                   "title": "وام اول تا سقف %s",
-                  "icon": "white-list-icon-path",
                   "availableAmountDescription": "مبلغ ماسبه شده تا امروز",
                   "actionButtons": [
                     {
@@ -1049,8 +1041,7 @@ public class ConditionSectionMockHandler {
         conditionSection1.setId(1L);
         conditionSection1.setContent("""
                 {
-                  "title": "وام تا سقف %s",
-                  "icon": "gray-list-icon-path"
+                  "title": "وام تا سقف %s"
                 }""");
         section1.setConditionSection(conditionSection1);
         section1.setPriority(1L);
