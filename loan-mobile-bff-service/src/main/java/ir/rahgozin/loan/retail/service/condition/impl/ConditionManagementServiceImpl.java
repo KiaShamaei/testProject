@@ -120,7 +120,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         AtomicReference<LoanConditionTemplateFooter> conditionTemplateFooter = new AtomicReference<>(LoanConditionTemplateFooter.newBuilder().build());
         setSectionAndFooter(adaptedResults, loanConditionSections, conditionTemplateFooter);
 
-        LoanConditionTemplateHeader loanConditionTemplateHeader = setConditionTemplateHeader(template);
+        LoanConditionTemplateHeader loanConditionTemplateHeader = setConditionTemplateHeader(productStatusDto, template);
         log.info("The header of template has been set...");
 
         return conditionTemplateAdapter.adaptLoanGetConditionTemplateResponse(loanConditionSections, conditionTemplateFooter.get(),
@@ -292,18 +292,10 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         return loanApplication;
     }
 
-    private LoanConditionTemplateHeader setConditionTemplateHeader(ConditionTemplate template) {
-        Optional<String> title = Optional.ofNullable(template.getTitle());
-        Optional<String> description = Optional.ofNullable(template.getDescription());
+    private LoanConditionTemplateHeader setConditionTemplateHeader(ProductStatusDto productStatusDto, ConditionTemplate template) {
         return switch (template.getType()) {
-            case MAIN:
-                yield conditionTemplateAdapter.adaptConditionTemplateHeader(template.getTitle());
-            case BOTTOM_SHEET:
-                if (title.isEmpty() || description.isEmpty()) {
-                    yield LoanConditionTemplateHeader.getDefaultInstance();
-                } else {
-                    yield conditionTemplateAdapter.adaptConditionTemplateHeader(template.getTitle(), template.getDescription());
-                }
+            case MAIN -> conditionTemplateAdapter.adaptConditionTemplateHeader(productStatusDto.getName());
+            case BOTTOM_SHEET -> conditionTemplateAdapter.adaptConditionTemplateHeader(template.getTitle(), template.getDescription());
         };
     }
 }
