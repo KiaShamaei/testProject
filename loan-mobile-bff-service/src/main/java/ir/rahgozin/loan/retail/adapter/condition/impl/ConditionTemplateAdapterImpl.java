@@ -14,6 +14,7 @@ import solutions.saman.bluebank.LoanConditionTemplateHeader;
 import solutions.saman.bluebank.services.LoanGetConditionTemplateResponse;
 
 import java.util.List;
+import java.util.Optional;
 
 @Log4j2
 @RequiredArgsConstructor
@@ -23,8 +24,10 @@ public class ConditionTemplateAdapterImpl implements ConditionTemplateAdapter {
 
     @Override
     public LoanConditionTemplateHeader adaptConditionTemplateHeader(String title, String description) {
-        return LoanConditionTemplateHeader.newBuilder().setTitle(title)
-            .setDescription(description).build();
+        LoanConditionTemplateHeader.Builder builder = LoanConditionTemplateHeader.newBuilder();
+        Optional.ofNullable(title).ifPresent(builder::setTitle);
+        Optional.ofNullable(description).ifPresent(builder::setDescription);
+        return builder.build();
     }
 
     @Override
