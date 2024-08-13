@@ -30,6 +30,10 @@ public class ConditionSection extends BaseFullAuditable {
     @Enumerated(EnumType.STRING)
     Type type;
 
+    @Column(name = "CODE", nullable = false)
+    @Enumerated(EnumType.STRING)
+    Code code;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "CHILD_ID", referencedColumnName = "ID")
     ConditionSection conditionSectionChild;
@@ -52,5 +56,12 @@ public class ConditionSection extends BaseFullAuditable {
         FOOTER_ACTION_BUTTON,
         /*Credit State*/
         CREDIT_STATE
+    }
+
+    public enum Code {
+        /*General*/
+        GENERAL,
+        /*Installment calculator action component */
+        INSTALLMENT_CALCULATOR,
     }
 }

@@ -15,6 +15,7 @@ import java.util.List;
 public class CreditEngineResponseDto {
     BigDecimal availableAmount;
     BigDecimal maxLevelAmount;
+    BigDecimal minLevelAmount;
     BigDecimal currentStepAmount;
     CreditStateScoreDto state;
     int allocationCount;
