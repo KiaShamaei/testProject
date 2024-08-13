@@ -38,6 +38,7 @@ public class CreditEngineMockHandler {
         responseDto.setAllocationCount(2);
         responseDto.setWhitelistCount(1);
         responseDto.setMaxLevelAmount(BigDecimal.valueOf(100000000));
+        responseDto.setMinLevelAmount(BigDecimal.valueOf(10000000));
         return responseDto;
     }
 
@@ -53,6 +54,7 @@ public class CreditEngineMockHandler {
         response1.setWhitelistCount(1);
         response1.setCurrentStepAmount(BigDecimal.valueOf(100000000));
         response1.setMaxLevelAmount(BigDecimal.valueOf(100000000));
+        response1.setMinLevelAmount(BigDecimal.valueOf(10000000));
         response1.setAvailableAmount(BigDecimal.valueOf(100000000));
         LoanProductCreditStateDto loanProductCreditStateDto1_1 = new LoanProductCreditStateDto();
         loanProductCreditStateDto1_1.setStatus(LoanProductCreditStateDto.Status.INPROGRESS);
@@ -78,6 +80,7 @@ public class CreditEngineMockHandler {
         response2.setWhitelistCount(1);
         response2.setCurrentStepAmount(BigDecimal.valueOf(100000000));
         response2.setMaxLevelAmount(BigDecimal.valueOf(100000000));
+        response2.setMinLevelAmount(BigDecimal.valueOf(10000000));
         response2.setAvailableAmount(BigDecimal.valueOf(100000000));
         LoanProductCreditStateDto loanProductCreditStateDto1_2 = new LoanProductCreditStateDto();
         loanProductCreditStateDto1_2.setStatus(LoanProductCreditStateDto.Status.INPROGRESS);
@@ -103,6 +106,7 @@ public class CreditEngineMockHandler {
         response3.setWhitelistCount(1);
         response3.setCurrentStepAmount(BigDecimal.valueOf(100000000));
         response3.setMaxLevelAmount(BigDecimal.valueOf(100000000));
+        response3.setMinLevelAmount(BigDecimal.valueOf(10000000));
         response3.setAvailableAmount(BigDecimal.valueOf(100000000));
         LoanProductCreditStateDto loanProductCreditStateDto1_3 = new LoanProductCreditStateDto();
         loanProductCreditStateDto1_3.setStatus(LoanProductCreditStateDto.Status.PASSED);
@@ -128,6 +132,7 @@ public class CreditEngineMockHandler {
         response4.setWhitelistCount(1);
         response4.setCurrentStepAmount(BigDecimal.valueOf(100000000));
         response4.setMaxLevelAmount(BigDecimal.valueOf(100000000));
+        response4.setMinLevelAmount(BigDecimal.valueOf(10000000));
         response4.setAvailableAmount(BigDecimal.valueOf(100000000));
         LoanProductCreditStateDto loanProductCreditStateDto1_4 = new LoanProductCreditStateDto();
         loanProductCreditStateDto1_4.setStatus(LoanProductCreditStateDto.Status.PASSED);
@@ -153,6 +158,7 @@ public class CreditEngineMockHandler {
         response5.setWhitelistCount(1);
         response5.setCurrentStepAmount(BigDecimal.valueOf(100000000));
         response5.setMaxLevelAmount(BigDecimal.valueOf(100000000));
+        response5.setMinLevelAmount(BigDecimal.valueOf(10000000));
         response5.setAvailableAmount(BigDecimal.valueOf(100000000));
         LoanProductCreditStateDto loanProductCreditStateDto1_5 = new LoanProductCreditStateDto();
         loanProductCreditStateDto1_5.setStatus(LoanProductCreditStateDto.Status.PASSED);
@@ -178,6 +184,7 @@ public class CreditEngineMockHandler {
         response6.setWhitelistCount(1);
         response6.setCurrentStepAmount(BigDecimal.valueOf(100000000));
         response6.setMaxLevelAmount(BigDecimal.valueOf(100000000));
+        response6.setMinLevelAmount(BigDecimal.valueOf(10000000));
         response6.setAvailableAmount(BigDecimal.valueOf(100000000));
         LoanProductCreditStateDto loanProductCreditStateDto1_6 = new LoanProductCreditStateDto();
         loanProductCreditStateDto1_6.setStatus(LoanProductCreditStateDto.Status.PASSED);
@@ -208,6 +215,7 @@ public class CreditEngineMockHandler {
         response1.setAllocationCount(allocationCount);
         response1.setWhitelistCount(1);
         response1.setMaxLevelAmount(BigDecimal.valueOf(100000000));
+        response1.setMinLevelAmount(BigDecimal.valueOf(10000000));
         if (allocationCount < 1) {
             LoanProductCreditStateDto loanProductCreditStateDto1_1 = new LoanProductCreditStateDto();
             loanProductCreditStateDto1_1.setStatus(LoanProductCreditStateDto.Status.PASSED);
@@ -233,6 +241,7 @@ public class CreditEngineMockHandler {
         response3.setAllocationCount(allocationCount);
         response3.setWhitelistCount(1);
         response3.setMaxLevelAmount(BigDecimal.valueOf(100000000));
+        response3.setMinLevelAmount(BigDecimal.valueOf(10000000));
         if (allocationCount < 1) {
             LoanProductCreditStateDto loanProductCreditStateDto1_3 = new LoanProductCreditStateDto();
             loanProductCreditStateDto1_3.setStatus(LoanProductCreditStateDto.Status.PASSED);
@@ -258,6 +267,7 @@ public class CreditEngineMockHandler {
         response4.setAllocationCount(allocationCount);
         response4.setWhitelistCount(1);
         response4.setMaxLevelAmount(BigDecimal.valueOf(100000000));
+        response4.setMinLevelAmount(BigDecimal.valueOf(10000000));
         if (allocationCount < 1) {
             LoanProductCreditStateDto loanProductCreditStateDto1_4 = new LoanProductCreditStateDto();
             loanProductCreditStateDto1_4.setStatus(LoanProductCreditStateDto.Status.PASSED);
@@ -288,6 +298,7 @@ public class CreditEngineMockHandler {
         stateScoreDto1.setStatus(CreditEngineResponseDto.CreditStateScoreStatus.BLOCK);
         response1.setState(stateScoreDto1);
         response1.setMaxLevelAmount(BigDecimal.valueOf(400000000));
+        response1.setMinLevelAmount(BigDecimal.valueOf(10000000));
         creditEngineResponseDtos.add(response1);
 
         CreditEngineResponseDto response2 = new CreditEngineResponseDto();
@@ -296,6 +307,7 @@ public class CreditEngineMockHandler {
         stateScoreDto2.setStatus(CreditEngineResponseDto.CreditStateScoreStatus.BLOCK);
         response2.setState(stateScoreDto2);
         response2.setMaxLevelAmount(BigDecimal.valueOf(400000000));
+        response2.setMinLevelAmount(BigDecimal.valueOf(10000000));
         creditEngineResponseDtos.add(response2);
         return creditEngineResponseDtos;
     }
@@ -310,6 +322,7 @@ public class CreditEngineMockHandler {
         stateScoreDto3.setStatus(CreditEngineResponseDto.CreditStateScoreStatus.BLOCK);
         response1.setState(stateScoreDto3);
         response1.setMaxLevelAmount(BigDecimal.valueOf(400000000));
+        response1.setMinLevelAmount(BigDecimal.valueOf(10000000));
         creditEngineResponseDtos.add(response1);
 
         CreditEngineResponseDto response2 = new CreditEngineResponseDto();
@@ -318,6 +331,7 @@ public class CreditEngineMockHandler {
         stateScoreDto4.setStatus(CreditEngineResponseDto.CreditStateScoreStatus.BLOCK);
         response2.setState(stateScoreDto4);
         response2.setMaxLevelAmount(BigDecimal.valueOf(400000000));
+        response2.setMinLevelAmount(BigDecimal.valueOf(10000000));
         creditEngineResponseDtos.add(response2);
 
         return creditEngineResponseDtos;
@@ -333,6 +347,7 @@ public class CreditEngineMockHandler {
         response.setWhitelistCount(1);
         response.setAvailableAmount(BigDecimal.valueOf(500000000));
         response.setMaxLevelAmount(BigDecimal.valueOf(500000000));
+        response.setMinLevelAmount(BigDecimal.valueOf(10000000));
         return response;
     }
 }

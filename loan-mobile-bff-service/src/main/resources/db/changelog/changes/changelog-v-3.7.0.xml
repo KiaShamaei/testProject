@@ -37,4 +37,10 @@
             alter table LR_CONDITION_TEMPLATE modify TITLE null;
         </sql>
     </changeSet>
+
+    <changeSet id="add_CODE_LR_CONDITION_SECTION" author="rasoul">
+        <sql>
+            ALTER TABLE LR_CONDITION_SECTION ADD CODE VARCHAR2(255) DEFAULT 'GENERAL' NOT NULL;
+        </sql>
+    </changeSet>
 </databaseChangeLog>

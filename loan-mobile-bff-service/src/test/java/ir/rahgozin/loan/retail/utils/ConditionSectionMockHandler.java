@@ -1,4 +1,5 @@
 package ir.rahgozin.loan.retail.utils;
+import ir.rahgozin.loan.retail.repository.condition.entity.ConditionSection.Code;
 
 import ir.rahgozin.loan.retail.service.condition.dto.OverviewDTO.StepState;
 import ir.rahgozin.loan.retail.service.condition.dto.OverviewDTO.StepStatus;
@@ -28,6 +29,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section1 = new ConditionTemplateSection();
         section1.setId(81L);
         ConditionSection conditionSection1 = new ConditionSection();
+        conditionSection1.setCode(Code.GENERAL);
         conditionSection1.setId(81L);
         conditionSection1.setContent("{\"explanation\": \"Test Explanation\", \"sectionImage\" : \"Waiting_For_Confirmation\", \"image\" : \"Waiting_For_Confirmation_Big\"  , \"buttonAction\": {\"title\":\"Test Title\", \"size\":\"MEDIUM\",\"style\":\"PRIMARY\",\"absoluteAddress\":\"Test Absolute Address\",\"disabled\":\"false\"}}");
         conditionSection1.setType(Type.LOAN_APPLICATION_PROCESS);
@@ -40,6 +42,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section2 = new ConditionTemplateSection();
         section2.setId(83L);
         ConditionSection conditionSection2 = new ConditionSection();
+        conditionSection2.setCode(Code.GENERAL);
         conditionSection2.setId(83L);
         conditionSection2.setContent("""
                 {"actionButtons" : [{"title":"Test Title", "size":"MEDIUM","style":"DESTRUCTIVE","absoluteAddress":"Test Absolute Address","disabled":"false"}]
@@ -54,6 +57,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section3 = new ConditionTemplateSection();
         section3.setId(24L);
         ConditionSection conditionSection3 = getStepsConditionSection();
+        conditionSection3.setCode(Code.GENERAL);
 
         section3.setConditionSection(conditionSection3);
         section3.setPriority(2L);
@@ -70,6 +74,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section1 = new ConditionTemplateSection();
         section1.setId(47L);
         ConditionSection conditionSection1 = new ConditionSection();
+        conditionSection1.setCode(Code.GENERAL);
         conditionSection1.setId(47L);
         conditionSection1.setContent("{\"explanation\": \"Test Explanation\", \"sectionImage\" : \"Investigating_User_Waiting\", \"image\" : \"Investigating_User_Waiting_Big\"  , \"buttonAction\": {\"title\":\"Test Title\", \"size\":\"MEDIUM\",\"style\":\"TERTIARY\",\"absoluteAddress\":\"Test Absolute Address\",\"disabled\":\"false\"}}");
         conditionSection1.setType(Type.LOAN_APPLICATION_PROCESS);
@@ -82,6 +87,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section2 = new ConditionTemplateSection();
         section2.setId(61L);
         ConditionSection conditionSection2 = new ConditionSection();
+        conditionSection2.setCode(Code.GENERAL);
         conditionSection2.setId(61L);
         conditionSection2.setContent("{\"actionButtons\" : [{\"title\":\"Test Title\", \"size\":\"MEDIUM\",\"style\":\"PRIMARY\",\"absoluteAddress\":\"Test Absolute Address\",\"disabled\":\"false\"}, {\"title\":\"Test Title\", \"size\":\"MEDIUM\",\"style\":\"DESTRUCTIVE\",\"absoluteAddress\":\"Test Absolute Address\",\"disabled\":\"false\"}]\n" +
                 "}");
@@ -109,6 +115,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section1 = new ConditionTemplateSection();
         section1.setId(82L);
         ConditionSection conditionSection1 = new ConditionSection();
+        conditionSection1.setCode(Code.GENERAL);
         conditionSection1.setId(82L);
         conditionSection1.setContent("{\"explanation\": \"Test Explanation\", \"sectionImage\" : \"Loan_Waiting\", \"image\" : \"Loan_Waiting_Big\"  , \"buttonAction\": null}");
         conditionSection1.setType(Type.LOAN_APPLICATION_PROCESS);
@@ -121,6 +128,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section2 = new ConditionTemplateSection();
         section2.setId(84L);
         ConditionSection conditionSection2 = new ConditionSection();
+        conditionSection2.setCode(Code.GENERAL);
         conditionSection2.setId(84L);
         conditionSection2.setContent("""
                 {"actionButtons" : [{"title":"Test Title", "size":"MEDIUM","style":"PRIMARY","absoluteAddress":"Test Absolute Address","disabled":"false"},
@@ -150,6 +158,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section1 = new ConditionTemplateSection();
         section1.setId(5L);
         ConditionSection conditionSection1 = new ConditionSection();
+        conditionSection1.setCode(Code.GENERAL);
         conditionSection1.setId(5L);
         conditionSection1.setContent("{\"actionButtons\" : [{\"title\":\"Test Title\", \"size\":\"MEDIUM\",\"style\":\"PRIMARY\",\"absoluteAddress\":\"Test Absolute Address\",\"disabled\":\"false\"}]\n" +
                 "}");
@@ -177,6 +186,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section1 = new ConditionTemplateSection();
         section1.setId(47L);
         ConditionSection conditionSection1 = new ConditionSection();
+        conditionSection1.setCode(Code.GENERAL);
         conditionSection1.setId(47L);
         conditionSection1.setContent("{\"explanation\": \"Test Explanation\", \"sectionImage\" : \"Investigating_User_Waiting\", \"image\" : \"Investigating_User_Waiting_Big\"  , \"buttonAction\": {\"title\":\"Test Title\", \"size\":\"MEDIUM\",\"style\":\"TERTIARY\",\"absoluteAddress\":\"Test Absolute Address\",\"disabled\":\"false\"}}");
         conditionSection1.setType(Type.LOAN_APPLICATION_PROCESS);
@@ -189,6 +199,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section2 = new ConditionTemplateSection();
         section2.setId(86L);
         ConditionSection conditionSection2 = new ConditionSection();
+        conditionSection2.setCode(Code.GENERAL);
         conditionSection2.setId(86L);
         conditionSection2.setContent("""
                 {
@@ -233,6 +244,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section1 = new ConditionTemplateSection();
         section1.setId(1L);
         ConditionSection conditionSection1 = getMarkDownCondition();
+        conditionSection1.setCode(Code.GENERAL);
         section1.setConditionSection(conditionSection1);
         section1.setPriority(1L);
         section1.setVisible(true);
@@ -240,6 +252,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section2 = new ConditionTemplateSection();
         section2.setId(2L);
         ConditionSection conditionSection2 = new ConditionSection();
+        conditionSection2.setCode(Code.GENERAL);
         conditionSection2.setId(2L);
         conditionSection2.setContent("""
                 {
@@ -258,6 +271,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section3 = new ConditionTemplateSection();
         section3.setId(3L);
         ConditionSection conditionSection3 = new ConditionSection();
+        conditionSection3.setCode(Code.GENERAL);
         conditionSection3.setId(3L);
         conditionSection3.setContent("""
                 {
@@ -277,6 +291,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section4 = new ConditionTemplateSection();
         section4.setId(4L);
         ConditionSection conditionSection4 = new ConditionSection();
+        conditionSection4.setCode(Code.GENERAL);
         conditionSection4.setId(4L);
         conditionSection4.setContent("""
                 {
@@ -304,6 +319,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section1 = new ConditionTemplateSection();
         section1.setId(1L);
         ConditionSection conditionSection1 = getMarkDownCondition();
+        conditionSection1.setCode(Code.GENERAL);
         section1.setConditionSection(conditionSection1);
         section1.setPriority(1L);
         section1.setVisible(true);
@@ -311,6 +327,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section2 = new ConditionTemplateSection();
         section2.setId(41L);
         ConditionSection conditionSection2 = new ConditionSection();
+        conditionSection2.setCode(Code.GENERAL);
         conditionSection2.setId(41L);
         conditionSection2.setContent("""
                 {
@@ -338,6 +355,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section3 = new ConditionTemplateSection();
         section3.setId(23L);
         ConditionSection conditionSection3 = new ConditionSection();
+        conditionSection3.setCode(Code.GENERAL);
         conditionSection3.setId(23L);
         conditionSection3.setContent("""
                 {
@@ -357,6 +375,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section4 = new ConditionTemplateSection();
         section4.setId(43L);
         ConditionSection conditionSection4 = new ConditionSection();
+        conditionSection4.setCode(Code.GENERAL);
         conditionSection4.setId(43L);
         conditionSection4.setContent("""
                 {
@@ -390,6 +409,7 @@ public class ConditionSectionMockHandler {
 
     private static @NotNull ConditionSection getMarkDownCondition() {
         ConditionSection conditionSection1 = new ConditionSection();
+        conditionSection1.setCode(Code.GENERAL);
         conditionSection1.setId(1L);
         conditionSection1.setContent("{\"text\":\"Test Text\",\"style\":\"1\"}'\n");
         conditionSection1.setType(Type.MARKDOWN);
@@ -400,6 +420,7 @@ public class ConditionSectionMockHandler {
 
     private ConditionSection getStepsConditionSection() {
         ConditionSection conditionSection3 = new ConditionSection();
+        conditionSection3.setCode(Code.GENERAL);
         conditionSection3.setId(24L);
         conditionSection3.setContent("""
                 {
@@ -446,6 +467,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section1 = new ConditionTemplateSection();
         section1.setId(24L);
         ConditionSection conditionSection1 = getStepsConditionSection();
+        conditionSection1.setCode(Code.GENERAL);
 
         section1.setConditionSection(conditionSection1);
         section1.setPriority(2L);
@@ -454,6 +476,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section2 = new ConditionTemplateSection();
         section2.setId(86L);
         ConditionSection conditionSection2 = new ConditionSection();
+        conditionSection2.setCode(Code.GENERAL);
         conditionSection2.setId(86L);
         conditionSection2.setContent("""
                 {
@@ -484,6 +507,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section3 = new ConditionTemplateSection();
         section3.setId(22L);
         ConditionSection conditionSection3 = new ConditionSection();
+        conditionSection3.setCode(Code.GENERAL);
         conditionSection3.setId(22L);
         conditionSection3.setContent("{\"explanation\": \"Test Explanation\", \"sectionImage\" : \"Investigating_User_Failed\", \"image\" : \"Investigating_User_Failed_Big\"  , \"buttonAction\": {\"title\":\"Test Title\", \"size\":\"MEDIUM\",\"style\":\"SECONDARY\",\"absoluteAddress\":\"Test Absolute Address\",\"disabled\":\"false\"}}");
         conditionSection3.setType(Type.LOAN_APPLICATION_PROCESS);
@@ -706,6 +730,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section1 = new ConditionTemplateSection();
         section1.setId(1L);
         ConditionSection conditionSection1 = new ConditionSection();
+        conditionSection1.setCode(Code.GENERAL);
         conditionSection1.setType(Type.CREDIT_STATE);
         conditionSection1.setId(1L);
         conditionSection1.setContent("""
@@ -738,6 +763,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section2 = new ConditionTemplateSection();
         section2.setId(41L);
         ConditionSection conditionSection2 = new ConditionSection();
+        conditionSection2.setCode(Code.GENERAL);
         conditionSection2.setId(41L);
         conditionSection2.setContent("""
                 {
@@ -765,6 +791,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section3 = new ConditionTemplateSection();
         section3.setId(23L);
         ConditionSection conditionSection3 = new ConditionSection();
+        conditionSection3.setCode(Code.GENERAL);
         conditionSection3.setId(23L);
         conditionSection3.setContent("""
                 {
@@ -784,6 +811,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section4 = new ConditionTemplateSection();
         section4.setId(43L);
         ConditionSection conditionSection4 = new ConditionSection();
+        conditionSection4.setCode(Code.GENERAL);
         conditionSection4.setId(43L);
         conditionSection4.setContent("""
                 {
@@ -819,6 +847,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section1 = new ConditionTemplateSection();
         section1.setId(1L);
         ConditionSection conditionSection1 = new ConditionSection();
+        conditionSection1.setCode(Code.GENERAL);
         conditionSection1.setType(Type.CREDIT_STATE);
         conditionSection1.setId(1L);
         conditionSection1.setContent("""
@@ -851,6 +880,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section2 = new ConditionTemplateSection();
         section2.setId(41L);
         ConditionSection conditionSection2 = new ConditionSection();
+        conditionSection2.setCode(Code.GENERAL);
         conditionSection2.setId(41L);
         conditionSection2.setContent("""
                 {
@@ -878,6 +908,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section3 = new ConditionTemplateSection();
         section3.setId(23L);
         ConditionSection conditionSection3 = new ConditionSection();
+        conditionSection3.setCode(Code.GENERAL);
         conditionSection3.setId(23L);
         conditionSection3.setContent("""
                 {
@@ -897,6 +928,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section4 = new ConditionTemplateSection();
         section4.setId(43L);
         ConditionSection conditionSection4 = new ConditionSection();
+        conditionSection4.setCode(Code.GENERAL);
         conditionSection4.setId(43L);
         conditionSection4.setContent("""
                 {
@@ -932,6 +964,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section1 = new ConditionTemplateSection();
         section1.setId(1L);
         ConditionSection conditionSection1 = new ConditionSection();
+        conditionSection1.setCode(Code.GENERAL);
         conditionSection1.setType(Type.CREDIT_STATE);
         conditionSection1.setId(1L);
         conditionSection1.setContent("""
@@ -956,6 +989,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section2 = new ConditionTemplateSection();
         section2.setId(41L);
         ConditionSection conditionSection2 = new ConditionSection();
+        conditionSection2.setCode(Code.GENERAL);
         conditionSection2.setId(41L);
         conditionSection2.setContent("""
                 {
@@ -983,6 +1017,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section3 = new ConditionTemplateSection();
         section3.setId(23L);
         ConditionSection conditionSection3 = new ConditionSection();
+        conditionSection3.setCode(Code.GENERAL);
         conditionSection3.setId(23L);
         conditionSection3.setContent("""
                 {
@@ -1002,6 +1037,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section4 = new ConditionTemplateSection();
         section4.setId(43L);
         ConditionSection conditionSection4 = new ConditionSection();
+        conditionSection4.setCode(Code.GENERAL);
         conditionSection4.setId(43L);
         conditionSection4.setContent("""
                 {
@@ -1037,6 +1073,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section1 = new ConditionTemplateSection();
         section1.setId(1L);
         ConditionSection conditionSection1 = new ConditionSection();
+        conditionSection1.setCode(Code.GENERAL);
         conditionSection1.setType(Type.CREDIT_STATE);
         conditionSection1.setId(1L);
         conditionSection1.setContent("""
@@ -1048,5 +1085,39 @@ public class ConditionSectionMockHandler {
         section1.setVisible(true);
         sections.add(section1);
         return sections;
+    }
+
+    public ConditionSection mockConditionSection(Code code) {
+        ConditionSection conditionSection = new ConditionSection();
+        conditionSection.setId(0L);
+        conditionSection.setContent("""
+                {
+                  "title": "Test title,
+                  "description": "Test Description",
+                  "icon": "Loan",
+                  "buttonAction": {"title":"محاسبه گر وام", "size":"SMALL","style":"TERTIARY","absoluteAddress":"blubank://app/navigate?page=loan/condition/sections/loan-calculator&product_id={{product.code}}&minimum_amount={a}&maximum_amount={b}&currency_code=IRR","disabled":"false"}
+                  }""");
+        conditionSection.setType(Type.COMPONENT);
+        conditionSection.setCode(code);
+        conditionSection.setHasPlaceHolder(false);
+        return conditionSection;
+    }
+
+    public ActionComponentDTO mockCalculatorActionComponentDTO() {
+        var actionComponentDTO = new ActionComponentDTO();
+        actionComponentDTO.setTitle("Test Title");
+        actionComponentDTO.setDescription("Test Description");
+        actionComponentDTO.setMarkdownDescription("Test Markdown Description");
+        actionComponentDTO.setIconPath("test-icon");
+        var buttonAction = new ActionButton();
+        buttonAction.setTitle("Test Title");
+        buttonAction.setSize(LoanActionButtonSize.MEDIUM);
+        buttonAction.setDisabledByExternalDecision(true);
+        buttonAction.setDisabled(false);
+        buttonAction.setStyle(ActionButton.LoanActionButtonStyle.TERTIARY);
+        buttonAction.setAbsoluteAddress("blubank://app/navigate?page=loan/application/initiate&product_id={{product.code}}&minimum_amount={}&maximum_amount={}&currency_code=IRR");
+        actionComponentDTO.setButtonAction(buttonAction);
+
+        return actionComponentDTO;
     }
 }
