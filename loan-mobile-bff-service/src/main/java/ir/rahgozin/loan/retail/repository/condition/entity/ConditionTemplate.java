@@ -32,7 +32,7 @@ public class ConditionTemplate extends BaseFullAuditable {
     @Column(name = "CODE", nullable = false)
     String code;
 
-    @Column(name = "TITLE", nullable = false)
+    @Column(name = "TITLE")
     String title;
 
     @Column(name = "DESCRIPTION")

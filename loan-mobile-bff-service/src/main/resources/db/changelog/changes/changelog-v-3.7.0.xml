@@ -31,4 +31,10 @@
                     'WHITE_LIST', 'CREDIT_STATE_VIP_TITLE', 0, 'CENTER', 0, 'CONDITION_PAGE');
         </sql>
     </changeSet>
+
+    <changeSet id="drop_not_null_constraint_for_TITLE_IN_LR_CONDITION_TEMPLATE" author="rasoul">
+        <sql>
+            alter table LR_CONDITION_TEMPLATE modify TITLE null;
+        </sql>
+    </changeSet>
 </databaseChangeLog>
