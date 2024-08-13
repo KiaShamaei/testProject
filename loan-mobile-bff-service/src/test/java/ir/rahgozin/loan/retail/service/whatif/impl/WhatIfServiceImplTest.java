@@ -28,6 +28,7 @@ import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.retail.model.enumuration.HintTypeEnum;
 import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
 import ir.rahgozin.loan.retail.repository.calculator.ProductPlanRepository;
+import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
 import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
 import ir.rahgozin.loan.retail.repository.hint.entity.Hint;
 import ir.rahgozin.loan.retail.service.app.impl.AppManagementServiceImpl;
@@ -63,14 +64,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import solutions.saman.base.Amount;
+import solutions.saman.base.AmountRange;
 import solutions.saman.base.RequestContext;
+import solutions.saman.bluebank.LoanApplicationInitiateQuery;
 import solutions.saman.bluebank.services.LoanInitiateApplicationRequest;
 
 import java.math.BigDecimal;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -201,10 +201,14 @@ class WhatIfServiceImplTest extends BaseUnitTest {
         List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoListForWhiteList();
         when(productOnboardingFeignHandler.getEligibleProductStatus(anyString(), anyList()))
                 .thenReturn(productStatusDtos);
+        when(productPlanRepository.findAllByIdInOrderById(anyList()))
+                .thenReturn(List.of(productMockHandler.mockProductPlan(productStatusDtos.get(0))));
         List<Hint> hints = hintMockHandler.mockHintList();
         when(productService.getProductHints(anyString()))
                 .thenReturn(hints);
-        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(productStatusDtos.get(0));
+        when(productService.getByCode(anyString()))
+                .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.GRAY_LIST_FIRST_STEP));
+        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(productStatusDtos.get(0), Optional.empty(), Optional.empty());
 
         Map<BigDecimal, List<DecisionParam>> decisionResultmap = decisionParams.stream().collect(Collectors.groupingBy(DecisionParam::getLoanPrincipalAmount));
 
@@ -266,10 +270,14 @@ class WhatIfServiceImplTest extends BaseUnitTest {
         List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoList();
         when(productOnboardingFeignHandler.getEligibleProductStatus(anyString(), anyList()))
                 .thenReturn(productStatusDtos);
+        when(productPlanRepository.findAllByIdInOrderById(anyList()))
+                .thenReturn(List.of(productMockHandler.mockProductPlan(productStatusDtos.get(0))));
         List<Hint> hints = hintMockHandler.mockHintList();
         when(productService.getProductHints(anyString()))
                 .thenReturn(hints);
-        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(productStatusDtos.get(0));
+        when(productService.getByCode(anyString()))
+                .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.GRAY_LIST_FIRST_STEP));
+        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(productStatusDtos.get(0), Optional.empty(), Optional.empty());
 
         Map<BigDecimal, List<DecisionParam>> decisionResultmap = decisionParams.stream().collect(Collectors.groupingBy(DecisionParam::getLoanPrincipalAmount));
 
@@ -330,12 +338,16 @@ class WhatIfServiceImplTest extends BaseUnitTest {
         productStatusDtos.get(0).setMinInstallmentCount(1);
         when(productOnboardingFeignHandler.getProductStatus(anyString(), anyList()))
                 .thenReturn(productStatusDtos);
+        when(productPlanRepository.findAllByIdInOrderById(anyList()))
+                .thenReturn(List.of(productMockHandler.mockProductPlan(productStatusDtos.get(0))));
         when(productOnboardingFeignHandler.getEligibleProductStatus(anyString(), anyList()))
                 .thenReturn(productStatusDtos);
+        when(productService.getByCode(anyString()))
+                .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.GRAY_LIST_FIRST_STEP));
         List<Hint> hints = hintMockHandler.mockHintList();
         when(productService.getProductHints(anyString()))
                 .thenReturn(hints);
-        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(productStatusDtos.get(0));
+        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(productStatusDtos.get(0), Optional.empty(), Optional.empty());
         when(productGrayListManagementService.isGrayList(any(), any(), anyString()))
                 .thenReturn(false);
         when(productStatusService.isWhiteList(any(ProductStatusDto.class)))
@@ -396,6 +408,87 @@ class WhatIfServiceImplTest extends BaseUnitTest {
         assertEquals(totalRepaymentAmount.add(discountAmount), feeAmount.add(installmentAmount));
 
         //in single installment cases we don't initialize outstandingAmount
+        assertEquals(Amount.getDefaultInstance(), whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getCases(0).getOutstandingAmount());
+    }
+
+    @Test
+    void givenLoanInitiateApplicationRequestWithMinAndMax_whenProductStatusIsGrayListAndMinAndMaxMustBeAppliedOnSinglePlan_thenVerifyTheWhatIfResponsePrincipalAmountsAndTheirCases() {
+        List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoListForGrayList();
+        productStatusDtos.get(0).setMinInstallmentCount(1);
+        when(productOnboardingFeignHandler.getProductStatus(anyString(), anyList()))
+                .thenReturn(productStatusDtos);
+        when(productPlanRepository.findAllByIdInOrderById(anyList()))
+                .thenReturn(List.of(productMockHandler.mockProductPlan(productStatusDtos.get(0))));
+        when(productOnboardingFeignHandler.getEligibleProductStatus(anyString(), anyList()))
+                .thenReturn(productStatusDtos);
+        when(productService.getByCode(anyString()))
+                .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.GRAY_LIST_FIRST_STEP));
+        List<Hint> hints = hintMockHandler.mockHintList();
+        when(productService.getProductHints(anyString()))
+                .thenReturn(hints);
+        BigDecimal min = BigDecimal.valueOf(600_000);
+        BigDecimal max = BigDecimal.valueOf(900_000);
+        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(productStatusDtos.get(0), Optional.of(min), Optional.of(max));
+        when(productGrayListManagementService.isGrayList(any(), any(), anyString()))
+                .thenReturn(true);
+        when(productStatusService.isWhiteList(any(ProductStatusDto.class)))
+                .thenReturn(false);
+
+        Map<BigDecimal, List<DecisionParam>> decisionResultmap = decisionParams.stream().collect(Collectors.groupingBy(DecisionParam::getLoanPrincipalAmount));
+
+        ProductBulkDecisionMakerResponse bulkDecisionMakerResponse = productBulkFeignMockHandler.mockBulkGetDecision(decisionParams);
+
+        when(productFeign.getBulkDecision(any()))
+                .thenReturn(bulkDecisionMakerResponse);
+
+        var request = LoanInitiateApplicationRequest.newBuilder()
+                .setContext(RequestContext.newBuilder().setRequestId(ByteString.copyFromUtf8(UUID.randomUUID().toString())).build())
+                .setLoanApplicationInitiateQuery(LoanApplicationInitiateQuery.newBuilder()
+                        .setLoanProductId("10")
+                        .setAmountRange(AmountRange.newBuilder().setMinimumDecimalValue(min.toString())
+                                .setMaximumDecimalValue(max.toString()).build()))
+
+                .build();
+
+        var whatIfResponse = whatIfService.whatIf(request);
+        int termsBetweenAmounts = productStatusDtos.get(0).getMaxInstallmentCount() - productStatusDtos.get(0).getMinInstallmentCount();
+
+        assertEquals(productStatusDtos.get(0).getMaxInstallmentCount(), whatIfResponse.getLoanApplication().getProduct().getMaximumInstallments());
+        assertEquals(productStatusDtos.get(0).getMaxAmount().toString(), whatIfResponse.getLoanApplication().getProduct().getMaximumAmount().getValue().getRawValue());
+        assertEquals(bulkDecisionMakerResponse.getDecisionList().get(0).getPrincipalAmount().toString(), whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getPrincipalAmount().getValue().getRawValue());
+
+        assertEquals(bulkDecisionMakerResponse.getDecisionList().get((termsBetweenAmounts + 1)).getPrincipalAmount().toString(), whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(1).getPrincipalAmount().getValue().getRawValue());
+        assertEquals(bulkDecisionMakerResponse.getDecisionList().get((termsBetweenAmounts + 1) * 2).getPrincipalAmount().toString(), whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(2).getPrincipalAmount().getValue().getRawValue());
+        assertEquals(bulkDecisionMakerResponse.getDecisionList().get((termsBetweenAmounts + 1) * 3).getPrincipalAmount().toString(), whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(3).getPrincipalAmount().getValue().getRawValue());
+        assertEquals(bulkDecisionMakerResponse.getDecisionList().get((termsBetweenAmounts + 1) * 4).getPrincipalAmount().toString(), whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(4).getPrincipalAmount().getValue().getRawValue());
+        assertEquals(bulkDecisionMakerResponse.getDecisionList().get((termsBetweenAmounts + 1) * 5).getPrincipalAmount().toString(), whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(5).getPrincipalAmount().getValue().getRawValue());
+
+        assertEquals(productStatusDtos.get(0).getInterestRate().toString(), String.valueOf(whatIfResponse.getLoanApplication().getProduct().getInterestRate().getRawValue()));
+        assertEquals(productStatusDtos.get(0).getInterestRate().toString(), String.valueOf(whatIfResponse.getLoanApplication().getProduct().getInterestRate().getRawValue()));
+
+        String principalAmountOfResponse = whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getPrincipalAmount().getValue().getRawValue();
+        assertEquals(decisionResultmap.get(new BigDecimal(principalAmountOfResponse)).size(), whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getCasesCount());
+
+        principalAmountOfResponse = whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(1).getPrincipalAmount().getValue().getRawValue();
+        assertEquals(decisionResultmap.get(new BigDecimal(principalAmountOfResponse)).size(), whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(1).getCasesCount());
+
+        principalAmountOfResponse = whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(2).getPrincipalAmount().getValue().getRawValue();
+        assertEquals(decisionResultmap.get(new BigDecimal(principalAmountOfResponse)).size(), whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(2).getCasesCount());
+
+        principalAmountOfResponse = whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(3).getPrincipalAmount().getValue().getRawValue();
+        assertEquals(decisionResultmap.get(new BigDecimal(principalAmountOfResponse)).size(), whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(3).getCasesCount());
+
+        principalAmountOfResponse = whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(4).getPrincipalAmount().getValue().getRawValue();
+        assertEquals(decisionResultmap.get(new BigDecimal(principalAmountOfResponse)).size(), whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(4).getCasesCount());
+
+        //for case 0 we have a single repayment, so we don't set outstandingAmount
+        BigDecimal installmentAmount = new BigDecimal(whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getCases(0).getInstallmentAmount().getValue().getRawValue());
+        BigDecimal feeAmount = new BigDecimal(whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getCases(0).getFeeAmount().getValue().getRawValue());
+        BigDecimal totalRepaymentAmount = new BigDecimal(whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getCases(0).getTotalRepaymentAmount().getValue().getRawValue());
+        BigDecimal discountAmount = new BigDecimal(whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getCases(0).getDiscountAmount().getValue().getRawValue());
+        assertEquals(totalRepaymentAmount.add(discountAmount), feeAmount.add(installmentAmount));
+
+        //in single installment cases, we don't initialize outstandingAmount
         assertEquals(Amount.getDefaultInstance(), whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getCases(0).getOutstandingAmount());
     }
 

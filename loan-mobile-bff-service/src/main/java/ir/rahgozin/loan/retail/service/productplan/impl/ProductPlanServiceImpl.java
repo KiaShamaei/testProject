@@ -48,12 +48,14 @@ public class ProductPlanServiceImpl implements ProductPlanService {
                 repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(code, true));
     }
 
+    // Todo refactor this method and don't pass optional parameters
     @Override
-    public List<DecisionParam> generateDecisionParams(ProductStatusDto productStatusDto) {
-        List<DecisionParam> decisionParams = new ArrayList<>();
+    public List<DecisionParam> generateDecisionParams(ProductStatusDto productStatusDto, Optional<BigDecimal> minAmount, Optional<BigDecimal> maxAmount) {
 
         List<ProductPlanDto> orderedPlanList = findProductPlan(productStatusDto);
         log.info("{} plans fetched for product status code {}", orderedPlanList.size(), productStatusDto.getCode());
+
+        List<DecisionParam> decisionParams = new ArrayList<>();
 
         AtomicReference<BigDecimal> previousToAmount = new AtomicReference<>(BigDecimal.ZERO);
         orderedPlanList.forEach(plan -> {
@@ -69,7 +71,7 @@ public class ProductPlanServiceImpl implements ProductPlanService {
 
             Set<Integer> installmentList = getInstallmentList(plan, productStatusDto);
 
-            getAmountList(previousToAmount.get(), plan, productStatusDto).forEach(amount -> {
+            getAmountList(previousToAmount.get(), plan, productStatusDto, minAmount, maxAmount).forEach(amount -> {
                 installmentList.forEach(loanTerm -> {
                     decisionParams.add(DecisionParam.builder()
                             .loanTerm(loanTerm).loanPrincipalAmount(amount).build());
@@ -180,29 +182,20 @@ public class ProductPlanServiceImpl implements ProductPlanService {
             result = repository.findAllByIdInOrderById(defaultPlanIds.getLongListValue())
                     .stream().map(mapper::toCalculatorParamDto).toList();
         }
-
-        if (CollectionUtils.isEmpty(result)) {
-            log.info("default plans for product status code {} was empty", productStatusDto.getCode());
-            Integer amountDivider = productStatusDto.getMaxAmount().subtract(productStatusDto.getMinAmount()).divide(productStatusDto.getIntervalAmount(), RoundingMode.DOWN).intValue();
-            result = List.of(ProductPlanDto.builder()
-                    .fromAmount(productStatusDto.getMinAmount())
-                    .toAmount(productStatusDto.getMaxAmount())
-                    .amountDivider(amountDivider)
-                    .fromInstallment(productStatusDto.getMinInstallmentCount())
-                    .toInstallment(productStatusDto.getMaxInstallmentCount())
-                    .installmentsValue(String.valueOf(Math.max(productStatusDto.getMaxInstallmentCount() - productStatusDto.getMinInstallmentCount(), 1)))
-                    .installmentsCalculationType(ProductPlanDto.InstallmentsCalculationType.DIVIDER)
-                    .build());
-        }
-
         return result;
     }
 
-    private List<BigDecimal> getAmountList(BigDecimal previousAmount, ProductPlanDto plan, ProductStatusDto productStatusDto) {
+    private List<BigDecimal> getAmountList(BigDecimal previousAmount, ProductPlanDto plan, ProductStatusDto productStatusDto, Optional<BigDecimal> minAmount, Optional<BigDecimal> maxAmount) {
         List<BigDecimal> amountList = new ArrayList<>();
 
         BigDecimal fromAmount = BigDecimalUtils.max(plan.getFromAmount(), productStatusDto.getMinAmount());
         BigDecimal toAmount = BigDecimalUtils.min(plan.getToAmount(), productStatusDto.getMaxAmount());
+
+        if (minAmount.isPresent() && maxAmount.isPresent()) {
+            fromAmount = BigDecimalUtils.max(fromAmount, minAmount.get());
+            toAmount = BigDecimalUtils.min(toAmount, maxAmount.get());
+        }
+
         if (BigDecimalUtils.isLessThan(toAmount, fromAmount)) {
             return amountList;
         }

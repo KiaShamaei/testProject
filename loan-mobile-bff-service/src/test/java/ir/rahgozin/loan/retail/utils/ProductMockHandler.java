@@ -22,6 +22,7 @@ import ir.rahgozin.loan.retail.repository.section.entity.SectionItem;
 import org.springframework.context.annotation.Profile;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -370,11 +371,15 @@ public class ProductMockHandler {
         ProductStatusDto productStatusDto1 = new ProductStatusDto();
         productStatusDto1.setCode("10");
         productStatusDto1.setName("test1");
+        productStatusDto1.setSettlementFullyGrantMonth(10);
         productStatusDto1.setMaxInstallmentCount(10);
         productStatusDto1.setMinInstallmentCount(1);
         productStatusDto1.setInterestRate(BigDecimal.valueOf(12.5));
         productStatusDto1.setProductStatus(ProductAvailabilityStatus.NOT_AVAILABLE);
         productStatusDto1.setMaxAmount(BigDecimal.valueOf(1_000_000));
+        productStatusDto1.setMinAmount(BigDecimal.valueOf(500_000));
+        productStatusDto1.setIntervalAmount(BigDecimal.valueOf(100_000));
+        productStatusDto1.setInstallmentType(ProductStatusDto.InstallmentType.MULTIPLE_EQUAL);
         productStatusDto1.setRegistrationDueDate(CurrentDateUtils.getCurrentLocalDate().plusMonths(1));
         ProductStatusDto productStatusDto2 = new ProductStatusDto();
         productStatusDto2.setCode("20");
@@ -545,5 +550,87 @@ public class ProductMockHandler {
         productPlans.add(productPlan3);
 
         return productPlans;
+    }
+
+    public static List<ProductStatusDto> mockProductStatus(){
+        List<ProductStatusDto> productStatusDtos = new ArrayList<>();
+        var first = new ProductStatusDto();
+        first.setInterestRate(BigDecimal.valueOf(12.5));
+        first.setCode("5");
+        first.setName("test");
+        first.setMinAmount(BigDecimal.valueOf(10_000_000));
+        first.setMaxAmount(BigDecimal.valueOf(100_000_000));
+        first.setMinInstallmentCount(6);
+        first.setMaxInstallmentCount(9);
+        first.setProductStatus(ProductAvailabilityStatus.NOT_AVAILABLE);
+        productStatusDtos.add(first);
+
+        var second = new ProductStatusDto();
+        second.setCode("5");
+        second.setInterestRate(BigDecimal.valueOf(12.5));
+        second.setMinAmount(BigDecimal.valueOf(20_000_000));
+        second.setMaxAmount(BigDecimal.valueOf(100_000_000));
+        second.setMinInstallmentCount(6);
+        second.setMaxInstallmentCount(18);
+        second.setProductStatus(ProductAvailabilityStatus.NOT_AVAILABLE);
+        productStatusDtos.add(second);
+
+        var third = new ProductStatusDto();
+        third.setCode("5");
+        third.setInterestRate(BigDecimal.valueOf(12.5));
+        third.setMinAmount(BigDecimal.valueOf(40_000_000));
+        third.setMaxAmount(BigDecimal.valueOf(150_000_000));
+        third.setMinInstallmentCount(1);
+        third.setMaxInstallmentCount(9);
+        third.setProductStatus(ProductAvailabilityStatus.NOT_AVAILABLE);
+        productStatusDtos.add(third);
+
+        var fourth = new ProductStatusDto();
+        fourth.setCode("5");
+        fourth.setInterestRate(BigDecimal.valueOf(12.5));
+        fourth.setMinAmount(BigDecimal.valueOf(60_000_000));
+        fourth.setMaxAmount(BigDecimal.valueOf(150_000_000));
+        fourth.setMinInstallmentCount(6);
+        fourth.setMaxInstallmentCount(9);
+        fourth.setProductStatus(ProductAvailabilityStatus.NOT_AVAILABLE);
+        productStatusDtos.add(fourth);
+
+        var fifth = new ProductStatusDto();
+        fifth.setCode("5");
+        fifth.setInterestRate(BigDecimal.valueOf(12.5));
+        fifth.setMinAmount(BigDecimal.valueOf(80_000_000));
+        fifth.setMaxAmount(BigDecimal.valueOf(400_000_000));
+        fifth.setMinInstallmentCount(6);
+        fifth.setMaxInstallmentCount(9);
+        fifth.setProductStatus(ProductAvailabilityStatus.NOT_AVAILABLE);
+        productStatusDtos.add(fifth);
+
+        var last = new ProductStatusDto();
+        last.setCode("5");
+        last.setInterestRate(BigDecimal.valueOf(12.5));
+        last.setMinAmount(BigDecimal.valueOf(40_000_000));
+        last.setMaxAmount(BigDecimal.valueOf(300_000_000));
+        last.setMinInstallmentCount(6);
+        last.setMaxInstallmentCount(9);
+        last.setProductStatus(ProductAvailabilityStatus.NOT_AVAILABLE);
+        productStatusDtos.add(last);
+
+        return productStatusDtos;
+    }
+
+    public ProductPlan mockProductPlan(ProductStatusDto productStatusDto) {
+        Integer amountDivider = productStatusDto.getMaxAmount().subtract(productStatusDto.getMinAmount()).divide(productStatusDto.getIntervalAmount(), RoundingMode.DOWN).intValue();
+        ProductPlan productPlan = new ProductPlan();
+        productPlan.setId(0L);
+        productPlan.setProduct(new Product());
+        productPlan.setFromAmount(productStatusDto.getMinAmount());
+        productPlan.setToAmount(productStatusDto.getMaxAmount());
+        productPlan.setAmountDivider(amountDivider);
+        productPlan.setFromInstallment(productStatusDto.getMinInstallmentCount());
+        productPlan.setToInstallment(productStatusDto.getMaxInstallmentCount());
+        productPlan.setInstallmentsValue(String.valueOf(Math.max(productStatusDto.getMaxInstallmentCount() - productStatusDto.getMinInstallmentCount(), 1)));
+        productPlan.setEnabled(true);
+        productPlan.setInstallmentsCalculationType(InstallmentsCalculationType.DIVIDER);
+        return productPlan;
     }
 }

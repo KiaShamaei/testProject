@@ -28,6 +28,7 @@ import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -114,6 +115,11 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         return Stream.of(Arguments.of(first), Arguments.of(second), Arguments.of(third), Arguments.of(fourth), Arguments.of(fifth), Arguments.of(last));
     }
 
+    public static Stream<Arguments> mockProductStatusDTOs() {
+        return ProductMockHandler.mockProductStatus().stream().map(Arguments::of);
+    }
+
+
     @Test
     void givenSinglePlan_whenProductPlansHaveGap_thenGenerateDecisionParam() {
         when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
@@ -126,7 +132,7 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
                 .thenReturn(plans);
         ProductStatusDto statusDto = productMockHandler.mockProductStatusDto();
-        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(statusDto);
+        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(statusDto, Optional.empty(), Optional.empty());
 
         Assertions.assertEquals(decisionParams.size(), 20);
         Assertions.assertEquals(decisionParams.get(7).getLoanTerm(), 4);
@@ -151,7 +157,7 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         ProductStatusDto statusDto = productMockHandler.mockProductStatusDto();
         statusDto.setMinAmount(BigDecimal.valueOf(750_000));
         statusDto.setMaxAmount(BigDecimal.valueOf(1_500_000));
-        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(statusDto);
+        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(statusDto, Optional.empty(), Optional.empty());
 
         Assertions.assertEquals(decisionParams.size(), 17);
         Assertions.assertEquals(decisionParams.get(0).getLoanTerm(), 3);
@@ -183,7 +189,7 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
 
         LoanGeneralException loanGeneralException = Assertions.assertThrows(
                 LoanGeneralException.class,
-                () -> productPlanService.generateDecisionParams(statusDto));
+                () -> productPlanService.generateDecisionParams(statusDto, Optional.empty(), Optional.empty()));
         Assertions.assertEquals(loanGeneralException.getCode(), MobileExceptionErrorCodeEnum.ERROR_PLAN_INVALID_PRODUCT_PARAM.getErrorCode());
     }
 
@@ -195,7 +201,7 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
                 .thenReturn(List.of(productMockHandler.mockProductPlan(BigDecimal.valueOf(700000), BigDecimal.valueOf(1000000), 4,
                         5, 12, "5")));
         ProductStatusDto statusDto = productMockHandler.mockProductStatusDto();
-        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(statusDto);
+        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(statusDto, Optional.empty(), Optional.empty());
 
         Assertions.assertEquals(decisionParams.get(0).getLoanTerm(), 5);
         Assertions.assertEquals(decisionParams.get(0).getLoanPrincipalAmount(), BigDecimal.valueOf(700000));
@@ -271,7 +277,7 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
                 .thenReturn(List.of(productMockHandler.mockProductPlan(BigDecimal.valueOf(700000), BigDecimal.valueOf(700000), 1,
                         1, 12, "12")));
         ProductStatusDto statusDto = productMockHandler.mockProductStatusDto();
-        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(statusDto);
+        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(statusDto, Optional.empty(), Optional.empty());
 
         Assertions.assertEquals(decisionParams.size(), 12);
 
@@ -329,7 +335,7 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
                 .thenReturn(List.of(productPlan));
 
-        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(productStatusDto);
+        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(productStatusDto, Optional.empty(), Optional.empty());
 
         assertNotNull(decisionParams);
         assertFalse(decisionParams.isEmpty());
@@ -349,7 +355,7 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
                 .thenReturn(productMockHandler.mockProductPlanList());
         ProductStatusDto statusDto = productMockHandler.mockProductStatusDto();
-        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(statusDto);
+        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(statusDto, Optional.empty(), Optional.empty());
     }
 
     @ParameterizedTest
@@ -371,7 +377,7 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
                 .thenReturn(List.of(productPlan));
 
-        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(productStatusDto);
+        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(productStatusDto, Optional.empty(), Optional.empty());
 
         assertNotNull(decisionParams);
         assertFalse(decisionParams.isEmpty());
@@ -416,7 +422,7 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
                 .thenReturn(plans);
 
-        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(productStatusDto);
+        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(productStatusDto, Optional.empty(), Optional.empty());
 
         assertNotNull(decisionParams);
         assertFalse(decisionParams.isEmpty());
@@ -464,7 +470,7 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
             productStatusDto.setMinAmount(BigDecimal.valueOf(100_000_000));
             productStatusDto.setMinInstallmentCount(3);
             productStatusDto.setMaxInstallmentCount(9);
-            productPlanService.generateDecisionParams(productStatusDto);
+            productPlanService.generateDecisionParams(productStatusDto, Optional.empty(), Optional.empty());
         });
 
     }
@@ -504,7 +510,7 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
             productStatusDto.setMinAmount(BigDecimal.valueOf(100_000_000));
             productStatusDto.setMinInstallmentCount(3);
             productStatusDto.setMaxInstallmentCount(9);
-            productPlanService.generateDecisionParams(productStatusDto);
+            productPlanService.generateDecisionParams(productStatusDto, Optional.empty(), Optional.empty());
         });
 
     }
@@ -544,7 +550,7 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
             productStatusDto.setMinAmount(BigDecimal.valueOf(100_000_000));
             productStatusDto.setMinInstallmentCount(3);
             productStatusDto.setMaxInstallmentCount(9);
-            productPlanService.generateDecisionParams(productStatusDto);
+            productPlanService.generateDecisionParams(productStatusDto, Optional.empty(), Optional.empty());
         });
 
     }
@@ -562,7 +568,7 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         productStatusDto.setMaxAmount(BigDecimal.valueOf(400_000_000));
         productStatusDto.setMinInstallmentCount(1);
         productStatusDto.setMaxInstallmentCount(9);
-        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(productStatusDto);
+        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(productStatusDto, Optional.empty(), Optional.empty());
 
         assertEquals(52, decisionParams.size());
         assertTrue(decisionParams.stream().noneMatch(decisionParam -> BigDecimalUtils.isGreaterThan(decisionParam.getLoanPrincipalAmount(), productStatusDto.getMaxAmount())));
@@ -587,7 +593,7 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         productStatusDto.setMaxAmount(BigDecimal.valueOf(400_000_000));
         productStatusDto.setMinInstallmentCount(1);
         productStatusDto.setMaxInstallmentCount(9);
-        assertThrows(LoanGeneralException.class, () -> productPlanService.generateDecisionParams(productStatusDto));
+        assertThrows(LoanGeneralException.class, () -> productPlanService.generateDecisionParams(productStatusDto, Optional.empty(), Optional.empty()));
     }
 
     @Test
@@ -604,7 +610,7 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         productStatusDto.setMaxAmount(BigDecimal.valueOf(400_000_000));
         productStatusDto.setMinInstallmentCount(1);
         productStatusDto.setMaxInstallmentCount(9);
-        assertDoesNotThrow(() -> productPlanService.generateDecisionParams(productStatusDto));
+        assertDoesNotThrow(() -> productPlanService.generateDecisionParams(productStatusDto, Optional.empty(), Optional.empty()));
     }
 
     @ParameterizedTest
@@ -625,7 +631,7 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
                 .thenReturn(plans);
 
-        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(productStatusDto);
+        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(productStatusDto, Optional.empty(), Optional.empty());
 
         assertNotNull(decisionParams);
         assertFalse(decisionParams.isEmpty());
@@ -635,6 +641,43 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         assertTrue(decisionParams.stream().noneMatch(decisionParam -> decisionParam.getLoanTerm() > productStatusDto.getMaxInstallmentCount()));
         assertTrue(BigDecimalUtils.areEqual(BigDecimalUtils.min(plans.get(plans.size() - 1).getToAmount(), productStatusDto.getMaxAmount()), decisionParams.get(decisionParams.size() - 1).getLoanPrincipalAmount()));
         assertTrue(BigDecimalUtils.areEqual(BigDecimalUtils.max(plans.get(0).getFromAmount(), productStatusDto.getMinAmount()), decisionParams.get(0).getLoanPrincipalAmount()));
+    }
+
+
+
+    @ParameterizedTest
+    @MethodSource({"mockProductStatusDTOs"})
+    void givenMultiplePlanAndMinAndMaxFilter_whenGeneratingDecisionParam_thenReturnListInLimitedValues(ProductStatusDto productStatusDto) {
+        when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
+        List<ProductPlan> plans = productMockHandler.mockProductPlans();
+        plans.get(0).setFromInstallment(1);
+        plans.get(0).setToInstallment(9);
+        plans.get(0).setInstallmentsValue("5,6,7,8,9");
+        plans.get(1).setFromInstallment(1);
+        plans.get(1).setToInstallment(9);
+        plans.get(2).setFromInstallment(1);
+        plans.get(2).setToInstallment(18);
+        plans.get(2).setInstallmentsValue("9,12,14,18");
+        productStatusDto.setMinAmount(BigDecimal.valueOf(40_000_000));
+        productStatusDto.setMaxAmount(BigDecimal.valueOf(150_000_000));
+        when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
+                .thenReturn(plans);
+
+        BigDecimal min = BigDecimal.valueOf(20_000_000);
+        BigDecimal max = BigDecimal.valueOf(100_000_000);
+        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(productStatusDto, Optional.of(min), Optional.of(max));
+
+        BigDecimal theMinimumFromAmountInPlans = plans.stream().map(ProductPlan::getFromAmount).min(BigDecimal::compareTo).get();
+        BigDecimal theMaximumToAmountInPlans = plans.stream().map(ProductPlan::getToAmount).max(BigDecimal::compareTo).get();
+        assertNotNull(decisionParams);
+        assertTrue(decisionParams.stream().noneMatch(decisionParam -> BigDecimalUtils.isGreaterThan(decisionParam.getLoanPrincipalAmount(), productStatusDto.getMaxAmount())));
+        assertTrue(decisionParams.stream().noneMatch(decisionParam -> BigDecimalUtils.isLessThan(decisionParam.getLoanPrincipalAmount(), productStatusDto.getMinAmount())));
+        assertTrue(decisionParams.stream().noneMatch(decisionParam -> decisionParam.getLoanTerm() < productStatusDto.getMinInstallmentCount()));
+        assertTrue(decisionParams.stream().noneMatch(decisionParam -> decisionParam.getLoanTerm() > productStatusDto.getMaxInstallmentCount()));
+        BigDecimal theMaximumPrincipalAmount = BigDecimalUtils.min(BigDecimalUtils.min(theMaximumToAmountInPlans, max), productStatusDto.getMaxAmount());
+        assertTrue(BigDecimalUtils.areEqual(theMaximumPrincipalAmount, decisionParams.get(decisionParams.size() - 1).getLoanPrincipalAmount()));
+        BigDecimal theMinimumPrincipalAmount = BigDecimalUtils.max(BigDecimalUtils.max(theMinimumFromAmountInPlans, min), productStatusDto.getMinAmount());
+        assertTrue(BigDecimalUtils.areEqual(theMinimumPrincipalAmount, decisionParams.get(0).getLoanPrincipalAmount()));
     }
 
 }
