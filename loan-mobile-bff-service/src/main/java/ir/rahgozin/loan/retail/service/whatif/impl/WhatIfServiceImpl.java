@@ -54,6 +54,7 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
+import solutions.saman.base.AmountRange;
 import solutions.saman.bluebank.*;
 import solutions.saman.bluebank.services.LoanInitiateApplicationRequest;
 import solutions.saman.bluebank.services.LoanInitiateApplicationResponse;
@@ -91,8 +92,10 @@ public class WhatIfServiceImpl implements WhatIfService {
 
         if (request.getLoanProductId().contains("/")) {
             productCode = protoMapperUtil.extractId(request.getLoanProductId());
-        } else {
+        } else if (request.getLoanApplicationInitiateQuery().getLoanProductId().isEmpty()) {
             productCode = request.getLoanProductId();
+        } else {
+            productCode = request.getLoanApplicationInitiateQuery().getLoanProductId();
         }
 
         ProductStatusDto productStatusDto = productOnboardingFeignHandler.getEligibleProductStatus(cif, List.of(productCode))
@@ -107,7 +110,18 @@ public class WhatIfServiceImpl implements WhatIfService {
             return buildAlertResponse(ErrorMessageKey.LOAN_APPLICATION_HAS_NOT_REMINDED_CREDIT, request.getContext().getRequestId());
         }
 
-        GetWhatifDto whatIfDto = mapper.toGetWhatifDto(getWhatIfSteps(productStatusDto));
+        Optional<BigDecimal> minAmount = Optional.empty();
+        Optional<BigDecimal> maxAmount = Optional.empty();
+        if (!AmountRange.getDefaultInstance().equals(request.getLoanApplicationInitiateQuery().getAmountRange())) {
+            if (product.isCreditEngineInquiryRequired() && productGrayListManagementService.isGrayList(product, productStatusDto, cif)) {
+                minAmount = Optional.of(new BigDecimal(request.getLoanApplicationInitiateQuery().getAmountRange().getMinimumDecimalValue()));
+                maxAmount = Optional.of(new BigDecimal(request.getLoanApplicationInitiateQuery().getAmountRange().getMaximumDecimalValue()));
+            } else {
+                log.info("User by cif {} tries to change whatif deep link, product code: {}, isCreditEngineInquiryRequired: {}", cif, productCode, product.isCreditEngineInquiryRequired());
+            }
+        }
+
+        GetWhatifDto whatIfDto = mapper.toGetWhatifDto(getWhatIfSteps(productStatusDto, minAmount, maxAmount));
         List<Hint> hints = productService.getProductHintsByPages(productStatusDto.getCode(),
                 hintMapper.toHintPages(List.of(HintPage.CALCULATOR_PAGE,HintPage.LOAN_APPLICATION_REGISTER)));
 
@@ -166,10 +180,10 @@ public class WhatIfServiceImpl implements WhatIfService {
 
         productOnboardingFeignHandler.validateProduct(dto.getCode(), cif);
     }
-    private WhatIfResult getWhatIfSteps(ProductStatusDto productStatusDto) {
+    private WhatIfResult getWhatIfSteps(ProductStatusDto productStatusDto, Optional<BigDecimal> minAmount, Optional<BigDecimal> maxAmount) {
 
         LoanScheduleTypeEnum scheduleType = mapper.toLoanScheduleTypeEnumGrayListProduct(productStatusDto.getInstallmentType());
-        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(productStatusDto);
+        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(productStatusDto, minAmount, maxAmount);
         log.info("decision params generated, product status code {}, generated decisions count is {}", productStatusDto.getCode(), decisionParams.size());
 
         List<DecisionResultDto> decisionResultList = productFeign.getBulkDecision(ProductBulkDecisionMakerRequest.builder()
