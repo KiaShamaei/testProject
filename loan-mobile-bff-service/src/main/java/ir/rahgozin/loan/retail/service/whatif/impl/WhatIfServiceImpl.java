@@ -116,6 +116,7 @@ public class WhatIfServiceImpl implements WhatIfService {
             if (product.isCreditEngineInquiryRequired() && productGrayListManagementService.isGrayList(product, productStatusDto, cif)) {
                 minAmount = Optional.of(new BigDecimal(request.getLoanApplicationInitiateQuery().getAmountRange().getMinimumDecimalValue()));
                 maxAmount = Optional.of(new BigDecimal(request.getLoanApplicationInitiateQuery().getAmountRange().getMaximumDecimalValue()));
+                validateInputAmountRange(productStatusDto, minAmount.get(), maxAmount.get());
             } else {
                 log.info("User by cif {} tries to change whatif deep link, product code: {}, isCreditEngineInquiryRequired: {}", cif, productCode, product.isCreditEngineInquiryRequired());
             }
@@ -180,6 +181,15 @@ public class WhatIfServiceImpl implements WhatIfService {
 
         productOnboardingFeignHandler.validateProduct(dto.getCode(), cif);
     }
+
+    private void validateInputAmountRange(ProductStatusDto productStatusDto, BigDecimal minAmount, BigDecimal maxAmount) {
+        if (!BigDecimalUtils.isBetween(minAmount, productStatusDto.getMinAmount(), productStatusDto.getMaxAmount()) ||
+                !BigDecimalUtils.isBetween(maxAmount, productStatusDto.getMinAmount(), productStatusDto.getMaxAmount())) {
+            log.info("entered amount range is not in product's amount's bound product range: {} - {}, input range {} - {}", productStatusDto.getMinAmount(), productStatusDto.getMaxAmount(), minAmount, maxAmount);
+            throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_BAD_REQUEST_INPUT);
+        }
+    }
+
     private WhatIfResult getWhatIfSteps(ProductStatusDto productStatusDto, Optional<BigDecimal> minAmount, Optional<BigDecimal> maxAmount) {
 
         LoanScheduleTypeEnum scheduleType = mapper.toLoanScheduleTypeEnumGrayListProduct(productStatusDto.getInstallmentType());

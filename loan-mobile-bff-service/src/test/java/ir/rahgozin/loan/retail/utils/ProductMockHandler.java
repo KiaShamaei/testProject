@@ -578,7 +578,7 @@ public class ProductMockHandler {
         var third = new ProductStatusDto();
         third.setCode("5");
         third.setInterestRate(BigDecimal.valueOf(12.5));
-        third.setMinAmount(BigDecimal.valueOf(40_000_000));
+        third.setMinAmount(BigDecimal.valueOf(50_000));
         third.setMaxAmount(BigDecimal.valueOf(150_000_000));
         third.setMinInstallmentCount(1);
         third.setMaxInstallmentCount(9);
@@ -588,7 +588,7 @@ public class ProductMockHandler {
         var fourth = new ProductStatusDto();
         fourth.setCode("5");
         fourth.setInterestRate(BigDecimal.valueOf(12.5));
-        fourth.setMinAmount(BigDecimal.valueOf(60_000_000));
+        fourth.setMinAmount(BigDecimal.valueOf(50_000));
         fourth.setMaxAmount(BigDecimal.valueOf(150_000_000));
         fourth.setMinInstallmentCount(6);
         fourth.setMaxInstallmentCount(9);
@@ -598,7 +598,7 @@ public class ProductMockHandler {
         var fifth = new ProductStatusDto();
         fifth.setCode("5");
         fifth.setInterestRate(BigDecimal.valueOf(12.5));
-        fifth.setMinAmount(BigDecimal.valueOf(80_000_000));
+        fifth.setMinAmount(BigDecimal.valueOf(50_000));
         fifth.setMaxAmount(BigDecimal.valueOf(400_000_000));
         fifth.setMinInstallmentCount(6);
         fifth.setMaxInstallmentCount(9);
@@ -608,7 +608,7 @@ public class ProductMockHandler {
         var last = new ProductStatusDto();
         last.setCode("5");
         last.setInterestRate(BigDecimal.valueOf(12.5));
-        last.setMinAmount(BigDecimal.valueOf(40_000_000));
+        last.setMinAmount(BigDecimal.valueOf(50_000));
         last.setMaxAmount(BigDecimal.valueOf(300_000_000));
         last.setMinInstallmentCount(6);
         last.setMaxInstallmentCount(9);
