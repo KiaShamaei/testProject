@@ -6,6 +6,7 @@ import ir.rahgozin.loan.retail.adapter.condition.creditstate.strategy.CreditStat
 import ir.rahgozin.loan.retail.adapter.condition.model.LoanConditionSectionAdapterDTO;
 import ir.rahgozin.loan.retail.client.creditengine.model.CreditEngineResponseDto;
 import ir.rahgozin.loan.retail.infrastructure.exception.MobileExceptionErrorCodeEnum;
+import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.retail.service.condition.dto.CreditStateDTO;
 import lombok.AccessLevel;
@@ -15,6 +16,8 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Component;
 import solutions.saman.bluebank.LoanConditionSection;
 import solutions.saman.bluebank.LoanProductCreditStateAchievement;
+
+import java.util.Objects;
 
 @Log4j2
 @RequiredArgsConstructor
@@ -30,13 +33,18 @@ public class CreditStateAdapterImpl implements LoanConditionSectionAdapter<LoanC
         }
         CreditEngineResponseDto creditState = (CreditEngineResponseDto) dto.getBundle().get(ConditionSectionBundle.CREDIT_STATE);
 
-        LoanProductCreditStateAchievement creditStateAchievement = creditStateAdapterFactory.getAdapterByCreditState(creditState.getState().getStatus())
-                .adapt(dto);
-
         LoanConditionSection.Builder loanConditionSectionBuilder = LoanConditionSection.newBuilder();
+        if (!Objects.isNull(creditState)) {
+            LoanProductCreditStateAchievement creditStateAchievement = creditStateAdapterFactory.getAdapterByCreditState(creditState.getState().getStatus())
+                    .adapt(dto);
+            loanConditionSectionBuilder.setCreditState(creditStateAchievement);
+        } else {
+            ProductStatusDto productStatusDto = (ProductStatusDto) dto.getBundle().get(ConditionSectionBundle.PRODUCT);
+            log.info("No credit state found for credit state component adaption, product code: {}, section ID: {}", productStatusDto.getCode(), dto.getSectionId());
+        }
+
         return loanConditionSectionBuilder.setId(dto.getSectionId())
                 .setConditionSectionChildId(dto.getSectionChileId())
-                .setCreditState(creditStateAchievement)
                 .build();
     }
 }
