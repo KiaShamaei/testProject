@@ -658,8 +658,6 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         plans.get(2).setFromInstallment(1);
         plans.get(2).setToInstallment(18);
         plans.get(2).setInstallmentsValue("9,12,14,18");
-        productStatusDto.setMinAmount(BigDecimal.valueOf(40_000_000));
-        productStatusDto.setMaxAmount(BigDecimal.valueOf(150_000_000));
         when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
                 .thenReturn(plans);
 
@@ -669,14 +667,15 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
 
         BigDecimal theMinimumFromAmountInPlans = plans.stream().map(ProductPlan::getFromAmount).min(BigDecimal::compareTo).get();
         BigDecimal theMaximumToAmountInPlans = plans.stream().map(ProductPlan::getToAmount).max(BigDecimal::compareTo).get();
+        BigDecimal theMinimumPrincipalAmount = BigDecimalUtils.max(BigDecimalUtils.max(theMinimumFromAmountInPlans, min), productStatusDto.getMinAmount());
+        BigDecimal theMaximumPrincipalAmount = BigDecimalUtils.min(BigDecimalUtils.min(theMaximumToAmountInPlans, max), productStatusDto.getMaxAmount());
+
         assertNotNull(decisionParams);
-        assertTrue(decisionParams.stream().noneMatch(decisionParam -> BigDecimalUtils.isGreaterThan(decisionParam.getLoanPrincipalAmount(), productStatusDto.getMaxAmount())));
-        assertTrue(decisionParams.stream().noneMatch(decisionParam -> BigDecimalUtils.isLessThan(decisionParam.getLoanPrincipalAmount(), productStatusDto.getMinAmount())));
+        assertTrue(decisionParams.stream().noneMatch(decisionParam -> BigDecimalUtils.isGreaterThan(decisionParam.getLoanPrincipalAmount(), theMaximumPrincipalAmount)));
+        assertTrue(decisionParams.stream().noneMatch(decisionParam -> BigDecimalUtils.isLessThan(decisionParam.getLoanPrincipalAmount(), theMinimumPrincipalAmount)));
         assertTrue(decisionParams.stream().noneMatch(decisionParam -> decisionParam.getLoanTerm() < productStatusDto.getMinInstallmentCount()));
         assertTrue(decisionParams.stream().noneMatch(decisionParam -> decisionParam.getLoanTerm() > productStatusDto.getMaxInstallmentCount()));
-        BigDecimal theMaximumPrincipalAmount = BigDecimalUtils.min(BigDecimalUtils.min(theMaximumToAmountInPlans, max), productStatusDto.getMaxAmount());
         assertTrue(BigDecimalUtils.areEqual(theMaximumPrincipalAmount, decisionParams.get(decisionParams.size() - 1).getLoanPrincipalAmount()));
-        BigDecimal theMinimumPrincipalAmount = BigDecimalUtils.max(BigDecimalUtils.max(theMinimumFromAmountInPlans, min), productStatusDto.getMinAmount());
         assertTrue(BigDecimalUtils.areEqual(theMinimumPrincipalAmount, decisionParams.get(0).getLoanPrincipalAmount()));
     }
 

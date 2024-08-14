@@ -186,16 +186,20 @@ public class ProductPlanServiceImpl implements ProductPlanService {
     }
 
     private List<BigDecimal> getAmountList(BigDecimal previousAmount, ProductPlanDto plan, ProductStatusDto productStatusDto, Optional<BigDecimal> minAmount, Optional<BigDecimal> maxAmount) {
-        List<BigDecimal> amountList = new ArrayList<>();
-
-        BigDecimal fromAmount = BigDecimalUtils.max(plan.getFromAmount(), productStatusDto.getMinAmount());
-        BigDecimal toAmount = BigDecimalUtils.min(plan.getToAmount(), productStatusDto.getMaxAmount());
+        BigDecimal comparableMinAmount;
+        BigDecimal comparableMaxAmount;
 
         if (minAmount.isPresent() && maxAmount.isPresent()) {
-            fromAmount = BigDecimalUtils.max(fromAmount, minAmount.get());
-            toAmount = BigDecimalUtils.min(toAmount, maxAmount.get());
+            comparableMinAmount = minAmount.get();
+            comparableMaxAmount = maxAmount.get();
+        } else {
+            comparableMinAmount = productStatusDto.getMinAmount();
+            comparableMaxAmount = productStatusDto.getMaxAmount();
         }
+        BigDecimal fromAmount = BigDecimalUtils.max(plan.getFromAmount(), comparableMinAmount);
+        BigDecimal toAmount = BigDecimalUtils.min(plan.getToAmount(), comparableMaxAmount);
 
+        List<BigDecimal> amountList = new ArrayList<>();
         if (BigDecimalUtils.isLessThan(toAmount, fromAmount)) {
             return amountList;
         }
