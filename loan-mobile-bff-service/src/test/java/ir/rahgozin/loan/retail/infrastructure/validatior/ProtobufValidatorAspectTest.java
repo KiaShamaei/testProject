@@ -6,12 +6,16 @@ import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import solutions.saman.bluebank.services.LoanInitiateApplicationRequest;
 
 import java.lang.annotation.Annotation;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -190,6 +194,53 @@ class ProtobufValidatorAspectTest extends BaseUnitTest {
                 .setLoanProductId("")
                 .build();
         Validator validator = getValidator("loanProductId", Validator.ValidationType.NONE, "", "", true);
+        when(joinPoint.getArgs()).thenReturn(new Object[]{loanInitiateApplicationRequest});
+
+        assertThrows(LoanGeneralException.class, () -> aspect.validateRequest(joinPoint, validator));
+    }
+
+    public static Stream<Arguments> mockValidProductId() {
+        return Stream.of("LN_12/76",
+                "123/6870",
+                "/235",
+                "124656",
+                "1094/",
+                "LN14/2516367",
+                "LN/1534542376",
+                "LN_/68967956").map(Arguments::of);
+    }
+
+    public static Stream<Arguments> mockInvalidProductId() {
+        return Stream.of("LN_LN_12/76",
+                "123/6870/",
+                "/235LN_",
+                "124LN656",
+                "LN10_94",
+                "LN__14/2516367",
+                "_LN/1534542376",
+                "LF_/68967956").map(Arguments::of);
+    }
+
+
+    @MethodSource("mockValidProductId")
+    @ParameterizedTest
+    void givenValidatorAndLoanInitiateApplicationRequest_whenAllInputRequestAreValid_thenDoesntThrowsException(String id) {
+        LoanInitiateApplicationRequest loanInitiateApplicationRequest = LoanInitiateApplicationRequest.newBuilder()
+                .setLoanProductId(id)
+                .build();
+        Validator validator = getValidator("loanProductId", Validator.ValidationType.OLD_ID, "", "", false);
+        when(joinPoint.getArgs()).thenReturn(new Object[]{loanInitiateApplicationRequest});
+
+        assertDoesNotThrow(() -> aspect.validateRequest(joinPoint, validator));
+    }
+
+    @MethodSource("mockInvalidProductId")
+    @ParameterizedTest
+    void givenValidatorAndLoanInitiateApplicationRequest_whenAllInputRequestAreInvalid_thenThrowsException(String id) {
+        LoanInitiateApplicationRequest loanInitiateApplicationRequest = LoanInitiateApplicationRequest.newBuilder()
+                .setLoanProductId(id)
+                .build();
+        Validator validator = getValidator("loanProductId", Validator.ValidationType.OLD_ID, "", "", false);
         when(joinPoint.getArgs()).thenReturn(new Object[]{loanInitiateApplicationRequest});
 
         assertThrows(LoanGeneralException.class, () -> aspect.validateRequest(joinPoint, validator));
