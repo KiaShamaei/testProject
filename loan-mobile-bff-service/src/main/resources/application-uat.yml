@@ -13,7 +13,7 @@ spring:
       order_inserts: true
       ddl-auto: none
   liquibase:
-    enabled: ${LIQUIBASE_ENABLED:true}
+    enabled: ${LIQUIBASE_ENABLED:false}
   redis:
     host: ${REDIS_SINGLE_NODE_HOST}
     port: ${REDIS_SINGLE_NODE_PORT}

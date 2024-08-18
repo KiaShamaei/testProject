@@ -1,6 +1,6 @@
 async.enabled: true
 spring:
-  liquibase.enabled: true
+  liquibase.enabled: false
   datasource:
     url: ${DATABASE_URL}
     username: ${DATABASE_USERNAME}
