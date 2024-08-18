@@ -154,7 +154,9 @@ public class CompletedCreditStateAdapterStrategyImpl implements CreditStateAdapt
             creditStateBuilder.addActionButtons(actionButtonMapper.toActionButton(requestButton));
         }
 
-        if (!productStatusDto.getMaxAmount().equals(creditState.getMaxLevelAmount())) {
+        if (productStatusDto.getMaxAmount().equals(creditState.getAvailableAmount()) && creditState.getAllocationCount() >= 1) {
+            log.info("higher amount action button setting is ignored for product {}", productStatusDto.getCode());
+        } else {
             ActionButton moreAmountGuideButton = creditStateDTO.getActionButtons().get(1);
             creditStateBuilder.addActionButtons(actionButtonMapper.toActionButton(moreAmountGuideButton));
         }
