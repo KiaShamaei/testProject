@@ -41,5 +41,7 @@ public class OverviewDTO {
         WAITING_FOR_INQUIRY,
         WAITING_FOR_SIGN,
         WAITING_FOR_ESTABLISH,
+        BLOCK_LOAN,
+        BLOCK_USER,
     }
 }
