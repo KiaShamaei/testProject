@@ -1120,4 +1120,13 @@ public class ConditionSectionMockHandler {
 
         return actionComponentDTO;
     }
+
+    public ActionComponentDTO mockActionComponentDTOWithoutButton() {
+        var actionComponentDTO = new ActionComponentDTO();
+        actionComponentDTO.setTitle("Test Title");
+        actionComponentDTO.setDescription("Test Description");
+        actionComponentDTO.setMarkdownDescription("Test Markdown Description");
+        actionComponentDTO.setIconPath("test-icon");
+        return actionComponentDTO;
+    }
 }

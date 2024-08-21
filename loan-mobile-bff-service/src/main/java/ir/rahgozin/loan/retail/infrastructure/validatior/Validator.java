@@ -23,7 +23,7 @@ public @interface Validator {
         private static final Pattern DIGIT_AND_LETTER_ALLOWED = Pattern.compile("^[a-zA-Z0-9_. ]*$");
         private static final Pattern DIGIT_ALLOWED = Pattern.compile("^[0-9.]*$");
         private static final Pattern LETTER_ALLOWED = Pattern.compile("^[a-zA-Z_. -]*$");
-        private static final Pattern OLD_ID_ALLOWED = Pattern.compile("^(LN_?\\d*/\\d+|LN_?\\d+|LN/\\d+|\\d+/\\d+|/\\d+|\\d+/|\\d+)$");
+        private static final Pattern OLD_ID_ALLOWED = Pattern.compile("^(LN_?\\d*/\\d+|LN_?\\d+|LN/\\d+|\\d+/\\d+|/\\d+|\\d+/|\\d+|)$");
 
 
         public Pattern pattern() {

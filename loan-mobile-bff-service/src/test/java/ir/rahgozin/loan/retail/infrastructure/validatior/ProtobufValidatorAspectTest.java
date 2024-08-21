@@ -12,6 +12,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
+import solutions.saman.bluebank.LoanApplicationInitiateQuery;
 import solutions.saman.bluebank.services.LoanInitiateApplicationRequest;
 
 import java.lang.annotation.Annotation;
@@ -205,6 +206,7 @@ class ProtobufValidatorAspectTest extends BaseUnitTest {
                 "/235",
                 "124656",
                 "1094/",
+                "",
                 "LN14/2516367",
                 "LN/1534542376",
                 "LN_/68967956").map(Arguments::of);
@@ -227,11 +229,19 @@ class ProtobufValidatorAspectTest extends BaseUnitTest {
     void givenValidatorAndLoanInitiateApplicationRequest_whenAllInputRequestAreValid_thenDoesntThrowsException(String id) {
         LoanInitiateApplicationRequest loanInitiateApplicationRequest = LoanInitiateApplicationRequest.newBuilder()
                 .setLoanProductId(id)
+                .setLoanApplicationInitiateQuery(LoanApplicationInitiateQuery.newBuilder()
+                        .setLoanProductId(id)
+                        .build())
                 .build();
-        Validator validator = getValidator("loanProductId", Validator.ValidationType.OLD_ID, "", "", false);
+        Validator validator1 = getValidator("loanProductId", Validator.ValidationType.OLD_ID, "", "", false);
         when(joinPoint.getArgs()).thenReturn(new Object[]{loanInitiateApplicationRequest});
 
-        assertDoesNotThrow(() -> aspect.validateRequest(joinPoint, validator));
+        assertDoesNotThrow(() -> aspect.validateRequest(joinPoint, validator1));
+
+        Validator validator2 = getValidator("loanApplicationInitiateQuery.loanProductId", Validator.ValidationType.OLD_ID, "", "", false);
+        when(joinPoint.getArgs()).thenReturn(new Object[]{loanInitiateApplicationRequest});
+
+        assertDoesNotThrow(() -> aspect.validateRequest(joinPoint, validator2));
     }
 
     @MethodSource("mockInvalidProductId")
@@ -239,11 +249,18 @@ class ProtobufValidatorAspectTest extends BaseUnitTest {
     void givenValidatorAndLoanInitiateApplicationRequest_whenAllInputRequestAreInvalid_thenThrowsException(String id) {
         LoanInitiateApplicationRequest loanInitiateApplicationRequest = LoanInitiateApplicationRequest.newBuilder()
                 .setLoanProductId(id)
+                .setLoanApplicationInitiateQuery(LoanApplicationInitiateQuery.newBuilder()
+                        .setLoanProductId(id)
+                        .build())
                 .build();
-        Validator validator = getValidator("loanProductId", Validator.ValidationType.OLD_ID, "", "", false);
+        Validator validator1 = getValidator("loanProductId", Validator.ValidationType.OLD_ID, "", "", false);
         when(joinPoint.getArgs()).thenReturn(new Object[]{loanInitiateApplicationRequest});
 
-        assertThrows(LoanGeneralException.class, () -> aspect.validateRequest(joinPoint, validator));
+        assertThrows(LoanGeneralException.class, () -> aspect.validateRequest(joinPoint, validator1));
+
+        Validator validator2 = getValidator("loanApplicationInitiateQuery.loanProductId", Validator.ValidationType.OLD_ID, "", "", false);
+        when(joinPoint.getArgs()).thenReturn(new Object[]{loanInitiateApplicationRequest});
+        assertThrows(LoanGeneralException.class, () -> aspect.validateRequest(joinPoint, validator2));
     }
 
     private Validator getValidator(String fieldName, Validator.ValidationType validationType, String min, String max, boolean notEmpty) {

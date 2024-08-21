@@ -9,6 +9,7 @@ import ir.rahgozin.loan.retail.infrastructure.utils.ImageAssetFactory;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtilImpl;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
+import ir.rahgozin.loan.retail.model.mapper.ActionButtonMapperImpl;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionSection;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
 import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
@@ -26,6 +27,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import solutions.saman.bluebank.LoanConditionSection;
+import solutions.saman.presentation.ActionButton;
 
 import java.util.EnumMap;
 import java.util.List;
@@ -49,6 +51,7 @@ import static org.mockito.Mockito.when;
         ConditionSectionMockHandler.class,
         LoanApplicationMockHandler.class,
         HintMapperImpl.class,
+        ActionButtonMapperImpl.class,
 })
 class ActionComponentAdapterTest extends BaseUnitTest {
     @Autowired
@@ -154,6 +157,31 @@ class ActionComponentAdapterTest extends BaseUnitTest {
         assertEquals(actionComponentDTO.getTitle(), adaptedSection.getActionComponent().getTitle());
         assertEquals(actionComponentDTO.getButtonAction().getAbsoluteAddress(), adaptedSection.getActionComponent().getAction().getActionUri().getAbsoluteString());
         assertEquals(actionComponentDTO.getButtonAction().getTitle(), adaptedSection.getActionComponent().getAction().getTitle());
+        assertEquals(actionComponentDTO.getMarkdownDescription(), adaptedSection.getActionComponent().getMarkdownDescription());
+    }
+
+    @Test
+    void givenLoanConditionSectionAdapterDTO_whenActionComponentNotContainsButton_thenVerifyAdaptedComponentWithInputActionComponent() {
+        List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoListForWhiteList();
+        Map<ConditionSectionBundle, Object> note = new EnumMap<>(ConditionSectionBundle.class);
+        note.put(ConditionSectionBundle.TEMPLATE_STATE, ConditionTemplate.State.GRAY_LIST_FIRST_STEP);
+        note.put(ConditionSectionBundle.PRODUCT, productStatusDtos.get(0));
+        note.put(ConditionSectionBundle.CONDITION_SECTION, conditionSectionMockHandler.mockConditionSection(ConditionSection.Code.INSTALLMENT_CALCULATOR));
+        note.put(ConditionSectionBundle.CUSTOMER_PRODUCT_DETAILS, CustomerProductDetailDTO.builder()
+                .isCreditEngineInquiryRequired(true).isGrayList(true).isWhiteList(false).build());
+        note.put(ConditionSectionBundle.CREDIT_STATE, creditEngineMockHandler.mockWaitingCreditState());
+
+        var actionComponentDTO = conditionSectionMockHandler.mockActionComponentDTOWithoutButton();
+        var dto = LoanConditionSectionAdapterDTO.builder()
+                .sectionId("1")
+                .object(actionComponentDTO)
+                .bundle(note)
+                .sectionChileId("")
+                .build();
+        LoanConditionSection adaptedSection = actionComponentAdapter.adapt(dto);
+        assertEquals(actionComponentDTO.getDescription(), adaptedSection.getActionComponent().getDescription());
+        assertEquals(actionComponentDTO.getTitle(), adaptedSection.getActionComponent().getTitle());
+        assertEquals(ActionButton.getDefaultInstance(), adaptedSection.getActionComponent().getAction());
         assertEquals(actionComponentDTO.getMarkdownDescription(), adaptedSection.getActionComponent().getMarkdownDescription());
     }
 }

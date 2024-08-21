@@ -21,8 +21,9 @@ public class WhatIfController {
 
     @PostMapping("initiate")
     @Validator(name = "loanProductId", regex = Validator.ValidationType.OLD_ID)
+    @Validator(name = "loanApplicationInitiateQuery.loanProductId", regex = Validator.ValidationType.OLD_ID)
     public LoanInitiateApplicationResponse getWhatIf(@RequestBody LoanInitiateApplicationRequest request) {
-        log.info("getWhatIf, productCode={}", request.getLoanProductId());
+        log.info("getWhatIf, productCode={}", request.getLoanProductId().isEmpty() ? request.getLoanApplicationInitiateQuery().getLoanProductId() : request.getLoanProductId());
 
         return whatIfService.whatIf(request);
     }
