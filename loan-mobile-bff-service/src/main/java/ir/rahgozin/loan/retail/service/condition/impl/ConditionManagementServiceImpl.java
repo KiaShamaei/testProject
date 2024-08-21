@@ -110,6 +110,11 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
             throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_SECTION_FOR_TEMPLATE_NOT_FOUND);
         }
 
+        if (Objects.nonNull(sectionChildId)) {
+            conditionSections = conditionSections.stream().filter(conditionSection -> conditionSection.getId().equals(sectionChildId)).toList();
+            log.info("filter child section ids {}", conditionSections.stream().map(ConditionSection::getId).toList());
+        }
+
         log.info("Start deserializing adn adapting sections");
         List<AdaptedResult<?>> adaptedResults = conditionSections.stream()
             .map(conditionSection -> {
