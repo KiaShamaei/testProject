@@ -133,6 +133,8 @@ public abstract class ConditionTemplateMapper {
     @ValueMapping(target = "GRAY_LIST", source = "GRAY_LIST_NEXT_STEP")
     @ValueMapping(target = "WHITE_LIST", source = "WHITE_LIST_FIRST_STEP")
     @ValueMapping(target = "WHITE_LIST", source = "WHITE_LIST_NEXT_STEP")
+    @ValueMapping(target = "BLOCK_LOAN", source = "BLOCK_LOAN")
+    @ValueMapping(target = "BLOCK_USER", source = "BLOCK_USER")
     @ValueMapping(target = "WAITING_FOR_INQUIRY", source = "WAITING_FOR_INQUIRY")
     @ValueMapping(target = "WAITING_FOR_INQUIRY", source = "INQUIRY_EXPIRED")
     @ValueMapping(target = "WAITING_FOR_INQUIRY", source = "INQUIRY_REJECTED")
