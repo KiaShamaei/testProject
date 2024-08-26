@@ -28,12 +28,14 @@ public class HintManagementServiceImpl implements HintManagementService {
     //    TODO: Consider Specific DTO for product
     @Override
     public List<Hint> getHintsByProductStateCheckingAndKeysInAndPagesIn(Product product, ProductStatusDto productStatusDto, List<HintKey> keys, List<Hint.Page> pages) {
+        log.info("get hints for product {} and keys {} in pages {}", product.getCode(), keys, pages);
         List<Hint> hints = productService.getProductHintsByPages(product.getCode(), pages);
         return filterHintsByProductStateCheckingAndKeysIn(hints, product, productStatusDto, keys);
     }
 
     @Override
     public List<Hint> getHintsByProductStateCheckingAndKeysInAndPagesIn(ProductStatusDto productStatusDto, List<HintKey> keys, List<Hint.Page> pages) {
+        log.info("get hints for product status code {} and keys {} in pages {}", productStatusDto.getCode(), keys, pages);
         Product product = productService.getByCode(productStatusDto.getCode());
         List<Hint> hints = productService.getProductHintsByHintProfileIdAndPages(product.getHintProfileId(), pages);
         return filterHintsByProductStateCheckingAndKeysIn(hints, product, productStatusDto, keys);

@@ -28,6 +28,7 @@ public class ProductServiceImpl implements ProductService {
     final ProductRepository repository;
     final HintProfileService hintProfileService;
 
+    @Deprecated
     @Override
     public List<Hint> getProductHints(String code) {
         Product product = repository.findByCode(code).orElseThrow(() ->
