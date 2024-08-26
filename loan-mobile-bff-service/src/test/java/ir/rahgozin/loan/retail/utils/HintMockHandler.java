@@ -13,6 +13,7 @@ public class HintMockHandler {
         List<Hint> hintList = new ArrayList<>();
         Hint hint = new Hint();
         hint.setId(1L);
+        hint.setStatus(Hint.HintStatus.ACTIVE);
         hint.setKey(HintKey.HOME_PAGE);
         hint.setPage(Hint.Page.HOME_PAGE);
         hint.setMessageAlignment(Hint.MessageAlignment.LEADING);
@@ -26,6 +27,7 @@ public class HintMockHandler {
 
         Hint hint2 = new Hint();
         hint2.setId(1L);
+        hint2.setStatus(Hint.HintStatus.ACTIVE);
         hint2.setKey(HintKey.CREDIT_STATE_CURRENT_STATE_PASS);
         hint2.setPage(Hint.Page.CREDIT_STATE);
         hint2.setMessageAlignment(Hint.MessageAlignment.LEADING);
@@ -39,6 +41,7 @@ public class HintMockHandler {
 
         Hint hint3 = new Hint();
         hint3.setId(1L);
+        hint3.setStatus(Hint.HintStatus.ACTIVE);
         hint3.setKey(HintKey.CREDIT_STATE_COMPLETED);
         hint3.setPage(Hint.Page.CREDIT_STATE);
         hint3.setMessageAlignment(Hint.MessageAlignment.LEADING);
@@ -52,6 +55,7 @@ public class HintMockHandler {
 
         Hint hint4 = new Hint();
         hint4.setId(1L);
+        hint4.setStatus(Hint.HintStatus.ACTIVE);
         hint4.setKey(HintKey.CREDIT_STATE_CURRENT_STATE_NOT_PASS);
         hint4.setPage(Hint.Page.CREDIT_STATE);
         hint4.setMessageAlignment(Hint.MessageAlignment.LEADING);
@@ -65,6 +69,7 @@ public class HintMockHandler {
 
         Hint hint5 = new Hint();
         hint5.setId(1L);
+        hint5.setStatus(Hint.HintStatus.ACTIVE);
         hint5.setKey(HintKey.WAITING_FOR_ESTABLISH);
         hint5.setPage(Hint.Page.CONDITION_PAGE);
         hint5.setMessageAlignment(Hint.MessageAlignment.LEADING);
@@ -78,6 +83,7 @@ public class HintMockHandler {
 
         Hint hint6 = new Hint();
         hint6.setId(6L);
+        hint6.setStatus(Hint.HintStatus.ACTIVE);
         hint6.setKey(HintKey.PRODUCT_DESC_V1);
         hint6.setPage(Hint.Page.CALCULATOR_PAGE);
         hint6.setMessageAlignment(Hint.MessageAlignment.LEADING);
@@ -91,6 +97,7 @@ public class HintMockHandler {
 
         Hint hint7 = new Hint();
         hint7.setId(6L);
+        hint7.setStatus(Hint.HintStatus.ACTIVE);
         hint7.setKey(HintKey.PRODUCT_DESC_V2);
         hint7.setPage(Hint.Page.CALCULATOR_PAGE);
         hint7.setMessageAlignment(Hint.MessageAlignment.LEADING);
@@ -104,6 +111,7 @@ public class HintMockHandler {
 
         Hint hint8 = new Hint();
         hint8.setId(6L);
+        hint8.setStatus(Hint.HintStatus.ACTIVE);
         hint8.setKey(HintKey.PRODUCT_DESC_V2);
         hint8.setPage(Hint.Page.CALCULATOR_PAGE);
         hint8.setMessageAlignment(Hint.MessageAlignment.LEADING);
@@ -117,6 +125,7 @@ public class HintMockHandler {
 
         Hint hint9 = new Hint();
         hint9.setId(6L);
+        hint9.setStatus(Hint.HintStatus.ACTIVE);
         hint9.setKey(HintKey.PRODUCT_DESC_V1);
         hint9.setPage(Hint.Page.CALCULATOR_PAGE);
         hint9.setMessageAlignment(Hint.MessageAlignment.LEADING);
@@ -130,6 +139,7 @@ public class HintMockHandler {
 
         Hint hint10 = new Hint();
         hint10.setId(6L);
+        hint10.setStatus(Hint.HintStatus.ACTIVE);
         hint10.setKey(HintKey.BLOCK_BLACK_LIST);
         hint10.setType(HintTypeEnum.CREDIT_STATE_COMPLETED);
         hint10.setMessage("white list hint test v1");
@@ -143,6 +153,7 @@ public class HintMockHandler {
 
         Hint hint11 = new Hint();
         hint11.setId(6L);
+        hint11.setStatus(Hint.HintStatus.ACTIVE);
         hint11.setKey(HintKey.BLOCK_BAD_USER);
         hint11.setType(HintTypeEnum.CREDIT_STATE_COMPLETED);
         hint11.setMessage("bad user blocked hint test");
@@ -156,6 +167,7 @@ public class HintMockHandler {
 
         Hint hint12 = new Hint();
         hint12.setId(6L);
+        hint12.setStatus(Hint.HintStatus.ACTIVE);
         hint12.setKey(HintKey.BLOCK_IN_PROGRESS_LOAN);
         hint12.setType(HintTypeEnum.CREDIT_STATE_COMPLETED);
         hint12.setMessage("in progress blocked hint test");
@@ -169,6 +181,7 @@ public class HintMockHandler {
 
         Hint hint13 = new Hint();
         hint13.setId(6L);
+        hint13.setStatus(Hint.HintStatus.ACTIVE);
         hint13.setKey(HintKey.BLOCK_OPEN_LOAN);
         hint13.setType(HintTypeEnum.CREDIT_STATE_COMPLETED);
         hint13.setMessage("open loan blocked hint test");
@@ -182,6 +195,7 @@ public class HintMockHandler {
 
         Hint hint14 = new Hint();
         hint14.setId(6L);
+        hint14.setStatus(Hint.HintStatus.ACTIVE);
         hint14.setKey(HintKey.BLOCK_WHITE_LIST_LOAN);
         hint14.setType(HintTypeEnum.CREDIT_STATE_COMPLETED);
         hint14.setMessage("open loan blocked hint test");
@@ -195,6 +209,7 @@ public class HintMockHandler {
 
         Hint hint15 = new Hint();
         hint15.setId(6L);
+        hint15.setStatus(Hint.HintStatus.ACTIVE);
         hint15.setKey(HintKey.COMPLETED_PENDING_WHITE_LIST);
         hint15.setType(HintTypeEnum.CREDIT_STATE_COMPLETED);
         hint15.setMessage("pending whitelist completed hint test");
@@ -208,6 +223,7 @@ public class HintMockHandler {
 
         Hint hint16 = new Hint();
         hint16.setId(6L);
+        hint16.setStatus(Hint.HintStatus.ACTIVE);
         hint16.setKey(HintKey.COMPLETED_STEP_PASS);
         hint16.setType(HintTypeEnum.CREDIT_STATE_COMPLETED);
         hint16.setMessage("step pass completed hint test");
@@ -221,6 +237,7 @@ public class HintMockHandler {
 
         Hint hint17 = new Hint();
         hint17.setId(6L);
+        hint17.setStatus(Hint.HintStatus.ACTIVE);
         hint17.setKey(HintKey.COMPLETED_SETTLEMENT_LOAN_BY_GOOD_CUSTOMER);
         hint17.setType(HintTypeEnum.CREDIT_STATE_COMPLETED);
         hint17.setMessage("good customer completed hint test");
@@ -234,6 +251,7 @@ public class HintMockHandler {
 
         Hint hint19 = new Hint();
         hint19.setId(6L);
+        hint19.setStatus(Hint.HintStatus.ACTIVE);
         hint19.setKey(HintKey.COMPLETED_VIP);
         hint19.setType(HintTypeEnum.CREDIT_STATE_COMPLETED);
         hint19.setMessage("vip completed hint test");
@@ -247,6 +265,7 @@ public class HintMockHandler {
 
         Hint hint20 = new Hint();
         hint20.setId(6L);
+        hint20.setStatus(Hint.HintStatus.ACTIVE);
         hint20.setKey(HintKey.IN_PROGRESS_0_STEP_PASSED_CURRENT_STEP_NOT_PASS);
         hint20.setType(HintTypeEnum.CREDIT_STATE_COMPLETED);
         hint20.setMessage("# میانگین ماه جاری: %s\n" +
@@ -262,6 +281,7 @@ public class HintMockHandler {
 
         Hint hint21 = new Hint();
         hint21.setId(6L);
+        hint21.setStatus(Hint.HintStatus.ACTIVE);
         hint21.setKey(HintKey.IN_PROGRESS_0_STEP_PASSED_CURRENT_STEP_PASS);
         hint21.setType(HintTypeEnum.CREDIT_STATE_COMPLETED);
         hint21.setMessage("# میانگین ماه جاری: %s\n" +
@@ -277,6 +297,7 @@ public class HintMockHandler {
 
         Hint hint22 = new Hint();
         hint22.setId(6L);
+        hint22.setStatus(Hint.HintStatus.ACTIVE);
         hint22.setKey(HintKey.IN_PROGRESS_1_STEP_PASSED_CURRENT_STEP_NOT_PASS);
         hint22.setType(HintTypeEnum.CREDIT_STATE_COMPLETED);
         hint22.setMessage("# میانگین ماه جاری: %s\n" +
@@ -292,6 +313,7 @@ public class HintMockHandler {
 
         Hint hint23 = new Hint();
         hint23.setId(6L);
+        hint23.setStatus(Hint.HintStatus.ACTIVE);
         hint23.setKey(HintKey.IN_PROGRESS_1_STEP_PASSED_CURRENT_STEP_PASS);
         hint23.setType(HintTypeEnum.CREDIT_STATE_COMPLETED);
         hint23.setMessage("# میانگین ماه جاری: %s\n" +
@@ -307,6 +329,7 @@ public class HintMockHandler {
 
         Hint hint24 = new Hint();
         hint24.setId(6L);
+        hint24.setStatus(Hint.HintStatus.ACTIVE);
         hint24.setKey(HintKey.IN_PROGRESS_2_STEP_PASSED_CURRENT_STEP_NOT_PASS);
         hint24.setType(HintTypeEnum.CREDIT_STATE_COMPLETED);
         hint24.setMessage("# میانگین ماه جاری: %s\n" +
@@ -322,6 +345,7 @@ public class HintMockHandler {
 
         Hint hint25 = new Hint();
         hint25.setId(6L);
+        hint25.setStatus(Hint.HintStatus.ACTIVE);
         hint25.setKey(HintKey.IN_PROGRESS_2_STEP_PASSED_CURRENT_STEP_PASS);
         hint25.setType(HintTypeEnum.CREDIT_STATE_COMPLETED);
         hint25.setMessage("# میانگین ماه جاری: %s\n" +
@@ -337,6 +361,7 @@ public class HintMockHandler {
 
         Hint hint26 = new Hint();
         hint26.setId(6L);
+        hint26.setStatus(Hint.HintStatus.ACTIVE);
         hint26.setKey(HintKey.WAITING_PENDING_WHITE_LIST);
         hint26.setType(HintTypeEnum.CREDIT_STATE_COMPLETED);
         hint26.setMessage("pending whitelist waiting hint test");
@@ -350,6 +375,7 @@ public class HintMockHandler {
 
         Hint hint27 = new Hint();
         hint27.setId(6L);
+        hint27.setStatus(Hint.HintStatus.ACTIVE);
         hint27.setKey(HintKey.CREDIT_STATE_VIP_TITLE);
         hint27.setType(HintTypeEnum.UNSPECIFIED);
         hint27.setMessage("Vip credit state title");

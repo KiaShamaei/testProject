@@ -43,4 +43,10 @@
             ALTER TABLE LR_CONDITION_SECTION ADD CODE VARCHAR2(255) DEFAULT 'GENERAL' NOT NULL;
         </sql>
     </changeSet>
+
+    <changeSet id="add_STATUS_LR_HINT" author="rasoul">
+        <sql>
+            ALTER TABLE LR_HINT ADD STATUS VARCHAR2(255) DEFAULT 'ACTIVE' NOT NULL;
+        </sql>
+    </changeSet>
 </databaseChangeLog>
