@@ -35,6 +35,7 @@ public interface HintMapper {
     @Mapping(target = "positionNumber", source = "positionNumber")
     @Mapping(target = "hasIcon", source = "hasIcon")
     @Mapping(target = "messageAlignment", source = "messageAlignment", qualifiedByName = "mapTextAlignment")
+    @Mapping(target = "id", source = "key")
     LoanHint mapLoanHint(HintDto hint);
 
     @Named("mapLoanAlertLevel")
@@ -81,6 +82,7 @@ public interface HintMapper {
     @Mapping(source = "messageAlignment", target = "messageAlignment")
     @Mapping(source = "alertLevel", target = "level")
     @Mapping(target = "message", ignore = true)
+    @Mapping(source = "key", target = "key")
     HintDto mapToHintDto(Hint hint);
 
     @Mapping(target = "message", source = "message")

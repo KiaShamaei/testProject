@@ -17,6 +17,8 @@ public class HintDto {
     @Setter
     private Integer positionNumber;
     @Setter
+    private String key; //id in protobuf layer
+    @Setter
     private boolean hasIcon;
 
     public void setMessage(String message, List<String> placeHolderValues) {

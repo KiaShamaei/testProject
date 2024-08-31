@@ -74,7 +74,9 @@ public class Hint implements Comparable {
     @Column(name = "POSITION_NUMBER", nullable = false)
     int positionNumber;
 
-    // Todo add is enabled
+    @Enumerated(EnumType.STRING)
+    @Column(name = "STATUS", nullable = false)
+    HintStatus status;
 
     @JsonIgnore
     public List<String> getListPlaceHolders() {
@@ -119,5 +121,11 @@ public class Hint implements Comparable {
         CENTER,
         // Text will show RTL
         LEADING,
+    }
+
+    public enum HintStatus {
+        DEPRECATED,
+        ACTIVE,
+        INACTIVE,
     }
 }
