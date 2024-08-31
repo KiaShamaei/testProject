@@ -115,3 +115,4 @@ application:
     product-plan-cache-ttl-cleanable: ${PRODUCT_PLAN_CACHE_TTL_CLEANABLE:24}
     bff-configuration-cache-ttl: ${BFF_CONFIGURATION_CACHE_TTL:24}
     bff-configuration-cache-ttl-cleanable: ${BFF_CONFIGURATION_CACHE_TTL_CLEANABLE:24}
+    transaction-date-pattern: E dd MMM yyyy HH:mm

@@ -2,10 +2,12 @@ package ir.rahgozin.loan.retail.client.creditengine;
 
 import ir.rahgozin.loan.retail.client.creditengine.client.CreditEngineFeign;
 import ir.rahgozin.loan.retail.client.creditengine.model.CreditEngineResponseDto;
+import ir.rahgozin.loan.retail.client.creditengine.model.CreditEngineUserActionDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.math.RoundingMode;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -25,5 +27,15 @@ public class CreditEngineFeignHandlerImpl implements CreditEngineFeignHandler {
         Optional.ofNullable(creditEngineResponseDto.getCurrentStepAmount())
                 .ifPresent(amount -> creditEngineResponseDto.setCurrentStepAmount(amount.setScale(0, RoundingMode.DOWN)));
         return creditEngineResponseDto;
+    }
+
+    @Override
+    public List<CreditEngineUserActionDto> getUserActions(String cif, String productCode) {
+        List<CreditEngineUserActionDto> analysedUserInteractions = creditEngineFeign.getUserActions(cif, productCode);
+        analysedUserInteractions.forEach(creditEngineUserActionDto ->
+                Optional.ofNullable(creditEngineUserActionDto.getAmount())
+                        .ifPresent(amount -> amount.setScale(0, RoundingMode.DOWN))
+        );
+        return analysedUserInteractions;
     }
 }
