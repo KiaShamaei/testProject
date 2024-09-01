@@ -11,7 +11,7 @@ import java.time.ZonedDateTime;
 @Getter
 @Setter
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class CreditEngineUserActionDto {
+public class CreditEngineCustomerActionDto {
     BigDecimal amount;
     String description;
     ZonedDateTime effectiveDate;

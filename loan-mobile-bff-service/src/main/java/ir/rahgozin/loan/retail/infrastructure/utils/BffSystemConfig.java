@@ -20,7 +20,7 @@ public class BffSystemConfig {
     private int productPlanCacheTtlCleanable;
     private int bffConfigurationCacheTtl;
     private int bffConfigurationCacheTtlCleanable;
-    private String transactionDatePattern;
+    private String loanApplicationActionsDatePattern;
 
     public MinioPath getMinioPath() {
         return minioPath;

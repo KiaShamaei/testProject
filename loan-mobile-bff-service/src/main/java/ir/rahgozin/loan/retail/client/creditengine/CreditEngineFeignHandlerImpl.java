@@ -1,8 +1,8 @@
 package ir.rahgozin.loan.retail.client.creditengine;
 
 import ir.rahgozin.loan.retail.client.creditengine.client.CreditEngineFeign;
+import ir.rahgozin.loan.retail.client.creditengine.model.CreditEngineCustomerActionDto;
 import ir.rahgozin.loan.retail.client.creditengine.model.CreditEngineResponseDto;
-import ir.rahgozin.loan.retail.client.creditengine.model.CreditEngineUserActionDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -30,12 +30,12 @@ public class CreditEngineFeignHandlerImpl implements CreditEngineFeignHandler {
     }
 
     @Override
-    public List<CreditEngineUserActionDto> getUserActions(String cif, String productCode) {
-        List<CreditEngineUserActionDto> analysedUserInteractions = creditEngineFeign.getUserActions(cif, productCode);
-        analysedUserInteractions.forEach(creditEngineUserActionDto ->
-                Optional.ofNullable(creditEngineUserActionDto.getAmount())
+    public List<CreditEngineCustomerActionDto> getCustomerActions(String cif, String productCode) {
+        List<CreditEngineCustomerActionDto> analysedCustomerInteractions = creditEngineFeign.getCustomerActions(cif, productCode);
+        analysedCustomerInteractions.forEach(creditEngineCustomerActionDto ->
+                Optional.ofNullable(creditEngineCustomerActionDto.getAmount())
                         .ifPresent(amount -> amount.setScale(0, RoundingMode.DOWN))
         );
-        return analysedUserInteractions;
+        return analysedCustomerInteractions;
     }
 }

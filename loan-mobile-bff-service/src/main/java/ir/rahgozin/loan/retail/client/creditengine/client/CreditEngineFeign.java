@@ -1,7 +1,7 @@
 package ir.rahgozin.loan.retail.client.creditengine.client;
 
 import ir.rahgozin.loan.retail.client.creditengine.model.CreditEngineResponseDto;
-import ir.rahgozin.loan.retail.client.creditengine.model.CreditEngineUserActionDto;
+import ir.rahgozin.loan.retail.client.creditengine.model.CreditEngineCustomerActionDto;
 import ir.rahgozin.loan.retail.infrastructure.config.SelFeignConfiguration;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,6 +16,6 @@ public interface CreditEngineFeign {
                                                     @RequestParam(value = "productCode") String productCode);
 
     @GetMapping("loan/actions")
-    List<CreditEngineUserActionDto> getUserActions(@RequestParam(value = "cif") String cif,
-                                                   @RequestParam(value = "productCode") String productCode);
+    List<CreditEngineCustomerActionDto> getCustomerActions(@RequestParam(value = "cif") String cif,
+                                                           @RequestParam(value = "productCode") String productCode);
 }

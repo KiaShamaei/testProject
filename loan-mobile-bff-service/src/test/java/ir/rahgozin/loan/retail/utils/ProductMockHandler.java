@@ -552,7 +552,7 @@ public class ProductMockHandler {
         return productPlans;
     }
 
-    public static List<ProductStatusDto> mockProductStatus(){
+    public static List<ProductStatusDto> mockProductStatus() {
         List<ProductStatusDto> productStatusDtos = new ArrayList<>();
         var first = new ProductStatusDto();
         first.setInterestRate(BigDecimal.valueOf(12.5));
@@ -632,5 +632,34 @@ public class ProductMockHandler {
         productPlan.setEnabled(true);
         productPlan.setInstallmentsCalculationType(InstallmentsCalculationType.DIVIDER);
         return productPlan;
+    }
+
+    public Product mockProductWithPreInitiateState() {
+        Section section1 = new Section();
+        section1.setId(1L);
+        section1.setType(SectionType.PRIMARY);
+        SectionItem sectionItem1 = new SectionItem();
+        sectionItem1.setId(1L);
+        sectionItem1.setVisible(true);
+        sectionItem1.setPriority(1);
+        sectionItem1.setSection(section1);
+        Product product = new Product();
+        product.setId(1L);
+        product.setCode("10");
+        product.setSectionItem(sectionItem1);
+        product.setVisibleInLoanList(false);
+        product.setVisibleBanner(true);
+        product.setHasPreInitiate(true);
+        List<ProductProperty> productPropertyList1 = new ArrayList<>();
+        ProductProperty productProperty1 = new ProductProperty();
+        productProperty1.setId(1L);
+        productProperty1.setName("property1");
+        productProperty1.setValue("value1");
+        productProperty1.setValueType(ProductProperty.ValueType.FIXED);
+        productProperty1.setStyleType(ProductProperty.StyleType.PROMINENT);
+        productPropertyList1.add(productProperty1);
+        product.setProperties(productPropertyList1);
+
+        return product;
     }
 }

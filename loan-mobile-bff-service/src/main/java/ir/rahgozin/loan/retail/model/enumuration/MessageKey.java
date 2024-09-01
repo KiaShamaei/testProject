@@ -111,7 +111,9 @@ public enum MessageKey {
     //badge text
     CONDITION_CREDIT_STATE_BADGE_ACTIVE("condition.credit.state.badge.active"),
     CONDITION_CREDIT_STATE_BADGE_INACTIVE("condition.credit.state.badge.inactive"),
-    CONDITION_CREDIT_STATE_BADGE_WAITING_FOR_ACTIVATION("condition.credit.state.badge.waiting_for_activation");
+    CONDITION_CREDIT_STATE_BADGE_WAITING_FOR_ACTIVATION("condition.credit.state.badge.waiting_for_activation"),
+
+    LOAN_PRODUCT_PREFIX("loan.product.prefix");
     final String key;
 
 }

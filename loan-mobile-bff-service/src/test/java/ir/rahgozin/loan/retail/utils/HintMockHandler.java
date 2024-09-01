@@ -386,6 +386,20 @@ public class HintMockHandler {
         hint27.setPage(Hint.Page.CONDITION_PAGE);
         hint27.setState(Hint.State.WHITE_LIST);
         hintList.add(hint27);
+
+        Hint hint28 = new Hint();
+        hint28.setId(6L);
+        hint28.setStatus(Hint.HintStatus.ACTIVE);
+        hint28.setKey(HintKey.PRE_INITIATE_DESC);
+        hint28.setType(HintTypeEnum.UNSPECIFIED);
+        hint28.setMessage("Pre-initiate guide");
+        hint28.setAlertLevel(AlertLevelEnum.UNSPECIFIED);
+        hint28.setMessageAlignment(Hint.MessageAlignment.LEADING);
+        hint28.setPosition(HintPositionEnum.UNSPECIFIED);
+        hint28.setPositionNumber(1);
+        hint28.setPage(Hint.Page.PRE_INITIATE_PAGE);
+        hint28.setState(Hint.State.WHITE_LIST);
+        hintList.add(hint28);
         return hintList;
     }
 }
