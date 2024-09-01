@@ -3,10 +3,12 @@ package ir.rahgozin.loan.retail.service.facade.impl;
 import com.blubank.commons.types.types.BDateTime;
 import com.blubank.commons.types.types.BDecimalValue;
 import com.blubank.commons.types.types.BluAccountNumber;
+import com.blubank.commons.types.util.NumberUtil;
 import com.google.common.base.Splitter;
 import com.google.protobuf.Duration;
 import com.ibm.icu.text.ListFormatter;
 import ir.rahgozin.common.dateutils.CurrentDateUtils;
+import ir.rahgozin.common.dateutils.DateUtils;
 import ir.rahgozin.common.tokenmanager.SecurityUtils;
 import ir.rahgozin.loan.common.dto.TenorCode;
 import ir.rahgozin.loan.common.dto.TenorDto;
@@ -626,11 +628,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 .stream().filter(inquiryResultKey -> inquiryResultKey.equals(InquiryResultErrorKeysEnum.SCORING_FAILED.name())).findFirst();
 
             if (scoringInquiryKey.isPresent()) {
-                String descriptionLink = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.SCORING_DESCRIPTION_LINK).getValue();
-                if (StringUtils.isNotBlank(descriptionLink)) {
-                    stepBuilder.setCreditScoreHelpLink(URI.newBuilder().setAbsoluteString(descriptionLink).build());
-                }
-                message = MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_SCORING_FAILED);
+                message = getScoringFailedMessage(loanApplicationDto);
             } else {
                 List<String> parameters = new ArrayList<>();
                 if (!inquiryResultKeys.isEmpty()) {
@@ -642,7 +640,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                             parameters.add(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_BOUNCED_CHEQUE_INQUIRY_FAILED));
                         }
                     });
-                    message = String.format(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_MAIN_INQUIRY_FAILED), StringUtils.join(parameters, " و "));
+                    message = getMainInquiryFailedMessage(loanApplicationDto, StringUtils.join(parameters, " و "));
                 }
             }
         }
@@ -665,6 +663,26 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
             .build();
     }
 
+    private String getMainInquiryFailedMessage(GetLoanApplicationDto loanApplicationDto, String parameter) {
+        Long inquiryCoolDown = configFeignHandler.getInquiryCoolDownCuration().getValue();
+        long daysBetweenInquiries = getDaysUntilNextInquiryAvailable(loanApplicationDto, inquiryCoolDown);
+        return String.format(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_MAIN_INQUIRY_FAILED), parameter, NumberUtil.getFarsiNumber(String.valueOf(Math.toIntExact(daysBetweenInquiries))));
+    }
+
+    private String getScoringFailedMessage(GetLoanApplicationDto loanApplicationDto) {
+        Long inquiryCoolDown = configFeignHandler.getInquiryCoolDownCuration().getValue();
+        long daysBetweenInquiries = getDaysUntilNextInquiryAvailable(loanApplicationDto, inquiryCoolDown);
+        String message = MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_SCORING_FAILED);
+        message = String.format(message, NumberUtil.getFarsiNumber(String.valueOf(Math.toIntExact(daysBetweenInquiries))));
+        return message;
+    }
+
+    private long getDaysUntilNextInquiryAvailable(GetLoanApplicationDto loanApplicationDto, Long inquiryCoolDown) {
+        long daysBetweenInquiries = DateUtils.calculateDaysBetween(CurrentDateUtils.getCurrentZonedDateTime(), loanApplicationDto.getLastInquiryDate().plusMinutes(inquiryCoolDown));
+        daysBetweenInquiries = BigDecimalUtils.max(BigDecimal.ONE, BigDecimal.valueOf(daysBetweenInquiries)).intValue();
+        return daysBetweenInquiries;
+    }
+
     private LoanApplication buildInquiryExpiredLoanApplication(GetLoanApplicationDto loanApplicationDto) {
         LoanApplicationStepInquiryResult.Builder stepBuilder = LoanApplicationStepInquiryResult.newBuilder();
         String inquiryExpiredMessage = MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_EXPIRED);
@@ -674,7 +692,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         stepBuilder.setStatus(LocalizedLoanApplicationStatus.newBuilder()
             .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_SETUP_IN_PROCESS)
             .setLocalizedDescription(inquiryExpiredMessage));
-        String message = MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_EXPIRED_MESSAGE);
+        String message = getInquiryExpiredMessage(loanApplicationDto);
         stepBuilder.setMessage(message);
         stepBuilder.setInquiryAvailable(true);
         return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto)).toBuilder()
@@ -685,6 +703,16 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 .setLocalizedDescription(inquiryExpiredMessage)
                 .build())
             .build();
+    }
+
+    private String getInquiryExpiredMessage(GetLoanApplicationDto loanApplicationDto) {
+        String message = MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_EXPIRED_MESSAGE);
+
+        Long inquiryCoolDown = configFeignHandler.getInquiryCoolDownCuration().getValue();
+        long daysBetweenInquiries = getDaysUntilNextInquiryAvailable(loanApplicationDto, inquiryCoolDown);
+
+        message = String.format(message, NumberUtil.getFarsiNumber(String.valueOf(Math.toIntExact(daysBetweenInquiries))));
+        return message;
     }
 
     private LoanApplication buildExpiredLoanApplication(GetLoanApplicationDto loanApplicationDto) {
