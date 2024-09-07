@@ -103,8 +103,10 @@ public class WhatIfServiceImpl implements WhatIfService {
         log.info("product status fetched with code {} for cif {}", productStatusDto.getCode(), cif);
 
         Product product = productService.getByCode(productStatusDto.getCode());
+        boolean isGrayList = productGrayListManagementService.isGrayList(product, productStatusDto, cif);
+        boolean isWhiteList = productStatusService.isWhiteList(productStatusDto);
 
-        validateProduct(productStatusDto, cif, product);
+        validateProduct(productStatusDto, cif, isWhiteList, isGrayList);
 
         if (BigDecimalUtils.areEqual(productStatusDto.getMaxAmount(), BigDecimal.ZERO)) {
             return buildAlertResponse(ErrorMessageKey.LOAN_APPLICATION_HAS_NOT_REMINDED_CREDIT, request.getContext().getRequestId());
@@ -113,12 +115,15 @@ public class WhatIfServiceImpl implements WhatIfService {
         Optional<BigDecimal> minAmount = Optional.empty();
         Optional<BigDecimal> maxAmount = Optional.empty();
         if (!AmountRange.getDefaultInstance().equals(request.getLoanApplicationInitiateQuery().getAmountRange())) {
-            if (product.isCreditEngineInquiryRequired() && productGrayListManagementService.isGrayList(product, productStatusDto, cif)) {
+            if (product.isCreditEngineInquiryRequired() && isGrayList || (product.isHasPreInitiate() && isWhiteList)) {
                 minAmount = Optional.of(new BigDecimal(request.getLoanApplicationInitiateQuery().getAmountRange().getMinimumDecimalValue()));
                 maxAmount = Optional.of(new BigDecimal(request.getLoanApplicationInitiateQuery().getAmountRange().getMaximumDecimalValue()));
-                validateInputAmountRange(productStatusDto, minAmount.get(), maxAmount.get());
+                validateInputAmountRange(productStatusDto, minAmount.get(), maxAmount.get(), product.isHasPreInitiate());
+            } else if (product.isHasPreInitiate()) {
+                log.info("User by cif {} requested what if for product {} in not white list state", cif, product.getCode());
+                throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_PRODUCT_IS_NOT_AVAILABLE_FOR_USER);
             } else {
-                log.info("User by cif {} tries to change whatif deep link, product code: {}, isCreditEngineInquiryRequired: {}", cif, productCode, product.isCreditEngineInquiryRequired());
+                log.info("User by cif {} tries to change whatif deep link, product code: {}, isCreditEngineInquiryRequired: {}, has pre-initiate: {}", cif, productCode, product.isCreditEngineInquiryRequired(), product.isHasPreInitiate());
             }
         }
 
@@ -127,10 +132,10 @@ public class WhatIfServiceImpl implements WhatIfService {
                 hintMapper.toHintPages(List.of(HintPage.CALCULATOR_PAGE,HintPage.LOAN_APPLICATION_REGISTER)));
 
         LoanApplicationStepCustomizeProduct.Builder customizeProductBuilder = LoanApplicationStepCustomizeProduct.newBuilder();
-        setProductDescription(productStatusDto, hints, customizeProductBuilder, cif, product);
-        setHintList(customizeProductBuilder, hints, product, productStatusDto, cif);
-        List<LoanHint> discountHints = getLoanHintsByKeys(hints, product , productStatusDto, cif,
-                Set.of(HintKey.DISCOUNT_APPLIED_NOTE, HintKey.DISCOUNT_NOT_APPLIED_NOTE));
+        setProductDescription(productStatusDto.getCode(), hints, customizeProductBuilder, cif, isWhiteList, isGrayList);
+        setHintList(customizeProductBuilder, hints, productStatusDto.getCode(), cif, isWhiteList, isGrayList);
+        List<LoanHint> discountHints = getLoanHintsByKeys(hints, productStatusDto.getCode(), cif,
+                Set.of(HintKey.DISCOUNT_APPLIED_NOTE, HintKey.DISCOUNT_NOT_APPLIED_NOTE), isWhiteList, isGrayList);
 
         LoanApplication loanApplication = LoanApplication.newBuilder()
                 .setProduct(mapper.toLoanProduct(productStatusDto, BannerColorEnum.BLUE))
@@ -169,7 +174,7 @@ public class WhatIfServiceImpl implements WhatIfService {
         }
     }
 
-    private void validateProduct(ProductStatusDto dto, String cif, Product product) {
+    private void validateProduct(ProductStatusDto dto, String cif, boolean isWhiteList, boolean isGrayList) {
         List<String> visibleProductCodes = productService.getVisibleBannerProductCodes().stream().map(Product::getCode).toList();
 
         if (BigDecimalUtils.areEqual(dto.getMaxAmount(), BigDecimal.ZERO)) {
@@ -177,15 +182,19 @@ public class WhatIfServiceImpl implements WhatIfService {
             throw new LoanGeneralException(ExternalServiceErrorCodeEnums.ERROR_LOAN_APPLICATION_HAS_NOT_REMINDED_CREDIT);
         }
 
-        validateAccess(visibleProductCodes, dto, cif, product);
+        validateAccess(visibleProductCodes, dto, cif, isWhiteList, isGrayList);
 
         productOnboardingFeignHandler.validateProduct(dto.getCode(), cif);
     }
 
-    private void validateInputAmountRange(ProductStatusDto productStatusDto, BigDecimal minAmount, BigDecimal maxAmount) {
+    private void validateInputAmountRange(ProductStatusDto productStatusDto, BigDecimal minAmount, BigDecimal maxAmount, boolean hasPreInitiate) {
         if (!BigDecimalUtils.isBetween(minAmount, productStatusDto.getMinAmount(), productStatusDto.getMaxAmount()) ||
                 !BigDecimalUtils.isBetween(maxAmount, productStatusDto.getMinAmount(), productStatusDto.getMaxAmount())) {
             log.info("entered amount range is not in product's amount's bound product range: {} - {}, input range {} - {}", productStatusDto.getMinAmount(), productStatusDto.getMaxAmount(), minAmount, maxAmount);
+            throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_BAD_REQUEST_INPUT);
+        }
+        if (hasPreInitiate && !BigDecimalUtils.areEqual(minAmount, maxAmount)) {
+            log.info("entered amount range is not equal from pre-initiate page, input range {} - {}", minAmount, maxAmount);
             throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_BAD_REQUEST_INPUT);
         }
     }
@@ -262,12 +271,10 @@ public class WhatIfServiceImpl implements WhatIfService {
         return whatIfLoanScheduleItems;
     }
 
-    private void validateAccess(List<String> visibleProductCodes, ProductStatusDto productStatusDto, String cif, Product product) {
+    private void validateAccess(List<String> visibleProductCodes, ProductStatusDto productStatusDto, String cif, boolean isWhiteList, boolean isGrayList) {
         if (visibleProductCodes.contains(productStatusDto.getCode())) {
-            boolean isWhiteList = productStatusService.isWhiteList(productStatusDto);
             if (!isWhiteList) {
                 log.error("customer with cif :{} is not whiteList for productCode :{}", cif , productStatusDto.getCode() );
-                boolean isGrayList = productGrayListManagementService.isGrayList(product, productStatusDto, cif);
                 if (!isGrayList) {
                     log.error("customer with cif :{} is not grayList for productCode :{}", cif , productStatusDto.getCode() );
                     throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
@@ -279,16 +286,16 @@ public class WhatIfServiceImpl implements WhatIfService {
         }
     }
 
-    private void setProductDescription(ProductStatusDto productStatusDto, List<Hint> hints, LoanApplicationStepCustomizeProduct.Builder builder,
-                                       String cif, Product product) {
+    private void setProductDescription(String productCode, List<Hint> hints, LoanApplicationStepCustomizeProduct.Builder builder,
+                                       String cif, boolean isWhiteList, boolean isGrayList) {
         List<Hint> productDescHints = hints.stream().filter(hint -> hint.getType().equals(HintTypeEnum.PRODUCT_DESC_V2)).toList();
 
-        if (productGrayListManagementService.isGrayList(product, productStatusDto, cif)) {
-            log.info("User with cif {} is gray list for product by code {}", SecurityUtils.getCif(), productStatusDto.getCode());
+        if (isGrayList) {
+            log.info("User with cif {} is gray list for product by code {}", cif, productCode);
             productDescHints.stream().filter(hint -> Hint.State.GRAY_LIST.equals(hint.getState())).findFirst()
                     .ifPresent(hint -> builder.setProductDescription(hint.getMessage()));
-        } else if (productStatusService.isWhiteList(productStatusDto)) {
-            log.info("User with cif {} is white list for product by code {}", SecurityUtils.getCif(), productStatusDto.getCode());
+        } else if (isWhiteList) {
+            log.info("User with cif {} is white list for product by code {}", cif, productCode);
             productDescHints.stream().filter(hint -> Hint.State.WHITE_LIST.equals(hint.getState())).findFirst()
                     .ifPresent(hint -> builder.setProductDescription(hint.getMessage()));
         }
@@ -349,27 +356,27 @@ public class WhatIfServiceImpl implements WhatIfService {
     }
 
 //    TODO: we should implement general hint mapping (tech-debt)
-    private void setHintList(LoanApplicationStepCustomizeProduct.Builder builder,List<Hint> hints, Product product,
-                              ProductStatusDto productStatusDto, String cif) {
+    private void setHintList(LoanApplicationStepCustomizeProduct.Builder builder,List<Hint> hints, String productCode,
+                             String cif, boolean isWhiteList, boolean isGrayList) {
         Set<HintKey> hintKeys = Set.of(HintKey.PRODUCT_OVERVIEW_DETAIL, HintKey.LOAN_APPLICATION_DEADLINE, HintKey.FEE_NOTE);
-        List<LoanHint> loanHints = getLoanHintsByKeys(hints, product, productStatusDto, cif, hintKeys);
+        List<LoanHint> loanHints = getLoanHintsByKeys(hints, productCode, cif, hintKeys, isWhiteList, isGrayList);
         builder.addAllHintList(loanHints);
     }
 
 //    TODO: we should implement general hint mapping (tech-debt)
-    private List<LoanHint> getLoanHintsByKeys(List<Hint> hints, Product product,
-                             ProductStatusDto productStatusDto, String cif, Set<HintKey> hintKeys) {
+    private List<LoanHint> getLoanHintsByKeys(List<Hint> hints, String productCode, String cif, Set<HintKey> hintKeys,
+                                              boolean isWhiteList, boolean isGrayList) {
         List<LoanHint> loanHints = new ArrayList<>();
         List<Hint> filteredHints = hints.stream().filter(hint ->
                 hintKeys.contains(hint.getKey())).toList();
 
-        if (productGrayListManagementService.isGrayList(product, productStatusDto, cif)) {
-            log.info("Try to set hints in GrayList State for cif :{} and productCode :{}", SecurityUtils.getCif(), productStatusDto.getCode());
+        if (isGrayList) {
+            log.info("Try to set hints in GrayList State for cif :{} and productCode :{}", cif, productCode);
             filteredHints.stream().filter(hint -> Hint.State.GRAY_LIST.equals(hint.getState()))
                     .forEach(hint -> loanHints.add(hintMapper.mapLoanHint(hint)));
 
-        } else if (productStatusService.isWhiteList(productStatusDto)) {
-            log.info("Try to set hints in WhiteList State for cif :{} and productCode :{}", SecurityUtils.getCif(), productStatusDto.getCode());
+        } else if (isWhiteList) {
+            log.info("Try to set hints in WhiteList State for cif :{} and productCode :{}", cif, productCode);
             filteredHints.stream().filter(hint -> Hint.State.WHITE_LIST.equals(hint.getState()))
                     .forEach(hint -> loanHints.add(hintMapper.mapLoanHint(hint)));
         }
