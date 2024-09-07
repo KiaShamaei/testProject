@@ -42,5 +42,8 @@ public enum HintKey {
     IN_PROGRESS_2_STEP_PASSED_CURRENT_STEP_NOT_PASS,
 
     // Hint keys, in progress state
-    WAITING_PENDING_WHITE_LIST
+    WAITING_PENDING_WHITE_LIST,
+
+    // pre-initiate keys
+    PRE_INITIATE_DESC
 }

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <property name="now" value="sysdate" dbms="oracle"/>
+    <property name="now" value="CURRENT_TIMESTAMP()" dbms="h2"/>
+
+
+    <changeSet id="add_HAS_PRE_INITIATE_LR_PRODUCT" author="rasoul">
+        <sql>
+            ALTER TABLE LR_PRODUCT
+                ADD HAS_PRE_INITIATE NUMBER(1) DEFAULT 0 NOT NULL;
+        </sql>
+    </changeSet>
+
+    <changeSet id="insert_pre_initiate_desc_hint_LR_HINT" author="rasoul">
+        <sql>
+            INSERT INTO LR_HINT (ID, MESSAGE, PLACEHOLDERS, TYPE, POSITION, ALERT_LEVEL, STATE, KEY, HAS_ICON,
+                                 MESSAGE_ALIGNMENT,
+                                 POSITION_NUMBER, PAGE, STATUS)
+            VALUES (HINT_SEQUENCE.nextval, 'تراکنش‌های مورد نظر را انتخاب کنید و تا سقف اعتبار خود وام بگیرید.', null,
+                    'UNSPECIFIED', 'UNSPECIFIED', 'UNSPECIFIED',
+                    'WHITE_LIST', 'PRE_INITIATE_DESC', 0, 'LEADING', 0, 'PRE_INITIATE_PAGE', 'ACTIVE');
+        </sql>
+    </changeSet>
+</databaseChangeLog>

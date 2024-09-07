@@ -112,6 +112,7 @@ public class Hint implements Comparable {
         LOAN_ESTABLISHED,
         LOAN_DETAILS,
         LOAN_APPLICATION_REGISTER,
+        PRE_INITIATE_PAGE,
     }
 
     public enum MessageAlignment {

@@ -85,6 +85,9 @@ public class Product implements Serializable {
     @Column(name = "ACTION_URI")
     String actionUri;
 
+    @Column(name = "HAS_PRE_INITIATE", nullable = false)
+    boolean hasPreInitiate;
+
     @Column(name = "IS_CREDIT_ENGINE_INQUIRY_REQUIRED", nullable = false)
     boolean isCreditEngineInquiryRequired;
 

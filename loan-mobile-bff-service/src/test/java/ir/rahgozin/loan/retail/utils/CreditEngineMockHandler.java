@@ -1,13 +1,15 @@
 package ir.rahgozin.loan.retail.utils;
 
+import java.time.ZonedDateTime;
+
+import ir.rahgozin.loan.retail.client.creditengine.model.CreditEngineCustomerActionDto;
 import ir.rahgozin.loan.retail.client.creditengine.model.CreditEngineResponseDto;
 import ir.rahgozin.loan.retail.client.creditengine.model.CreditStateScoreDto;
 import ir.rahgozin.loan.retail.client.creditengine.model.LoanProductCreditStateDto;
 import org.springframework.context.annotation.Profile;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 @Profile("test")
 public class CreditEngineMockHandler {
@@ -349,5 +351,25 @@ public class CreditEngineMockHandler {
         response.setMaxLevelAmount(BigDecimal.valueOf(500000000));
         response.setMinLevelAmount(BigDecimal.valueOf(10000000));
         return response;
+    }
+
+    public List<CreditEngineCustomerActionDto> mockUserActions(int count, BigDecimal maxAmount) {
+        List<CreditEngineCustomerActionDto> userActionDtos = new LinkedList<>();
+        Random rand = new Random();
+        long max = 0;
+        for (int i = 0; i < count; i++) {
+            CreditEngineCustomerActionDto actionDto = new CreditEngineCustomerActionDto();
+            long randomAmount = rand.nextLong(maxAmount.longValue() - 10000L + 1) + 10000L;
+            max += randomAmount;
+            if (randomAmount > max) {
+                break;
+            }
+            actionDto.setAmount(BigDecimal.valueOf(randomAmount));
+            actionDto.setDescription("Transaction ".concat(String.valueOf(i + 1)));
+            actionDto.setEffectiveDate(ZonedDateTime.now());
+            actionDto.setReferenceNumber(UUID.randomUUID().toString());
+            userActionDtos.add(actionDto);
+        }
+        return userActionDtos;
     }
 }
