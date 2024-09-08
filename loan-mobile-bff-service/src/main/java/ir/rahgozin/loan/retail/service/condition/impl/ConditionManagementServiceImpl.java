@@ -104,7 +104,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         log.info("Template is opted, template id {}, code {}", template.getId(), template.getCode());
 
         List<ConditionSection> conditionSections = getConditionSectionsOfTemplate(template);
-        log.info("Sections of templates, section ids {}", conditionSections.stream().map(ConditionSection::getId).toList());
+        log.info("Sections of template id: {}, section ids {}", template.getId(), conditionSections.stream().map(ConditionSection::getId).toList());
 
         if (Objects.nonNull(sectionChildId) && conditionSections.stream().noneMatch(conditionSection -> conditionSection.getId().equals(sectionChildId))) {
             throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_SECTION_FOR_TEMPLATE_NOT_FOUND);
