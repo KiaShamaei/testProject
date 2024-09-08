@@ -692,7 +692,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         stepBuilder.setStatus(LocalizedLoanApplicationStatus.newBuilder()
             .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_SETUP_IN_PROCESS)
             .setLocalizedDescription(inquiryExpiredMessage));
-        String message = getInquiryExpiredMessage(loanApplicationDto);
+        String message = MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_EXPIRED_MESSAGE);
         stepBuilder.setMessage(message);
         stepBuilder.setInquiryAvailable(true);
         return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto)).toBuilder()
@@ -703,16 +703,6 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 .setLocalizedDescription(inquiryExpiredMessage)
                 .build())
             .build();
-    }
-
-    private String getInquiryExpiredMessage(GetLoanApplicationDto loanApplicationDto) {
-        String message = MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_EXPIRED_MESSAGE);
-
-        Long inquiryCoolDown = configFeignHandler.getInquiryCoolDownCuration().getValue();
-        long daysBetweenInquiries = getDaysUntilNextInquiryAvailable(loanApplicationDto, inquiryCoolDown);
-
-        message = String.format(message, NumberUtil.getFarsiNumber(String.valueOf(Math.toIntExact(daysBetweenInquiries))));
-        return message;
     }
 
     private LoanApplication buildExpiredLoanApplication(GetLoanApplicationDto loanApplicationDto) {

@@ -327,10 +327,8 @@ class LoanApplicationAdapterImplTest extends BaseUnitTest {
         var loanApplicationDto = loanApplicationMockHandler.mockGetLoanApplicationDto(GetLoanApplicationDto.Status.INQUIRY_EXPIRED);
         var loanApplication = loanApplicationAdapter.adaptLoanApplication(loanApplicationDto, SectionType.PRIMARY);
         assertTrue(loanApplication.getCurrentStep().hasInquiryResult());
-        String expectedMessage = getExpectedInquiryExpiredMessage(loanApplicationDto);
-
-        assertEquals(expectedMessage, loanApplication.getCurrentStep().getInquiryResult().getMessage());
-        assertEquals(expectedMessage, loanApplication.getCurrentStep().getInquiryResult().getMessageMarkdown());
+        assertEquals(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_EXPIRED_MESSAGE), loanApplication.getCurrentStep().getInquiryResult().getMessage());
+        assertEquals(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_EXPIRED_MESSAGE), loanApplication.getCurrentStep().getInquiryResult().getMessageMarkdown());
         assertEquals(MessageUtil.getMessage(MessageKey.PRIMARY_LOAN_APPLICATION_STATUS_INQUIRY_EXPIRED_V2), loanApplication.getStatus().getLocalizedDescription());
     }
 
@@ -340,21 +338,9 @@ class LoanApplicationAdapterImplTest extends BaseUnitTest {
         var loanApplicationDto = loanApplicationMockHandler.mockGetLoanApplicationDto(GetLoanApplicationDto.Status.INQUIRY_EXPIRED);
         var loanApplication = loanApplicationAdapter.adaptLoanApplication(loanApplicationDto, SectionType.SECONDARY);
         assertTrue(loanApplication.getCurrentStep().hasInquiryResult());
-
-        String expectedMessage = getExpectedInquiryExpiredMessage(loanApplicationDto);
-
-        assertEquals(expectedMessage, loanApplication.getCurrentStep().getInquiryResult().getMessage());
-        assertEquals(expectedMessage, loanApplication.getCurrentStep().getInquiryResult().getMessageMarkdown());
+        assertEquals(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_EXPIRED_MESSAGE), loanApplication.getCurrentStep().getInquiryResult().getMessage());
+        assertEquals(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_EXPIRED_MESSAGE), loanApplication.getCurrentStep().getInquiryResult().getMessageMarkdown());
         assertEquals(MessageUtil.getMessage(MessageKey.SECONDARY_LOAN_APPLICATION_STATUS_INQUIRY_EXPIRED_V2), loanApplication.getStatus().getLocalizedDescription());
-    }
-
-    private String getExpectedInquiryExpiredMessage(GetLoanApplicationDto loanApplicationDto) {
-        String expectedMessage = MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_EXPIRED_MESSAGE);
-        Long inquiryCoolDown = configFeignHandler.getInquiryCoolDownCuration().getValue();
-        long daysBetweenInquiries = DateUtils.calculateDaysBetween(CurrentDateUtils.getCurrentZonedDateTime(), loanApplicationDto.getLastInquiryDate().plusMinutes(inquiryCoolDown));
-        daysBetweenInquiries = BigDecimalUtils.max(BigDecimal.ONE, BigDecimal.valueOf(daysBetweenInquiries)).intValue();
-        expectedMessage = String.format(expectedMessage, NumberUtil.getFarsiNumber(String.valueOf(Math.toIntExact(daysBetweenInquiries))));
-        return expectedMessage;
     }
 
     @Test
