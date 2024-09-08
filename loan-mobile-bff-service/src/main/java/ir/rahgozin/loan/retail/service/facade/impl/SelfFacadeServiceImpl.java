@@ -17,6 +17,8 @@ import ir.rahgozin.loan.common.exception.LoanGeneralException;
 import ir.rahgozin.loan.common.utils.BigDecimalUtils;
 import ir.rahgozin.loan.retail.client.account.AccountFeignHandler;
 import ir.rahgozin.loan.retail.client.config.ConfigFeignHandler;
+import ir.rahgozin.loan.retail.client.creditengine.CreditEngineFeignHandler;
+import ir.rahgozin.loan.retail.client.creditengine.model.CreditEngineCustomerActionDto;
 import ir.rahgozin.loan.retail.client.loanestablishment.LoanEstablishmentFeignHandler;
 import ir.rahgozin.loan.retail.client.loanestablishment.LoanScheduleRepaymentFeignHandler;
 import ir.rahgozin.loan.retail.client.loanonboarding.ProductOnboardingFeignHandler;
@@ -86,6 +88,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     LoanApplicationValidationService loanApplicationValidationService;
     ProductGrayListManagementService productGrayListManagementService;
     ProductStatusService productStatusService;
+    CreditEngineFeignHandler creditEngineFeignHandler;
 
     @Override
     public LoanListAllResponse getCustomerLoans(LoanListAllRequest request) {
@@ -361,12 +364,27 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         } else {
             productCode = request.getLoanProductId();
         }
+
+        Product product = productService.getByCode(productCode);
+
         ProductStatusDto productStatusDto = productOnboardingFeignHandler.getEligibleProductStatus(cif, List.of(productCode))
                 .stream().findFirst().orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));
 
-        productPlanService.generateDecisionParams(productStatusDto, Optional.empty(), Optional.empty()).stream().filter(param ->
-                BigDecimalUtils.areEqual(param.getLoanPrincipalAmount(),
-                        protoMapperUtil.mapBigDecimal(request.getLoanCustomization().getPrincipalAmount())) &&
+        if (!productStatusService.isWhiteList(productStatusDto)) {
+            log.info("register request for not white list product: {}, cif: {}", productCode, cif);
+            throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_BAD_REQUEST_INPUT);
+        }
+
+        BigDecimal principalAmount = protoMapperUtil.mapBigDecimal(request.getLoanCustomization().getPrincipalAmount());
+        Optional<BigDecimal> minAndMaxAmount = Optional.empty();
+
+        if (product.isHasPreInitiate()) {
+            validateCreditEngineTrackingNumbers(cif, product.getCode(), principalAmount, request.getLoanCustomization().getActionIdsList().stream().toList());
+            minAndMaxAmount = Optional.of(principalAmount);
+        }
+
+        productPlanService.generateDecisionParams(productStatusDto, minAndMaxAmount, minAndMaxAmount).stream().filter(param ->
+                BigDecimalUtils.areEqual(param.getLoanPrincipalAmount(), principalAmount) &&
                 param.getLoanTerm().equals(request.getLoanCustomization().getInstallments())).findFirst().orElseThrow(() ->
                 new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_BAD_REQUEST_INPUT));
 
@@ -1050,6 +1068,19 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
             .setImage(imageAssetFactory.createIconPath(boxLogoPath))
             .setActionUri(URI.newBuilder().setAbsoluteString(String.format(boxDeepLink, loanSummaryDto.getDisburseAccount())).build())
             .build();
+    }
+
+
+    private void validateCreditEngineTrackingNumbers(String cif, String productCode, BigDecimal principalAmount, List<String> actionIds) {
+        List<CreditEngineCustomerActionDto> customerActions = creditEngineFeignHandler.getCustomerActions(cif, productCode);
+        List<CreditEngineCustomerActionDto> selectedActions = customerActions.stream().filter(creditEngineCustomerActionDto -> actionIds.contains(creditEngineCustomerActionDto.getReferenceNumber()))
+                .toList();
+        BigDecimal sumOfSelectedActions = selectedActions.stream().map(CreditEngineCustomerActionDto::getAmount).reduce(BigDecimal.ZERO, BigDecimal::add);
+        if (!BigDecimalUtils.areEqual(sumOfSelectedActions, principalAmount) || selectedActions.size() != actionIds.size()) {
+            log.info("sum of entered action's amount is not equal to principal amount, cif: {}, product code: {}, actionIds: {}, sum of selected actions: {}, principal amount: {}, selected actions count: {}",
+                    cif, productCode, actionIds, sumOfSelectedActions, principalAmount, selectedActions.size());
+            throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_BAD_REQUEST_INPUT);
+        }
     }
 
 }
