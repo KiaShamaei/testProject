@@ -650,6 +650,7 @@ public class ProductMockHandler {
         product.setVisibleInLoanList(false);
         product.setVisibleBanner(true);
         product.setHasPreInitiate(true);
+        product.setCreditEngineInquiryRequired(false);
         List<ProductProperty> productPropertyList1 = new ArrayList<>();
         ProductProperty productProperty1 = new ProductProperty();
         productProperty1.setId(1L);
