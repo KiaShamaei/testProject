@@ -179,7 +179,7 @@ public class ProductPlanServiceImpl implements ProductPlanService {
         if (CollectionUtils.isEmpty(result)) {
             log.info("assigned plans for product status code {} was empty", productStatusDto.getCode());
             var defaultPlanIds = bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.DEFAULT_PRODUCT_PLAN_IDS);
-            result = repository.findAllByIdInOrderById(defaultPlanIds.getLongListValue())
+            result = repository.findAllByIdInAndEnabledOrderByFromAmount(defaultPlanIds.getLongListValue(), true)
                     .stream().map(mapper::toCalculatorParamDto).toList();
         }
         return result;

@@ -187,7 +187,7 @@ class WhatIfServiceImplTest extends BaseUnitTest {
                 .thenReturn(imageAssetFactoryMockHandler.mockImageAsset());
         when(globalAppInfo.getProductCardBaseImagePath())
                 .thenReturn("product_base_image");
-        when(productPlanRepository.findAllByIdInOrderById(anyList()))
+        when(productPlanRepository.findAllByIdInAndEnabledOrderByFromAmount(anyList(), anyBoolean()))
                 .thenReturn(Collections.emptyList());
         when(bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.DEFAULT_PRODUCT_PLAN_IDS))
                 .thenReturn(bffConfigurationMockHandler.mockGeneralConfig(BFFConfigurationEnum.DEFAULT_PRODUCT_PLAN_IDS, null));
@@ -202,7 +202,7 @@ class WhatIfServiceImplTest extends BaseUnitTest {
         List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoListForWhiteList();
         when(productOnboardingFeignHandler.getEligibleProductStatus(anyString(), anyList()))
                 .thenReturn(productStatusDtos);
-        when(productPlanRepository.findAllByIdInOrderById(anyList()))
+        when(productPlanRepository.findAllByIdInAndEnabledOrderByFromAmount(anyList(), anyBoolean()))
                 .thenReturn(List.of(productMockHandler.mockProductPlan(productStatusDtos.get(0))));
         List<Hint> hints = hintMockHandler.mockHintList();
         when(productService.getProductHints(anyString()))
@@ -271,7 +271,7 @@ class WhatIfServiceImplTest extends BaseUnitTest {
         List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoList();
         when(productOnboardingFeignHandler.getEligibleProductStatus(anyString(), anyList()))
                 .thenReturn(productStatusDtos);
-        when(productPlanRepository.findAllByIdInOrderById(anyList()))
+        when(productPlanRepository.findAllByIdInAndEnabledOrderByFromAmount(anyList(), anyBoolean()))
                 .thenReturn(List.of(productMockHandler.mockProductPlan(productStatusDtos.get(0))));
         List<Hint> hints = hintMockHandler.mockHintList();
         when(productService.getProductHints(anyString()))
@@ -339,7 +339,7 @@ class WhatIfServiceImplTest extends BaseUnitTest {
         productStatusDtos.get(0).setMinInstallmentCount(1);
         when(productOnboardingFeignHandler.getProductStatus(anyString(), anyList()))
                 .thenReturn(productStatusDtos);
-        when(productPlanRepository.findAllByIdInOrderById(anyList()))
+        when(productPlanRepository.findAllByIdInAndEnabledOrderByFromAmount(anyList(), anyBoolean()))
                 .thenReturn(List.of(productMockHandler.mockProductPlan(productStatusDtos.get(0))));
         when(productOnboardingFeignHandler.getEligibleProductStatus(anyString(), anyList()))
                 .thenReturn(productStatusDtos);
@@ -418,7 +418,7 @@ class WhatIfServiceImplTest extends BaseUnitTest {
         productStatusDtos.get(0).setMinInstallmentCount(1);
         when(productOnboardingFeignHandler.getProductStatus(anyString(), anyList()))
                 .thenReturn(productStatusDtos);
-        when(productPlanRepository.findAllByIdInOrderById(anyList()))
+        when(productPlanRepository.findAllByIdInAndEnabledOrderByFromAmount(anyList(), anyBoolean()))
                 .thenReturn(List.of(productMockHandler.mockProductPlan(productStatusDtos.get(0))));
         when(productOnboardingFeignHandler.getEligibleProductStatus(anyString(), anyList()))
                 .thenReturn(productStatusDtos);
@@ -499,7 +499,7 @@ class WhatIfServiceImplTest extends BaseUnitTest {
         productStatusDtos.get(0).setMinInstallmentCount(1);
         when(productOnboardingFeignHandler.getProductStatus(anyString(), anyList()))
                 .thenReturn(productStatusDtos);
-        when(productPlanRepository.findAllByIdInOrderById(anyList()))
+        when(productPlanRepository.findAllByIdInAndEnabledOrderByFromAmount(anyList(), anyBoolean()))
                 .thenReturn(List.of(productMockHandler.mockProductPlan(productStatusDtos.get(0))));
         when(productOnboardingFeignHandler.getEligibleProductStatus(anyString(), anyList()))
                 .thenReturn(productStatusDtos);
@@ -530,7 +530,7 @@ class WhatIfServiceImplTest extends BaseUnitTest {
         productStatusDtos.get(0).setMinInstallmentCount(1);
         when(productOnboardingFeignHandler.getProductStatus(anyString(), anyList()))
                 .thenReturn(productStatusDtos);
-        when(productPlanRepository.findAllByIdInOrderById(anyList()))
+        when(productPlanRepository.findAllByIdInAndEnabledOrderByFromAmount(anyList(), anyBoolean()))
                 .thenReturn(List.of(productMockHandler.mockProductPlan(productStatusDtos.get(0))));
         when(productOnboardingFeignHandler.getEligibleProductStatus(anyString(), anyList()))
                 .thenReturn(productStatusDtos);
