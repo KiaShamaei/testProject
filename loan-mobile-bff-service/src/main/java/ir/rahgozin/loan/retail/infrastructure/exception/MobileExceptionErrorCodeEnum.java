@@ -13,7 +13,9 @@ public enum MobileExceptionErrorCodeEnum implements ErrorCodeEnumInterface {
     ERROR_CREDIT_ENGINE_RESPONSE_NOT_FOUND(HttpStatus.INTERNAL_SERVER_ERROR, "error.msg.credit.engine.response.not.found", "010-00011"),
     ERROR_CREDIT_ENGINE_RESPONSE_BAD_DATA(HttpStatus.INTERNAL_SERVER_ERROR, "error.msg.credit.engine.response.bad.data", "010-00012"),
     ERROR_PRE_INITIATE_IS_NOT_SUPPORTED(HttpStatus.INTERNAL_SERVER_ERROR, "error.msg.mobile.preinitiate.not.supported.by.product", "010-00013"),
-    ERROR_PRODUCT_IS_NOT_AVAILABLE_FOR_USER(HttpStatus.INTERNAL_SERVER_ERROR, "unhandled_error", "010-00014");
+    ERROR_PRODUCT_IS_NOT_AVAILABLE_FOR_USER(HttpStatus.INTERNAL_SERVER_ERROR, "unhandled_error", "010-00014"),
+    ERROR_REQUESTED_AMOUNT_IS_OUT_OF_PRODUCT_AMOUNT_RANGE(HttpStatus.INTERNAL_SERVER_ERROR, "error.msg.mobile.requested.amount.is.out.of.product.amount.range", "010-00015"),
+    ERROR_REQUESTED_AMOUNT_RANGE_HAS_NOT_EQUAL_MIN_AND_MAX(HttpStatus.INTERNAL_SERVER_ERROR, "error.msg.mobile.requested.amount.range.has.not.equal.min.and.max", "010-00016");
 
     private HttpStatus httpStatus;
     private String errorName;
