@@ -24,6 +24,7 @@ import javax.annotation.Nullable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZonedDateTime;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -37,7 +38,10 @@ public abstract class ProtoMapperUtil {
 
     @Named("extractId")
     public String extractId(String id) {
-        return id.split("/")[1];
+        if (Objects.nonNull(id) && id.contains("/")) {
+            return id.split("/")[1];
+        }
+        return id;
     }
 
     public Percent mapPercent(BigDecimal bigDecimal) {
