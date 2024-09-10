@@ -190,12 +190,12 @@ public class WhatIfServiceImpl implements WhatIfService {
     private void validateInputAmountRange(ProductStatusDto productStatusDto, BigDecimal minAmount, BigDecimal maxAmount, boolean hasPreInitiate) {
         if (!BigDecimalUtils.isBetween(minAmount, productStatusDto.getMinAmount(), productStatusDto.getMaxAmount()) ||
                 !BigDecimalUtils.isBetween(maxAmount, productStatusDto.getMinAmount(), productStatusDto.getMaxAmount())) {
-            log.info("entered amount range is not in product's amount's bound product range: {} - {}, input range {} - {}", productStatusDto.getMinAmount(), productStatusDto.getMaxAmount(), minAmount, maxAmount);
-            throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_BAD_REQUEST_INPUT);
+            log.info("entered amount range is not in product's amount's bound product range: {} - {}, input range: {} - {}", productStatusDto.getMinAmount(), productStatusDto.getMaxAmount(), minAmount, maxAmount);
+            throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_REQUESTED_AMOUNT_IS_OUT_OF_PRODUCT_AMOUNT_RANGE);
         }
         if (hasPreInitiate && !BigDecimalUtils.areEqual(minAmount, maxAmount)) {
-            log.info("entered amount range is not equal from pre-initiate page, input range {} - {}", minAmount, maxAmount);
-            throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_BAD_REQUEST_INPUT);
+            log.info("entered amount range is not equal from pre-initiate page, input range: {} - {}", minAmount, maxAmount);
+            throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_REQUESTED_AMOUNT_RANGE_HAS_NOT_EQUAL_MIN_AND_MAX);
         }
     }
 
