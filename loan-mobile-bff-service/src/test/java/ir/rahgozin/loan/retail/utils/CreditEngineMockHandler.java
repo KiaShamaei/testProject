@@ -1,5 +1,6 @@
 package ir.rahgozin.loan.retail.utils;
 
+import java.math.RoundingMode;
 import java.time.ZonedDateTime;
 
 import ir.rahgozin.loan.retail.client.creditengine.model.CreditEngineCustomerActionDto;
@@ -370,6 +371,28 @@ public class CreditEngineMockHandler {
             actionDto.setReferenceNumber(UUID.randomUUID().toString());
             userActionDtos.add(actionDto);
         }
+        return userActionDtos;
+    }
+
+    public List<CreditEngineCustomerActionDto> mockUserActions(List<String> referenceNumbers, BigDecimal sumOfAmounts) {
+        List<CreditEngineCustomerActionDto> userActionDtos = new LinkedList<>();
+        BigDecimal eachTransactionAmount = sumOfAmounts.divide(BigDecimal.valueOf(referenceNumbers.size()), RoundingMode.DOWN);
+        BigDecimal totalAmount = BigDecimal.ZERO;
+        for (int i = 0; i < referenceNumbers.size(); i++) {
+            String id = referenceNumbers.get(i);
+            CreditEngineCustomerActionDto actionDto = new CreditEngineCustomerActionDto();
+            if (i == referenceNumbers.size() - 1) {
+                actionDto.setAmount(sumOfAmounts.subtract(totalAmount));
+            } else {
+                actionDto.setAmount(eachTransactionAmount);
+                totalAmount = totalAmount.add(eachTransactionAmount);
+            }
+            actionDto.setDescription("Transaction");
+            actionDto.setEffectiveDate(ZonedDateTime.now());
+            actionDto.setReferenceNumber(id);
+            userActionDtos.add(actionDto);
+        }
+
         return userActionDtos;
     }
 }
