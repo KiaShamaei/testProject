@@ -32,7 +32,8 @@ public class CreateLoanApplicationCommand {
         PRODUCT_CODE,
         PRODUCT_NAME,
         REPAYMENT_TENOR_CODE,
-        REPAYMENT_TENOR_VALUE;
+        REPAYMENT_TENOR_VALUE,
+        EXTERNAL_REFERENCES;
     }
 
 }

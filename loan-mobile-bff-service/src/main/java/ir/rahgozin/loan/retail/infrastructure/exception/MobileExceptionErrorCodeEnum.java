@@ -14,8 +14,10 @@ public enum MobileExceptionErrorCodeEnum implements ErrorCodeEnumInterface {
     ERROR_CREDIT_ENGINE_RESPONSE_BAD_DATA(HttpStatus.INTERNAL_SERVER_ERROR, "error.msg.credit.engine.response.bad.data", "010-00012"),
     ERROR_PRE_INITIATE_IS_NOT_SUPPORTED(HttpStatus.INTERNAL_SERVER_ERROR, "error.msg.mobile.preinitiate.not.supported.by.product", "010-00013"),
     ERROR_PRODUCT_IS_NOT_AVAILABLE_FOR_USER(HttpStatus.INTERNAL_SERVER_ERROR, "unhandled_error", "010-00014"),
-    ERROR_REQUESTED_AMOUNT_IS_OUT_OF_PRODUCT_AMOUNT_RANGE(HttpStatus.INTERNAL_SERVER_ERROR, "error.msg.mobile.requested.amount.is.out.of.product.amount.range", "010-00015"),
-    ERROR_REQUESTED_AMOUNT_RANGE_HAS_NOT_EQUAL_MIN_AND_MAX(HttpStatus.INTERNAL_SERVER_ERROR, "error.msg.mobile.requested.amount.range.has.not.equal.min.and.max", "010-00016");
+    ERROR_REQUESTED_AMOUNT_IS_OUT_OF_PRODUCT_AMOUNT_RANGE(HttpStatus.BAD_REQUEST, "unhandled_error", "010-00015"),
+    ERROR_REQUESTED_AMOUNT_RANGE_HAS_NOT_EQUAL_MIN_AND_MAX(HttpStatus.BAD_REQUEST, "unhandled_error", "010-00016"),
+    ERROR_ACTION_ID_LIST_IS_EMPTY(HttpStatus.BAD_REQUEST, "unhandled_error", "010-00017"),
+    ERROR_REQUESTED_AMOUNT_IS_NOT_EQUAL_TO_SELECTED_ACTION_AMOUNTS(HttpStatus.BAD_REQUEST, "unhandled_error", "010-00018");
 
     private HttpStatus httpStatus;
     private String errorName;

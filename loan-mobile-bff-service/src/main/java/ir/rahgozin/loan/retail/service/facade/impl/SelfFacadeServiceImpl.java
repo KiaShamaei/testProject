@@ -23,6 +23,7 @@ import ir.rahgozin.loan.retail.client.loanestablishment.LoanEstablishmentFeignHa
 import ir.rahgozin.loan.retail.client.loanestablishment.LoanScheduleRepaymentFeignHandler;
 import ir.rahgozin.loan.retail.client.loanonboarding.ProductOnboardingFeignHandler;
 import ir.rahgozin.loan.retail.client.loanorigination.LoanOriginationFeignHandler;
+import ir.rahgozin.loan.retail.infrastructure.exception.MobileExceptionErrorCodeEnum;
 import ir.rahgozin.loan.retail.model.command.CreateContractDownloadLinkCommand;
 import ir.rahgozin.loan.retail.model.command.CreateContractDraftCommand;
 import ir.rahgozin.loan.retail.model.command.CreateLoanApplicationCommand;
@@ -392,6 +393,13 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         createLoanApplicationCommand.setFundingAccount(accountFeignHandler.getAccountInfo(cif).getFindingAccountNumber());
         createLoanApplicationCommand.setRepaymentTenor(new TenorDto(TenorCode.MONTH, 1));
         createLoanApplicationCommand.setLoanTermTenor(new TenorDto(TenorCode.MONTH, createLoanApplicationCommand.numberOfRepayments));
+        //set action ids in CreateLoanApplicationCommand
+        if (product.isHasPreInitiate()) {
+            Map<CreateLoanApplicationCommand.LoanApplicationNoteKey, Object> note = Map.of(CreateLoanApplicationCommand.LoanApplicationNoteKey.EXTERNAL_REFERENCES,
+                    String.join(",", request.getLoanCustomization().getActionIdsList()));
+            createLoanApplicationCommand.setNote(note);
+        }
+
         GetLoanApplicationDto loanApplicationDto = loanOriginationFeignHandler.createLoanApplication(requestId, createLoanApplicationCommand);
         return LoanRegisterApplicationResponse.newBuilder()
             .setContext(protoMapperUtil.buildResponseContext(ByteStringUtil.map(requestId)))
@@ -1072,6 +1080,10 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
 
     private void validateCreditEngineTrackingNumbers(String cif, String productCode, BigDecimal principalAmount, List<String> actionIds) {
+        if (actionIds.isEmpty()) {
+            log.info("entered action id list is empty, cif: {}, productCode: {}", cif, productCode);
+            throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_ACTION_ID_LIST_IS_EMPTY);
+        }
         List<CreditEngineCustomerActionDto> customerActions = creditEngineFeignHandler.getCustomerActions(cif, productCode);
         List<CreditEngineCustomerActionDto> selectedActions = customerActions.stream().filter(creditEngineCustomerActionDto -> actionIds.contains(creditEngineCustomerActionDto.getReferenceNumber()))
                 .toList();
@@ -1079,7 +1091,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         if (!BigDecimalUtils.areEqual(sumOfSelectedActions, principalAmount) || selectedActions.size() != actionIds.size()) {
             log.info("sum of entered action's amount is not equal to principal amount, cif: {}, product code: {}, actionIds: {}, sum of selected actions: {}, principal amount: {}, selected actions count: {}",
                     cif, productCode, actionIds, sumOfSelectedActions, principalAmount, selectedActions.size());
-            throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_BAD_REQUEST_INPUT);
+            throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_REQUESTED_AMOUNT_IS_NOT_EQUAL_TO_SELECTED_ACTION_AMOUNTS);
         }
     }
 
