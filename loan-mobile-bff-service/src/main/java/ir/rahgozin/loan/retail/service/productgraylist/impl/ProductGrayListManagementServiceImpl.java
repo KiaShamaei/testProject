@@ -15,7 +15,6 @@ import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
 
@@ -33,11 +32,6 @@ public class ProductGrayListManagementServiceImpl implements ProductGrayListMana
     }
 
     public boolean isGrayList(Product visibleProduct, ProductStatusDto availableVisibleProduct, String cif) {
-        if (ProductAvailabilityStatus.AVAILABLE.equals(availableVisibleProduct.getProductStatus())
-                && BigDecimalUtils.isGreaterThan(availableVisibleProduct.getMaxAmount(), BigDecimal.ZERO)) {
-            return false;
-        }
-
         if (visibleProduct.getSectionItem().getSection().getType() == SectionType.PRIMARY
             && availableVisibleProduct.getProductStatus() == ProductAvailabilityStatus.AVAILABLE) {
             return false;
