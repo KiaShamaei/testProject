@@ -18,11 +18,14 @@ import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
 import ir.rahgozin.loan.retail.service.banneralert.BannerAlertService;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.retail.service.loansummary.LoanSummaryService;
+import ir.rahgozin.loan.retail.service.product.ProductService;
 import ir.rahgozin.loan.retail.utils.*;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,18 +34,23 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import solutions.saman.bluebank.LoanSummary;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.when;
 
 @SpringJUnitConfig({
-    LoanSummaryAdapterImpl.class,
-    ImageAssetFactoryMockHandler.class,
-    LoanSummaryOverviewMockHandler.class,
-    BannerAlertMockHandler.class,
-    LoanSummaryMapperImpl.class,
-    BFFConfigurationMockHandler.class
+        LoanSummaryAdapterImpl.class,
+        ImageAssetFactoryMockHandler.class,
+        LoanSummaryOverviewMockHandler.class,
+        BannerAlertMockHandler.class,
+        LoanSummaryMapperImpl.class,
+        BFFConfigurationMockHandler.class,
+        ProductMockHandler.class,
 })
 class LoanSummaryAdapterImplTest extends BaseUnitTest {
     @MockBean
@@ -59,6 +67,8 @@ class LoanSummaryAdapterImplTest extends BaseUnitTest {
     BFFConfigurationService bffConfigurationService;
     @MockBean
     LoanSummaryService loanSummaryService;
+    @MockBean
+    ProductService productService;
 
     @Autowired
     LoanSummaryMapper loanSummaryMapper;
@@ -72,6 +82,8 @@ class LoanSummaryAdapterImplTest extends BaseUnitTest {
     BannerAlertMockHandler bannerAlertMockHandler;
     @Autowired
     BFFConfigurationMockHandler bffConfigurationMockHandler;
+    @Autowired
+    ProductMockHandler productMockHandler;
 
     MockedStatic<SecurityUtils> securityUtilsMockedStatic;
 
@@ -85,24 +97,93 @@ class LoanSummaryAdapterImplTest extends BaseUnitTest {
     @Test
     void givenCif_whenAdapterCalled_thenReturnLoanSummary() {
         when(loanEstablishmentFeignHandler.getLoanSummaryOverviewByCif(any(String.class)))
-            .thenReturn(loanSummaryOverviewMockHandler.mockLoanSummaryOverviewDto());
+                .thenReturn(loanSummaryOverviewMockHandler.mockLoanSummaryOverviewDto());
         when(globalAppInfo.getWhiteListProductImagePath())
-            .thenReturn("products/white-list/");
+                .thenReturn("products/white-list/");
         when(imageAssetFactory.createImagePath(any(String.class), any(String.class)))
-            .thenReturn(imageAssetFactoryMockHandler.mockImageAsset());
+                .thenReturn(imageAssetFactoryMockHandler.mockImageAsset());
         when(bannerAlertService.generateBannerAlert(any(PrimaryLoanSummaryDto.class)))
-            .thenReturn(Optional.ofNullable(bannerAlertMockHandler.mockBannerAlert()));
+                .thenReturn(Optional.ofNullable(bannerAlertMockHandler.mockBannerAlert()));
         when(bffConfigurationService.getGeneralConfig(any(BFFConfigurationEnum.class)))
-            .thenReturn(bffConfigurationMockHandler.mockGeneralConfig(BFFConfigurationEnum.CAN_ACCESS_LOAN_SUMMARY_OVERVIEW_DATA
-                , Boolean.TRUE.toString()));
+                .thenReturn(bffConfigurationMockHandler.mockGeneralConfig(BFFConfigurationEnum.CAN_ACCESS_LOAN_SUMMARY_OVERVIEW_DATA
+                        , Boolean.TRUE.toString()));
         when(loanSummaryService.generateLoanSummaryActionButton(eq(true), anyLong(), any()))
-            .thenReturn(Optional.of(LoanSummaryMockHandler.mockActionButton()));
+                .thenReturn(Optional.of(LoanSummaryMockHandler.mockActionButton()));
+        when(productService.getVisibleInListProductCodes())
+                .thenReturn(productMockHandler.mockActiveVisibleProductListWithVisibleInLoanListTrue());
         LoanSummary loanSummary = loanSummaryAdapter.adaptLoanSummary().get();
-        Assertions.assertEquals(String.format(MessageUtil.getMessage(MessageKey.LOAN_SUMMARY_TITLE), NumberUtil.getFarsiNumber(String.valueOf(loanSummaryOverviewMockHandler.mockLoanSummaryOverviewDto().getInProgressLoansCount()))), loanSummary.getTitle());
-        Assertions.assertEquals(generateLoanSummarySubtitle(loanSummaryOverviewMockHandler.mockLoanSummaryOverviewDto().getPrimaryLoanSummaryDto()), loanSummary.getSubtitle());
-        Assertions.assertEquals(bannerAlertMockHandler.mockBannerAlert().getLevel(), loanSummary.getAlert().getLevel());
-        Assertions.assertEquals(bannerAlertMockHandler.mockBannerAlert().getMessage(), loanSummary.getAlert().getMessage());
+        assertEquals(String.format(MessageUtil.getMessage(MessageKey.LOAN_SUMMARY_TITLE), NumberUtil.getFarsiNumber(String.valueOf(loanSummaryOverviewMockHandler.mockLoanSummaryOverviewDto().getInProgressLoansCount()))), loanSummary.getTitle());
+        assertEquals(generateLoanSummarySubtitle(loanSummaryOverviewMockHandler.mockLoanSummaryOverviewDto().getPrimaryLoanSummaryDto()), loanSummary.getSubtitle());
+        assertEquals(bannerAlertMockHandler.mockBannerAlert().getLevel(), loanSummary.getAlert().getLevel());
+        assertEquals(bannerAlertMockHandler.mockBannerAlert().getMessage(), loanSummary.getAlert().getMessage());
     }
+
+    @ParameterizedTest
+    @MethodSource("loanSummaryGenerationTestCases")
+    void givenCif_whenGetLoanSummaryOverviewByCif_thenReturnLoanSummary(List<PrimaryLoanSummaryDto.RepaymentParticipate> repaymentParticipates,
+                                                                        List<String> creditProductCodes, List<String> visibleProductCodes,
+                                                                        int inProgressLoansCount, boolean isLoanSummaryPresent) {
+        when(loanEstablishmentFeignHandler.getLoanSummaryOverviewByCif(any(String.class)))
+                .thenReturn(loanSummaryOverviewMockHandler.mockCustomLoanSummaryOverviewDto(repaymentParticipates, creditProductCodes));
+        when(globalAppInfo.getWhiteListProductImagePath())
+                .thenReturn("products/white-list/");
+        when(imageAssetFactory.createImagePath(any(String.class), any(String.class)))
+                .thenReturn(imageAssetFactoryMockHandler.mockImageAsset());
+        when(bannerAlertService.generateBannerAlert(any(PrimaryLoanSummaryDto.class)))
+                .thenReturn(Optional.ofNullable(bannerAlertMockHandler.mockBannerAlert()));
+        when(bffConfigurationService.getGeneralConfig(any(BFFConfigurationEnum.class)))
+                .thenReturn(bffConfigurationMockHandler.mockGeneralConfig(BFFConfigurationEnum.CAN_ACCESS_LOAN_SUMMARY_OVERVIEW_DATA
+                        , Boolean.TRUE.toString()));
+        when(loanSummaryService.generateLoanSummaryActionButton(eq(true), anyLong(), any()))
+                .thenReturn(Optional.of(LoanSummaryMockHandler.mockActionButton()));
+        when(productService.getVisibleInListProductCodes())
+                .thenReturn(productMockHandler.mockCustomActiveVisibleProductListWithVisibleInLoanListTrue(visibleProductCodes));
+
+        Optional<LoanSummary> loanSummary = loanSummaryAdapter.adaptLoanSummary();
+
+        if (isLoanSummaryPresent) {
+            assertEquals(loanSummary.get().getLoansCount(), inProgressLoansCount);
+            assertEquals(loanSummary.get().getIconsCount(), inProgressLoansCount);
+        } else {
+            assertTrue(loanSummary.isEmpty());
+        }
+    }
+
+    static Stream<Arguments> loanSummaryGenerationTestCases() {
+        return Stream.of(
+                Arguments.of(List.of(PrimaryLoanSummaryDto.RepaymentParticipate.SYSTEM, PrimaryLoanSummaryDto.RepaymentParticipate.SELF), // repaymentParticipates
+                        List.of("10", "20"),// creditProductCodes
+                        List.of("10", "20"),// visibleProductCodes
+                        2, //inProgressLoansCount
+                        true), //isLoanSummaryPresent
+                Arguments.of(List.of(PrimaryLoanSummaryDto.RepaymentParticipate.SYSTEM, PrimaryLoanSummaryDto.RepaymentParticipate.PANEL),
+                        List.of("10", "20"),
+                        List.of("10", "30"),
+                        1,
+                        true),
+                Arguments.of(List.of(PrimaryLoanSummaryDto.RepaymentParticipate.SYSTEM, PrimaryLoanSummaryDto.RepaymentParticipate.PANEL),
+                        List.of("10", "20"),
+                        List.of("30", "40"),
+                        0,
+                        false),
+                Arguments.of(List.of(PrimaryLoanSummaryDto.RepaymentParticipate.SELF, PrimaryLoanSummaryDto.RepaymentParticipate.PANEL),
+                        List.of("10", "20"),
+                        List.of("30", "40"),
+                        0,
+                        false),
+                Arguments.of(List.of(PrimaryLoanSummaryDto.RepaymentParticipate.SELF, PrimaryLoanSummaryDto.RepaymentParticipate.PANEL),
+                        List.of("10"),
+                        List.of("20"),
+                        0,
+                        false),
+                Arguments.of(List.of(PrimaryLoanSummaryDto.RepaymentParticipate.SYSTEM),
+                        List.of("10"),
+                        List.of("20"),
+                        0,
+                        false)
+        );
+    }
+
 
     private String generateLoanSummarySubtitle(PrimaryLoanSummaryDto primaryLoanSummaryDto) {
         if (primaryLoanSummaryDto.getArrearsDays() == 0) {
