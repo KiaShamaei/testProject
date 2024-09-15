@@ -79,7 +79,7 @@ public abstract class ConditionTemplateMapper {
     @SuppressWarnings({"UnusedDeclaration"})
     @Mapping(source = "markdownDTO.text", target = "markdownText")
     @Mapping(source = "title", target = "title", defaultValue = "")
-    @Mapping(source = "imagePath", target = "image", qualifiedByName = "setMarkdownImage", conditionExpression = "java(markdownDTO.getImagePath()!=null)")
+    @Mapping(source = "imagePath", target = "image", qualifiedByName = "setMarkdownImage", conditionExpression = "java(markdownDTO.getImagePath() != null)")
     @Mapping(expression = "java(toLoanConditionMarkDownStyle(markdownDTO.getStyle()))", target = "style")
     public abstract LoanConditionMarkDown toLoanConditionMarkDown(MarkdownDTO markdownDTO);
 
