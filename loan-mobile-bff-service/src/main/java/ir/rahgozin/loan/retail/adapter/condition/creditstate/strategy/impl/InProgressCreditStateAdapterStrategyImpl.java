@@ -84,7 +84,8 @@ public class InProgressCreditStateAdapterStrategyImpl implements CreditStateAdap
         creditStateBuilder.setAvailableAmountDescription(creditStateDTO.getAvailableAmountDescription());
 
         log.info("Setting available amount in InProgressCreditStateAdapter for product {}", productStatusDto.getCode());
-        creditStateBuilder.setAvailableAmount(protoMapperUtil.mapAmount(creditState.getAvailableAmount()));
+        Optional.ofNullable(creditState.getAvailableAmount())
+                .ifPresent(availableAmount -> creditStateBuilder.setAvailableAmount(protoMapperUtil.mapAmount(availableAmount)));
 
         ImageAsset imageAsset = imageAssetFactory.createImagePath(globalAppInfo
                 .getGrayListProductImagePath().concat(productStatusDto.getCode()), productStatusDto.getCode());
