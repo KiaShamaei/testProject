@@ -71,7 +71,7 @@ public class CompletedCreditStateAdapterStrategyImpl implements CreditStateAdapt
         setBadgeStatus(creditState.getState(), creditStateBuilder);
 
         log.info("Setting credit steps in CompleteCreditStateAdapter for product {}", productStatusDto.getCode());
-        if (templateState.equals(ConditionTemplate.State.WHITE_LIST_FIRST_STEP)) {
+        if ((templateState.equals(ConditionTemplate.State.WHITE_LIST_FIRST_STEP) || CreditEngineReason.PENDING_WHITELIST.getReason().equals(creditState.getState().getReason()))) {
             productCreditStateMapper.toLoanProductCreditStateAchievement(creditStateBuilder, creditState);
         }
         List<Hint> hints = hintManagementService.getHintsByProductStateCheckingAndKeysInAndPagesIn(productStatusDto, keys,
@@ -83,7 +83,7 @@ public class CompletedCreditStateAdapterStrategyImpl implements CreditStateAdapt
         setHints(productStatusDto, hints, creditState, creditStateBuilder);
 
         log.info("Setting action buttons in CompleteCreditStateAdapter for product {}", productStatusDto.getCode());
-        setActionButtons(creditStateDTO, creditState, productStatusDto, creditStateBuilder);
+        setActionButtons(templateState, creditStateDTO, creditState, productStatusDto, creditStateBuilder);
 
         log.info("Setting available amount description in CompleteCreditStateAdapter for product {}", productStatusDto.getCode());
         creditStateBuilder.setAvailableAmountDescription(creditStateDTO.getAvailableAmountDescription());
@@ -143,22 +143,29 @@ public class CompletedCreditStateAdapterStrategyImpl implements CreditStateAdapt
                 .build());
     }
 
-    private void setActionButtons(CreditStateDTO creditStateDTO, CreditEngineResponseDto creditState, ProductStatusDto productStatusDto, LoanProductCreditStateAchievement.Builder creditStateBuilder) {
+    private void setActionButtons(ConditionTemplate.State templateState, CreditStateDTO creditStateDTO, CreditEngineResponseDto creditState, ProductStatusDto productStatusDto, LoanProductCreditStateAchievement.Builder creditStateBuilder) {
         if (Objects.isNull(creditStateDTO.getActionButtons()) || creditStateDTO.getActionButtons().isEmpty()) {
             log.info("Setting action buttons is ignored in CompleteCreditStateAdapter, state={}, reason={}", creditState.getState(), creditState.getState().getReason());
             return;
         }
         // In here we know that we have two ActionButtons, and we must disable them in some cases
-        if (!CreditEngineReason.PENDING_WHITELIST.getReason().equals(creditState.getState().getReason())) {
-            ActionButton requestButton = creditStateDTO.getActionButtons().get(0);
-            creditStateBuilder.addActionButtons(actionButtonMapper.toActionButton(requestButton));
-        }
+        if ((templateState.equals(ConditionTemplate.State.WHITE_LIST_FIRST_STEP)
+                || templateState.equals(ConditionTemplate.State.WHITE_LIST_NEXT_STEP))
+                && (creditStateDTO.getActionButtons().size() > 1)) {
+            if (!CreditEngineReason.PENDING_WHITELIST.getReason().equals(creditState.getState().getReason())) {
+                ActionButton requestButton = creditStateDTO.getActionButtons().get(0);
+                creditStateBuilder.addActionButtons(actionButtonMapper.toActionButton(requestButton));
+            }
 
-        if (productStatusDto.getMaxAmount().equals(creditState.getAvailableAmount()) && creditState.getAllocationCount() >= 1) {
-            log.info("higher amount action button setting is ignored for product {}", productStatusDto.getCode());
+            if (productStatusDto.getMaxAmount().equals(creditState.getAvailableAmount()) && creditState.getAllocationCount() >= 1 &&
+                    !CreditEngineReason.VIP.getReason().equals(creditState.getState().getReason())) {
+                log.info("higher amount action button setting is ignored for product {}", productStatusDto.getCode());
+            } else {
+                ActionButton moreAmountGuideButton = creditStateDTO.getActionButtons().get(1);
+                creditStateBuilder.addActionButtons(actionButtonMapper.toActionButton(moreAmountGuideButton));
+            }
         } else {
-            ActionButton moreAmountGuideButton = creditStateDTO.getActionButtons().get(1);
-            creditStateBuilder.addActionButtons(actionButtonMapper.toActionButton(moreAmountGuideButton));
+            creditStateDTO.getActionButtons().forEach(actionButton -> creditStateBuilder.addActionButtons(actionButtonMapper.toActionButton(actionButton)));
         }
     }
 

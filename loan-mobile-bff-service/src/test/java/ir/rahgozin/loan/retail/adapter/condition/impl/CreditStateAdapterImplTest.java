@@ -23,6 +23,7 @@ import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
 import ir.rahgozin.loan.retail.repository.hint.entity.Hint;
 import ir.rahgozin.loan.retail.repository.product.entity.Product;
 import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
+import ir.rahgozin.loan.retail.service.condition.dto.CreditStateDTO;
 import ir.rahgozin.loan.retail.service.hint.impl.HintManagementServiceImpl;
 import ir.rahgozin.loan.retail.service.hint.impl.HintProfileServiceImpl;
 import ir.rahgozin.loan.retail.service.hint.mapper.HintMapper;
@@ -191,12 +192,18 @@ class CreditStateAdapterImplTest extends BaseUnitTest {
                 .thenReturn(false);
         List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoListForWhiteList();
         Map<ConditionSectionBundle, Object> note = new EnumMap<>(ConditionSectionBundle.class);
-        note.put(ConditionSectionBundle.TEMPLATE_STATE, ConditionTemplate.State.WHITE_LIST_FIRST_STEP);
+        CreditStateDTO creditStateDTO;
+        if (creditEngineResponseDto.getState().getReason().equals(CreditEngineReason.PENDING_WHITELIST.getReason())) {
+            note.put(ConditionSectionBundle.TEMPLATE_STATE, ConditionTemplate.State.GRAY_LIST_FIRST_STEP);
+            creditStateDTO = conditionSectionMockHandler.mockFirstLoanGrayListCreditStateDto();
+        } else {
+            note.put(ConditionSectionBundle.TEMPLATE_STATE, ConditionTemplate.State.WHITE_LIST_FIRST_STEP);
+            creditStateDTO = conditionSectionMockHandler.mockFirstLoanWhiteListCreditStateDto();
+        }
         note.put(ConditionSectionBundle.PRODUCT, productStatusDtos.get(0));
         note.put(ConditionSectionBundle.CREDIT_STATE, creditEngineResponseDto);
         note.put(ConditionSectionBundle.CONDITION_SECTION, "1");
 
-        var creditStateDTO = conditionSectionMockHandler.mockFirstLoanWhiteListCreditStateDto();
         var dto = LoanConditionSectionAdapterDTO.builder()
                 .sectionId("1")
                 .object(creditStateDTO)
