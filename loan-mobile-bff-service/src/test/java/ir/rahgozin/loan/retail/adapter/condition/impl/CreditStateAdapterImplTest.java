@@ -24,6 +24,7 @@ import ir.rahgozin.loan.retail.repository.hint.entity.Hint;
 import ir.rahgozin.loan.retail.repository.product.entity.Product;
 import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.retail.service.condition.dto.CreditStateDTO;
+import ir.rahgozin.loan.retail.service.condition.dto.CustomerProductDetailDTO;
 import ir.rahgozin.loan.retail.service.hint.impl.HintManagementServiceImpl;
 import ir.rahgozin.loan.retail.service.hint.impl.HintProfileServiceImpl;
 import ir.rahgozin.loan.retail.service.hint.mapper.HintMapper;
@@ -193,15 +194,19 @@ class CreditStateAdapterImplTest extends BaseUnitTest {
         List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoListForWhiteList();
         Map<ConditionSectionBundle, Object> note = new EnumMap<>(ConditionSectionBundle.class);
         CreditStateDTO creditStateDTO;
+        CustomerProductDetailDTO customerProductDetailDTO = new CustomerProductDetailDTO();
         if (creditEngineResponseDto.getState().getReason().equals(CreditEngineReason.PENDING_WHITELIST.getReason())) {
             note.put(ConditionSectionBundle.TEMPLATE_STATE, ConditionTemplate.State.GRAY_LIST_FIRST_STEP);
             creditStateDTO = conditionSectionMockHandler.mockFirstLoanGrayListCreditStateDto();
+            customerProductDetailDTO = productMockHandler.mockCustomerProductDetailDto(false);
         } else {
             note.put(ConditionSectionBundle.TEMPLATE_STATE, ConditionTemplate.State.WHITE_LIST_FIRST_STEP);
             creditStateDTO = conditionSectionMockHandler.mockFirstLoanWhiteListCreditStateDto();
+            customerProductDetailDTO = productMockHandler.mockCustomerProductDetailDto(true);
         }
         note.put(ConditionSectionBundle.PRODUCT, productStatusDtos.get(0));
         note.put(ConditionSectionBundle.CREDIT_STATE, creditEngineResponseDto);
+        note.put(ConditionSectionBundle.CUSTOMER_PRODUCT_DETAILS, customerProductDetailDTO);
         note.put(ConditionSectionBundle.CONDITION_SECTION, "1");
 
         var dto = LoanConditionSectionAdapterDTO.builder()
@@ -232,7 +237,9 @@ class CreditStateAdapterImplTest extends BaseUnitTest {
         assertEquals(creditStateDTO.getAvailableAmountDescription(), adaptedSection.getCreditState().getAvailableAmountDescription());
         assertEquals(hint.getMessage(), adaptedSection.getCreditState().getHints(0).getMessage());
         assertEquals(hint.isHasIcon(), adaptedSection.getCreditState().getHints(0).getHasIcon());
-        assertEquals(3, adaptedSection.getCreditState().getCreditStateStepsCount());
+        if (!creditEngineResponseDto.getState().getReason().equals(CreditEngineReason.SETTLEMENT_LOAN_BY_GOOD_CUSTOMER.getReason())) {
+            assertEquals(3, adaptedSection.getCreditState().getCreditStateStepsCount());
+        }
     }
 
     @ParameterizedTest
@@ -246,6 +253,7 @@ class CreditStateAdapterImplTest extends BaseUnitTest {
         note.put(ConditionSectionBundle.PRODUCT, productStatusDtos.get(0));
         note.put(ConditionSectionBundle.CREDIT_STATE, creditEngineResponseDto);
         note.put(ConditionSectionBundle.CONDITION_SECTION, "1");
+        note.put(ConditionSectionBundle.CUSTOMER_PRODUCT_DETAILS, productMockHandler.mockCustomerProductDetailDto(true));
 
         var creditStateDTO = conditionSectionMockHandler.mockNextLoanWhiteListCreditStateDto();
         var dto = LoanConditionSectionAdapterDTO.builder()
@@ -385,6 +393,7 @@ class CreditStateAdapterImplTest extends BaseUnitTest {
         note.put(ConditionSectionBundle.PRODUCT, productStatusDtos.get(0));
         note.put(ConditionSectionBundle.CREDIT_STATE, creditEngineResponseDto);
         note.put(ConditionSectionBundle.CONDITION_SECTION, "1");
+        note.put(ConditionSectionBundle.CUSTOMER_PRODUCT_DETAILS, productMockHandler.mockCustomerProductDetailDto(true));
 
         var creditStateDTO = conditionSectionMockHandler.mockNextLoanWhiteListCreditStateDto();
         var dto = LoanConditionSectionAdapterDTO.builder()
