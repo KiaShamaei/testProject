@@ -19,6 +19,7 @@ import ir.rahgozin.loan.retail.repository.product.entity.Product;
 import ir.rahgozin.loan.retail.repository.productproperty.entity.ProductProperty;
 import ir.rahgozin.loan.retail.repository.section.entity.Section;
 import ir.rahgozin.loan.retail.repository.section.entity.SectionItem;
+import ir.rahgozin.loan.retail.service.condition.dto.CustomerProductDetailDTO;
 import org.springframework.context.annotation.Profile;
 
 import java.math.BigDecimal;
@@ -669,5 +670,13 @@ public class ProductMockHandler {
         productPlan.setEnabled(true);
         productPlan.setInstallmentsCalculationType(InstallmentsCalculationType.DIVIDER);
         return productPlan;
+    }
+
+    public CustomerProductDetailDTO mockCustomerProductDetailDto(boolean isWhiteList) {
+        CustomerProductDetailDTO customerProductDetailDTO = new CustomerProductDetailDTO();
+        customerProductDetailDTO.setWhiteList(isWhiteList);
+        customerProductDetailDTO.setGrayList(!isWhiteList);
+        customerProductDetailDTO.setCreditEngineInquiryRequired(true);
+        return customerProductDetailDTO;
     }
 }
