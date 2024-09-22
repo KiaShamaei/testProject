@@ -25,4 +25,13 @@
                     'WHITE_LIST', 'PRE_INITIATE_DESC', 0, 'LEADING', 0, 'PRE_INITIATE_PAGE', 'ACTIVE');
         </sql>
     </changeSet>
+
+    <changeSet id="add_action_references_limitation_LR_CONFIG" author="rasoul">
+        <sql>
+            INSERT INTO LR_CONFIGURATION (ID, CREATED_BY, CREATED_DATE, LAST_MODIFIED_BY, LAST_MODIFIED_DATE, KEY, VALUE,
+                                          DESCRIPTION, VALUE_TYPE, GROUP_TYPE, GROUP_KEY)
+            VALUES (LR_CONFIGURATION_SEQUENCE.nextval, 1, sysdate, 1, sysdate, 'ACTION_REFERENCES_MAX_NUMBER', '30',
+                    'حداکثر کد رهگیری که انتخاب شده و فرستاده می شود', 'GENERAL', 'GENERAL', null);
+        </sql>
+    </changeSet>
 </databaseChangeLog>

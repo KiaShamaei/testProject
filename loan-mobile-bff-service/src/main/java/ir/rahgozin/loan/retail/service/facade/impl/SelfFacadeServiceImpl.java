@@ -380,7 +380,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         Optional<BigDecimal> minAndMaxAmount = Optional.empty();
 
         if (product.isHasPreInitiate()) {
-            validateCreditEngineTrackingNumbers(cif, product.getCode(), principalAmount, request.getLoanCustomization().getActionIdsList().stream().toList());
+            validateCreditEngineActionIds(cif, product.getCode(), principalAmount, request.getLoanCustomization().getActionIdsList().stream().toList());
             minAndMaxAmount = Optional.of(principalAmount);
         }
 
@@ -1079,11 +1079,23 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     }
 
 
-    private void validateCreditEngineTrackingNumbers(String cif, String productCode, BigDecimal principalAmount, List<String> actionIds) {
+    private void validateCreditEngineActionIds(String cif, String productCode, BigDecimal principalAmount, List<String> actionIds) {
         if (actionIds.isEmpty()) {
             log.info("entered action id list is empty, cif: {}, productCode: {}", cif, productCode);
             throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_ACTION_ID_LIST_IS_EMPTY);
         }
+
+        if (new HashSet<>(actionIds).size() != actionIds.size()) {
+            log.info("entered reference numbers are duplicated, cif: {}, productCode: {}, entered references: {}", cif, productCode, actionIds);
+            throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_BAD_REQUEST_INPUT);
+        }
+
+        Integer maxReferencesCount = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.ACTION_REFERENCES_MAX_NUMBER).getIntegerValue();
+        if (maxReferencesCount < actionIds.size()) {
+            log.info("entered references count is greater than maximum number, cif: {}, productCode: {}, max reference number: {}, entered references size:{}", cif, productCode, maxReferencesCount, actionIds.size());
+            throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_NUMBER_OF_REFERENCE_NUMBERS_EXCEEDS_THE_LIMIT, String.valueOf(maxReferencesCount));
+        }
+
         List<CreditEngineCustomerActionDto> customerActions = creditEngineFeignHandler.getCustomerActions(cif, productCode);
         List<CreditEngineCustomerActionDto> selectedActions = customerActions.stream().filter(creditEngineCustomerActionDto -> actionIds.contains(creditEngineCustomerActionDto.getReferenceNumber()))
                 .toList();

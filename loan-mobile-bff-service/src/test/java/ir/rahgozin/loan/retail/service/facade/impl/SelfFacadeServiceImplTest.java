@@ -142,6 +142,10 @@ class SelfFacadeServiceImplTest extends BaseUnitTest {
         configuration.setValue("1,2");
         when(bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.DEFAULT_PRODUCT_PLAN_IDS))
                 .thenReturn(configuration);
+        BFFConfiguration configuration1 = new BFFConfiguration();
+        configuration1.setValue("30");
+        when(bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.ACTION_REFERENCES_MAX_NUMBER))
+                .thenReturn(configuration1);
         when(bffSystemConfig.getWhatIfMaxModes())
                 .thenReturn(300);
         GetAccountInfoDto accountInfoDto = new GetAccountInfoDto();
