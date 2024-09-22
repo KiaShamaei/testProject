@@ -17,7 +17,8 @@ public enum MobileExceptionErrorCodeEnum implements ErrorCodeEnumInterface {
     ERROR_REQUESTED_AMOUNT_IS_OUT_OF_PRODUCT_AMOUNT_RANGE(HttpStatus.BAD_REQUEST, "unhandled_error", "010-00015"),
     ERROR_REQUESTED_AMOUNT_RANGE_HAS_NOT_EQUAL_MIN_AND_MAX(HttpStatus.BAD_REQUEST, "unhandled_error", "010-00016"),
     ERROR_ACTION_ID_LIST_IS_EMPTY(HttpStatus.BAD_REQUEST, "unhandled_error", "010-00017"),
-    ERROR_REQUESTED_AMOUNT_IS_NOT_EQUAL_TO_SELECTED_ACTION_AMOUNTS(HttpStatus.BAD_REQUEST, "unhandled_error", "010-00018");
+    ERROR_REQUESTED_AMOUNT_IS_NOT_EQUAL_TO_SELECTED_ACTION_AMOUNTS(HttpStatus.BAD_REQUEST, "unhandled_error", "010-00018"),
+    ERROR_NUMBER_OF_REFERENCE_NUMBERS_EXCEEDS_THE_LIMIT(HttpStatus.BAD_REQUEST, "error.msg.mobile.reference.number.limitation", "010-00019");
 
     private HttpStatus httpStatus;
     private String errorName;

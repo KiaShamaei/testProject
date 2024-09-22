@@ -26,6 +26,7 @@ public enum BFFConfigurationEnum {
     DEFAULT_PRODUCT_ACTION_URI(Set.of(ConfigGroupType.GENERAL)),
     UPDATE_REQUIRED_PRODUCT_ACTION_URI(Set.of(ConfigGroupType.GENERAL)),
     DEFAULT_PRODUCT_PLAN_IDS(Set.of(ConfigGroupType.GENERAL)),
+    ACTION_REFERENCES_MAX_NUMBER(Set.of(ConfigGroupType.GENERAL))
     ;
 
     private final Set<ConfigGroupType> eligibleGroupTypes;
