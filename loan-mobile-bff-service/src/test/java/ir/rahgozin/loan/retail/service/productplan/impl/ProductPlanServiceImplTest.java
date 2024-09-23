@@ -15,7 +15,7 @@ import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.retail.service.productplan.ProductPlanService;
 import ir.rahgozin.loan.retail.service.productplan.mapper.ProductPlanServiceMapper;
 import ir.rahgozin.loan.retail.service.productplan.mapper.ProductPlanServiceMapperImpl;
-import ir.rahgozin.loan.retail.utils.ProductMockHandler;
+import ir.rahgozin.loan.retail.utils.mockhandler.ProductMockHandler;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;

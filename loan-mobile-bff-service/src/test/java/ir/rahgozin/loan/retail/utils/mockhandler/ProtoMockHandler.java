@@ -1,4 +1,4 @@
-package ir.rahgozin.loan.retail.utils;
+package ir.rahgozin.loan.retail.utils.mockhandler;
 
 import com.blubank.commons.types.types.*;
 import com.ibm.icu.number.NumberFormatter;
@@ -43,31 +43,31 @@ public class ProtoMockHandler {
 
     public Percent mockPercent(BigDecimal bigDecimal) {
         String percent = NumberFormatter.withLocale(LocaleContextHolder.getLocale())
-            .unit(MeasureUnit.PERCENT)
-            .format(bigDecimal.doubleValue()).toString();
+                .unit(MeasureUnit.PERCENT)
+                .format(bigDecimal.doubleValue()).toString();
 
         return Percent.newBuilder()
-            .setRawValue(bigDecimal.doubleValue())
-            .setLocalizedDescription(percent)
-            .build();
+                .setRawValue(bigDecimal.doubleValue())
+                .setLocalizedDescription(percent)
+                .build();
     }
 
     public AccountNumber mockAccountNumber(String accountNumber) {
         String lightPath = "light";
         String darkPath = "dark";
         ImageAsset.Builder imageAsset = ImageAsset.newBuilder().setBaseUri(URI.newBuilder().setAbsoluteString("minioBaseUrl").build())
-            .setPdfRelativePath("light.pdf")
-            .setSvgRelativePath("light.svg")
-            .setRasterRelativePath(BImageAssetRasterRelativePath.builder().hdpi(lightPath).mdpi(lightPath).xhdpi(lightPath).xxhdpi(lightPath).xxxhdpi(lightPath).build().toProto())
-            .setDarkStyle(ImageAsset.newBuilder().setBaseUri(URI.newBuilder().setAbsoluteString("minioBaseUrl"))
-                .setPdfRelativePath("dark.pdf")
-                .setSvgRelativePath("dark.svg")
-                .setRasterRelativePath(BImageAssetRasterRelativePath.builder().hdpi(darkPath).mdpi(darkPath).xhdpi(darkPath).xxhdpi(darkPath).xxxhdpi(darkPath).build().toProto()));
+                .setPdfRelativePath("light.pdf")
+                .setSvgRelativePath("light.svg")
+                .setRasterRelativePath(BImageAssetRasterRelativePath.builder().hdpi(lightPath).mdpi(lightPath).xhdpi(lightPath).xxhdpi(lightPath).xxxhdpi(lightPath).build().toProto())
+                .setDarkStyle(ImageAsset.newBuilder().setBaseUri(URI.newBuilder().setAbsoluteString("minioBaseUrl"))
+                        .setPdfRelativePath("dark.pdf")
+                        .setSvgRelativePath("dark.svg")
+                        .setRasterRelativePath(BImageAssetRasterRelativePath.builder().hdpi(darkPath).mdpi(darkPath).xhdpi(darkPath).xxhdpi(darkPath).xxxhdpi(darkPath).build().toProto()));
         return AccountNumber.newBuilder()
-            .setBank(solutions.saman.bluebank.Bank.newBuilder().setId("this.swift").setLocalizedDescription("blu").setLogo(imageAsset).setNamedLogo(imageAsset).build())
-            .setRawValue("this.identifier")
-            .setLatinDescription(formatAccountNumber(accountNumber, (Locale) null))
-            .setLocalizedDescription(formatAccountNumber(accountNumber, Defaults.DEFAULT_LOCALE))
-            .build();
+                .setBank(solutions.saman.bluebank.Bank.newBuilder().setId("this.swift").setLocalizedDescription("blu").setLogo(imageAsset).setNamedLogo(imageAsset).build())
+                .setRawValue("this.identifier")
+                .setLatinDescription(formatAccountNumber(accountNumber, (Locale) null))
+                .setLocalizedDescription(formatAccountNumber(accountNumber, Defaults.DEFAULT_LOCALE))
+                .build();
     }
 }

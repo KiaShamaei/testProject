@@ -4,7 +4,7 @@ import ir.rahgozin.loan.retail.base.BaseUnitTest;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.retail.model.enumuration.ProductAvailabilityStatus;
 import ir.rahgozin.loan.retail.service.product.ProductStatusService;
-import ir.rahgozin.loan.retail.utils.ProductMockHandler;
+import ir.rahgozin.loan.retail.utils.mockhandler.ProductMockHandler;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import org.junit.jupiter.api.Test;

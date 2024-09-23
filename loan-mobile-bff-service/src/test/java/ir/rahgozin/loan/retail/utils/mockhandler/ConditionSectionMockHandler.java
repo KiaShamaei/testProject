@@ -1,4 +1,4 @@
-package ir.rahgozin.loan.retail.utils;
+package ir.rahgozin.loan.retail.utils.mockhandler;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionSection.Code;
 
 import ir.rahgozin.loan.retail.service.condition.dto.OverviewDTO.StepState;
@@ -418,7 +418,7 @@ public class ConditionSectionMockHandler {
         return conditionSection1;
     }
 
-    private ConditionSection getStepsConditionSection() {
+    private static ConditionSection getStepsConditionSection() {
         ConditionSection conditionSection3 = new ConditionSection();
         conditionSection3.setCode(Code.GENERAL);
         conditionSection3.setId(24L);
@@ -959,7 +959,7 @@ public class ConditionSectionMockHandler {
         return sections;
     }
 
-    public List<ConditionTemplateSection> getSectionsForGrayListFirstStep() {
+    public static List<ConditionTemplateSection> getSectionsForGrayListFirstStep() {
         List<ConditionTemplateSection> sections = new ArrayList<>();
         ConditionTemplateSection section1 = new ConditionTemplateSection();
         section1.setId(1L);

@@ -53,7 +53,7 @@ import ir.rahgozin.loan.retail.service.section.SectionService;
 import ir.rahgozin.loan.retail.service.sectioninquiry.impl.SectionInquiryServiceImpl;
 import ir.rahgozin.loan.retail.service.whatif.WhatIfService;
 import ir.rahgozin.loan.retail.service.whatif.mapper.WhatIfServiceMapperImpl;
-import ir.rahgozin.loan.retail.utils.*;
+import ir.rahgozin.loan.retail.utils.mockhandler.*;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import org.junit.jupiter.api.AfterEach;

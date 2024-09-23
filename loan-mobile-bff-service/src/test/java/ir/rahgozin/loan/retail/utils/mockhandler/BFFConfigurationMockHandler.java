@@ -1,4 +1,4 @@
-package ir.rahgozin.loan.retail.utils;
+package ir.rahgozin.loan.retail.utils.mockhandler;
 
 import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.retail.model.enumuration.ConfigGroupType;
@@ -27,7 +27,7 @@ public class BFFConfigurationMockHandler {
         return bffConfiguration;
     }
 
-    public BFFConfiguration mockGeneralConfig(BFFConfigurationEnum key,String value) {
+    public BFFConfiguration mockGeneralConfig(BFFConfigurationEnum key, String value) {
         BFFConfiguration bffConfiguration = new BFFConfiguration();
         bffConfiguration.setId(1L);
         bffConfiguration.setKey(key);

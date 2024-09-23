@@ -1,4 +1,4 @@
-package ir.rahgozin.loan.retail.utils;
+package ir.rahgozin.loan.retail.utils.mockhandler;
 
 import java.math.BigDecimal;
 
@@ -13,7 +13,7 @@ import java.util.List;
 @Profile("test")
 public class ProductBulkFeignMockHandler {
 
-    public ProductBulkDecisionMakerResponse mockBulkGetDecision(List<DecisionParam> decisionParams) {
+    public static ProductBulkDecisionMakerResponse mockBulkGetDecision(List<DecisionParam> decisionParams) {
         ProductBulkDecisionMakerResponse productBulkDecisionMakerResponse = new ProductBulkDecisionMakerResponse();
         productBulkDecisionMakerResponse.setProductCode("10");
         ArrayList<DecisionResultDto> decisionList = new ArrayList<>();
