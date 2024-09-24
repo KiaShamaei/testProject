@@ -186,6 +186,43 @@ public class ProductMockHandler {
         return productList;
     }
 
+
+    public List<Product> mockCustomActiveVisibleProductListWithVisibleInLoanListTrue(List<String> creditProductCodes) {
+        List<Product> productList = new ArrayList<>();
+        Section section1 = new Section();
+        section1.setId(1L);
+        SectionItem sectionItem1 = new SectionItem();
+        sectionItem1.setId(1L);
+        sectionItem1.setVisible(true);
+        sectionItem1.setPriority(1);
+        sectionItem1.setSection(section1);
+        Product product1 = new Product();
+        product1.setId(1L);
+        product1.setCode(creditProductCodes.get(0));
+        product1.setSectionItem(sectionItem1);
+        product1.setVisibleInLoanList(true);
+        product1.setVisibleBanner(true);
+        productList.add(product1);
+
+        if (creditProductCodes.size() > 1 ) {
+            Section section2 = new Section();
+            section2.setId(2L);
+            SectionItem sectionItem2 = new SectionItem();
+            sectionItem2.setId(2L);
+            sectionItem2.setVisible(true);
+            sectionItem2.setPriority(2);
+            sectionItem2.setSection(section2);
+            Product product2 = new Product();
+            product2.setId(2L);
+            product2.setCode(creditProductCodes.get(1));
+            product2.setSectionItem(sectionItem2);
+            product2.setVisibleInLoanList(true);
+            product2.setVisibleBanner(true);
+            productList.add(product2);
+        }
+        return productList;
+    }
+
     public List<Product> mockActiveVisibleProductListWithVisibleInLoanListFalseAndWhiteList() {
         List<Product> productList = new ArrayList<>();
         Section section1 = new Section();
