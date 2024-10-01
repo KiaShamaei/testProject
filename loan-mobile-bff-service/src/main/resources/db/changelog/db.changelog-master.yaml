@@ -11,3 +11,7 @@ databaseChangeLog:
       file: db/changelog/changes/changelog-v-2.11.0.xml
   - include:
       file: db/changelog/changes/changelog-v-2.12.0.xml
+  - include:
+      file: db/changelog/changes/changelog-v-3.6.0.xml
+  - include:
+      file: db/changelog/changes/changelog-v-3.7.0.xml

@@ -1,8 +1,9 @@
 package ir.rahgozin.loan.retail.model.enumuration;
 
 public enum HintTypeEnum {
-
-    PRODUCT_DESC,
+    UNSPECIFIED,
+    PRODUCT_DESC_V1,
+    PRODUCT_DESC_V2,
     LESS_FEE,
     FEE_NOTE,
     CONFIRMATION,

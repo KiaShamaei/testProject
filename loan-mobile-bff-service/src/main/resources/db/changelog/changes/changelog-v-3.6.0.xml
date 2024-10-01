@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <property name="now" value="sysdate" dbms="oracle"/>
+    <property name="now" value="CURRENT_TIMESTAMP()" dbms="h2"/>
+
+    <changeSet id="add_STATE_LR_HINT" author="rasoul">
+        <addColumn tableName="LR_HINT">
+            <column name="STATE" type="VARCHAR2(255 CHAR)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="update_hint_type_PRODUCT_DESC_TO_PRODUCT_DESC_V1_LR_HINT" author="rasoul">
+        <update tableName="LR_HINT">
+            <column name="TYPE" value="PRODUCT_DESC_V1"/>
+            <where>TYPE='PRODUCT_DESC'</where>
+        </update>
+    </changeSet>
+
+    <changeSet id="insert_product_desc_v2_hint_type_with_state_gray_list_into_LR_HINT" author="rasoul">
+        <insert tableName="LR_HINT">
+            <column name="id" valueSequenceNext="HINT_SEQUENCE"/>
+            <column name="MESSAGE" value="مشاهده اقساط و شرایط بازپرداخت وام‌های بلو"/>
+            <column name="TYPE" value="PRODUCT_DESC_V2"/>
+            <column name="STATE" value="GRAY_LIST"/>
+            <column name="POSITION" value="GENERAL"/>
+            <column name="ALERT_LEVEL" value="UNSPECIFIED"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="add_INSTALLMENTS_CALCULATION_TYPE_LR_PRODUCT_PLAN" author="rasoul">
+        <addColumn tableName="LR_PRODUCT_PLAN">
+            <column name="INSTALLMENTS_CALCULATION_TYPE" type="VARCHAR2(255 CHAR)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="add_INSTALLMENTS_CALCULATION_TYPE_LR_PRODUCT_PLAN_AUD" author="rasoul">
+        <addColumn tableName="LR_PRODUCT_PLAN_AUD">
+            <column name="INSTALLMENTS_CALCULATION_TYPE" type="VARCHAR2(255 CHAR)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="update_exist_product_plans_installments_calculation_type_to_LR_PRODUCT_PLAN" author="rasoul">
+        <update tableName="LR_PRODUCT_PLAN">
+            <column name="INSTALLMENTS_CALCULATION_TYPE" value="DIVIDER"/>
+        </update>
+    </changeSet>
+
+    <changeSet id="add_not_null_constraints_on_INSTALLMENTS_CALCULATION_TYPE_LR_PRODUCT_PLAN" author="rasoul">
+        <addNotNullConstraint tableName="LR_PRODUCT_PLAN" columnName="INSTALLMENTS_CALCULATION_TYPE"/>
+    </changeSet>
+
+    <!--  copy the installment divider values to varchar(255) and set them into INSTALLMENTS_VALUE -->
+    <changeSet id="add_INSTALLMENTS_VALUE_LR_PRODUCT_PLAN" author="rasoul">
+        <addColumn tableName="LR_PRODUCT_PLAN">
+            <column name="INSTALLMENTS_VALUE" type="VARCHAR2(255 CHAR)"
+                    valueComputed="TO_CHAR(INSTALLMENT_DIVIDER)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="add_INSTALLMENTS_VALUE_LR_PRODUCT_PLAN_AUD" author="rasoul">
+        <addColumn tableName="LR_PRODUCT_PLAN_AUD">
+            <column name="INSTALLMENTS_VALUE" type="VARCHAR2(255 CHAR)"
+                    valueComputed="TO_CHAR(INSTALLMENT_DIVIDER)"/>
+        </addColumn>
+    </changeSet>
+
+
+    <changeSet id="rename_INSTALLMENT_DIVIDER_LR_PRODUCT_PLAN" author="rasoul">
+        <renameColumn
+                tableName="LR_PRODUCT_PLAN"
+                oldColumnName="INSTALLMENT_DIVIDER"
+                newColumnName="DEPRECATED_INSTALLMENT_DIVIDER"/>
+    </changeSet>
+
+    <changeSet id="rename_INSTALLMENT_DIVIDER_LR_PRODUCT_PLAN_AUD" author="rasoul">
+        <renameColumn
+                tableName="LR_PRODUCT_PLAN_AUD"
+                oldColumnName="INSTALLMENT_DIVIDER"
+                newColumnName="DEPRECATED_INSTALLMENT_DIVIDER"/>
+    </changeSet>
+
+    <changeSet id="add_not_null_constraints_on_INSTALLMENTS_VALUE_LR_PRODUCT_PLAN" author="rasoul">
+        <addNotNullConstraint tableName="LR_PRODUCT_PLAN" columnName="INSTALLMENTS_VALUE"/>
+    </changeSet>
+
+    <!--    Hint Changes   -->
+    <changeSet id="add_KEY_LR_HINT" author="rasoul">
+        <addColumn tableName="LR_HINT">
+            <column name="KEY" type="VARCHAR2(255 CHAR)"
+                    valueComputed="TYPE"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="add_HAS_ICON_LR_HINT" author="rasoul">
+        <addColumn tableName="LR_HINT">
+            <column name="HAS_ICON" type="boolean"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="add_MESSAGE_ALIGNMENT_LR_HINT" author="rasoul">
+        <addColumn tableName="LR_HINT">
+            <column name="MESSAGE_ALIGNMENT" type="VARCHAR2(255 CHAR)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="add_POSITION_NUMBER_LR_HINT" author="rasoul">
+        <addColumn tableName="LR_HINT">
+            <column name="POSITION_NUMBER" type="NUMBER(3,0)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="add_PAGE_LR_HINT" author="rasoul">
+        <addColumn tableName="LR_HINT">
+            <column name="PAGE" type="VARCHAR2(255 CHAR)"/>
+        </addColumn>
+    </changeSet>
+
+    <!--  Hint migration  -->
+    <changeSet id="fill_PAGE_FOR_PRESENT_ENTITIES_LR_HINT" author="rasoul">
+        <update tableName="LR_HINT">
+            <column name="PAGE" value="CREDIT_STATE"/>
+            <where>
+                KEY='CREDIT_STATE_CURRENT_STATE_NOT_PASS'
+                or
+                KEY='CREDIT_STATE_CURRENT_STATE_PASS'
+                or
+                KEY='CREDIT_STATE_COMPLETED'
+            </where>
+        </update>
+        <update tableName="LR_HINT">
+            <column name="PAGE" value="HOME_PAGE"/>
+            <where>KEY='HOME_PAGE'</where>
+        </update>
+        <update tableName="LR_HINT">
+            <column name="PAGE" value="CONFIRM_PAGE"/>
+            <where>KEY='CONFIRMATION'</where>
+        </update>
+        <update tableName="LR_HINT">
+            <column name="PAGE" value="CONDITION_PAGE"/>
+            <where>KEY='WAITING_FOR_ESTABLISH'</where>
+        </update>
+        <update tableName="LR_HINT">
+            <column name="PAGE" value="CALCULATOR_PAGE"/>
+            <where>
+                KEY='FEE_NOTE'
+                or
+                KEY='LESS_FEE'
+                or
+                KEY='PRODUCT_DESC_V1'
+                or
+                KEY='PRODUCT_DESC_V2'
+            </where>
+        </update>
+        <update tableName="LR_HINT">
+            <column name="PAGE" value="UNSPECIFIED"/>
+            <where>
+                PAGE is Null
+            </where>
+        </update>
+    </changeSet>
+
+    <changeSet id="fill_HAS_ICON_LR_HINT" author="rasoul">
+        <update tableName="LR_HINT">
+            <column name="HAS_ICON" value="1"/>
+            <where>
+                ALERT_LEVEL='INFO'
+                or
+                ALERT_LEVEL='WARNING'
+                or
+                ALERT_LEVEL='SUCCESS'
+                or
+                ALERT_LEVEL='DANGER'
+            </where>
+        </update>
+        <update tableName="LR_HINT">
+            <column name="HAS_ICON" value="0"/>
+            <where>
+                ALERT_LEVEL='UNSPECIFIED'
+            </where>
+        </update>
+    </changeSet>
+
+    <changeSet id="fill_MESSAGE_ALIGNMENT_LR_HINT" author="rasoul">
+        <update tableName="LR_HINT">
+            <column name="MESSAGE_ALIGNMENT" value="LEADING"/>
+        </update>
+    </changeSet>
+
+    <changeSet id="fill_POSITION_NUMBER_LR_HINT" author="rasoul">
+        <update tableName="LR_HINT">
+            <column name="POSITION_NUMBER" value="0"/>
+        </update>
+    </changeSet>
+
+    <changeSet id="add_NULL_CONSTRAINT_TO_HAS_ICON_AND_KEY_AND_POSITION_NUMBER_AND_PAGE_AND_MESSAGE_ALIGNMENT_LR_HINT" author="rasoul">
+        <addNotNullConstraint tableName="LR_HINT" columnName="HAS_ICON"/>
+        <addNotNullConstraint tableName="LR_HINT" columnName="KEY"/>
+        <addNotNullConstraint tableName="LR_HINT" columnName="POSITION_NUMBER"/>
+        <addNotNullConstraint tableName="LR_HINT" columnName="PAGE"/>
+        <addNotNullConstraint tableName="LR_HINT" columnName="MESSAGE_ALIGNMENT"/>
+    </changeSet>
+
+</databaseChangeLog>

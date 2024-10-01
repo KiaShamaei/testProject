@@ -17,9 +17,12 @@ import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtilImpl
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
+import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
 import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.retail.service.condition.mapper.ConditionTemplateMapperImpl;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
+import ir.rahgozin.loan.retail.service.hint.impl.HintProfileServiceImpl;
+import ir.rahgozin.loan.retail.service.hint.mapper.HintMapperImpl;
 import ir.rahgozin.loan.retail.service.product.ProductService;
 import ir.rahgozin.loan.retail.utils.ConditionSectionMockHandler;
 import ir.rahgozin.loan.retail.utils.ImageAssetFactoryMockHandler;
@@ -41,7 +44,6 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.*;
 import static org.mockito.Mockito.when;
 
 @FieldDefaults(level = AccessLevel.PRIVATE)
@@ -49,6 +51,8 @@ import static org.mockito.Mockito.when;
         ProductCreditStateAdapterImpl.class,
         ImageAssetFactoryMockHandler.class,
         ProtoMapperUtilImpl.class,
+        HintMapperImpl.class,
+        HintProfileServiceImpl.class,
         ProductCreditStateMapperImpl.class,
         ConditionTemplateMapperImpl.class,
         ApplicationProcessAdapter.class,
@@ -86,6 +90,8 @@ class ApplicationProcessAdapterTest extends BaseUnitTest {
     ConfigFeignHandler configFeignHandler;
     @MockBean
     BFFConfigurationService bffConfigurationService;
+    @MockBean
+    HintProfileRepository hintProfileRepository;
 
     @BeforeEach
     void setUp() {
@@ -100,7 +106,7 @@ class ApplicationProcessAdapterTest extends BaseUnitTest {
         when(globalAppInfo.getCreditStateImagePath())
                 .thenReturn("credit-state/image/");
         when(productService.getByCode(any(String.class)))
-                .thenReturn(productMockHandler.mockProductForCondition());
+                .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.WAITING_FOR_SIGN));
         when(imageAssetFactory.createImagePath(anyString(), anyString()))
                 .thenReturn(imageAssetFactoryMockHandler.mockImageAsset());
     }

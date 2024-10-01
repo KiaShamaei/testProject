@@ -362,7 +362,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         ProductStatusDto productStatusDto = productOnboardingFeignHandler.getEligibleProductStatus(cif, List.of(productCode))
                 .stream().findFirst().orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));
 
-        productPlanService.generateDecisionParams(productStatusDto).stream().filter(param ->
+        productPlanService.generateDecisionParams(productStatusDto, Optional.empty(), Optional.empty()).stream().filter(param ->
                 BigDecimalUtils.areEqual(param.getLoanPrincipalAmount(),
                         protoMapperUtil.mapBigDecimal(request.getLoanCustomization().getPrincipalAmount())) &&
                 param.getLoanTerm().equals(request.getLoanCustomization().getInstallments())).findFirst().orElseThrow(() ->

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <property name="now" value="sysdate" dbms="oracle"/>
+    <property name="now" value="CURRENT_TIMESTAMP()" dbms="h2"/>
+
+
+    <!--  Condition template migration  -->
+    <changeSet id="update_GRAY_LIST_AND_WHITE_LIST_STATES_LR_CONDITION_TEMPLATE" author="rasoul">
+        <sql>
+            update LR_CONDITION_TEMPLATE SET STATE='WHITE_LIST_FIRST_STEP' where STATE = 'WHITE_LIST';
+            update LR_CONDITION_TEMPLATE SET STATE='GRAY_LIST_FIRST_STEP' where STATE = 'GRAY_LIST';
+        </sql>
+    </changeSet>
+
+    <changeSet id="add_IS_CALL_CREDIT_ENGINE_REQUIRED_COLUMN_LR_PRODUCT" author="rasoul">
+        <sql>
+            ALTER TABLE LR_PRODUCT ADD IS_CREDIT_ENGINE_INQUIRY_REQUIRED NUMBER(1) DEFAULT 0 NOT NULL;
+        </sql>
+    </changeSet>
+
+    <changeSet id="insert_CREDIT_STATE_VIP_TITLE_HINT_LR_HINT" author="rasoul">
+        <sql>
+            INSERT INTO LR_HINT (ID, MESSAGE, PLACEHOLDERS, TYPE, POSITION, ALERT_LEVEL, STATE, KEY, HAS_ICON,
+                                 MESSAGE_ALIGNMENT,
+                                 POSITION_NUMBER, PAGE)
+            VALUES (HINT_SEQUENCE.nextval, 'وام نقدی بلو', null, 'CREDIT_STATE_VIP_TITLE', 'UNSPECIFIED', 'UNSPECIFIED',
+                    'WHITE_LIST', 'CREDIT_STATE_VIP_TITLE', 0, 'CENTER', 0, 'CONDITION_PAGE');
+        </sql>
+    </changeSet>
+
+    <changeSet id="drop_not_null_constraint_for_TITLE_IN_LR_CONDITION_TEMPLATE" author="rasoul">
+        <sql>
+            alter table LR_CONDITION_TEMPLATE modify TITLE null;
+        </sql>
+    </changeSet>
+
+    <changeSet id="add_CODE_LR_CONDITION_SECTION" author="rasoul">
+        <sql>
+            ALTER TABLE LR_CONDITION_SECTION ADD CODE VARCHAR2(255) DEFAULT 'GENERAL' NOT NULL;
+        </sql>
+    </changeSet>
+
+    <changeSet id="add_STATUS_LR_HINT" author="rasoul">
+        <sql>
+            ALTER TABLE LR_HINT ADD STATUS VARCHAR2(255) DEFAULT 'ACTIVE' NOT NULL;
+        </sql>
+    </changeSet>
+</databaseChangeLog>

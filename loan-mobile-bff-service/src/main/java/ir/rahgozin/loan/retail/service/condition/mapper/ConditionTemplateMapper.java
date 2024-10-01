@@ -13,6 +13,7 @@ import solutions.saman.base.URI;
 import solutions.saman.bluebank.*;
 import solutions.saman.presentation.ActionButtonSize;
 import solutions.saman.presentation.ActionButtonStyle;
+import solutions.saman.presentation.ImageAsset;
 
 import java.util.List;
 
@@ -77,8 +78,15 @@ public abstract class ConditionTemplateMapper {
 
     @SuppressWarnings({"UnusedDeclaration"})
     @Mapping(source = "markdownDTO.text", target = "markdownText")
+    @Mapping(source = "title", target = "title", defaultValue = "")
+    @Mapping(source = "imagePath", target = "image", qualifiedByName = "setMarkdownImage", conditionExpression = "java(markdownDTO.getImagePath() != null)")
     @Mapping(expression = "java(toLoanConditionMarkDownStyle(markdownDTO.getStyle()))", target = "style")
     public abstract LoanConditionMarkDown toLoanConditionMarkDown(MarkdownDTO markdownDTO);
+
+    @Named("setMarkdownImage")
+    public ImageAsset setMarkdownImage(String imagePath) {
+        return imageAssetFactory.createImagePath(imagePath, imagePath);
+    }
 
     @SuppressWarnings({"UnusedDeclaration"})
     @ValueMapping(target = "LOAN_CONDITION_MARKDOWN_STYLE_UNSPECIFIED", source = "UNSPECIFIED")
@@ -106,9 +114,9 @@ public abstract class ConditionTemplateMapper {
     public abstract LoanConditionStepStatus toLoanConditionStepStatus(OverviewDTO.StepStatus status);
 
     @SuppressWarnings({"UnusedDeclaration"})
-    @Mapping(source = "actionComponentDTO.description", target = "description")
+    @Mapping(source = "actionComponentDTO.description", target = "description", defaultValue = "")
+    @Mapping(source = "actionComponentDTO.markdownDescription", target = "markdownDescription", defaultValue = "")
     @Mapping(target = "iconImage", expression = "java(imageAssetFactory.createImagePath(actionComponentDTO.getIconPath(), actionComponentDTO.getIconPath()))")
-    @Mapping(expression = "java(toLoanActionButton(actionComponentDTO.getButtonAction()))", target = "action")
     public abstract LoanConditionActionComponent toLoanConditionActionComponent(ActionComponentDTO actionComponentDTO);
 
     @SuppressWarnings({"UnusedDeclaration"})
@@ -117,8 +125,12 @@ public abstract class ConditionTemplateMapper {
     @Mapping(target = "sectionImage", expression = "java(imageAssetFactory.createImagePath(globalAppInfo.getLoanApplicationProcessesImagePath().concat(applicationProcessDTO.getSectionImage()), applicationProcessDTO.getSectionImage()))")
     public abstract LoanApplicationProcess toLoanApplicationProcess(ApplicationProcessDTO applicationProcessDTO);
 
-    @ValueMapping(target = "GRAY_LIST", source = "GRAY_LIST")
-    @ValueMapping(target = "WHITE_LIST", source = "WHITE_LIST")
+    @ValueMapping(target = "GRAY_LIST", source = "GRAY_LIST_FIRST_STEP")
+    @ValueMapping(target = "GRAY_LIST", source = "GRAY_LIST_NEXT_STEP")
+    @ValueMapping(target = "WHITE_LIST", source = "WHITE_LIST_FIRST_STEP")
+    @ValueMapping(target = "WHITE_LIST", source = "WHITE_LIST_NEXT_STEP")
+    @ValueMapping(target = "BLOCK_LOAN", source = "BLOCK_LOAN")
+    @ValueMapping(target = "BLOCK_USER", source = "BLOCK_USER")
     @ValueMapping(target = "WAITING_FOR_INQUIRY", source = "WAITING_FOR_INQUIRY")
     @ValueMapping(target = "WAITING_FOR_INQUIRY", source = "INQUIRY_EXPIRED")
     @ValueMapping(target = "WAITING_FOR_INQUIRY", source = "INQUIRY_REJECTED")

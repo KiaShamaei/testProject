@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Component;
+import solutions.saman.bluebank.LoanConditionMarkDown;
 import solutions.saman.bluebank.LoanConditionSection;
 
 @Log4j2
@@ -21,8 +22,9 @@ public class MarkdownAdapter implements LoanConditionSectionAdapter<LoanConditio
     @Override
     public LoanConditionSection adapt(LoanConditionSectionAdapterDTO dto) {
         LoanConditionSection.Builder loanConditionSectionBuilder = LoanConditionSection.newBuilder();
+        LoanConditionMarkDown loanConditionMarkDown = conditionTemplateMapper.toLoanConditionMarkDown((MarkdownDTO) dto.getObject());
         return loanConditionSectionBuilder.setId(dto.getSectionId())
             .setConditionSectionChildId(dto.getSectionChileId())
-            .setMarkDown(conditionTemplateMapper.toLoanConditionMarkDown((MarkdownDTO) dto.getObject())).build();
+            .setMarkDown(loanConditionMarkDown).build();
     }
 }

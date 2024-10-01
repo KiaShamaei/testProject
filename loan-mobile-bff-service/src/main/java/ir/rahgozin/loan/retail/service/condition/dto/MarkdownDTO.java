@@ -21,6 +21,12 @@ public class MarkdownDTO {
     @Enumerated(EnumType.STRING)
     MarkDownStyle style;
 
+    @JsonProperty("imagePath")
+    String imagePath;
+
+    @JsonProperty("title")
+    String title;
+
     public enum MarkDownStyle {
         UNSPECIFIED,
         BORDERED

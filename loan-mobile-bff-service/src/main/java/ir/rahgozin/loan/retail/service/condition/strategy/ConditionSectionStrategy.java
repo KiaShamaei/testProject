@@ -2,6 +2,7 @@ package ir.rahgozin.loan.retail.service.condition.strategy;
 
 import ir.rahgozin.loan.retail.adapter.condition.ConditionTemplateAdapter;
 import ir.rahgozin.loan.retail.adapter.condition.LoanConditionSectionAdapter;
+import ir.rahgozin.loan.retail.adapter.condition.creditstate.impl.CreditStateAdapterImpl;
 import ir.rahgozin.loan.retail.adapter.condition.impl.*;
 import ir.rahgozin.loan.retail.adapter.condition.model.LoanConditionSectionAdapterDTO;
 import lombok.AccessLevel;
@@ -22,6 +23,7 @@ public class ConditionSectionStrategy<T> implements LoanConditionSectionAdapter<
     final ConditionTemplateAdapter footerAdapter;
     final FooterActionButtonAdapter footerActionButtonAdapter;
     final ApplicationProcessAdapter applicationProcessAdapter;
+    final CreditStateAdapterImpl creditStateAdapterImpl;
 
     @Override
     public T adapt(LoanConditionSectionAdapterDTO dto) {
@@ -33,6 +35,7 @@ public class ConditionSectionStrategy<T> implements LoanConditionSectionAdapter<
             case "ActionComponentDTO" -> (T) actionComponentAdapter.adapt(dto);
             case "ApplicationProcessDTO" -> (T) applicationProcessAdapter.adapt(dto);
             case "FooterActionButtonDTO" -> (T) footerActionButtonAdapter.adapt(dto);
+            case "CreditStateDTO" -> (T) creditStateAdapterImpl.adapt(dto);
             default -> throw new UnsupportedOperationException("Unsupported DTO type {} " + dto.getObject().getClass());
         };
     }

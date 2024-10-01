@@ -19,8 +19,11 @@ import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.retail.model.dto.PrimaryLoanSummaryDto;
 import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.retail.model.enumuration.SectionType;
+import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
 import ir.rahgozin.loan.retail.service.banneralert.BannerAlertService;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
+import ir.rahgozin.loan.retail.service.hint.impl.HintProfileServiceImpl;
+import ir.rahgozin.loan.retail.service.hint.mapper.HintMapperImpl;
 import ir.rahgozin.loan.retail.service.loanapplicationinquiry.LoanApplicationInquiryService;
 import ir.rahgozin.loan.retail.service.loansummary.impl.LoanSummaryServiceImpl;
 import ir.rahgozin.loan.retail.service.loansummary.mapper.LoanSummaryServiceMapperImpl;
@@ -55,6 +58,8 @@ import static org.mockito.Mockito.when;
         LoanApplicationInquiryServiceImpl.class,
         ProductMockHandler.class,
         LoanApplicationAdapterImpl.class,
+        HintMapperImpl.class,
+        HintProfileServiceImpl.class,
         AccountMockHandler.class,
         BFFConfigurationMockHandler.class,
         ImageAssetFactoryMockHandler.class,
@@ -108,6 +113,9 @@ class LoanApplicationInquiryServiceImplTest extends BaseUnitTest {
     BannerAlertService bannerAlertService;
     @Autowired
     BannerAlertMockHandler bannerAlertMockHandler;
+    @MockBean
+    HintProfileRepository hintProfileRepository;
+
     MockedStatic<SecurityUtils> securityUtilsMockedStatic;
 
     @BeforeEach

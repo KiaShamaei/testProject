@@ -21,7 +21,6 @@ public class ProductStatusDto {
     String creditGroupName;
     String description;
     Integer version;
-    BigDecimal maxProductAmount;
     // TODO change to maxAvailable amount
     BigDecimal maxAmount;
     BigDecimal minAmount;

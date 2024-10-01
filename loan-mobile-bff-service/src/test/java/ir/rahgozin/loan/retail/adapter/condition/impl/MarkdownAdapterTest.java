@@ -19,9 +19,12 @@ import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtilImpl
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
+import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
 import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.retail.service.condition.mapper.ConditionTemplateMapperImpl;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
+import ir.rahgozin.loan.retail.service.hint.impl.HintProfileServiceImpl;
+import ir.rahgozin.loan.retail.service.hint.mapper.HintMapperImpl;
 import ir.rahgozin.loan.retail.service.product.ProductService;
 import ir.rahgozin.loan.retail.utils.*;
 import lombok.AccessLevel;
@@ -32,6 +35,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import solutions.saman.bluebank.LoanConditionSection;
+import solutions.saman.presentation.ImageAsset;
 
 import java.util.EnumMap;
 import java.util.List;
@@ -54,7 +58,9 @@ import static org.mockito.Mockito.when;
         ImageAssetFactoryMockHandler.class,
         ConditionSectionMockHandler.class,
         LoanApplicationAdapterImpl.class,
+        HintMapperImpl.class,
         LoanBannerAdapterImpl.class,
+        HintProfileServiceImpl.class,
         LoanBannerMapperImpl.class,
         LoanApplicationMapperImpl.class,
         ProductMockHandler.class,
@@ -87,6 +93,8 @@ class MarkdownAdapterTest extends BaseUnitTest {
     ConfigFeignHandler configFeignHandler;
     @MockBean
     BFFConfigurationService bffConfigurationService;
+    @MockBean
+    HintProfileRepository hintProfileRepository;
 
     @BeforeEach
     void setUp() {
@@ -125,5 +133,7 @@ class MarkdownAdapterTest extends BaseUnitTest {
         LoanConditionSection adaptedMarkdown = markdownAdapter.adapt(dto);
 
         assertEquals(markdownDTO.getText(), adaptedMarkdown.getMarkDown().getMarkdownText());
+        assertEquals(markdownDTO.getTitle(), adaptedMarkdown.getMarkDown().getTitle());
+        assertEquals(ImageAsset.getDefaultInstance(), adaptedMarkdown.getMarkDown().getImage());
     }
 }

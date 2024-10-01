@@ -1,4 +1,5 @@
 package ir.rahgozin.loan.retail.utils;
+import ir.rahgozin.loan.retail.repository.condition.entity.ConditionSection.Code;
 
 import ir.rahgozin.loan.retail.service.condition.dto.OverviewDTO.StepState;
 import ir.rahgozin.loan.retail.service.condition.dto.OverviewDTO.StepStatus;
@@ -28,6 +29,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section1 = new ConditionTemplateSection();
         section1.setId(81L);
         ConditionSection conditionSection1 = new ConditionSection();
+        conditionSection1.setCode(Code.GENERAL);
         conditionSection1.setId(81L);
         conditionSection1.setContent("{\"explanation\": \"Test Explanation\", \"sectionImage\" : \"Waiting_For_Confirmation\", \"image\" : \"Waiting_For_Confirmation_Big\"  , \"buttonAction\": {\"title\":\"Test Title\", \"size\":\"MEDIUM\",\"style\":\"PRIMARY\",\"absoluteAddress\":\"Test Absolute Address\",\"disabled\":\"false\"}}");
         conditionSection1.setType(Type.LOAN_APPLICATION_PROCESS);
@@ -40,6 +42,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section2 = new ConditionTemplateSection();
         section2.setId(83L);
         ConditionSection conditionSection2 = new ConditionSection();
+        conditionSection2.setCode(Code.GENERAL);
         conditionSection2.setId(83L);
         conditionSection2.setContent("""
                 {"actionButtons" : [{"title":"Test Title", "size":"MEDIUM","style":"DESTRUCTIVE","absoluteAddress":"Test Absolute Address","disabled":"false"}]
@@ -54,6 +57,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section3 = new ConditionTemplateSection();
         section3.setId(24L);
         ConditionSection conditionSection3 = getStepsConditionSection();
+        conditionSection3.setCode(Code.GENERAL);
 
         section3.setConditionSection(conditionSection3);
         section3.setPriority(2L);
@@ -70,6 +74,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section1 = new ConditionTemplateSection();
         section1.setId(47L);
         ConditionSection conditionSection1 = new ConditionSection();
+        conditionSection1.setCode(Code.GENERAL);
         conditionSection1.setId(47L);
         conditionSection1.setContent("{\"explanation\": \"Test Explanation\", \"sectionImage\" : \"Investigating_User_Waiting\", \"image\" : \"Investigating_User_Waiting_Big\"  , \"buttonAction\": {\"title\":\"Test Title\", \"size\":\"MEDIUM\",\"style\":\"TERTIARY\",\"absoluteAddress\":\"Test Absolute Address\",\"disabled\":\"false\"}}");
         conditionSection1.setType(Type.LOAN_APPLICATION_PROCESS);
@@ -82,6 +87,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section2 = new ConditionTemplateSection();
         section2.setId(61L);
         ConditionSection conditionSection2 = new ConditionSection();
+        conditionSection2.setCode(Code.GENERAL);
         conditionSection2.setId(61L);
         conditionSection2.setContent("{\"actionButtons\" : [{\"title\":\"Test Title\", \"size\":\"MEDIUM\",\"style\":\"PRIMARY\",\"absoluteAddress\":\"Test Absolute Address\",\"disabled\":\"false\"}, {\"title\":\"Test Title\", \"size\":\"MEDIUM\",\"style\":\"DESTRUCTIVE\",\"absoluteAddress\":\"Test Absolute Address\",\"disabled\":\"false\"}]\n" +
                 "}");
@@ -109,6 +115,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section1 = new ConditionTemplateSection();
         section1.setId(82L);
         ConditionSection conditionSection1 = new ConditionSection();
+        conditionSection1.setCode(Code.GENERAL);
         conditionSection1.setId(82L);
         conditionSection1.setContent("{\"explanation\": \"Test Explanation\", \"sectionImage\" : \"Loan_Waiting\", \"image\" : \"Loan_Waiting_Big\"  , \"buttonAction\": null}");
         conditionSection1.setType(Type.LOAN_APPLICATION_PROCESS);
@@ -121,6 +128,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section2 = new ConditionTemplateSection();
         section2.setId(84L);
         ConditionSection conditionSection2 = new ConditionSection();
+        conditionSection2.setCode(Code.GENERAL);
         conditionSection2.setId(84L);
         conditionSection2.setContent("""
                 {"actionButtons" : [{"title":"Test Title", "size":"MEDIUM","style":"PRIMARY","absoluteAddress":"Test Absolute Address","disabled":"false"},
@@ -150,6 +158,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section1 = new ConditionTemplateSection();
         section1.setId(5L);
         ConditionSection conditionSection1 = new ConditionSection();
+        conditionSection1.setCode(Code.GENERAL);
         conditionSection1.setId(5L);
         conditionSection1.setContent("{\"actionButtons\" : [{\"title\":\"Test Title\", \"size\":\"MEDIUM\",\"style\":\"PRIMARY\",\"absoluteAddress\":\"Test Absolute Address\",\"disabled\":\"false\"}]\n" +
                 "}");
@@ -177,6 +186,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section1 = new ConditionTemplateSection();
         section1.setId(47L);
         ConditionSection conditionSection1 = new ConditionSection();
+        conditionSection1.setCode(Code.GENERAL);
         conditionSection1.setId(47L);
         conditionSection1.setContent("{\"explanation\": \"Test Explanation\", \"sectionImage\" : \"Investigating_User_Waiting\", \"image\" : \"Investigating_User_Waiting_Big\"  , \"buttonAction\": {\"title\":\"Test Title\", \"size\":\"MEDIUM\",\"style\":\"TERTIARY\",\"absoluteAddress\":\"Test Absolute Address\",\"disabled\":\"false\"}}");
         conditionSection1.setType(Type.LOAN_APPLICATION_PROCESS);
@@ -189,6 +199,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section2 = new ConditionTemplateSection();
         section2.setId(86L);
         ConditionSection conditionSection2 = new ConditionSection();
+        conditionSection2.setCode(Code.GENERAL);
         conditionSection2.setId(86L);
         conditionSection2.setContent("""
                 {
@@ -233,6 +244,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section1 = new ConditionTemplateSection();
         section1.setId(1L);
         ConditionSection conditionSection1 = getMarkDownCondition();
+        conditionSection1.setCode(Code.GENERAL);
         section1.setConditionSection(conditionSection1);
         section1.setPriority(1L);
         section1.setVisible(true);
@@ -240,6 +252,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section2 = new ConditionTemplateSection();
         section2.setId(2L);
         ConditionSection conditionSection2 = new ConditionSection();
+        conditionSection2.setCode(Code.GENERAL);
         conditionSection2.setId(2L);
         conditionSection2.setContent("""
                 {
@@ -258,6 +271,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section3 = new ConditionTemplateSection();
         section3.setId(3L);
         ConditionSection conditionSection3 = new ConditionSection();
+        conditionSection3.setCode(Code.GENERAL);
         conditionSection3.setId(3L);
         conditionSection3.setContent("""
                 {
@@ -277,6 +291,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section4 = new ConditionTemplateSection();
         section4.setId(4L);
         ConditionSection conditionSection4 = new ConditionSection();
+        conditionSection4.setCode(Code.GENERAL);
         conditionSection4.setId(4L);
         conditionSection4.setContent("""
                 {
@@ -304,6 +319,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section1 = new ConditionTemplateSection();
         section1.setId(1L);
         ConditionSection conditionSection1 = getMarkDownCondition();
+        conditionSection1.setCode(Code.GENERAL);
         section1.setConditionSection(conditionSection1);
         section1.setPriority(1L);
         section1.setVisible(true);
@@ -311,6 +327,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section2 = new ConditionTemplateSection();
         section2.setId(41L);
         ConditionSection conditionSection2 = new ConditionSection();
+        conditionSection2.setCode(Code.GENERAL);
         conditionSection2.setId(41L);
         conditionSection2.setContent("""
                 {
@@ -338,6 +355,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section3 = new ConditionTemplateSection();
         section3.setId(23L);
         ConditionSection conditionSection3 = new ConditionSection();
+        conditionSection3.setCode(Code.GENERAL);
         conditionSection3.setId(23L);
         conditionSection3.setContent("""
                 {
@@ -357,6 +375,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section4 = new ConditionTemplateSection();
         section4.setId(43L);
         ConditionSection conditionSection4 = new ConditionSection();
+        conditionSection4.setCode(Code.GENERAL);
         conditionSection4.setId(43L);
         conditionSection4.setContent("""
                 {
@@ -390,6 +409,7 @@ public class ConditionSectionMockHandler {
 
     private static @NotNull ConditionSection getMarkDownCondition() {
         ConditionSection conditionSection1 = new ConditionSection();
+        conditionSection1.setCode(Code.GENERAL);
         conditionSection1.setId(1L);
         conditionSection1.setContent("{\"text\":\"Test Text\",\"style\":\"1\"}'\n");
         conditionSection1.setType(Type.MARKDOWN);
@@ -400,6 +420,7 @@ public class ConditionSectionMockHandler {
 
     private ConditionSection getStepsConditionSection() {
         ConditionSection conditionSection3 = new ConditionSection();
+        conditionSection3.setCode(Code.GENERAL);
         conditionSection3.setId(24L);
         conditionSection3.setContent("""
                 {
@@ -446,6 +467,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section1 = new ConditionTemplateSection();
         section1.setId(24L);
         ConditionSection conditionSection1 = getStepsConditionSection();
+        conditionSection1.setCode(Code.GENERAL);
 
         section1.setConditionSection(conditionSection1);
         section1.setPriority(2L);
@@ -454,6 +476,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section2 = new ConditionTemplateSection();
         section2.setId(86L);
         ConditionSection conditionSection2 = new ConditionSection();
+        conditionSection2.setCode(Code.GENERAL);
         conditionSection2.setId(86L);
         conditionSection2.setContent("""
                 {
@@ -484,6 +507,7 @@ public class ConditionSectionMockHandler {
         ConditionTemplateSection section3 = new ConditionTemplateSection();
         section3.setId(22L);
         ConditionSection conditionSection3 = new ConditionSection();
+        conditionSection3.setCode(Code.GENERAL);
         conditionSection3.setId(22L);
         conditionSection3.setContent("{\"explanation\": \"Test Explanation\", \"sectionImage\" : \"Investigating_User_Failed\", \"image\" : \"Investigating_User_Failed_Big\"  , \"buttonAction\": {\"title\":\"Test Title\", \"size\":\"MEDIUM\",\"style\":\"SECONDARY\",\"absoluteAddress\":\"Test Absolute Address\",\"disabled\":\"false\"}}");
         conditionSection3.setType(Type.LOAN_APPLICATION_PROCESS);
@@ -503,6 +527,7 @@ public class ConditionSectionMockHandler {
         var actionComponentDTO = new ActionComponentDTO();
         actionComponentDTO.setTitle("Test Title");
         actionComponentDTO.setDescription("Test Description");
+        actionComponentDTO.setMarkdownDescription("Test Markdown Description");
         actionComponentDTO.setIconPath("User_Credit");
         var buttonAction = new ActionButton();
         buttonAction.setTitle("Test Title");
@@ -559,6 +584,7 @@ public class ConditionSectionMockHandler {
     public MarkdownDTO mockMarkdownDto() {
         MarkdownDTO markdownDTO = new MarkdownDTO();
         markdownDTO.setText("Test Markdown Text");
+        markdownDTO.setTitle("Test Markdown Title");
         markdownDTO.setStyle(MarkDownStyle.BORDERED);
 
         return markdownDTO;
@@ -604,5 +630,503 @@ public class ConditionSectionMockHandler {
 
         overviewDTO.setLoanConditionSteps(loanConditionSteps);
         return overviewDTO;
+    }
+
+    public CreditStateDTO mockFirstLoanGrayListCreditStateDto() {
+        CreditStateDTO creditStateDTO = new CreditStateDTO();
+        creditStateDTO.setTitle("وام اول تا سقف %s");
+        creditStateDTO.setAvailableAmountDescription("مبلغ محاسبه شده تا امروز");
+
+        ArrayList<ActionButton> actionButtons = new ArrayList<>();
+        ActionButton actionButton = new ActionButton();
+        actionButton.setTitle("مبلغ بیشتر");
+        actionButton.setSize(LoanActionButtonSize.MEDIUM);
+        actionButton.setStyle(LoanActionButtonStyle.SECONDARY);
+        actionButton.setAbsoluteAddress("Test Absolute Address 2");
+        actionButton.setDisabled(false);
+        actionButtons.add(actionButton);
+        creditStateDTO.setActionButtons(actionButtons);
+
+        return creditStateDTO;
+    }
+
+    public CreditStateDTO mockFirstLoanWhiteListCreditStateDto() {
+        CreditStateDTO creditStateDTO = new CreditStateDTO();
+        creditStateDTO.setTitle("وام اول تا سقف %s");
+        creditStateDTO.setAvailableAmountDescription("مبلغ محاسبه شده تا امروز");
+
+        ArrayList<ActionButton> actionButtons = new ArrayList<>();
+        ActionButton actionButton1 = new ActionButton();
+        actionButton1.setTitle("درخواست");
+        actionButton1.setSize(LoanActionButtonSize.MEDIUM);
+        actionButton1.setStyle(LoanActionButtonStyle.PRIMARY);
+        actionButton1.setAbsoluteAddress("Test Absolute Address 1");
+        actionButton1.setDisabled(false);
+        actionButtons.add(actionButton1);
+
+        ActionButton actionButton2 = new ActionButton();
+        actionButton2.setTitle("مبلغ بیشتر");
+        actionButton2.setSize(LoanActionButtonSize.MEDIUM);
+        actionButton2.setStyle(LoanActionButtonStyle.SECONDARY);
+        actionButton2.setAbsoluteAddress("Test Absolute Address 2");
+        actionButton2.setDisabled(false);
+        actionButtons.add(actionButton2);
+        creditStateDTO.setActionButtons(actionButtons);
+
+        return creditStateDTO;
+    }
+
+    public CreditStateDTO mockNextLoanWhiteListCreditStateDto() {
+        CreditStateDTO creditStateDTO = new CreditStateDTO();
+        creditStateDTO.setTitle("وام تا سقف %s");
+        creditStateDTO.setAvailableAmountDescription("مبلغ نهایی وام");
+
+        ArrayList<ActionButton> actionButtons = new ArrayList<>();
+        ActionButton actionButton1 = new ActionButton();
+        actionButton1.setTitle("درخواست");
+        actionButton1.setSize(LoanActionButtonSize.MEDIUM);
+        actionButton1.setStyle(LoanActionButtonStyle.PRIMARY);
+        actionButton1.setAbsoluteAddress("Test Absolute Address 1");
+        actionButton1.setDisabled(false);
+        actionButtons.add(actionButton1);
+
+        ActionButton actionButton2 = new ActionButton();
+        actionButton2.setTitle("مبلغ بیشتر");
+        actionButton2.setSize(LoanActionButtonSize.MEDIUM);
+        actionButton2.setStyle(LoanActionButtonStyle.SECONDARY);
+        actionButton2.setAbsoluteAddress("Test Absolute Address 2");
+        actionButton2.setDisabled(false);
+        actionButtons.add(actionButton2);
+        creditStateDTO.setActionButtons(actionButtons);
+
+        return creditStateDTO;
+    }
+
+    public CreditStateDTO mockBlockCreditStateDto() {
+        CreditStateDTO creditStateDTO = new CreditStateDTO();
+        creditStateDTO.setTitle("وام تا سقف %s");
+        return creditStateDTO;
+    }
+
+    public CreditStateDTO mockNextStepLoanGrayListCreditStateDto() {
+        CreditStateDTO creditStateDTO = new CreditStateDTO();
+        creditStateDTO.setTitle("وام تا سقف %s");
+        creditStateDTO.setAvailableAmountDescription("مبلغ نهایی وام");
+
+        ArrayList<ActionButton> actionButtons = new ArrayList<>();
+        ActionButton actionButton = new ActionButton();
+        actionButton.setTitle("مبلغ بیشتر");
+        actionButton.setSize(LoanActionButtonSize.MEDIUM);
+        actionButton.setStyle(LoanActionButtonStyle.SECONDARY);
+        actionButton.setAbsoluteAddress("Test Absolute Address 2");
+        actionButton.setDisabled(false);
+        actionButtons.add(actionButton);
+        creditStateDTO.setActionButtons(actionButtons);
+        return creditStateDTO;
+    }
+
+    public List<ConditionTemplateSection> getSectionsForWhiteListFirstStep() {
+        List<ConditionTemplateSection> sections = new ArrayList<>();
+        ConditionTemplateSection section1 = new ConditionTemplateSection();
+        section1.setId(1L);
+        ConditionSection conditionSection1 = new ConditionSection();
+        conditionSection1.setCode(Code.GENERAL);
+        conditionSection1.setType(Type.CREDIT_STATE);
+        conditionSection1.setId(1L);
+        conditionSection1.setContent("""
+                {
+                  "title": "وام اول تا سقف %s",
+                  "availableAmountDescription": "مبلغ ماسبه شده تا امروز",
+                  "actionButtons": [
+                    {
+                      "title": "درخواست",
+                      "size": "MEDIUM",
+                      "style": "PRIMARY",
+                      "absoluteAddress": "test_absoluteAddress",
+                      "disabled": false,
+                      "disabledByExternalDecision": false
+                    },
+                        {
+                      "title": "مبالغ بیشتر",
+                      "size": "MEDIUM",
+                      "style": "SECONDARY",
+                      "absoluteAddress": "test_absoluteAddress2",
+                      "disabled": false,
+                      "disabledByExternalDecision": false
+                    }
+                  ]
+                }""");
+        section1.setConditionSection(conditionSection1);
+        section1.setPriority(1L);
+        section1.setVisible(true);
+
+        ConditionTemplateSection section2 = new ConditionTemplateSection();
+        section2.setId(41L);
+        ConditionSection conditionSection2 = new ConditionSection();
+        conditionSection2.setCode(Code.GENERAL);
+        conditionSection2.setId(41L);
+        conditionSection2.setContent("""
+                {
+                  "title": "",
+                  "description": "Test Description",
+                  "icon": "Loan",
+                  "amountTitle" : "{{product.maxAmount}}",
+                  "prefixTitle" : "تا ",
+                  "buttonAction": {
+                    "title": "Test Title",
+                    "size": "MEDIUM",
+                    "style": "PRIMARY",
+                    "absoluteAddress": "Test Absolute Address",
+                    "disabled": "false"
+                  }
+                }\s""");
+        conditionSection2.setType(Type.COMPONENT);
+        conditionSection2.setConditionSectionChild(null);
+        conditionSection2.setHasPlaceHolder(true);
+        section2.setConditionSection(conditionSection2);
+        section2.setPriority(2L);
+        section2.setVisible(true);
+
+
+        ConditionTemplateSection section3 = new ConditionTemplateSection();
+        section3.setId(23L);
+        ConditionSection conditionSection3 = new ConditionSection();
+        conditionSection3.setCode(Code.GENERAL);
+        conditionSection3.setId(23L);
+        conditionSection3.setContent("""
+                {
+                  "title": "Test Title",
+                  "description": "Test Description",
+                  "icon": "User_Credit",
+                  "buttonAction": {"title":"Test Title", "size":"SMALL","style":"TERTIARY","absoluteAddress":"Test Absolute Address","disabled":"false"}
+                  }""");
+        conditionSection3.setType(Type.COMPONENT);
+        conditionSection3.setConditionSectionChild(null);
+        conditionSection3.setHasPlaceHolder(true);
+        section3.setConditionSection(conditionSection3);
+        section3.setPriority(3L);
+        section3.setVisible(true);
+
+
+        ConditionTemplateSection section4 = new ConditionTemplateSection();
+        section4.setId(43L);
+        ConditionSection conditionSection4 = new ConditionSection();
+        conditionSection4.setCode(Code.GENERAL);
+        conditionSection4.setId(43L);
+        conditionSection4.setContent("""
+                {
+                  "title": "Test Title",
+                  "description": "Test Description",
+                  "icon": "Loan",
+                  "buttonAction": {"title":"Test Title", "size":"SMALL","style":"TERTIARY","absoluteAddress":"Test Absolute Address","disabled":"false"}
+                  }""");
+        conditionSection4.setType(Type.COMPONENT);
+        conditionSection4.setConditionSectionChild(getStepsConditionSection());
+        conditionSection4.setHasPlaceHolder(true);
+        section4.setConditionSection(conditionSection4);
+        section4.setPriority(4L);
+        section4.setVisible(true);
+
+
+        ConditionTemplateSection section5 = new ConditionTemplateSection();
+        section5.setId(24L);
+        section5.setConditionSection(getStepsConditionSection());
+        section5.setPriority(5L);
+        section5.setVisible(true);
+
+        sections.add(section1);
+        sections.add(section2);
+        sections.add(section4);
+        sections.add(section3);
+        sections.add(section5);
+        return sections;
+    }
+
+    public List<ConditionTemplateSection> getSectionsForWhiteListNextStep() {
+        List<ConditionTemplateSection> sections = new ArrayList<>();
+        ConditionTemplateSection section1 = new ConditionTemplateSection();
+        section1.setId(1L);
+        ConditionSection conditionSection1 = new ConditionSection();
+        conditionSection1.setCode(Code.GENERAL);
+        conditionSection1.setType(Type.CREDIT_STATE);
+        conditionSection1.setId(1L);
+        conditionSection1.setContent("""
+                {
+                  "title": "وام تا سقف %s",
+                  "availableAmountDescription": "مبلغ نهایی وام",
+                  "actionButtons": [
+                    {
+                      "title": "درخواست",
+                      "size": "MEDIUM",
+                      "style": "PRIMARY",
+                      "absoluteAddress": "test_absoluteAddress",
+                      "disabled": false,
+                      "disabledByExternalDecision": false
+                    },
+                        {
+                      "title": "مبالغ بیشتر",
+                      "size": "MEDIUM",
+                      "style": "SECONDARY",
+                      "absoluteAddress": "test_absoluteAddress2",
+                      "disabled": false,
+                      "disabledByExternalDecision": false
+                    }
+                  ]
+                }""");
+        section1.setConditionSection(conditionSection1);
+        section1.setPriority(1L);
+        section1.setVisible(true);
+
+        ConditionTemplateSection section2 = new ConditionTemplateSection();
+        section2.setId(41L);
+        ConditionSection conditionSection2 = new ConditionSection();
+        conditionSection2.setCode(Code.GENERAL);
+        conditionSection2.setId(41L);
+        conditionSection2.setContent("""
+                {
+                  "title": "",
+                  "description": "Test Description",
+                  "icon": "Loan",
+                  "amountTitle" : "{{product.maxAmount}}",
+                  "prefixTitle" : "تا ",
+                  "buttonAction": {
+                    "title": "Test Title",
+                    "size": "MEDIUM",
+                    "style": "PRIMARY",
+                    "absoluteAddress": "Test Absolute Address",
+                    "disabled": "false"
+                  }
+                }\s""");
+        conditionSection2.setType(Type.COMPONENT);
+        conditionSection2.setConditionSectionChild(null);
+        conditionSection2.setHasPlaceHolder(true);
+        section2.setConditionSection(conditionSection2);
+        section2.setPriority(2L);
+        section2.setVisible(true);
+
+
+        ConditionTemplateSection section3 = new ConditionTemplateSection();
+        section3.setId(23L);
+        ConditionSection conditionSection3 = new ConditionSection();
+        conditionSection3.setCode(Code.GENERAL);
+        conditionSection3.setId(23L);
+        conditionSection3.setContent("""
+                {
+                  "title": "Test Title",
+                  "description": "Test Description",
+                  "icon": "User_Credit",
+                  "buttonAction": {"title":"Test Title", "size":"SMALL","style":"TERTIARY","absoluteAddress":"Test Absolute Address","disabled":"false"}
+                  }""");
+        conditionSection3.setType(Type.COMPONENT);
+        conditionSection3.setConditionSectionChild(null);
+        conditionSection3.setHasPlaceHolder(true);
+        section3.setConditionSection(conditionSection3);
+        section3.setPriority(3L);
+        section3.setVisible(true);
+
+
+        ConditionTemplateSection section4 = new ConditionTemplateSection();
+        section4.setId(43L);
+        ConditionSection conditionSection4 = new ConditionSection();
+        conditionSection4.setCode(Code.GENERAL);
+        conditionSection4.setId(43L);
+        conditionSection4.setContent("""
+                {
+                  "title": "Test Title",
+                  "description": "Test Description",
+                  "icon": "Loan",
+                  "buttonAction": {"title":"Test Title", "size":"SMALL","style":"TERTIARY","absoluteAddress":"Test Absolute Address","disabled":"false"}
+                  }""");
+        conditionSection4.setType(Type.COMPONENT);
+        conditionSection4.setConditionSectionChild(getStepsConditionSection());
+        conditionSection4.setHasPlaceHolder(true);
+        section4.setConditionSection(conditionSection4);
+        section4.setPriority(4L);
+        section4.setVisible(true);
+
+
+        ConditionTemplateSection section5 = new ConditionTemplateSection();
+        section5.setId(24L);
+        section5.setConditionSection(getStepsConditionSection());
+        section5.setPriority(5L);
+        section5.setVisible(true);
+
+        sections.add(section1);
+        sections.add(section2);
+        sections.add(section4);
+        sections.add(section3);
+        sections.add(section5);
+        return sections;
+    }
+
+    public List<ConditionTemplateSection> getSectionsForGrayListFirstStep() {
+        List<ConditionTemplateSection> sections = new ArrayList<>();
+        ConditionTemplateSection section1 = new ConditionTemplateSection();
+        section1.setId(1L);
+        ConditionSection conditionSection1 = new ConditionSection();
+        conditionSection1.setCode(Code.GENERAL);
+        conditionSection1.setType(Type.CREDIT_STATE);
+        conditionSection1.setId(1L);
+        conditionSection1.setContent("""
+                {
+                  "title": "وام اول تا سقف %s",
+                  "availableAmountDescription": "مبلغ ماسبه شده تا امروز",
+                  "actionButtons": [
+                    {
+                      "title": "مبالغ بیشتر",
+                      "size": "MEDIUM",
+                      "style": "SECONDARY",
+                      "absoluteAddress": "test_absoluteAddress2",
+                      "disabled": false,
+                      "disabledByExternalDecision": false
+                    }
+                  ]
+                }""");
+        section1.setConditionSection(conditionSection1);
+        section1.setPriority(1L);
+        section1.setVisible(true);
+
+        ConditionTemplateSection section2 = new ConditionTemplateSection();
+        section2.setId(41L);
+        ConditionSection conditionSection2 = new ConditionSection();
+        conditionSection2.setCode(Code.GENERAL);
+        conditionSection2.setId(41L);
+        conditionSection2.setContent("""
+                {
+                  "title": "",
+                  "description": "Test Description",
+                  "icon": "Loan",
+                  "amountTitle" : "{{product.maxAmount}}",
+                  "prefixTitle" : "تا ",
+                  "buttonAction": {
+                    "title": "Test Title",
+                    "size": "MEDIUM",
+                    "style": "PRIMARY",
+                    "absoluteAddress": "Test Absolute Address",
+                    "disabled": "false"
+                  }
+                }\s""");
+        conditionSection2.setType(Type.COMPONENT);
+        conditionSection2.setConditionSectionChild(null);
+        conditionSection2.setHasPlaceHolder(true);
+        section2.setConditionSection(conditionSection2);
+        section2.setPriority(2L);
+        section2.setVisible(true);
+
+
+        ConditionTemplateSection section3 = new ConditionTemplateSection();
+        section3.setId(23L);
+        ConditionSection conditionSection3 = new ConditionSection();
+        conditionSection3.setCode(Code.GENERAL);
+        conditionSection3.setId(23L);
+        conditionSection3.setContent("""
+                {
+                  "title": "Test Title",
+                  "description": "Test Description",
+                  "icon": "User_Credit",
+                  "buttonAction": {"title":"Test Title", "size":"SMALL","style":"TERTIARY","absoluteAddress":"Test Absolute Address","disabled":"false"}
+                  }""");
+        conditionSection3.setType(Type.COMPONENT);
+        conditionSection3.setConditionSectionChild(null);
+        conditionSection3.setHasPlaceHolder(true);
+        section3.setConditionSection(conditionSection3);
+        section3.setPriority(3L);
+        section3.setVisible(true);
+
+
+        ConditionTemplateSection section4 = new ConditionTemplateSection();
+        section4.setId(43L);
+        ConditionSection conditionSection4 = new ConditionSection();
+        conditionSection4.setCode(Code.GENERAL);
+        conditionSection4.setId(43L);
+        conditionSection4.setContent("""
+                {
+                  "title": "Test Title",
+                  "description": "Test Description",
+                  "icon": "Loan",
+                  "buttonAction": {"title":"Test Title", "size":"SMALL","style":"TERTIARY","absoluteAddress":"Test Absolute Address","disabled":"false"}
+                  }""");
+        conditionSection4.setType(Type.COMPONENT);
+        conditionSection4.setConditionSectionChild(getStepsConditionSection());
+        conditionSection4.setHasPlaceHolder(true);
+        section4.setConditionSection(conditionSection4);
+        section4.setPriority(4L);
+        section4.setVisible(true);
+
+
+        ConditionTemplateSection section5 = new ConditionTemplateSection();
+        section5.setId(24L);
+        section5.setConditionSection(getStepsConditionSection());
+        section5.setPriority(5L);
+        section5.setVisible(true);
+
+        sections.add(section1);
+        sections.add(section2);
+        sections.add(section4);
+        sections.add(section3);
+        sections.add(section5);
+        return sections;
+    }
+
+    public List<ConditionTemplateSection> getSectionsForBlock() {
+        List<ConditionTemplateSection> sections = new ArrayList<>();
+        ConditionTemplateSection section1 = new ConditionTemplateSection();
+        section1.setId(1L);
+        ConditionSection conditionSection1 = new ConditionSection();
+        conditionSection1.setCode(Code.GENERAL);
+        conditionSection1.setType(Type.CREDIT_STATE);
+        conditionSection1.setId(1L);
+        conditionSection1.setContent("""
+                {
+                  "title": "وام تا سقف %s"
+                }""");
+        section1.setConditionSection(conditionSection1);
+        section1.setPriority(1L);
+        section1.setVisible(true);
+        sections.add(section1);
+        return sections;
+    }
+
+    public ConditionSection mockConditionSection(Code code) {
+        ConditionSection conditionSection = new ConditionSection();
+        conditionSection.setId(0L);
+        conditionSection.setContent("""
+                {
+                  "title": "Test title,
+                  "description": "Test Description",
+                  "icon": "Loan",
+                  "buttonAction": {"title":"محاسبه گر وام", "size":"SMALL","style":"TERTIARY","absoluteAddress":"blubank://app/navigate?page=loan/condition/sections/loan-calculator&product_id={{product.code}}&minimum_amount={a}&maximum_amount={b}&currency_code=IRR","disabled":"false"}
+                  }""");
+        conditionSection.setType(Type.COMPONENT);
+        conditionSection.setCode(code);
+        conditionSection.setHasPlaceHolder(false);
+        return conditionSection;
+    }
+
+    public ActionComponentDTO mockCalculatorActionComponentDTO() {
+        var actionComponentDTO = new ActionComponentDTO();
+        actionComponentDTO.setTitle("Test Title");
+        actionComponentDTO.setDescription("Test Description");
+        actionComponentDTO.setMarkdownDescription("Test Markdown Description");
+        actionComponentDTO.setIconPath("test-icon");
+        var buttonAction = new ActionButton();
+        buttonAction.setTitle("Test Title");
+        buttonAction.setSize(LoanActionButtonSize.MEDIUM);
+        buttonAction.setDisabledByExternalDecision(true);
+        buttonAction.setDisabled(false);
+        buttonAction.setStyle(ActionButton.LoanActionButtonStyle.TERTIARY);
+        buttonAction.setAbsoluteAddress("blubank://app/navigate?page=loan/application/initiate&product_id={{product.code}}&minimum_amount={}&maximum_amount={}&currency_code=IRR");
+        actionComponentDTO.setButtonAction(buttonAction);
+
+        return actionComponentDTO;
+    }
+
+    public ActionComponentDTO mockActionComponentDTOWithoutButton() {
+        var actionComponentDTO = new ActionComponentDTO();
+        actionComponentDTO.setTitle("Test Title");
+        actionComponentDTO.setDescription("Test Description");
+        actionComponentDTO.setMarkdownDescription("Test Markdown Description");
+        actionComponentDTO.setIconPath("test-icon");
+        return actionComponentDTO;
     }
 }

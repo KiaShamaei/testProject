@@ -16,6 +16,10 @@ public class BffSystemConfig {
 
     private MinioPath minioPath;
     private Integer whatIfMaxModes;
+    private int productPlanCacheTtl;
+    private int productPlanCacheTtlCleanable;
+    private int bffConfigurationCacheTtl;
+    private int bffConfigurationCacheTtlCleanable;
 
     public MinioPath getMinioPath() {
         return minioPath;

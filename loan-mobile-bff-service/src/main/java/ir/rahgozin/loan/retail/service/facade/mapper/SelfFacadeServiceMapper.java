@@ -141,7 +141,7 @@ public abstract class SelfFacadeServiceMapper {
     public LoanApplicationCustomizationCase toLoanApplicationCustomizationCase(GetWhatifDto.WhatifRepaymentOptions repaymentOptions) {
         LoanApplicationCustomizationCase.Builder builder = LoanApplicationCustomizationCase.newBuilder()
                 .setInstallmentAmount(protoMapperUtil.mapAmount(repaymentOptions.getRepaymentAmount()))
-                .setInstallments(repaymentOptions.getNumberOfRepayments())
+                .setLoanTerm(repaymentOptions.getNumberOfRepayments())
                 .setOutstandingAmount(protoMapperUtil.mapAmount(repaymentOptions.getLoanAmountPlusInterest()))
                 .addAllInstallmentRepayments(mapInstallmentRepayments(repaymentOptions));
         return builder.build();
@@ -151,7 +151,7 @@ public abstract class SelfFacadeServiceMapper {
         String word = MessageUtil.getMessage(MessageKey.LOAN_WHATIF_PRODUCT_WORD);
         if (repaymentOption.hasLastRepaymentAmount()) {
             return List.of(LoanApplicationCustomizationInstallmentRepayment.newBuilder()
-                            .setTitle(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_PRODUCT_REPAYMENT) + " " +
+                            .setTitle(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_PRODUCT_MULTIPLE_REPAYMENT) + " " +
                                     stringMapperUtil.generateCardinalInterval(1, repaymentOption.getNumberOfRepayments() - 1, word))
                             .setAmount(protoMapperUtil.mapAmount(repaymentOption.getRepaymentAmount())).build(),
                     LoanApplicationCustomizationInstallmentRepayment.newBuilder()
@@ -159,7 +159,7 @@ public abstract class SelfFacadeServiceMapper {
                             .setAmount(protoMapperUtil.mapAmount(repaymentOption.getLastRepaymentAmount())).build());
         }
         return List.of(LoanApplicationCustomizationInstallmentRepayment.newBuilder()
-                .setTitle(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_PRODUCT_REPAYMENT))
+                .setTitle(MessageUtil.getMessage(MessageKey.LOAN_WHATIF_PRODUCT_MULTIPLE_REPAYMENT))
                 .setAmount(protoMapperUtil.mapAmount(repaymentOption.getRepaymentAmount())).build());
     }
 

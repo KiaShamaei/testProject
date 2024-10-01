@@ -5,14 +5,13 @@ import ir.rahgozin.loan.retail.adapter.loanproduct.mapper.LoanProductMapper;
 import ir.rahgozin.loan.retail.adapter.loanproduct.template.LoanProductTemplate;
 import ir.rahgozin.loan.retail.infrastructure.constants.MessageConstant;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
+import ir.rahgozin.loan.retail.model.enumuration.*;
+import ir.rahgozin.loan.retail.model.enumuration.SectionType;
 import ir.rahgozin.loan.retail.repository.hint.entity.Hint;
 import ir.rahgozin.loan.retail.repository.product.entity.Product;
 import ir.rahgozin.loan.retail.repository.productproperty.entity.ProductProperty;
-import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
-import ir.rahgozin.loan.retail.model.enumuration.HintTypeEnum;
-import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
-import ir.rahgozin.loan.retail.model.enumuration.SectionType;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
+import ir.rahgozin.loan.retail.service.hint.mapper.HintMapper;
 import ir.rahgozin.loan.retail.service.product.ProductService;
 import ir.rahgozin.loan.retail.infrastructure.utils.GlobalAppInfo;
 import ir.rahgozin.loan.retail.infrastructure.utils.ImageAssetFactory;
@@ -40,6 +39,7 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
     final PlaceHolderUtil placeHolderUtil;
     final ImageAssetFactory imageAssetFactory;
     final GlobalAppInfo globalAppInfo;
+    final HintMapper hintMapper;
 
     @Override
     public LoanProduct adaptGrayListLoanProduct(ProductStatusDto productStatusDto, Product product) {
@@ -114,10 +114,11 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
     }
 
     private void setProductHint(LoanProduct.Builder loanProductBuilder, String productCode) {
-        List<Hint> productHints = productService.getProductHints(productCode);
+        List<Hint> productHints = productService.getProductHintsByPages(productCode,
+                hintMapper.toHintPages(List.of(HintPage.HOME_PAGE)));
         productHints.stream()
             .filter(hint -> hint.getType().equals(HintTypeEnum.HOME_PAGE)).findFirst().ifPresent(hint -> {
-                loanProductBuilder.setHint(loanProductBuilderMapper.mapLoanHint(hint));
+                loanProductBuilder.setHint(hintMapper.mapLoanHint(hint));
             });
     }
 

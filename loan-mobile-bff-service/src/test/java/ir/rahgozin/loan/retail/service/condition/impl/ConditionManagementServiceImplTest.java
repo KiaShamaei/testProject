@@ -1,6 +1,12 @@
 package ir.rahgozin.loan.retail.service.condition.impl;
 
 import ir.rahgozin.common.tokenmanager.SecurityUtils;
+import ir.rahgozin.loan.retail.adapter.condition.creditstate.impl.CreditStateAdapterImpl;
+import ir.rahgozin.loan.retail.adapter.condition.creditstate.strategy.CreditStateAdapterFactory;
+import ir.rahgozin.loan.retail.adapter.condition.creditstate.strategy.impl.BlockCreditStateAdapterStrategyImpl;
+import ir.rahgozin.loan.retail.adapter.condition.creditstate.strategy.impl.CompletedCreditStateAdapterStrategyImpl;
+import ir.rahgozin.loan.retail.adapter.condition.creditstate.strategy.impl.InProgressCreditStateAdapterStrategyImpl;
+import ir.rahgozin.loan.retail.adapter.condition.creditstate.strategy.impl.WaitingCreditStateAdapterStrategyImpl;
 import ir.rahgozin.loan.retail.adapter.condition.impl.*;
 import ir.rahgozin.loan.retail.adapter.creditstate.impl.ProductCreditStateAdapterImpl;
 import ir.rahgozin.loan.retail.adapter.creditstate.mapper.ProductCreditStateMapperImpl;
@@ -15,14 +21,22 @@ import ir.rahgozin.loan.retail.client.account.AccountFeignHandler;
 import ir.rahgozin.loan.retail.client.config.ConfigFeignHandler;
 import ir.rahgozin.loan.retail.client.config.model.GetConfigDto;
 import ir.rahgozin.loan.retail.client.creditengine.CreditEngineFeignHandler;
+import ir.rahgozin.loan.retail.client.creditengine.model.CreditEngineResponseDto;
 import ir.rahgozin.loan.retail.client.loanestablishment.LoanEstablishmentFeignHandler;
 import ir.rahgozin.loan.retail.client.loanonboarding.ProductOnboardingFeignHandler;
 import ir.rahgozin.loan.retail.client.loanorigination.LoanOriginationFeignHandler;
 import ir.rahgozin.loan.retail.infrastructure.utils.*;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtilImpl;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtilImpl;
+import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
+import ir.rahgozin.loan.retail.model.enumuration.HintKey;
+import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
+import ir.rahgozin.loan.retail.model.mapper.ActionButtonMapperImpl;
 import ir.rahgozin.loan.retail.repository.condition.ConditionTemplateSectionRepository;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
+import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
+import ir.rahgozin.loan.retail.repository.hint.entity.Hint;
+import ir.rahgozin.loan.retail.repository.product.entity.Product;
 import ir.rahgozin.loan.retail.service.banneralert.BannerAlertService;
 import ir.rahgozin.loan.retail.service.condition.ConditionManagementService;
 import ir.rahgozin.loan.retail.service.condition.dto.GetConditionTemplateCommand;
@@ -31,11 +45,16 @@ import ir.rahgozin.loan.retail.service.condition.mapper.ConditionTemplateMapperI
 import ir.rahgozin.loan.retail.service.condition.strategy.ConditionSectionStrategy;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.retail.service.creditstate.impl.ProductCreditStateManagementServiceImpl;
+import ir.rahgozin.loan.retail.service.hint.impl.HintManagementServiceImpl;
+import ir.rahgozin.loan.retail.service.hint.impl.HintProfileServiceImpl;
+import ir.rahgozin.loan.retail.service.hint.mapper.HintMapper;
+import ir.rahgozin.loan.retail.service.hint.mapper.HintMapperImpl;
 import ir.rahgozin.loan.retail.service.loanapplicationinquiry.impl.LoanApplicationInquiryServiceImpl;
 import ir.rahgozin.loan.retail.service.loansummary.impl.LoanSummaryServiceImpl;
 import ir.rahgozin.loan.retail.service.loansummary.mapper.LoanSummaryServiceMapperImpl;
 import ir.rahgozin.loan.retail.service.product.ProductService;
 import ir.rahgozin.loan.retail.service.product.impl.ProductStatusServiceImpl;
+import ir.rahgozin.loan.retail.service.productgraylist.ProductGrayListManagementService;
 import ir.rahgozin.loan.retail.service.productgraylist.ProductGrayListService;
 import ir.rahgozin.loan.retail.service.productgraylist.impl.ProductGrayListManagementServiceImpl;
 import ir.rahgozin.loan.retail.utils.*;
@@ -44,13 +63,19 @@ import lombok.experimental.FieldDefaults;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.MockedStatic;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
+import solutions.saman.base.Amount;
+import solutions.saman.bluebank.LoanBadgeStatus;
 import solutions.saman.bluebank.services.LoanGetConditionTemplateResponse;
 
 import java.util.*;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -84,21 +109,32 @@ import static org.mockito.Mockito.*;
         ProtoMathUtil.class,
         ProductStatusServiceImpl.class,
         LoanSummaryServiceMapperImpl.class,
+        HintMapperImpl.class,
+        ActionButtonMapperImpl.class,
         ConditionSectionStrategy.class,
+        CreditEngineMockHandler.class,
         StringMapperUtilImpl.class,
         ActionComponentAdapter.class,
         MarkdownAdapter.class,
+        HintProfileServiceImpl.class,
         PlaceHolderUtil.class,
         ProductCreditStateMapperImpl.class,
         OverviewAdapter.class,
         BannerAdapter.class,
         FooterActionButtonAdapter.class,
         ApplicationProcessAdapter.class,
+        CreditStateAdapterImpl.class,
         LoanBannerAdapterImpl.class,
         ProductGrayListMockHandler.class,
         ConditionSectionTypeFactory.class,
         HintMockHandler.class,
-        ProductGrayListManagementServiceImpl.class
+        ProductGrayListManagementServiceImpl.class,
+        CreditStateAdapterFactory.class,
+        BlockCreditStateAdapterStrategyImpl.class,
+        WaitingCreditStateAdapterStrategyImpl.class,
+        InProgressCreditStateAdapterStrategyImpl.class,
+        CompletedCreditStateAdapterStrategyImpl.class,
+        HintManagementServiceImpl.class
 })
 class ConditionManagementServiceImplTest extends BaseUnitTest {
     @Autowired
@@ -113,6 +149,12 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
     LoanApplicationMockHandler loanApplicationMockHandler;
     @Autowired
     ProductMockHandler productMockHandler;
+    @Autowired
+    CreditEngineMockHandler creditEngineMockHandler;
+    @Autowired
+    HintMockHandler hintMockHandler;
+    @Autowired
+    HintMapper hintMapper;
     @MockBean
     AccountFeignHandler accountFeignHandler;
     @MockBean
@@ -139,6 +181,10 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
     ProductGrayListService productGrayListService;
     @MockBean
     ProductOnboardingFeignHandler productOnboardingFeignHandler;
+    @MockBean
+    HintProfileRepository hintProfileRepository;
+    @MockBean
+    ProductGrayListManagementService productGrayListManagementService;
 
     MockedStatic<SecurityUtils> securityUtilsMockedStatic;
 
@@ -156,20 +202,42 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
         when(loanOriginationFeignHandler.getLoanApplicationByReference(anyString()))
                 .thenReturn(loanApplicationMockHandler.mockGetLoanApplicationDto().get(0));
         when(productService.getByCode(any()))
-                .thenReturn(productMockHandler.mockProductForCondition());
+                .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.WAITING_FOR_SIGN));
         List<String> grayList = new ArrayList<>();
         grayList.add("100");
+        grayList.add("123");
         when(productGrayListService.findAllByCif(anyString()))
                 .thenReturn(productGrayListMockHandler.mockProductGrayList(grayList));
         when(productOnboardingFeignHandler.getEligibleProductStatus(anyString(), any(List.class)))
                 .thenReturn(productMockHandler.mockProductStatusDtoListForWhiteList());
+        when(productOnboardingFeignHandler.getProductStatus(anyString(), any(List.class)))
+                .thenReturn(productMockHandler.mockProductStatusDtoListForGrayList());
         when(conditionTemplateSectionRepository.findByConditionTemplate(any(ConditionTemplate.class)))
                 .thenReturn(conditionSectionMockHandler.getSectionsForWaitingForSign());
         when(imageAssetFactory.createImagePath(any(String.class), any(String.class)))
                 .thenReturn(imageAssetFactoryMockHandler.mockImageAsset());
+        when(imageAssetFactory.createIconPath(anyString()))
+                .thenReturn(imageAssetFactoryMockHandler.mockImageAsset());
         when(configFeignHandler.getInquiryCoolDownCuration())
                 .thenReturn(new GetConfigDto("COOL_DOWN_DURATION", 14L));
+        when(productService.getProductHints(anyString()))
+                .thenReturn(hintMockHandler.mockHintList());
+        when(productService.getProductHintsByPages(anyString(), anyList()))
+                .thenReturn(hintMockHandler.mockHintList());
+        when(productService.getProductHintsByHintProfileIdAndPages(anyLong(), anyList()))
+                .thenReturn(hintMockHandler.mockHintList());
+        when(globalAppInfo.getWhiteListProductImagePath())
+                .thenReturn("white-list-path");
+        when(globalAppInfo.getGrayListProductImagePath())
+                .thenReturn("gray-list-path");
+    }
 
+    public static Stream<Arguments> mockUserBlockCreditStatesMethodSource() {
+        return CreditEngineMockHandler.mockUserBlockCreditStates().stream().map(Arguments::of);
+    }
+
+    public static Stream<Arguments> mockLoanBlockCreditStatesMethodSource() {
+        return CreditEngineMockHandler.mockLoanBlockCreditStates().stream().map(Arguments::of);
     }
 
     @Test
@@ -346,6 +414,217 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
         assertEquals("Test Absolute Address 1", conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().get(0).getActionUri().getAbsoluteString());
         assertEquals("Test Title 2", conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().get(1).getTitle());
         assertEquals("Test Absolute Address 2", conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().get(1).getActionUri().getAbsoluteString());
+    }
+
+    @Test
+    void givenGetConditionTemplateCommand_whenLoanApplicationStateIsWhiteListFirstStep_thenVerifyResponse() {
+        when(productGrayListManagementService.isGrayList(any(Product.class), any(ProductStatusDto.class), anyString()))
+                .thenReturn(false);
+        when(conditionTemplateSectionRepository.findByConditionTemplate(any(ConditionTemplate.class)))
+                .thenReturn(conditionSectionMockHandler.getSectionsForWhiteListFirstStep());
+        CreditEngineResponseDto creditEngineResponseDto = creditEngineMockHandler.mockCompletedCreditStates(0).get(0);
+        when(creditEngineFeignHandler.getConditionCreditState(anyString(), anyString()))
+                .thenReturn(creditEngineResponseDto);
+        when(productService.getByCode(any()))
+                .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.WHITE_LIST_FIRST_STEP));
+        List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoListForWhiteList();
+        when(productOnboardingFeignHandler.getEligibleProductStatus(anyString(), any(List.class)))
+                .thenReturn(productStatusDtos);
+        GetConditionTemplateCommand request = new GetConditionTemplateCommand();
+        request.setRequestId(UUID.randomUUID().toString());
+        request.setProductCode("123");
+        request.setLoanApplicationReference("");
+        request.setConditionSectionChildId("");
+
+        LoanGetConditionTemplateResponse conditionTemplate = conditionManagementService.getConditionTemplate(request);
+
+        HintKey hintKey = hintMapper.mapToHintType(creditEngineResponseDto.getState());
+        Hint hint = hintMockHandler.mockHintList().stream().filter(h -> h.getKey().equals(hintKey)).findFirst().get();
+        assertEquals(5, conditionTemplate.getLoanConditionTemplate().getSectionsCount());
+        assertEquals(1, conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getHintsCount());
+        assertEquals(hint.getMessage(), conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getHints(0).getMessage());
+        assertEquals(hint.isHasIcon(), conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getHints(0).getHasIcon());
+        assertEquals(MessageUtil.getMessage(MessageKey.CONDITION_CREDIT_STATE_BADGE_ACTIVE), conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getBadgeStatus().getText());
+        assertEquals(productStatusDtos.get(0).getMaxAmount().toString(), conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getAvailableAmount().getValue().getRawValue());
+        assertEquals(2, conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getActionButtonsCount());
+        assertEquals(3, conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getCreditStateStepsCount());
+    }
+
+    @Test
+    void givenGetConditionTemplateCommand_whenLoanApplicationStateIsWhiteListNextStep_thenVerifyResponse() {
+        when(productGrayListManagementService.isGrayList(any(Product.class), any(ProductStatusDto.class), anyString()))
+                .thenReturn(false);
+        when(conditionTemplateSectionRepository.findByConditionTemplate(any(ConditionTemplate.class)))
+                .thenReturn(conditionSectionMockHandler.getSectionsForWhiteListNextStep());
+        CreditEngineResponseDto creditEngineResponseDto = creditEngineMockHandler.mockCompletedCreditStates(1).get(0);
+        when(creditEngineFeignHandler.getConditionCreditState(anyString(), anyString()))
+                .thenReturn(creditEngineResponseDto);
+        when(productService.getByCode(any()))
+                .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.WHITE_LIST_NEXT_STEP));
+        List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoListForWhiteList();
+        when(productOnboardingFeignHandler.getEligibleProductStatus(anyString(), any(List.class)))
+                .thenReturn(productStatusDtos);
+        GetConditionTemplateCommand request = new GetConditionTemplateCommand();
+        request.setRequestId(UUID.randomUUID().toString());
+        request.setProductCode("123");
+        request.setLoanApplicationReference("");
+        request.setConditionSectionChildId("");
+
+        LoanGetConditionTemplateResponse conditionTemplate = conditionManagementService.getConditionTemplate(request);
+
+        HintKey hintKey = hintMapper.mapToHintType(creditEngineResponseDto.getState());
+        Hint hint = hintMockHandler.mockHintList().stream().filter(h -> h.getKey().equals(hintKey)).findFirst().get();
+        assertEquals(5, conditionTemplate.getLoanConditionTemplate().getSectionsCount());
+        assertEquals(1, conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getHintsCount());
+        assertEquals(hint.getMessage(), conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getHints(0).getMessage());
+        assertEquals(hint.isHasIcon(), conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getHints(0).getHasIcon());
+        assertEquals(MessageUtil.getMessage(MessageKey.CONDITION_CREDIT_STATE_BADGE_ACTIVE), conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getBadgeStatus().getText());
+        assertEquals(productStatusDtos.get(0).getMaxAmount().toString(), conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getAvailableAmount().getValue().getRawValue());
+        assertEquals(2, conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getActionButtonsCount());
+        assertEquals(0, conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getCreditStateStepsCount());
+    }
+
+    @Test
+    void givenGetConditionTemplateCommand_whenLoanApplicationStateIsGrayListFirstStep_thenVerifyResponse() {
+        when(productGrayListManagementService.isGrayList(any(Product.class), any(ProductStatusDto.class), anyString()))
+                .thenReturn(true);
+        when(conditionTemplateSectionRepository.findByConditionTemplate(any(ConditionTemplate.class)))
+                .thenReturn(conditionSectionMockHandler.getSectionsForGrayListFirstStep());
+        CreditEngineResponseDto creditEngineResponseDto = creditEngineMockHandler.mockInProgressCreditStates().get(0);
+        when(creditEngineFeignHandler.getConditionCreditState(anyString(), anyString()))
+                .thenReturn(creditEngineResponseDto);
+        when(productService.getProductHints(anyString()))
+                .thenReturn(hintMockHandler.mockHintList());
+        when(productService.getByCode(any()))
+                .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.GRAY_LIST_FIRST_STEP));
+        List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoListForGrayList();
+        when(productOnboardingFeignHandler.getEligibleProductStatus(anyString(), any(List.class)))
+                .thenReturn(productStatusDtos);
+        GetConditionTemplateCommand request = new GetConditionTemplateCommand();
+        request.setRequestId(UUID.randomUUID().toString());
+        request.setProductCode("123");
+        request.setLoanApplicationReference("");
+        request.setConditionSectionChildId("");
+
+        LoanGetConditionTemplateResponse conditionTemplate = conditionManagementService.getConditionTemplate(request);
+
+        HintKey hintKey = hintMapper.mapToHintType(creditEngineResponseDto.getState());
+        Hint hint = hintMockHandler.mockHintList().stream().filter(h -> h.getKey().equals(hintKey)).findFirst().get();
+        assertEquals(5, conditionTemplate.getLoanConditionTemplate().getSectionsCount());
+        assertEquals(1, conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getHintsCount());
+        assertEquals(hint.isHasIcon(), conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getHints(0).getHasIcon());
+        assertEquals(MessageUtil.getMessage(MessageKey.CONDITION_CREDIT_STATE_BADGE_INACTIVE), conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getBadgeStatus().getText());
+        assertEquals(creditEngineResponseDto.getAvailableAmount().toString(), conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getAvailableAmount().getValue().getRawValue());
+        assertEquals(1, conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getActionButtonsCount());
+        assertEquals(3, conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getCreditStateStepsCount());
+    }
+
+    @ParameterizedTest
+    @MethodSource("mockUserBlockCreditStatesMethodSource")
+    void givenGetConditionTemplateCommand_whenConditionStateIsBlockUser_thenVerifyResponse(CreditEngineResponseDto creditEngineResponseDto) {
+        when(productGrayListManagementService.isGrayList(any(Product.class), any(ProductStatusDto.class), anyString()))
+                .thenReturn(false);
+        when(conditionTemplateSectionRepository.findByConditionTemplate(any(ConditionTemplate.class)))
+                .thenReturn(conditionSectionMockHandler.getSectionsForBlock());
+        when(creditEngineFeignHandler.getConditionCreditState(anyString(), anyString()))
+                .thenReturn(creditEngineResponseDto);
+        when(productService.getProductHints(anyString()))
+                .thenReturn(hintMockHandler.mockHintList());
+        when(productService.getByCode(any()))
+                .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.BLOCK_USER));
+        List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoListForGrayList();
+        when(productOnboardingFeignHandler.getEligibleProductStatus(anyString(), any(List.class)))
+                .thenReturn(productStatusDtos);
+        GetConditionTemplateCommand request = new GetConditionTemplateCommand();
+        request.setRequestId(UUID.randomUUID().toString());
+        request.setProductCode("123");
+        request.setLoanApplicationReference("");
+        request.setConditionSectionChildId("");
+
+        LoanGetConditionTemplateResponse conditionTemplate = conditionManagementService.getConditionTemplate(request);
+
+        HintKey hintKey = hintMapper.mapToHintType(creditEngineResponseDto.getState());
+        Hint hint = hintMockHandler.mockHintList().stream().filter(h -> h.getKey().equals(hintKey)).findFirst().get();
+        assertEquals(1, conditionTemplate.getLoanConditionTemplate().getSectionsCount());
+        assertEquals(1, conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getHintsCount());
+        assertEquals(hint.getMessage(), conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getHints(0).getMessage());
+        assertEquals(hint.isHasIcon(), conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getHints(0).getHasIcon());
+        assertEquals(LoanBadgeStatus.getDefaultInstance(), conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getBadgeStatus());
+        assertEquals(Amount.getDefaultInstance(), conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getAvailableAmount());
+        assertEquals(0, conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getActionButtonsCount());
+        assertEquals(0, conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getCreditStateStepsCount());
+    }
+
+    @ParameterizedTest
+    @MethodSource("mockLoanBlockCreditStatesMethodSource")
+    void givenGetConditionTemplateCommand_whenConditionStateIsLoanUser_thenVerifyResponse(CreditEngineResponseDto creditEngineResponseDto) {
+        when(productGrayListManagementService.isGrayList(any(Product.class), any(ProductStatusDto.class), anyString()))
+                .thenReturn(false);
+        when(conditionTemplateSectionRepository.findByConditionTemplate(any(ConditionTemplate.class)))
+                .thenReturn(conditionSectionMockHandler.getSectionsForBlock());
+        when(creditEngineFeignHandler.getConditionCreditState(anyString(), anyString()))
+                .thenReturn(creditEngineResponseDto);
+        when(productService.getProductHints(anyString()))
+                .thenReturn(hintMockHandler.mockHintList());
+        when(productService.getByCode(any()))
+                .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.BLOCK_LOAN));
+        List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoListForGrayList();
+        when(productOnboardingFeignHandler.getEligibleProductStatus(anyString(), any(List.class)))
+                .thenReturn(productStatusDtos);
+        GetConditionTemplateCommand request = new GetConditionTemplateCommand();
+        request.setRequestId(UUID.randomUUID().toString());
+        request.setProductCode("123");
+        request.setLoanApplicationReference("");
+        request.setConditionSectionChildId("");
+
+        LoanGetConditionTemplateResponse conditionTemplate = conditionManagementService.getConditionTemplate(request);
+
+        HintKey hintKey = hintMapper.mapToHintType(creditEngineResponseDto.getState());
+        Hint hint = hintMockHandler.mockHintList().stream().filter(h -> h.getKey().equals(hintKey)).findFirst().get();
+        assertEquals(1, conditionTemplate.getLoanConditionTemplate().getSectionsCount());
+        assertEquals(1, conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getHintsCount());
+        assertEquals(hint.getMessage(), conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getHints(0).getMessage());
+        assertEquals(hint.isHasIcon(), conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getHints(0).getHasIcon());
+        assertEquals(MessageUtil.getMessage(MessageKey.CONDITION_CREDIT_STATE_BADGE_INACTIVE), conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getBadgeStatus().getText());
+        assertEquals(Amount.getDefaultInstance(), conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getAvailableAmount());
+        assertEquals(0, conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getActionButtonsCount());
+        assertEquals(0, conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getCreditStateStepsCount());
+    }
+
+    @Test
+    void givenGetConditionTemplateCommand_whenLoanApplicationStateIsVip_thenVerifyResponse() {
+        when(productGrayListManagementService.isGrayList(any(Product.class), any(ProductStatusDto.class), anyString()))
+                .thenReturn(false);
+        when(conditionTemplateSectionRepository.findByConditionTemplate(any(ConditionTemplate.class)))
+                .thenReturn(conditionSectionMockHandler.getSectionsForWhiteListNextStep());
+        CreditEngineResponseDto creditEngineResponseDto = creditEngineMockHandler.mockVipCreditStates();
+        when(creditEngineFeignHandler.getConditionCreditState(anyString(), anyString()))
+                .thenReturn(creditEngineResponseDto);
+        when(productService.getProductHints(anyString()))
+                .thenReturn(hintMockHandler.mockHintList());
+        when(productService.getByCode(any()))
+                .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.WHITE_LIST_NEXT_STEP));
+        List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoListForWhiteList();
+        when(productOnboardingFeignHandler.getEligibleProductStatus(anyString(), any(List.class)))
+                .thenReturn(productStatusDtos);
+        GetConditionTemplateCommand request = new GetConditionTemplateCommand();
+        request.setRequestId(UUID.randomUUID().toString());
+        request.setProductCode("123");
+        request.setLoanApplicationReference("");
+        request.setConditionSectionChildId("");
+
+        LoanGetConditionTemplateResponse conditionTemplate = conditionManagementService.getConditionTemplate(request);
+
+        HintKey hintKey = hintMapper.mapToHintType(creditEngineResponseDto.getState());
+        Hint hint = hintMockHandler.mockHintList().stream().filter(h -> h.getKey().equals(hintKey)).findFirst().get();
+        assertEquals(5, conditionTemplate.getLoanConditionTemplate().getSectionsCount());
+        assertEquals(1, conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getHintsCount());
+        assertEquals(hint.getMessage(), conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getHints(0).getMessage());
+        assertEquals(hint.isHasIcon(), conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getHints(0).getHasIcon());
+        assertEquals(MessageUtil.getMessage(MessageKey.CONDITION_CREDIT_STATE_BADGE_ACTIVE), conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getBadgeStatus().getText());
+        assertEquals(productStatusDtos.get(0).getMaxAmount().toString(), conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getAvailableAmount().getValue().getRawValue());
+        assertEquals(2, conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getActionButtonsCount());
+        assertEquals(0, conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getCreditStateStepsCount());
     }
 
     @AfterEach

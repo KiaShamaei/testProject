@@ -20,9 +20,12 @@ import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtilImpl
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
+import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
 import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.retail.service.condition.mapper.ConditionTemplateMapperImpl;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
+import ir.rahgozin.loan.retail.service.hint.impl.HintProfileServiceImpl;
+import ir.rahgozin.loan.retail.service.hint.mapper.HintMapperImpl;
 import ir.rahgozin.loan.retail.service.product.ProductService;
 import ir.rahgozin.loan.retail.utils.*;
 import lombok.AccessLevel;
@@ -51,6 +54,8 @@ import static org.mockito.Mockito.when;
         ConditionTemplateMapperImpl.class,
         LoanApplicationMockHandler.class,
         FooterActionButtonAdapter.class,
+        HintMapperImpl.class,
+        HintProfileServiceImpl.class,
         ImageAssetFactoryMockHandler.class,
         ConditionSectionMockHandler.class,
         LoanApplicationAdapterImpl.class,
@@ -87,6 +92,8 @@ class FooterActionButtonAdapterTest extends BaseUnitTest {
     ConfigFeignHandler configFeignHandler;
     @MockBean
     BFFConfigurationService bffConfigurationService;
+    @MockBean
+    HintProfileRepository hintProfileRepository;
 
     @BeforeEach
     void setUp() {

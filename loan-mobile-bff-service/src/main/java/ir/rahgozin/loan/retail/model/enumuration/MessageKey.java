@@ -11,7 +11,8 @@ public enum MessageKey {
 
     // whatif
     LOAN_WHATIF_PRODUCT_LAST_REPAYMENT("loan.whatif.product.last.repayment"),
-    LOAN_WHATIF_PRODUCT_REPAYMENT("loan.whatif.product.repayment"),
+    LOAN_WHATIF_PRODUCT_MULTIPLE_REPAYMENT("loan.whatif.product.multiple.repayment"),
+    LOAN_WHATIF_PRODUCT_SINGLE_REPAYMENT("loan.whatif.product.single.repayment"),
     LOAN_WHATIF_PRODUCT_DESCRIPTION("loan.whatif.product.description"),
     LOAN_WITHOUT_PLACEHOLDERS_HINTS("loan.without.placeholders.hints"),
     LOAN_WHATIF_HINT_BEFORE_INTEREST_GRANT_MONTH("loan.whatif.hint.before.interest.grant.month"),
@@ -106,8 +107,11 @@ public enum MessageKey {
     LOAN_ALERT_DANGER("loan.alert.danger"),
     LOAN_EXTRA_AMOUNT_TITLE("loan.extra.amount.title"),
     LOAN_EXTRA_AMOUNT_SUB_TITLE("loan.extra.amount.sub.title"),
-    ;
 
+    //badge text
+    CONDITION_CREDIT_STATE_BADGE_ACTIVE("condition.credit.state.badge.active"),
+    CONDITION_CREDIT_STATE_BADGE_INACTIVE("condition.credit.state.badge.inactive"),
+    CONDITION_CREDIT_STATE_BADGE_WAITING_FOR_ACTIVATION("condition.credit.state.badge.waiting_for_activation");
     final String key;
 
 }

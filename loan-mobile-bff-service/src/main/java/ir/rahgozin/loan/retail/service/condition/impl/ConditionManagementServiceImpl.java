@@ -5,10 +5,14 @@ import ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
 import ir.rahgozin.loan.retail.adapter.condition.ConditionTemplateAdapter;
 import ir.rahgozin.loan.retail.adapter.condition.model.LoanConditionSectionAdapterDTO;
+import ir.rahgozin.loan.retail.client.creditengine.CreditEngineFeignHandler;
+import ir.rahgozin.loan.retail.client.creditengine.model.CreditEngineResponseDto;
 import ir.rahgozin.loan.retail.client.loanonboarding.ProductOnboardingFeignHandler;
 import ir.rahgozin.loan.retail.client.loanorigination.LoanOriginationFeignHandler;
+import ir.rahgozin.loan.retail.infrastructure.exception.MobileExceptionErrorCodeEnum;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
+import ir.rahgozin.loan.retail.model.enumuration.CreditEngineReason;
 import ir.rahgozin.loan.retail.repository.product.entity.Product;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionSection;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
@@ -17,6 +21,7 @@ import ir.rahgozin.loan.retail.service.condition.ConditionManagementService;
 import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.retail.service.condition.ConditionTemplateSectionService;
 import ir.rahgozin.loan.retail.service.condition.dto.GetConditionTemplateCommand;
+import ir.rahgozin.loan.retail.service.condition.dto.CustomerProductDetailDTO;
 import ir.rahgozin.loan.retail.service.condition.factory.ConditionSectionTypeFactory;
 import ir.rahgozin.loan.retail.service.condition.mapper.ConditionTemplateMapper;
 import ir.rahgozin.loan.retail.service.condition.strategy.AdaptedResult;
@@ -58,6 +63,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
     final ConditionSectionStrategy conditionSectionStrategy;
     final ConditionSectionTypeFactory conditionSectionTypeFactory;
     final ProtoMapperUtil protoMapperUtil;
+    final CreditEngineFeignHandler creditEngineFeignHandler;
 
     @Override
     public LoanGetConditionTemplateResponse getConditionTemplate(GetConditionTemplateCommand request) {
@@ -76,7 +82,20 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
 
         log.info("Status of Product Code {} is {}", productStatusDto.getCode(), productStatusDto.getProductStatus().name());
 
-        ConditionTemplate.State templateState = getTemplateState(getLoanApplicationDto, product, productStatusDto);
+        Optional<CreditEngineResponseDto> creditState;
+        if (getLoanApplicationDto.isEmpty() && product.isCreditEngineInquiryRequired()) {
+            log.info("Call credit engin for product: getting credit state");
+            creditState = Optional.ofNullable(creditEngineFeignHandler.getConditionCreditState(cif, product.getCode()));
+        } else {
+            creditState = Optional.empty();
+        }
+        CustomerProductDetailDTO customerProductDetailDTO = CustomerProductDetailDTO.builder()
+                .isWhiteList(productStatusService.isWhiteList(productStatusDto))
+                .isGrayList(productGrayListManagementService.isGrayList(product, productStatusDto, cif))
+                .isCreditEngineInquiryRequired(product.isCreditEngineInquiryRequired())
+                .build();
+
+        ConditionTemplate.State templateState = getTemplateState(getLoanApplicationDto, productStatusDto, creditState, cif, customerProductDetailDTO);
         log.info("The state of the template has been determined {}", templateState.name());
 
         Long sectionChildId = request.getConditionSectionChildId().isBlank() ? null : Long.valueOf(request.getConditionSectionChildId());
@@ -90,9 +109,16 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         if (Objects.nonNull(sectionChildId) && conditionSections.stream().noneMatch(conditionSection -> conditionSection.getId().equals(sectionChildId))) {
             throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_SECTION_FOR_TEMPLATE_NOT_FOUND);
         }
+
+        if (Objects.nonNull(sectionChildId)) {
+            conditionSections = conditionSections.stream().filter(conditionSection -> conditionSection.getId().equals(sectionChildId)).toList();
+            log.info("filter child section ids {}", conditionSections.stream().map(ConditionSection::getId).toList());
+        }
+
+        log.info("Start deserializing adn adapting sections");
         List<AdaptedResult<?>> adaptedResults = conditionSections.stream()
             .map(conditionSection -> {
-                Map<ConditionSectionBundle, Object> bundle = generateConditionSectionBundle(productStatusDto, template, getLoanApplicationDto, conditionSection);
+                Map<ConditionSectionBundle, Object> bundle = generateConditionSectionBundle(productStatusDto, template, getLoanApplicationDto, creditState, conditionSection, customerProductDetailDTO);
                 Object dto = conditionSectionTypeFactory.createDTO(conditionSection, bundle);
                 LoanConditionSectionAdapterDTO loanConditionSectionAdapterDTO = buildAdapterDto(conditionSection, dto, bundle);
                 return new AdaptedResult<>(conditionSectionStrategy.adapt(loanConditionSectionAdapterDTO));
@@ -137,13 +163,15 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
 
     private Map<ConditionSectionBundle, Object> generateConditionSectionBundle(ProductStatusDto productStatusDto,
                                                                                ConditionTemplate template, Optional<GetLoanApplicationDto> loanApplicationDto,
-                                                                               ConditionSection conditionSection) {
-        Map<ConditionSectionBundle, Object> note = new EnumMap<>(ConditionSectionBundle.class);
-        note.put(ConditionSectionBundle.TEMPLATE_STATE, template.getState());
-        note.put(ConditionSectionBundle.PRODUCT, productStatusDto);
-        note.put(ConditionSectionBundle.CONDITION_SECTION, conditionSection);
-        loanApplicationDto.ifPresent(dto -> note.put(ConditionSectionBundle.LOAN_APPLICATION, dto));
-        return note;
+                                                                               Optional<CreditEngineResponseDto> creditState, ConditionSection conditionSection, CustomerProductDetailDTO customerProductDetailDTO) {
+        Map<ConditionSectionBundle, Object> bundle = new EnumMap<>(ConditionSectionBundle.class);
+        bundle.put(ConditionSectionBundle.TEMPLATE_STATE, template.getState());
+        bundle.put(ConditionSectionBundle.PRODUCT, productStatusDto);
+        bundle.put(ConditionSectionBundle.CONDITION_SECTION, conditionSection);
+        bundle.put(ConditionSectionBundle.CUSTOMER_PRODUCT_DETAILS, customerProductDetailDTO);
+        creditState.ifPresent(creditEngineResponseDto -> bundle.put(ConditionSectionBundle.CREDIT_STATE, creditEngineResponseDto));
+        loanApplicationDto.ifPresent(dto -> bundle.put(ConditionSectionBundle.LOAN_APPLICATION, dto));
+        return bundle;
     }
 
     private ProductStatusDto getProductStatusDto(GetLoanApplicationDto getLoanApplicationDto, String cif) {
@@ -184,17 +212,77 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         return template;
     }
 
-    private ConditionTemplate.State getTemplateState(Optional<GetLoanApplicationDto> getLoanApplicationDto, Product product, ProductStatusDto productStatusDto) {
+    private ConditionTemplate.State getTemplateState(Optional<GetLoanApplicationDto> getLoanApplicationDto, ProductStatusDto productStatusDto,
+                                                     Optional<CreditEngineResponseDto> optionalCreditState, String cif, CustomerProductDetailDTO customerProductDetailDTO) {
+        //Todo add a use case service
         return getLoanApplicationDto.map(dto -> conditionTemplateMapper.toTemplateState(dto.getLoanApplicationStatus()))
             .orElseGet(() -> {
-                if (productStatusService.isWhiteList(productStatusDto)) {
-                    return ConditionTemplate.State.WHITE_LIST;
+                if (!customerProductDetailDTO.isCreditEngineInquiryRequired()) {
+                    log.info("getting template state without inquiry from credit engine for product {} and cif {}", productStatusDto.getCode(), cif);
+                    return getTemplateStateWithoutCreditState(customerProductDetailDTO);
                 }
-                return Optional.of(productGrayListManagementService.isGrayList(product, productStatusDto, SecurityUtils.getCif()))
-                    .filter(Boolean.TRUE::equals)
-                    .map(ignored -> ConditionTemplate.State.GRAY_LIST)
-                    .orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_PRODUCT_EMPTY_STATE));
+                CreditEngineResponseDto creditState = optionalCreditState
+                        .orElseThrow(() -> new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_CREDIT_ENGINE_RESPONSE_NOT_FOUND));
+                CreditEngineReason creditEngineReason = CreditEngineReason.of(creditState.getState().getReason());
+
+                if (customerProductDetailDTO.isWhiteList()) {
+                    return getTemplateStateForCompleteStatus(creditEngineReason, creditState);
+                }
+
+                if (creditState.getState().getStatus().equals(CreditEngineResponseDto.CreditStateScoreStatus.BLOCK)) {
+                    return getTemplateStateForBlockStatus(creditEngineReason);
+                }
+
+                if (customerProductDetailDTO.isGrayList()) {
+                    return getTemplateStateForGrayList(creditState, creditEngineReason);
+                }
+
+                log.info("No suitable condition state was found for product {} and cif {}, credit state={}", productStatusDto.getCode(), cif, creditState);
+                throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_PRODUCT_EMPTY_STATE);
             });
+    }
+
+    private ConditionTemplate.State getTemplateStateWithoutCreditState(CustomerProductDetailDTO customerProductDetailDTO) {
+        if (customerProductDetailDTO.isWhiteList()) {
+            return ConditionTemplate.State.WHITE_LIST_FIRST_STEP;
+        }
+        return Optional.of(customerProductDetailDTO.isGrayList())
+                .filter(Boolean.TRUE::equals)
+                .map(ignored -> ConditionTemplate.State.GRAY_LIST_FIRST_STEP)
+                .orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_PRODUCT_EMPTY_STATE));
+    }
+
+    private ConditionTemplate.State getTemplateStateForCompleteStatus(CreditEngineReason creditEngineReason, CreditEngineResponseDto creditState) {
+        ConditionTemplate.State state;
+        if (creditEngineReason.equals(creditEngineReason.VIP) || creditState.getAllocationCount() >= 1) {
+            state = ConditionTemplate.State.WHITE_LIST_NEXT_STEP;
+        } else {
+            state = ConditionTemplate.State.WHITE_LIST_FIRST_STEP;
+        }
+        log.info("complete condition template state is {}", state);
+        return state;
+    }
+
+    private ConditionTemplate.State getTemplateStateForGrayList(CreditEngineResponseDto creditState, CreditEngineReason creditEngineReason) {
+        ConditionTemplate.State state;
+        if (creditState.getAllocationCount() < 1 && !creditEngineReason.equals(CreditEngineReason.VIP)) {
+            state = ConditionTemplate.State.GRAY_LIST_FIRST_STEP;
+        } else {
+            state = ConditionTemplate.State.GRAY_LIST_NEXT_STEP;
+        }
+        log.info("in progress condition template state is {}", state);
+        return state;
+    }
+
+    private ConditionTemplate.State getTemplateStateForBlockStatus(CreditEngineReason creditEngineReason) {
+        ConditionTemplate.State state;
+        if (CreditEngineReason.BAD_USER.equals(creditEngineReason) || CreditEngineReason.BLACK_LIST.equals(creditEngineReason)) {
+            state = ConditionTemplate.State.BLOCK_USER;
+        } else {
+            state = ConditionTemplate.State.BLOCK_LOAN;
+        }
+        log.info("block condition template state is {}", state);
+        return state;
     }
 
     private Optional<GetLoanApplicationDto> getLoanApplicationDTO(GetConditionTemplateCommand request, String cif) {

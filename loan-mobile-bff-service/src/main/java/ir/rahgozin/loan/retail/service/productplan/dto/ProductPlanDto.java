@@ -19,5 +19,11 @@ public class ProductPlanDto {
     Integer amountDivider;
     Integer fromInstallment;
     Integer toInstallment;
-    Integer installmentDivider;
+    String installmentsValue;
+    InstallmentsCalculationType installmentsCalculationType;
+
+    public enum InstallmentsCalculationType {
+        FIXED,
+        DIVIDER,
+    }
 }

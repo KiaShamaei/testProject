@@ -21,6 +21,9 @@ public class ActionComponentDTO {
     @JsonProperty("description")
     String description;
 
+    @JsonProperty("markdownDescription")
+    String markdownDescription;
+
     @JsonProperty("icon")
     String iconPath;
 
