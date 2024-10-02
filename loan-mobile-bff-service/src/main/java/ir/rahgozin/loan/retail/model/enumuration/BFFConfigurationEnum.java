@@ -23,11 +23,13 @@ public enum BFFConfigurationEnum {
     BOX_LOGO_PATH(Set.of(ConfigGroupType.GENERAL)),
     APP_MIN_SUPPORTED_VERSION(Set.of(ConfigGroupType.GENERAL)),
     CAN_ACCESS_LOAN_SUMMARY_OVERVIEW_DATA(Set.of(ConfigGroupType.GENERAL)),
-    DEFAULT_PRODUCT_ACTION_URI(Set.of(ConfigGroupType.GENERAL)),
+    DEFAULT_WHITE_LIST_PRODUCT_ACTION_URI(Set.of(ConfigGroupType.GENERAL)),
+    DEFAULT_GRAY_LIST_PRODUCT_ACTION_URI(Set.of(ConfigGroupType.GENERAL)),
     UPDATE_REQUIRED_PRODUCT_ACTION_URI(Set.of(ConfigGroupType.GENERAL)),
     DEFAULT_PRODUCT_PLAN_IDS(Set.of(ConfigGroupType.GENERAL)),
-    ACTION_REFERENCES_MAX_NUMBER(Set.of(ConfigGroupType.GENERAL))
-    ;
+    ACTION_REFERENCES_MAX_NUMBER(Set.of(ConfigGroupType.GENERAL)),
+    LOAN_ESTABLISHED_ACTION_URI(Set.of(ConfigGroupType.GENERAL)),
+    LOAN_DETAILS_ACTION_URI(Set.of(ConfigGroupType.GENERAL));
 
     private final Set<ConfigGroupType> eligibleGroupTypes;
 

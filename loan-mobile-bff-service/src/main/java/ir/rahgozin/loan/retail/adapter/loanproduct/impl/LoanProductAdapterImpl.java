@@ -3,6 +3,7 @@ package ir.rahgozin.loan.retail.adapter.loanproduct.impl;
 import ir.rahgozin.loan.retail.adapter.loanproduct.LoanProductAdapter;
 import ir.rahgozin.loan.retail.adapter.loanproduct.mapper.LoanProductMapper;
 import ir.rahgozin.loan.retail.adapter.loanproduct.template.LoanProductTemplate;
+import ir.rahgozin.loan.retail.infrastructure.constants.GlobalSystemConstant;
 import ir.rahgozin.loan.retail.infrastructure.constants.MessageConstant;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.retail.model.enumuration.*;
@@ -54,7 +55,7 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
                 .status(MessageConstant.GRAY_LIST)
                 .key(MessageConstant.TITLE)
                 .build()))
-            .setActionUri(URI.newBuilder().setAbsoluteString(getProductActionUri(product)).build())
+            .setActionUri(URI.newBuilder().setAbsoluteString(getProductActionUri(product, false)).build())
             .setEnabled(false)
             .build();
         loanProductBuilder.setAction(loanProductAction);
@@ -74,7 +75,7 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
                 .key(MessageConstant.TITLE)
                 .build()))
             .setEnabled(true)
-            .setActionUri(URI.newBuilder().setAbsoluteString(getProductActionUri(product)).build())
+            .setActionUri(URI.newBuilder().setAbsoluteString(getProductActionUri(product, true)).build())
             .build();
         loanProductBuilder.setAction(loanProductAction);
         return loanProductBuilder.build();
@@ -143,10 +144,18 @@ public class LoanProductAdapterImpl implements LoanProductAdapter {
         return loanProductProperty.build();
     }
 
-    private String getProductActionUri(Product product) {
-        String text = Optional.ofNullable(product.getActionUri())
-            .orElseGet(() -> bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.DEFAULT_PRODUCT_ACTION_URI).getStringValue());
-        return placeHolderUtil.render(text, Map.of("product", product));
+    private String getProductActionUri(Product product, boolean isWhiteList) {
+        String productUri;
+        if (isWhiteList) {
+            productUri = Optional.ofNullable(product.getActionUri())
+                    .orElseGet(() -> bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.DEFAULT_WHITE_LIST_PRODUCT_ACTION_URI).getStringValue());
+        } else {
+            productUri = Optional.ofNullable(product.getActionUri())
+                    .orElseGet(() -> bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.DEFAULT_GRAY_LIST_PRODUCT_ACTION_URI).getStringValue());
+        }
+        productUri = GlobalSystemConstant.BASE_ACTION_URI.concat(productUri);
+
+        return placeHolderUtil.render(productUri, Map.of("product", product));
     }
 
 }

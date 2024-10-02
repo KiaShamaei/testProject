@@ -34,4 +34,39 @@
                     'حداکثر کد رهگیری که انتخاب شده و فرستاده می شود', 'GENERAL', 'GENERAL', null);
         </sql>
     </changeSet>
+
+
+    <changeSet id="add_new_configs_for_product_action_uri_LR_CONFIGURATION" author="rasoul">
+        <sql>
+            INSERT INTO LR_CONFIGURATION (ID, CREATED_BY, CREATED_DATE, LAST_MODIFIED_BY, LAST_MODIFIED_DATE, KEY, VALUE,
+                                          DESCRIPTION, VALUE_TYPE, GROUP_TYPE, GROUP_KEY)
+            VALUES (LR_CONFIGURATION_SEQUENCE.nextval, 1, sysdate, 1, sysdate, 'DEFAULT_WHITE_LIST_PRODUCT_ACTION_URI',
+                    'loan/condition/sections&product_id={{product.code}}&event.page=loan/condition/sections&event.param.product_id={{product.code}}&event.param.status=white-list',
+                    'default white list product deeplink', 'GENERAL', 'GENERAL', null);
+        </sql>
+
+        <sql>
+            INSERT INTO LR_CONFIGURATION (ID, CREATED_BY, CREATED_DATE, LAST_MODIFIED_BY, LAST_MODIFIED_DATE, KEY,VALUE,
+                                          DESCRIPTION, VALUE_TYPE, GROUP_TYPE, GROUP_KEY)
+            VALUES (LR_CONFIGURATION_SEQUENCE.nextval, 1, sysdate, 1, sysdate, 'DEFAULT_GRAY_LIST_PRODUCT_ACTION_URI',
+                    'loan/condition/sections&product_id={{product.code}}&event.page=loan/condition/sections&event.param.product_id={{product.code}}&event.param.status=gray-list',
+                    'default gray list product deeplink', 'GENERAL', 'GENERAL', null);
+        </sql>
+
+        <sql>
+            INSERT INTO LR_CONFIGURATION (ID, CREATED_BY, CREATED_DATE, LAST_MODIFIED_BY, LAST_MODIFIED_DATE, KEY,VALUE,
+                                          DESCRIPTION, VALUE_TYPE, GROUP_TYPE, GROUP_KEY)
+            VALUES (LR_CONFIGURATION_SEQUENCE.nextval, 1, sysdate, 1, sysdate, 'LOAN_DETAIL_ACTION_URI',
+                    'loan/details&number=%s&event.page=loan/details',
+                    'loan details uri', 'GENERAL', 'GENERAL', null);
+        </sql>
+
+        <sql>
+            INSERT INTO LR_CONFIGURATION (ID, CREATED_BY, CREATED_DATE, LAST_MODIFIED_BY, LAST_MODIFIED_DATE, KEY,VALUE,
+                                          DESCRIPTION, VALUE_TYPE, GROUP_TYPE, GROUP_KEY)
+            VALUES (LR_CONFIGURATION_SEQUENCE.nextval, 1, sysdate, 1, sysdate, 'LOAN_ESTABLISHED_ACTION_URI',
+                    'loan/list-active&event.page=loan/list-active',
+                    'active loans list uri', 'GENERAL', 'GENERAL', null);
+        </sql>
+    </changeSet>
 </databaseChangeLog>
