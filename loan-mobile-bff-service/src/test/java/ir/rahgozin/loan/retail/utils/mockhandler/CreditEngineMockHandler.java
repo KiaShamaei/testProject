@@ -1,4 +1,4 @@
-package ir.rahgozin.loan.retail.utils;
+package ir.rahgozin.loan.retail.utils.mockhandler;
 
 import java.math.RoundingMode;
 import java.time.ZonedDateTime;
@@ -354,7 +354,7 @@ public class CreditEngineMockHandler {
         return response;
     }
 
-    public List<CreditEngineCustomerActionDto> mockUserActions(int count, BigDecimal maxAmount) {
+    public static List<CreditEngineCustomerActionDto> mockUserActions(int count, BigDecimal maxAmount) {
         List<CreditEngineCustomerActionDto> userActionDtos = new LinkedList<>();
         Random rand = new Random();
         long max = 0;

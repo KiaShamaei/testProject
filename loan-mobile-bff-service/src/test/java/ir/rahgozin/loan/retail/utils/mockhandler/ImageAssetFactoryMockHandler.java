@@ -1,4 +1,4 @@
-package ir.rahgozin.loan.retail.utils;
+package ir.rahgozin.loan.retail.utils.mockhandler;
 
 import com.blubank.commons.types.types.BImageAsset;
 import com.blubank.commons.types.types.BImageAssetRasterRelativePath;

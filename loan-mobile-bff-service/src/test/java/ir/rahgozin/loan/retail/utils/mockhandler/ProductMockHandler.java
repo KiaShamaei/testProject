@@ -1,4 +1,4 @@
-package ir.rahgozin.loan.retail.utils;
+package ir.rahgozin.loan.retail.utils.mockhandler;
 
 import ir.rahgozin.common.dateutils.CurrentDateUtils;
 import ir.rahgozin.loan.retail.repository.calculator.entity.ProductPlan.InstallmentsCalculationType;
@@ -20,6 +20,7 @@ import ir.rahgozin.loan.retail.repository.productproperty.entity.ProductProperty
 import ir.rahgozin.loan.retail.repository.section.entity.Section;
 import ir.rahgozin.loan.retail.repository.section.entity.SectionItem;
 import org.springframework.context.annotation.Profile;
+import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -28,6 +29,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+@Service
 @Profile("test")
 public class ProductMockHandler {
     public Product mockProduct(SectionType sectionType) {
@@ -371,7 +373,7 @@ public class ProductMockHandler {
         return productStatusDtoList;
     }
 
-    public List<ProductStatusDto> mockProductStatusDtoListForWhiteList() {
+    public static List<ProductStatusDto> mockProductStatusDtoListForWhiteList() {
         List<ProductStatusDto> productStatusDtoList = new ArrayList<>();
         ProductStatusDto productStatusDto1 = new ProductStatusDto();
         productStatusDto1.setCode("10");
@@ -403,7 +405,7 @@ public class ProductMockHandler {
         return productStatusDtoList;
     }
 
-    public List<ProductStatusDto> mockProductStatusDtoListForGrayList() {
+    public static List<ProductStatusDto> mockProductStatusDtoListForGrayList() {
         List<ProductStatusDto> productStatusDtoList = new ArrayList<>();
         ProductStatusDto productStatusDto1 = new ProductStatusDto();
         productStatusDto1.setCode("10");
@@ -655,7 +657,7 @@ public class ProductMockHandler {
         return productStatusDtos;
     }
 
-    public ProductPlan mockProductPlan(ProductStatusDto productStatusDto) {
+    public static ProductPlan mockProductPlan(ProductStatusDto productStatusDto) {
         Integer amountDivider = productStatusDto.getMaxAmount().subtract(productStatusDto.getMinAmount()).divide(productStatusDto.getIntervalAmount(), RoundingMode.DOWN).intValue();
         ProductPlan productPlan = new ProductPlan();
         productPlan.setId(0L);

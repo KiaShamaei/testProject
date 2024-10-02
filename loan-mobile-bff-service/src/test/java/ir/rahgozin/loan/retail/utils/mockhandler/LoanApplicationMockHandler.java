@@ -1,4 +1,4 @@
-package ir.rahgozin.loan.retail.utils;
+package ir.rahgozin.loan.retail.utils.mockhandler;
 
 import ir.rahgozin.common.dateutils.CurrentDateUtils;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;

@@ -1,0 +1,82 @@
+async.enabled: false
+feign.enabled: false
+spring:
+  liquibase:
+    enabled: true
+    contexts: dev
+  redis:
+    host: localhost
+    port: 6379
+    cluster:
+      nodes: 172.17.5.44:6379,172.17.5.44:6380,172.17.5.44:6381
+  main:
+    allow-bean-definition-overriding: true
+
+springfox:
+  documentation:
+    enabled: false
+
+server:
+  port: 8082
+#########
+debug: true
+logging:
+  level:
+    org:
+      hibernate:
+        type:
+          descriptor:
+            sql:
+              BasicBinder: TRACE
+        SQL: DEBUG
+    ir.rahgozin.*: TRACE
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type: TRACE
+
+application:
+  config:
+    loggingUrls: /loan/**,/terms/**
+    swaggerBasePath: ""
+    client-id: mZiy7_VdHjHWLF14VJnCYWwSlS8a
+    client-secret: ORChMU3bPtrEWXrluiLgskLpQ9Ma
+    minioConfig:
+      address: http://172.17.5.20:9000
+      username: user
+      password: 12345678
+      downloadAddress: https://dl-sit.sdb247.com
+      downloadPort: 443
+      downloadExpiration: 36000
+    minioPath:
+      productCard: products/
+      whiteListProduct: products/white-list/
+      grayListProduct: products/gray-list/
+      creditState: credit-states/
+      loanApplicationProcesses: loan-application-processes/
+    redis:
+      cluster:
+        enable: false
+
+address:
+  #  loanOrigination: http://localhost:9561
+  loanOrigination: http://localhost:9561
+  loanOnboarding: http://localhost:9561
+  loanProduct: http://localhost:9561
+  account: http://localhost:9561/account
+  loanConfig: http://localhost:9561
+  loanSummary: http://localhost:9561
+  loanSchedule: http://localhost:9561
+  iam: http://localhost:9561/iam/oauth2/token
+  creditEngine: http://localhost:9561/credit-engine-api/blu
+  autoRepayment: http://localhost:9561
+
+blu:
+  lock:
+    redis-nodes: localhost:6379
+
+wiremock-config:
+  proxies:
+    - name: local
+      port: 9561
+      url: http://localhost:9561
+      recordingEnable: false
+      active: true

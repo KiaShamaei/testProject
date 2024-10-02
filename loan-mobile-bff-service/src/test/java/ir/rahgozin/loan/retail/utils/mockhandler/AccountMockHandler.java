@@ -1,4 +1,4 @@
-package ir.rahgozin.loan.retail.utils;
+package ir.rahgozin.loan.retail.utils.mockhandler;
 
 import ir.rahgozin.loan.retail.client.account.model.GetAccountInfoDto;
 import org.springframework.context.annotation.Profile;

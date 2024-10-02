@@ -1,0 +1,7 @@
+spring:
+  config:
+    import: classpath:/application.yml,classpath:/config/application-test.yml
+  profiles:
+    active: test
+#    include: testembedded
+    include: testcontainer

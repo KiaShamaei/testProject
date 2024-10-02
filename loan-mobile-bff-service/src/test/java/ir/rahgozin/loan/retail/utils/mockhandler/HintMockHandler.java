@@ -1,4 +1,4 @@
-package ir.rahgozin.loan.retail.utils;
+package ir.rahgozin.loan.retail.utils.mockhandler;
 
 import ir.rahgozin.loan.retail.model.enumuration.*;
 import ir.rahgozin.loan.retail.repository.hint.entity.Hint;
@@ -9,7 +9,7 @@ import java.util.List;
 
 @Profile("test")
 public class HintMockHandler {
-    public List<Hint> mockHintList() {
+    public static List<Hint> mockHintList() {
         List<Hint> hintList = new ArrayList<>();
         Hint hint = new Hint();
         hint.setId(1L);
@@ -22,6 +22,7 @@ public class HintMockHandler {
         hint.setAlertLevel(AlertLevelEnum.INFO);
         hint.setMessageAlignment(Hint.MessageAlignment.LEADING);
         hint.setPosition(HintPositionEnum.GENERAL);
+        hint.setState(Hint.State.GENERAL);
         hint.setPlaceHolders("test");
         hintList.add(hint);
 
@@ -36,6 +37,7 @@ public class HintMockHandler {
         hint2.setAlertLevel(AlertLevelEnum.INFO);
         hint2.setMessageAlignment(Hint.MessageAlignment.LEADING);
         hint2.setPosition(HintPositionEnum.GENERAL);
+        hint2.setState(Hint.State.GENERAL);
         hint2.setPlaceHolders("test");
         hintList.add(hint2);
 
@@ -50,6 +52,7 @@ public class HintMockHandler {
         hint3.setAlertLevel(AlertLevelEnum.INFO);
         hint3.setMessageAlignment(Hint.MessageAlignment.LEADING);
         hint3.setPosition(HintPositionEnum.GENERAL);
+        hint3.setState(Hint.State.GENERAL);
         hint3.setPlaceHolders("test");
         hintList.add(hint3);
 
@@ -64,6 +67,7 @@ public class HintMockHandler {
         hint4.setAlertLevel(AlertLevelEnum.INFO);
         hint4.setMessageAlignment(Hint.MessageAlignment.LEADING);
         hint4.setPosition(HintPositionEnum.GENERAL);
+        hint4.setState(Hint.State.GENERAL);
         hint4.setPlaceHolders("test");
         hintList.add(hint4);
 
@@ -78,6 +82,7 @@ public class HintMockHandler {
         hint5.setAlertLevel(AlertLevelEnum.INFO);
         hint5.setMessageAlignment(Hint.MessageAlignment.LEADING);
         hint5.setPosition(HintPositionEnum.GENERAL);
+        hint5.setState(Hint.State.GENERAL);
         hint5.setPlaceHolders("test");
         hintList.add(hint5);
 

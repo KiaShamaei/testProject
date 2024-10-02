@@ -1,0 +1,221 @@
+package ir.rahgozin.loan.retail.base;
+
+import ir.rahgozin.common.tokenmanager.AppUser;
+import ir.rahgozin.common.tokenmanager.Principal;
+import ir.rahgozin.common.tokenmanager.TokenType;
+import ir.rahgozin.loan.cache.config.MasterCacheConfiguration;
+import ir.rahgozin.loan.retail.model.enumuration.*;
+import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
+import ir.rahgozin.loan.retail.repository.hint.entity.Hint;
+import ir.rahgozin.loan.retail.repository.hint.entity.HintProfile;
+import ir.rahgozin.loan.retail.repository.product.ProductRepository;
+import ir.rahgozin.loan.retail.repository.product.entity.Product;
+import ir.rahgozin.loan.retail.repository.section.SectionItemRepository;
+import ir.rahgozin.loan.retail.repository.section.SectionRepository;
+import ir.rahgozin.loan.retail.repository.section.entity.Section;
+import ir.rahgozin.loan.retail.repository.section.entity.SectionItem;
+import ir.rahgozin.loan.retail.utils.mockhandler.HintMockHandler;
+import ir.rahgozin.loan.retail.utils.mockhandler.ProductMockHandler;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.experimental.FieldDefaults;
+import lombok.extern.log4j.Log4j2;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.Cache;
+import org.springframework.cache.CacheManager;
+import org.springframework.jdbc.core.BatchPreparedStatementSetter;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
+import org.springframework.security.oauth2.core.user.DefaultOAuth2User;
+import org.springframework.security.oauth2.core.user.OAuth2User;
+import org.springframework.stereotype.Service;
+import org.springframework.test.jdbc.JdbcTestUtils;
+
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+
+import static ir.rahgozin.common.tokenmanager.SecurityUtils.JWT_USER;
+import static ir.rahgozin.common.tokenmanager.SecurityUtils.SYSTEM_APP_USER;
+
+
+@Service
+@Log4j2
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class TestHelper {
+    @Getter
+    final static String TOKEN = "eyJ4NXQiOiJNV0l3TWpWa1pHWmhNR1l6WlRZMVl6YzJNR016WW1ZeVpUQTVNakkzWVRobFkyVmxaamhsWWciLCJraWQiOiJNV0l3TWpWa1pHWmhNR1l6WlRZMVl6YzJNR016WW1ZeVpUQTVNakkzWVRobFkyVmxaamhsWWciLCJhbGciOiJSUzI1NiJ9.eyJtaWJQcml2aWxlZ2VzIjoiRk9SQ0VEX09UUCIsInN1YiI6ImguaXphZHBhbmFoQGNhcmJvbi5zdXBlciIsImt5Y1N0YXR1cyI6IntcIld5aWdQQ1dSMmdEMW94ZUp5Mm81c1lcIjpcImNcIn0iLCJpc3MiOiJodHRwczpcL1wvbG9jYWxob3N0OjE0MjU3XC9vYXV0aDJcL3Rva2VuIiwibW9iaWxlIjoiMDkxMjgzMjE2NzIiLCJhdWQiOiJyaUMzTFJaX0tqRE5vaE56OXVscV93QzBfeklhIiwiVXNlck9UUFN0YXR1cyI6IkZJTkFMIiwiUGFydHlJZCI6IjUwMDAxMzI3IiwiYXpwIjoicmlDM0xSWl9LakROb2hOejl1bHFfd0MwX3pJYSIsInNjb3BlIjoib3BlbmlkIiwiRm9yY2VDaGFuZ2UiOiJGYWxzZSIsImV4cCI6MTcyNTk1NTY2OCwiaWF0IjoxNzI1OTUyMDY4LCJqdGkiOiIwZDRhZWI1OS05MmUzLTRjMDAtOTBhMy1mZGMyMDhjZDJlNzEifQ.a15OhgyOZOkjlvx4oRPPN13u1Empk6yh0iQvYOmy6n2pyu8Um7KvXlCH6h7kaLl0O5hE9Q3yC_Enz4ZKuAaRcNlp_kn5EFnmtkZAQIkHE5OE5qN2zFdNPRZCuTyeOonoKgudrPXmfWbcZwWZw7FJmVKJAMjAc10qf6n8pqLuZNOpBnTBXRlaR7rvrjFO6yB1Xe1thY9hPVgCLZSwiEtfUGXlclTitYU1uY84abcnt6cP7DZcbm5MB6SoWEFaC-awCfyIU4Hk5I9WnAFoQl8nkeloXDfANeQfeZINwRBOhxk-a8HUyFHyRpQ9xs-N_wgfL-jKFl3rrVQIjcR9SK08NA";
+    @Getter
+    final static String USER_CIF = "500001327";
+    @Autowired
+    CacheManager cacheManager;
+    @Autowired
+    JdbcTemplate jdbcTemplate;
+    @Autowired
+    HintProfileRepository hintProfileRepository;
+    @Autowired
+    SectionRepository sectionRepository;
+    @Autowired
+    ProductMockHandler productMockHandler;
+    @Autowired
+    ProductRepository productRepository;
+    @Autowired
+    SectionItemRepository sectionItemRepository;
+
+    public static void initCifClient() {
+        initCifClient("SYSTEM");
+    }
+
+    public static void initCifClient(String cif) {
+        Principal principal = new Principal(SYSTEM_APP_USER, "TEST_USER", cif, TokenType.CLIENT_CIF);
+        OAuth2User oAuth2User = new DefaultOAuth2User(AuthorityUtils.createAuthorityList("ROLE_USER"),
+                Collections.singletonMap(JWT_USER, principal), JWT_USER);
+        OAuth2AuthenticationToken oAuth2AuthenticationToken = new OAuth2AuthenticationToken(oAuth2User, oAuth2User.getAuthorities(), "client-id");
+        oAuth2AuthenticationToken.setDetails(TOKEN);
+        SecurityContextHolder.getContext().setAuthentication(oAuth2AuthenticationToken);
+    }
+
+    public static void initTPClient() {
+        AppUser appUser = new AppUser();
+        appUser.setUserName("test_app_user");
+        appUser.setName("app_user");
+        appUser.setId(1L);
+        Principal principal = new Principal(appUser, appUser.getName(), appUser.getUserName(), TokenType.SYSTEM);
+        OAuth2User oAuth2User = new DefaultOAuth2User(AuthorityUtils.createAuthorityList("ROLE_USER"),
+                Collections.singletonMap(JWT_USER, principal), JWT_USER);
+        OAuth2AuthenticationToken oAuth2AuthenticationToken = new OAuth2AuthenticationToken(oAuth2User, oAuth2User.getAuthorities(), "client-id");
+        oAuth2AuthenticationToken.setDetails("token");
+        SecurityContextHolder.getContext().setAuthentication(oAuth2AuthenticationToken);
+    }
+
+    public void clearALLCaches() {
+        log.info("clearALLCaches...");
+        for (String cacheName : cacheManager.getCacheNames()) {
+            Optional.ofNullable(MasterCacheConfiguration.getValueTypeMappings().get(cacheName))
+                    .map(unused -> cacheManager.getCache(cacheName))
+                    .ifPresent(Cache::clear);
+        }
+    }
+
+
+    public void clearDataBase() {
+        JdbcTestUtils.deleteFromTables(jdbcTemplate,
+                "LR_CONDITION_TEMPLATE_PRODUCT",
+                "LR_CONDITION_TEMPLATE_PRODUCT",
+                "LR_CONDITION_TEMPLATE_SECTION",
+                "LR_CONDITION_SECTION",
+                "LR_CONDITION_TEMPLATE",
+                "LR_CONFIGURATION",
+                "LR_HINT_PROFILE_HINTS",
+                "LR_PRODUCT_PLAN",
+                "LR_PRODUCT",
+                "LR_HINT",
+                "LR_HINT_PROFILE"
+        );
+    }
+
+    public void clearAppConfiguration(String key, String groupType, String value) {
+        if (Objects.isNull(value)) {
+            JdbcTestUtils.deleteFromTableWhere(jdbcTemplate, "LR_CONFIGURATION", "key=? and GROUP_TYPE=?", key, groupType);
+        } else {
+            JdbcTestUtils.deleteFromTableWhere(jdbcTemplate, "LR_CONFIGURATION", "key=? and GROUP_TYPE=? and value=?", key, groupType, value);
+        }
+    }
+
+    public Product saveAllHintsAndProduct(boolean inquiryRequired, boolean hasPreInitiate) {
+        List<Hint> hints = HintMockHandler.mockHintList();
+        hints.forEach(hint -> hint.setId(null));
+        //todo add hint repository and use it for inserting hints
+        jdbcTemplate.batchUpdate("INSERT INTO LR_HINT (ID, MESSAGE, PLACEHOLDERS, TYPE, POSITION, ALERT_LEVEL, STATE, KEY, HAS_ICON," +
+                "                         MESSAGE_ALIGNMENT," +
+                "                         POSITION_NUMBER, PAGE, STATUS)" +
+                " VALUES (HINT_SEQUENCE.nextval,?,?,?,?,?,?,?,?,?,?,?,?)", new BatchPreparedStatementSetter() {
+
+            public void setValues(PreparedStatement ps, int i) throws SQLException {
+                ps.setString(1, hints.get(i).getMessage());
+                ps.setString(2, hints.get(i).getPlaceHolders());
+                ps.setString(3, hints.get(i).getType().toString());
+                ps.setString(4, hints.get(i).getPosition().toString());
+                ps.setString(5, hints.get(i).getAlertLevel().toString());
+                ps.setString(6, String.valueOf(hints.get(i).getState()));
+                ps.setString(7, hints.get(i).getKey().toString());
+                ps.setBoolean(8, hints.get(i).isHasIcon());
+                ps.setString(9, hints.get(i).getMessageAlignment().toString());
+                ps.setInt(10, hints.get(i).getPositionNumber());
+                ps.setString(11, hints.get(i).getPage().toString());
+                ps.setString(12, hints.get(i).getStatus().toString());
+            }
+
+            public int getBatchSize() {
+                return hints.size();
+            }
+        });
+        List<Hint> hintList = jdbcTemplate.query("SELECT * FROM LR_HINT", new RowMapper<Hint>() {
+            @Override
+            public Hint mapRow(ResultSet rs, int rowNum) throws SQLException {
+                Hint hint = new Hint();
+                hint.setId(rs.getLong("ID"));
+                hint.setMessage(rs.getString("MESSAGE"));
+                hint.setPlaceHolders(rs.getString("PLACEHOLDERS"));
+                hint.setType(HintTypeEnum.valueOf(rs.getString("TYPE")));
+                hint.setPosition(HintPositionEnum.valueOf(rs.getString("POSITION")));
+                hint.setAlertLevel(AlertLevelEnum.valueOf(rs.getString("ALERT_LEVEL")));
+                hint.setState(Hint.State.valueOf(rs.getString("STATE")));
+                hint.setKey(HintKey.valueOf(rs.getString("KEY")));
+                hint.setHasIcon(rs.getBoolean("HAS_ICON"));
+                hint.setMessageAlignment(Hint.MessageAlignment.valueOf(rs.getString("MESSAGE_ALIGNMENT")));
+                hint.setPositionNumber(rs.getInt("POSITION_NUMBER"));
+                hint.setPage(Hint.Page.valueOf(rs.getString("PAGE")));
+                hint.setStatus(Hint.HintStatus.valueOf(rs.getString("STATUS")));
+                return hint;
+            }
+        });
+        HintProfile hintProfile = new HintProfile();
+        hintProfile.setName("GENERAL");
+        HintProfile savedProfile = hintProfileRepository.saveAndFlush(hintProfile);
+        List<Long> hintIds = hintList.stream().map(Hint::getId).toList();
+        jdbcTemplate.batchUpdate("INSERT INTO LR_HINT_PROFILE_HINTS (HINT_PROFILE_ID, HINT_ID)" +
+                " VALUES (?,?)", new BatchPreparedStatementSetter() {
+
+            public void setValues(PreparedStatement ps, int i) throws SQLException {
+                ps.setLong(1, savedProfile.getId());
+                ps.setLong(2, hintIds.get(i));
+            }
+
+            public int getBatchSize() {
+                return hintIds.size();
+            }
+        });
+
+        Section section = new Section();
+        section.setPriority(1);
+        section.setTitle("test");
+        section.setStatus(SectionStatus.ACTIVE);
+        section.setType(SectionType.PRIMARY);
+        section = sectionRepository.saveAndFlush(section);
+        SectionItem sectionItem = new SectionItem();
+        sectionItem.setPriority(1);
+        sectionItem.setVisible(true);
+        sectionItem.setSection(section);
+        sectionItem = sectionItemRepository.saveAndFlush(sectionItem);
+        List<HintProfile> hintProfiles = hintProfileRepository.findAll().stream().filter(profile -> profile.getName().equals("GENERAL")).toList();
+        Product product = productMockHandler.mockProduct(SectionType.PRIMARY);
+        product.setProperties(null);
+        product.setCode("10");
+        product.setCreditEngineInquiryRequired(inquiryRequired);
+        product.setHasPreInitiate(hasPreInitiate);
+        product.setHintProfileId(hintProfiles.get(0).getId());
+        product.setSectionItem(sectionItem);
+        product.setVisibleBanner(true);
+        product.setVisibleInLoanList(true);
+        product = productRepository.saveAndFlush(product);
+        return product;
+    }
+}
