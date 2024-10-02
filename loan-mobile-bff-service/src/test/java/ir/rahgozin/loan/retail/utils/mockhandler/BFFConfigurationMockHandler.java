@@ -20,7 +20,7 @@ public class BFFConfigurationMockHandler {
     public BFFConfiguration mockBFFConfigurationForDEFAULT_PRODUCT_ACTION_URI() {
         BFFConfiguration bffConfiguration = new BFFConfiguration();
         bffConfiguration.setId(1L);
-        bffConfiguration.setKey(BFFConfigurationEnum.DEFAULT_PRODUCT_ACTION_URI);
+        bffConfiguration.setKey(BFFConfigurationEnum.DEFAULT_WHITE_LIST_PRODUCT_ACTION_URI);
         bffConfiguration.setValue("blubank://app/navigate?page=loan/condition/sections&product_id={{ product.code }}");
         bffConfiguration.setGroupType(ConfigGroupType.GENERAL);
         bffConfiguration.setGroupKey("GENERAL");

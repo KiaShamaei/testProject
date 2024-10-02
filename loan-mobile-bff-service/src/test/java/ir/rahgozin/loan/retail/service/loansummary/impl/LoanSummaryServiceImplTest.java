@@ -4,19 +4,25 @@ import ir.rahgozin.loan.retail.base.BaseUnitTest;
 import ir.rahgozin.loan.retail.infrastructure.constants.GlobalSystemConstant;
 import ir.rahgozin.loan.retail.infrastructure.utils.MessageUtil;
 import ir.rahgozin.loan.retail.model.dto.ActionButton;
+import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
+import ir.rahgozin.loan.retail.repository.bffconfiguration.entity.BFFConfiguration;
+import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.retail.service.loansummary.mapper.LoanSummaryServiceMapperImpl;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 
 @FieldDefaults(level = AccessLevel.PRIVATE)
@@ -27,6 +33,20 @@ import static org.junit.jupiter.api.Assertions.*;
 class LoanSummaryServiceImplTest extends BaseUnitTest {
     @Autowired
     LoanSummaryServiceImpl loanSummaryService;
+    @MockBean
+    BFFConfigurationService bffConfigurationService;
+
+    @BeforeEach
+    void setUp() {
+        BFFConfiguration configuration1 = new BFFConfiguration();
+        configuration1.setValue("loan/list-active&event.page=loan/list-active");
+        when(bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOAN_ESTABLISHED_ACTION_URI))
+                .thenReturn(configuration1);
+        BFFConfiguration configuration2 = new BFFConfiguration();
+        configuration2.setValue("loan/details&number=%s&event.page=loan/details");
+        when(bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOAN_DETAILS_ACTION_URI))
+                .thenReturn(configuration2);
+    }
 
     @Test
     void givenCanAccessibleAndProgressLoans_whenCanAccessibleIsTrueAndZeroInProgressLoans_thenReturnEmptyActionButton() {
@@ -54,7 +74,7 @@ class LoanSummaryServiceImplTest extends BaseUnitTest {
                 true, 1, loanAccountNumber);
 
         String baseActionUri = GlobalSystemConstant.BASE_ACTION_URI;
-        String loanDetailActionUri = baseActionUri.concat(GlobalSystemConstant.LOAN_DETAIL_ACTION_URI);
+        String loanDetailActionUri = baseActionUri.concat(bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOAN_DETAILS_ACTION_URI).getStringValue());
         String singleLoanActionButtonTitle = MessageUtil.getMessage(MessageKey.LOAN_SUMMARY_ACTION_BUTTON_TITLE_FOR_SINGLE_LOAN);
 
         assertTrue(actionButton.isPresent());
@@ -75,7 +95,7 @@ class LoanSummaryServiceImplTest extends BaseUnitTest {
                 canAccess, inProgressLoanCount, loanAccountNumber);
 
         String baseActionUri = GlobalSystemConstant.BASE_ACTION_URI;
-        String loanEstablishedActionUri = baseActionUri.concat(GlobalSystemConstant.LOAN_ESTABLISHED_ACTION_URI);
+        String loanEstablishedActionUri = baseActionUri.concat(bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOAN_ESTABLISHED_ACTION_URI).getStringValue());
         String multipleLoanActionButtonTitle = MessageUtil.getMessage(MessageKey.LOAN_SUMMARY_ACTION_BUTTON_TITLE_FOR_MULTIPLE_LOAN);
 
         assertTrue(actionButton.isPresent());
@@ -91,7 +111,7 @@ class LoanSummaryServiceImplTest extends BaseUnitTest {
                 true, 1, loanAccountNumber);
 
         String baseActionUri = GlobalSystemConstant.BASE_ACTION_URI;
-        String loanEstablishedActionUri = baseActionUri.concat(GlobalSystemConstant.LOAN_ESTABLISHED_ACTION_URI);
+        String loanEstablishedActionUri = baseActionUri.concat(bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOAN_ESTABLISHED_ACTION_URI).getStringValue());
         String multipleLoanActionButtonTitle = MessageUtil.getMessage(MessageKey.LOAN_SUMMARY_ACTION_BUTTON_TITLE_FOR_MULTIPLE_LOAN);
 
         assertTrue(actionButton.isPresent());
