@@ -36,6 +36,7 @@ import solutions.saman.presentation.ImageAsset;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 
 @Log4j2
 @RequiredArgsConstructor
@@ -49,6 +50,9 @@ public class BlockCreditStateAdapterStrategyImpl implements CreditStateAdapterSt
     final HintProfileService hintProfileService;
     final HintManagementService hintManagementService;
     final GlobalAppInfo globalAppInfo;
+    final Set<CreditEngineReason> eligibleReasonsForBadgeSetting = Set.of(CreditEngineReason.WHITELIST_LOAN, CreditEngineReason.IN_PROGRESS_LOAN,
+            CreditEngineReason.OPEN_LOAN);
+    final Set<CreditEngineReason> notEligibleReasonsForTitleSetting = Set.of(CreditEngineReason.BAD_USER, CreditEngineReason.BLACK_LIST);
 
     @Override
     public LoanProductCreditStateAchievement adapt(LoanConditionSectionAdapterDTO dto) {
@@ -87,8 +91,7 @@ public class BlockCreditStateAdapterStrategyImpl implements CreditStateAdapterSt
         CreditEngineReason creditEngineReason = CreditEngineReason.of(state.getReason());
         LoanBadgeStatus.Builder badgeBuilder = LoanBadgeStatus.newBuilder()
                 .setScoreStatus(productCreditStateMapper.mapLoanProductCreditStateBadgeStatus(state));
-        if (creditEngineReason.equals(CreditEngineReason.WHITELIST_LOAN) || creditEngineReason.equals(CreditEngineReason.IN_PROGRESS_LOAN) ||
-                creditEngineReason.equals(CreditEngineReason.OPEN_LOAN)) {
+        if (eligibleReasonsForBadgeSetting.contains(creditEngineReason)) {
             String text = MessageUtil.getMessage(MessageKey.CONDITION_CREDIT_STATE_BADGE_INACTIVE);
             badgeBuilder.setText(text);
         } else {
@@ -99,7 +102,7 @@ public class BlockCreditStateAdapterStrategyImpl implements CreditStateAdapterSt
 
     private void setTitle(CreditStateDTO creditStateDTO, LoanProductCreditStateAchievement.Builder creditStateBuilder, CreditEngineResponseDto creditState) {
         CreditEngineReason creditEngineReason = CreditEngineReason.of(creditState.getState().getReason());
-        if (!creditEngineReason.equals(CreditEngineReason.BAD_USER) && !creditEngineReason.equals(CreditEngineReason.BLACK_LIST)) {
+        if (!notEligibleReasonsForTitleSetting.contains(creditEngineReason)) {
             creditStateBuilder.setTitle(creditStateDTO.getTitle().formatted(NumberUtil.convertNumberToText(creditState.getMaxLevelAmount(), LocaleContextHolder.getLocale()).concat(MessageUtil.getMessage(MessageKey.IRAN_CURRENCY_WITH_SPACE))));
         } else {
             log.info("Setting title is ignored in BlockCreditStateAdapter, state={}, reason={}", creditState.getState(), creditState.getState().getReason());

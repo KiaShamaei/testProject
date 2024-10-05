@@ -10,6 +10,7 @@ import org.mapstruct.*;
 import solutions.saman.bluebank.*;
 
 import java.util.List;
+import java.util.Objects;
 
 import static solutions.saman.bluebank.LoanProductCreditStateBadgeStatus.*;
 
@@ -18,6 +19,9 @@ public interface ProductCreditStateMapper {
     @SuppressWarnings({"UnusedDeclaration"})
     default LoanProductCreditStateAchievement.Builder toLoanProductCreditStateAchievement(LoanProductCreditStateAchievement.Builder loanProductCreditStateAchievementBuilder,
                                                                                           CreditEngineResponseDto creditEngineResponseDto) {
+        if (Objects.isNull(creditEngineResponseDto.getCheckList())) {
+            return loanProductCreditStateAchievementBuilder;
+        }
         List<LoanProductCreditStateStep> loanProductCreditStateStepList = toLoanConditionCreditStateList(creditEngineResponseDto.getCheckList());
         return loanProductCreditStateAchievementBuilder.addAllCreditStateSteps(loanProductCreditStateStepList);
     }

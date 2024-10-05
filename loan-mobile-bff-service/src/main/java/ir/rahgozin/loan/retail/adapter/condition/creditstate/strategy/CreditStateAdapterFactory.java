@@ -1,6 +1,6 @@
 package ir.rahgozin.loan.retail.adapter.condition.creditstate.strategy;
 
-import ir.rahgozin.loan.retail.client.creditengine.model.CreditEngineResponseDto;
+import ir.rahgozin.loan.retail.client.creditengine.model.CreditStateScoreDto;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
@@ -26,10 +26,10 @@ public class CreditStateAdapterFactory {
         return creditStateAdapters.get(strategyName);
     }
 
-    public CreditStateAdapterStrategy getAdapterByCreditState(CreditEngineResponseDto.CreditStateScoreStatus creditStateStatus) {
+    public CreditStateAdapterStrategy getAdapterByCreditState(CreditStateScoreDto creditStateStatus) {
         CreditStateStrategyName strategyName;
-        log.info("get credit state adapter strategy by credit state status: {}", creditStateStatus);
-        switch (creditStateStatus) {
+        log.info("get credit state adapter strategy by credit state status: {}, reason: {}", creditStateStatus.getStatus(), creditStateStatus.getReason());
+        switch (creditStateStatus.getStatus()) {
             case BLOCK -> strategyName = CreditStateStrategyName.BLOCK;
             case WAITING -> strategyName = CreditStateStrategyName.WAITING;
             case INPROGRESS -> strategyName = CreditStateStrategyName.IN_PROGRESS;

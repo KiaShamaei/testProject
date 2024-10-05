@@ -35,7 +35,7 @@ public class CreditStateAdapterImpl implements LoanConditionSectionAdapter<LoanC
 
         LoanConditionSection.Builder loanConditionSectionBuilder = LoanConditionSection.newBuilder();
         if (!Objects.isNull(creditState)) {
-            LoanProductCreditStateAchievement creditStateAchievement = creditStateAdapterFactory.getAdapterByCreditState(creditState.getState().getStatus())
+            LoanProductCreditStateAchievement creditStateAchievement = creditStateAdapterFactory.getAdapterByCreditState(creditState.getState())
                     .adapt(dto);
             loanConditionSectionBuilder.setCreditState(creditStateAchievement);
         } else {
