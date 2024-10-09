@@ -244,6 +244,10 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
     void givenGetConditionTemplateCommand_whenLoanApplicationStateIsRejected_thenFooterHasTwoActionButtons() {
         when(conditionTemplateSectionRepository.findByConditionTemplate(any(ConditionTemplate.class)))
                 .thenReturn(conditionSectionMockHandler.getSectionsForRejectedState());
+        Product product = productMockHandler.mockProductForCondition(ConditionTemplate.State.WAITING_FOR_SIGN);
+        product.setCancelable(false);
+        when(productService.getByCode(any()))
+                .thenReturn(product);
         GetConditionTemplateCommand request = new GetConditionTemplateCommand();
         request.setRequestId(UUID.randomUUID().toString());
         request.setProductCode("123");
@@ -257,7 +261,7 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
         assertEquals("Test Absolute Address 1", conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().get(0).getActionUri().getAbsoluteString());
         assertEquals("Test Title 2", conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().get(1).getTitle());
         assertEquals("Test Absolute Address 2", conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().get(1).getActionUri().getAbsoluteString());
-
+        assertTrue(conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().get(1).getDisabled());
     }
 
     @Test

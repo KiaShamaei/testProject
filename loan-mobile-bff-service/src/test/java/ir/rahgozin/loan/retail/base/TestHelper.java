@@ -5,6 +5,12 @@ import ir.rahgozin.common.tokenmanager.Principal;
 import ir.rahgozin.common.tokenmanager.TokenType;
 import ir.rahgozin.loan.cache.config.MasterCacheConfiguration;
 import ir.rahgozin.loan.retail.model.enumuration.*;
+import ir.rahgozin.loan.retail.repository.condition.ConditionSectionRepository;
+import ir.rahgozin.loan.retail.repository.condition.ConditionTemplateRepository;
+import ir.rahgozin.loan.retail.repository.condition.ConditionTemplateSectionRepository;
+import ir.rahgozin.loan.retail.repository.condition.entity.ConditionSection;
+import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
+import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplateSection;
 import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
 import ir.rahgozin.loan.retail.repository.hint.entity.Hint;
 import ir.rahgozin.loan.retail.repository.hint.entity.HintProfile;
@@ -14,12 +20,14 @@ import ir.rahgozin.loan.retail.repository.section.SectionItemRepository;
 import ir.rahgozin.loan.retail.repository.section.SectionRepository;
 import ir.rahgozin.loan.retail.repository.section.entity.Section;
 import ir.rahgozin.loan.retail.repository.section.entity.SectionItem;
+import ir.rahgozin.loan.retail.utils.mockhandler.ConditionSectionMockHandler;
 import ir.rahgozin.loan.retail.utils.mockhandler.HintMockHandler;
 import ir.rahgozin.loan.retail.utils.mockhandler.ProductMockHandler;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
+import org.apache.commons.lang3.RandomStringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
@@ -37,10 +45,7 @@ import org.springframework.test.jdbc.JdbcTestUtils;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.Collections;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 
 import static ir.rahgozin.common.tokenmanager.SecurityUtils.JWT_USER;
 import static ir.rahgozin.common.tokenmanager.SecurityUtils.SYSTEM_APP_USER;
@@ -68,6 +73,12 @@ public class TestHelper {
     ProductRepository productRepository;
     @Autowired
     SectionItemRepository sectionItemRepository;
+    @Autowired
+    ConditionTemplateRepository conditionTemplateRepository;
+    @Autowired
+    ConditionSectionRepository conditionSectionRepository;
+    @Autowired
+    ConditionTemplateSectionRepository conditionTemplateSectionRepository;
 
     public static void initCifClient() {
         initCifClient("SYSTEM");
@@ -215,7 +226,66 @@ public class TestHelper {
         product.setSectionItem(sectionItem);
         product.setVisibleBanner(true);
         product.setVisibleInLoanList(true);
+        product.setCancelable(true);
         product = productRepository.saveAndFlush(product);
         return product;
+    }
+
+    public void saveGrayListFirstStepTemplateForProduct(Product product) {
+        ConditionTemplate conditionTemplate = new ConditionTemplate();
+        conditionTemplate.setCode(RandomStringUtils.randomAlphabetic(7));
+        conditionTemplate.setType(ConditionTemplate.Type.MAIN);
+        conditionTemplate.setTitle("test");
+        conditionTemplate.setState(ConditionTemplate.State.GRAY_LIST_FIRST_STEP);
+        conditionTemplate.setDescription("test description");
+        ConditionTemplate savedConditionTemplate = conditionTemplateRepository.saveAndFlush(conditionTemplate);
+
+        List<ConditionTemplateSection> sectionsForGrayListFirstStep = ConditionSectionMockHandler.getSectionsForGrayListFirstStep();
+        sectionsForGrayListFirstStep.forEach(conditionTemplateSection -> {
+            conditionTemplateSection.setId(null);
+            ConditionSection conditionSection = conditionTemplateSection.getConditionSection();
+            conditionSection.setId(null);
+            if (conditionSection.getConditionSectionChild() != null) {
+                ConditionSection conditionSectionChild = conditionSection.getConditionSectionChild();
+                conditionSectionChild.setId(null);
+                ConditionSection savedChild = conditionSectionRepository.saveAndFlush(conditionSectionChild);
+                conditionSection.setConditionSectionChild(savedChild);
+            }
+            ConditionSection savedSection = conditionSectionRepository.saveAndFlush(conditionSection);
+            conditionTemplateSection.setConditionSection(savedSection);
+            conditionTemplateSection.setConditionTemplate(savedConditionTemplate);
+        });
+        jdbcTemplate.update("insert into LR_CONDITION_TEMPLATE_PRODUCT (ID, PRODUCT_ID, CONDITION_TEMPLATE_ID) VALUES (1,?,?)", product.getId(), savedConditionTemplate.getId());
+        product.setConditionTemplates(Set.of(conditionTemplate));
+        conditionTemplateSectionRepository.saveAll(sectionsForGrayListFirstStep);
+    }
+
+    public void saveWaitingForInquiryTemplateForProduct(Product product) {
+        ConditionTemplate conditionTemplate = new ConditionTemplate();
+        conditionTemplate.setCode(RandomStringUtils.randomAlphabetic(7));
+        conditionTemplate.setType(ConditionTemplate.Type.MAIN);
+        conditionTemplate.setTitle("test");
+        conditionTemplate.setState(ConditionTemplate.State.WAITING_FOR_INQUIRY);
+        conditionTemplate.setDescription("test description");
+        ConditionTemplate savedConditionTemplate = conditionTemplateRepository.saveAndFlush(conditionTemplate);
+
+        List<ConditionTemplateSection> sectionsForWaitingForInquiry = ConditionSectionMockHandler.getSectionsForWaitingForInquiry();
+        sectionsForWaitingForInquiry.forEach(conditionTemplateSection -> {
+            conditionTemplateSection.setId(null);
+            ConditionSection conditionSection = conditionTemplateSection.getConditionSection();
+            conditionSection.setId(null);
+            if (conditionSection.getConditionSectionChild() != null) {
+                ConditionSection conditionSectionChild = conditionSection.getConditionSectionChild();
+                conditionSectionChild.setId(null);
+                ConditionSection savedChild = conditionSectionRepository.saveAndFlush(conditionSectionChild);
+                conditionSection.setConditionSectionChild(savedChild);
+            }
+            ConditionSection savedSection = conditionSectionRepository.saveAndFlush(conditionSection);
+            conditionTemplateSection.setConditionSection(savedSection);
+            conditionTemplateSection.setConditionTemplate(savedConditionTemplate);
+        });
+        jdbcTemplate.update("insert into LR_CONDITION_TEMPLATE_PRODUCT (ID, PRODUCT_ID, CONDITION_TEMPLATE_ID) VALUES (1,?,?)", product.getId(), savedConditionTemplate.getId());
+        product.setConditionTemplates(Set.of(conditionTemplate));
+        conditionTemplateSectionRepository.saveAll(sectionsForWaitingForInquiry);
     }
 }
