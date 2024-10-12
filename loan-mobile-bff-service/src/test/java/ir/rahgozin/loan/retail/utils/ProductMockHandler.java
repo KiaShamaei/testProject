@@ -1,22 +1,16 @@
 package ir.rahgozin.loan.retail.utils;
 
 import ir.rahgozin.common.dateutils.CurrentDateUtils;
-import ir.rahgozin.loan.retail.repository.calculator.entity.ProductPlan.InstallmentsCalculationType;
-
-import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate.State;
-import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
-import ir.rahgozin.loan.retail.repository.productproperty.entity.ProductProperty.StyleType;
-import ir.rahgozin.loan.retail.repository.productproperty.entity.ProductProperty.ValueType;
-import ir.rahgozin.loan.retail.model.enumuration.SectionStatus;
-
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
-import ir.rahgozin.loan.retail.model.enumuration.GrayListCheckingType;
-import ir.rahgozin.loan.retail.model.enumuration.LoanLayoutType;
-import ir.rahgozin.loan.retail.model.enumuration.ProductAvailabilityStatus;
-import ir.rahgozin.loan.retail.model.enumuration.SectionType;
+import ir.rahgozin.loan.retail.model.enumuration.*;
 import ir.rahgozin.loan.retail.repository.calculator.entity.ProductPlan;
+import ir.rahgozin.loan.retail.repository.calculator.entity.ProductPlan.InstallmentsCalculationType;
+import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
+import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate.State;
 import ir.rahgozin.loan.retail.repository.product.entity.Product;
 import ir.rahgozin.loan.retail.repository.productproperty.entity.ProductProperty;
+import ir.rahgozin.loan.retail.repository.productproperty.entity.ProductProperty.StyleType;
+import ir.rahgozin.loan.retail.repository.productproperty.entity.ProductProperty.ValueType;
 import ir.rahgozin.loan.retail.repository.section.entity.Section;
 import ir.rahgozin.loan.retail.repository.section.entity.SectionItem;
 import ir.rahgozin.loan.retail.service.condition.dto.CustomerProductDetailDTO;
@@ -439,7 +433,7 @@ public class ProductMockHandler {
         return product;
     }
 
-    public Product mockProductForCondition(State state) {
+    public Product mockProductForCondition(State state, boolean isCreditEngineInquiryRequired) {
         Product product = new Product();
         product.setId(0L);
         product.setCode("123");
@@ -448,6 +442,7 @@ public class ProductMockHandler {
         product.setVisibleBanner(true);
         product.setInstallmentLayoutType(LoanLayoutType.REGULAR);
         product.setCancelable(true);
+        product.setCreditEngineInquiryRequired(isCreditEngineInquiryRequired);
 
         SectionItem sectionItem = new SectionItem();
         sectionItem.setId(0L);

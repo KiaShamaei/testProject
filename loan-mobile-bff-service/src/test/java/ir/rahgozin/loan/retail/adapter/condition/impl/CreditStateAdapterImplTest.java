@@ -119,7 +119,7 @@ class CreditStateAdapterImplTest extends BaseUnitTest {
         when(imageAssetFactory.createImagePath(anyString(), anyString()))
                 .thenReturn(imageAssetFactoryMockHandler.mockImageAsset());
         when(productService.getByCode(anyString()))
-                .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.WHITE_LIST_FIRST_STEP));
+                .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.WHITE_LIST_FIRST_STEP, false));
         securityUtilsMockedStatic = Mockito.mockStatic(SecurityUtils.class);
         when(SecurityUtils.getCif())
                 .thenReturn("10003333");

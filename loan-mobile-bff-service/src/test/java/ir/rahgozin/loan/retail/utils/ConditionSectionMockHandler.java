@@ -1129,4 +1129,27 @@ public class ConditionSectionMockHandler {
         actionComponentDTO.setIconPath("test-icon");
         return actionComponentDTO;
     }
+
+    public List<ConditionTemplateSection> mockExternalInquiryFailedTemplateSection() {
+        List<ConditionTemplateSection> sections = new ArrayList<>();
+        ConditionTemplateSection section = new ConditionTemplateSection();
+        section.setId(1L);
+        ConditionSection conditionSection = new ConditionSection();
+        conditionSection.setCode(Code.GENERAL);
+        conditionSection.setType(Type.MARKDOWN);
+        conditionSection.setId(1L);
+        conditionSection.setContent("""
+                {
+                  "text": "Error occurred",
+                  "style": "0",
+                  "imagePath": "LOAN_ERROR",
+                  "title": "ERROR"
+                }
+                """);
+        section.setConditionSection(conditionSection);
+        section.setPriority(1L);
+        section.setVisible(true);
+        sections.add(section);
+        return sections;
+    }
 }
