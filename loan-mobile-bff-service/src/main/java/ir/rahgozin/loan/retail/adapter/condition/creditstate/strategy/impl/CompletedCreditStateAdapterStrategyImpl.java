@@ -41,6 +41,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
 
 @Log4j2
 @RequiredArgsConstructor
@@ -71,7 +72,7 @@ public class CompletedCreditStateAdapterStrategyImpl implements CreditStateAdapt
         LoanProductCreditStateAchievement.Builder creditStateBuilder = LoanProductCreditStateAchievement.newBuilder();
         CreditEngineReason creditEngineReason = CreditEngineReason.of(creditState.getState().getReason());
         log.info("Setting badge status in CompleteCreditStateAdapter for product {}", productStatusDto.getCode());
-        setBadgeStatus(creditState.getState(), productStatusDto.getCode(), creditStateBuilder);
+        setBadgeStatus(creditState.getState(), productStatusDto.getCode(), creditStateBuilder, customerProductDetailDTO);
 
         log.info("Setting credit steps in CompleteCreditStateAdapter for product {}", productStatusDto.getCode());
         if (eligibleReasonsForAchievementSetting.contains(creditEngineReason)) {
@@ -83,16 +84,16 @@ public class CompletedCreditStateAdapterStrategyImpl implements CreditStateAdapt
         setTitle(creditStateDTO, creditStateBuilder, creditState, hints);
 
         log.info("Setting hints in CompleteCreditStateAdapter for product {}", productStatusDto.getCode());
-        setHints(productStatusDto, hints, creditState, creditStateBuilder);
+        setHints(productStatusDto, hints, creditState, creditStateBuilder, customerProductDetailDTO);
 
         log.info("Setting action buttons in CompleteCreditStateAdapter for product {}", productStatusDto.getCode());
-        setActionButtons(templateState, creditStateDTO, creditState, productStatusDto, creditStateBuilder);
+        setActionButtons(templateState, creditStateDTO, creditState, productStatusDto, creditStateBuilder, customerProductDetailDTO);
 
         log.info("Setting available amount description in CompleteCreditStateAdapter for product {}", productStatusDto.getCode());
         creditStateBuilder.setAvailableAmountDescription(creditStateDTO.getAvailableAmountDescription());
 
         log.info("Setting available amount in CompleteCreditStateAdapter for product {}", productStatusDto.getCode());
-        creditStateBuilder.setAvailableAmount(protoMapperUtil.mapAmount(productStatusDto.getMaxAmount()));
+        creditStateBuilder.setAvailableAmount(customerProductDetailDTO.isWhiteList() ? protoMapperUtil.mapAmount(productStatusDto.getMaxAmount()) : protoMapperUtil.mapAmount(creditState.getAvailableAmount()));
 
         log.info("Setting icon in CompleteCreditStateAdapter for product {}", productStatusDto.getCode());
         setIcon(productStatusDto.getCode(), customerProductDetailDTO, creditStateBuilder);
@@ -128,9 +129,9 @@ public class CompletedCreditStateAdapterStrategyImpl implements CreditStateAdapt
         }
     }
 
-    private void setBadgeStatus(CreditStateScoreDto state, String productCode, LoanProductCreditStateAchievement.Builder creditStateBuilder) {
+    private void setBadgeStatus(CreditStateScoreDto state, String productCode, LoanProductCreditStateAchievement.Builder creditStateBuilder, CustomerProductDetailDTO customerProductDetailDTO) {
         CreditEngineReason creditEngineReason = CreditEngineReason.of(state.getReason());
-        if (activeBadgeReasons.contains(creditEngineReason)) {
+        if (activeBadgeReasons.contains(creditEngineReason) || customerProductDetailDTO.isWhiteList()) {
             creditStateBuilder.setBadgeStatus(LoanBadgeStatus.newBuilder()
                     .setText(MessageUtil.getMessage(MessageKey.CONDITION_CREDIT_STATE_BADGE_ACTIVE))
                     .setScoreStatus(productCreditStateMapper.mapLoanProductCreditStateBadgeStatus(state))
@@ -145,7 +146,7 @@ public class CompletedCreditStateAdapterStrategyImpl implements CreditStateAdapt
         }
     }
 
-    private void setActionButtons(ConditionTemplate.State templateState, CreditStateDTO creditStateDTO, CreditEngineResponseDto creditState, ProductStatusDto productStatusDto, LoanProductCreditStateAchievement.Builder creditStateBuilder) {
+    private void setActionButtons(ConditionTemplate.State templateState, CreditStateDTO creditStateDTO, CreditEngineResponseDto creditState, ProductStatusDto productStatusDto, LoanProductCreditStateAchievement.Builder creditStateBuilder, CustomerProductDetailDTO customerProductDetailDTO) {
         if (Objects.isNull(creditStateDTO.getActionButtons()) || creditStateDTO.getActionButtons().isEmpty()) {
             log.info("Setting action buttons is ignored in CompleteCreditStateAdapter, state={}, reason={}", creditState.getState(), creditState.getState().getReason());
             return;
@@ -154,7 +155,7 @@ public class CompletedCreditStateAdapterStrategyImpl implements CreditStateAdapt
         if ((templateState.equals(ConditionTemplate.State.WHITE_LIST_FIRST_STEP)
                 || templateState.equals(ConditionTemplate.State.WHITE_LIST_NEXT_STEP))
                 && (creditStateDTO.getActionButtons().size() > 1)) {
-            if (!CreditEngineReason.PENDING_WHITELIST.getReason().equals(creditState.getState().getReason())) {
+            if (!CreditEngineReason.PENDING_WHITELIST.getReason().equals(creditState.getState().getReason()) || customerProductDetailDTO.isWhiteList()) {
                 ActionButton requestButton = creditStateDTO.getActionButtons().get(0);
                 creditStateBuilder.addActionButtons(actionButtonMapper.toActionButton(requestButton));
             }
@@ -171,9 +172,12 @@ public class CompletedCreditStateAdapterStrategyImpl implements CreditStateAdapt
         }
     }
 
-    private void setHints(ProductStatusDto productStatusDto, List<Hint> hints, CreditEngineResponseDto creditState, LoanProductCreditStateAchievement.Builder creditStateBuilder) {
-        HintKey hintKey = hintMapper.mapToHintType(creditState.getState());
-        hints = hints.stream().filter(hint -> hintKey.equals(hint.getKey())).toList();
+    private void setHints(ProductStatusDto productStatusDto, List<Hint> hints, CreditEngineResponseDto creditState, LoanProductCreditStateAchievement.Builder creditStateBuilder, CustomerProductDetailDTO customerProductDetailDTO) {
+        AtomicReference<HintKey> hintKey = new AtomicReference<>(hintMapper.mapToHintType(creditState.getState()));
+        if (customerProductDetailDTO.isWhiteList() && hintKey.get().equals(HintKey.COMPLETED_PENDING_WHITE_LIST)) {
+            hintKey.set(HintKey.COMPLETED_STEP_PASS);
+        }
+        hints = hints.stream().filter(hint -> hintKey.get().equals(hint.getKey())).toList();
 
         hints.forEach(hint -> {
             List<HintPlaceHoldersEnum> hintPlaceHolders = hintProfileService.getHintParameters(hint);
