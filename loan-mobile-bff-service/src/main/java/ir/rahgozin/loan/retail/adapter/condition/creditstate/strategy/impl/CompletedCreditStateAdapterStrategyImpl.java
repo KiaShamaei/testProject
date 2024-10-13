@@ -134,12 +134,12 @@ public class CompletedCreditStateAdapterStrategyImpl implements CreditStateAdapt
         if (activeBadgeReasons.contains(creditEngineReason) || customerProductDetailDTO.isWhiteList()) {
             creditStateBuilder.setBadgeStatus(LoanBadgeStatus.newBuilder()
                     .setText(MessageUtil.getMessage(MessageKey.CONDITION_CREDIT_STATE_BADGE_ACTIVE))
-                    .setScoreStatus(productCreditStateMapper.mapLoanProductCreditStateBadgeStatus(state))
+                    .setScoreStatus(productCreditStateMapper.mapLoanProductCreditStateBadgeStatus(state, customerProductDetailDTO.isWhiteList()))
                     .build());
         } else if (waitingForActivationBadgeReasons.contains(creditEngineReason)) {
             creditStateBuilder.setBadgeStatus(LoanBadgeStatus.newBuilder()
                     .setText(MessageUtil.getMessage(MessageKey.CONDITION_CREDIT_STATE_BADGE_WAITING_FOR_ACTIVATION))
-                    .setScoreStatus(productCreditStateMapper.mapLoanProductCreditStateBadgeStatus(state))
+                    .setScoreStatus(productCreditStateMapper.mapLoanProductCreditStateBadgeStatus(state, customerProductDetailDTO.isWhiteList()))
                     .build());
         } else {
             log.info("setting badge is ignored, product code: {}, status: {}, reason: {}", productCode, state.getStatus(), state.getReason());
