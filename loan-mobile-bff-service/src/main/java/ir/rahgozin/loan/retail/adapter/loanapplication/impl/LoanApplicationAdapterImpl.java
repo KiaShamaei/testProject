@@ -211,7 +211,7 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
             .setCurrentStep(LoanApplicationStep.newBuilder().setInquiryResult(stepBuilder))
             .setStatus(LocalizedLoanApplicationStatus
                 .newBuilder()
-                .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_SETUP_IN_PROCESS)
+                .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_DENIED)
                 .setLocalizedDescription(inquiryRejectedMessage)
                 .build())
             .setPrincipalAmount(protoMapperUtil.mapAmount(Optional.ofNullable(loanApplicationDto.getLoanPrincipalAmount())
