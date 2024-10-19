@@ -683,7 +683,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
             .setCurrentStep(LoanApplicationStep.newBuilder().setInquiryResult(stepBuilder))
             .setStatus(LocalizedLoanApplicationStatus
                 .newBuilder()
-                .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_SETUP_IN_PROCESS)
+                .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_DENIED)
                 .setLocalizedDescription(inquiryRejectedMessage)
                 .build())
             .build();
