@@ -4,7 +4,10 @@ import com.blubank.commons.types.util.NumberUtil;
 import ir.rahgozin.common.tokenmanager.SecurityUtils;
 import ir.rahgozin.loan.retail.adapter.condition.creditstate.impl.CreditStateAdapterImpl;
 import ir.rahgozin.loan.retail.adapter.condition.creditstate.strategy.CreditStateAdapterFactory;
-import ir.rahgozin.loan.retail.adapter.condition.creditstate.strategy.impl.*;
+import ir.rahgozin.loan.retail.adapter.condition.creditstate.strategy.impl.BlockCreditStateAdapterStrategyImpl;
+import ir.rahgozin.loan.retail.adapter.condition.creditstate.strategy.impl.CompletedCreditStateAdapterStrategyImpl;
+import ir.rahgozin.loan.retail.adapter.condition.creditstate.strategy.impl.InProgressCreditStateAdapterStrategyImpl;
+import ir.rahgozin.loan.retail.adapter.condition.creditstate.strategy.impl.WaitingCreditStateAdapterStrategyImpl;
 import ir.rahgozin.loan.retail.adapter.condition.model.LoanConditionSectionAdapterDTO;
 import ir.rahgozin.loan.retail.adapter.creditstate.mapper.ProductCreditStateMapperImpl;
 import ir.rahgozin.loan.retail.base.BaseUnitTest;
@@ -56,7 +59,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.when;
 
@@ -119,7 +123,7 @@ class CreditStateAdapterImplTest extends BaseUnitTest {
         when(imageAssetFactory.createImagePath(anyString(), anyString()))
                 .thenReturn(imageAssetFactoryMockHandler.mockImageAsset());
         when(productService.getByCode(anyString()))
-                .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.WHITE_LIST_FIRST_STEP));
+                .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.WHITE_LIST_FIRST_STEP, false));
         securityUtilsMockedStatic = Mockito.mockStatic(SecurityUtils.class);
         when(SecurityUtils.getCif())
                 .thenReturn("10003333");
@@ -159,6 +163,7 @@ class CreditStateAdapterImplTest extends BaseUnitTest {
         note.put(ConditionSectionBundle.TEMPLATE_STATE, ConditionTemplate.State.GRAY_LIST_FIRST_STEP);
         note.put(ConditionSectionBundle.PRODUCT, productStatusDtos.get(0));
         note.put(ConditionSectionBundle.CREDIT_STATE, creditEngineResponseDto);
+        note.put(ConditionSectionBundle.CUSTOMER_PRODUCT_DETAILS, productMockHandler.mockCustomerProductDetailDto(false));
         note.put(ConditionSectionBundle.CONDITION_SECTION, "1");
         var creditStateDTO = conditionSectionMockHandler.mockFirstLoanGrayListCreditStateDto();
         var dto = LoanConditionSectionAdapterDTO.builder()
@@ -233,7 +238,11 @@ class CreditStateAdapterImplTest extends BaseUnitTest {
         } else {
             assertEquals(MessageUtil.getMessage(MessageKey.CONDITION_CREDIT_STATE_BADGE_ACTIVE), adaptedSection.getCreditState().getBadgeStatus().getText());
         }
-        assertEquals(productStatusDtos.get(0).getMaxAmount().toString(), adaptedSection.getCreditState().getAvailableAmount().getValue().getRawValue());
+        if (customerProductDetailDTO.isWhiteList()) {
+            assertEquals(productStatusDtos.get(0).getMaxAmount().toString(), adaptedSection.getCreditState().getAvailableAmount().getValue().getRawValue());
+        } else {
+            assertEquals(creditEngineResponseDto.getAvailableAmount().toString(), adaptedSection.getCreditState().getAvailableAmount().getValue().getRawValue());
+        }
         assertEquals(creditStateDTO.getAvailableAmountDescription(), adaptedSection.getCreditState().getAvailableAmountDescription());
         assertEquals(hint.getMessage(), adaptedSection.getCreditState().getHints(0).getMessage());
         assertEquals(hint.isHasIcon(), adaptedSection.getCreditState().getHints(0).getHasIcon());
@@ -267,21 +276,16 @@ class CreditStateAdapterImplTest extends BaseUnitTest {
 
 
         HintKey hintKey = hintMapper.mapToHintType(creditEngineResponseDto.getState());
-        Hint hint = hintMockHandler.mockHintList().stream().filter(h -> h.getKey().equals(hintKey)).findFirst().get();
+        if (creditEngineResponseDto.getState().getReason().equals(CreditEngineReason.PENDING_WHITELIST.getReason())) {
+            hintKey = HintKey.COMPLETED_STEP_PASS;
+        }
+        HintKey finalHintKey = hintKey;
+        Hint hint = hintMockHandler.mockHintList().stream().filter(h -> h.getKey().equals(finalHintKey)).findFirst().get();
         String expectedTitle = creditStateDTO.getTitle().formatted(NumberUtil.convertNumberToText(creditEngineResponseDto.getMaxLevelAmount(), LocaleContextHolder.getLocale()).concat(MessageUtil.getMessage(MessageKey.IRAN_CURRENCY_WITH_SPACE)));
 
-        if (creditEngineResponseDto.getState().getReason().equals(CreditEngineReason.PENDING_WHITELIST.getReason())) {
-            assertEquals(1, adaptedSection.getCreditState().getActionButtonsCount());
-        } else {
-            assertEquals(2, adaptedSection.getCreditState().getActionButtonsCount());
-        }
-
+        assertEquals(2, adaptedSection.getCreditState().getActionButtonsCount());
         assertEquals(expectedTitle, adaptedSection.getCreditState().getTitle());
-        if (creditEngineResponseDto.getState().getReason().equals(CreditEngineReason.PENDING_WHITELIST.getReason())) {
-            assertEquals(MessageUtil.getMessage(MessageKey.CONDITION_CREDIT_STATE_BADGE_WAITING_FOR_ACTIVATION), adaptedSection.getCreditState().getBadgeStatus().getText());
-        } else {
-            assertEquals(MessageUtil.getMessage(MessageKey.CONDITION_CREDIT_STATE_BADGE_ACTIVE), adaptedSection.getCreditState().getBadgeStatus().getText());
-        }
+        assertEquals(MessageUtil.getMessage(MessageKey.CONDITION_CREDIT_STATE_BADGE_ACTIVE), adaptedSection.getCreditState().getBadgeStatus().getText());
 
         assertEquals(productStatusDtos.get(0).getMaxAmount().toString(), adaptedSection.getCreditState().getAvailableAmount().getValue().getRawValue());
         assertEquals(creditStateDTO.getAvailableAmountDescription(), adaptedSection.getCreditState().getAvailableAmountDescription());
@@ -301,6 +305,7 @@ class CreditStateAdapterImplTest extends BaseUnitTest {
         note.put(ConditionSectionBundle.PRODUCT, productStatusDtos.get(0));
         note.put(ConditionSectionBundle.CREDIT_STATE, creditEngineResponseDto);
         note.put(ConditionSectionBundle.CONDITION_SECTION, "1");
+        note.put(ConditionSectionBundle.CUSTOMER_PRODUCT_DETAILS, productMockHandler.mockCustomerProductDetailDto(false));
 
         var creditStateDTO = conditionSectionMockHandler.mockBlockCreditStateDto();
         var dto = LoanConditionSectionAdapterDTO.builder()
@@ -347,6 +352,7 @@ class CreditStateAdapterImplTest extends BaseUnitTest {
         note.put(ConditionSectionBundle.PRODUCT, productStatusDtos.get(0));
         note.put(ConditionSectionBundle.CREDIT_STATE, creditEngineResponseDto);
         note.put(ConditionSectionBundle.CONDITION_SECTION, "1");
+        note.put(ConditionSectionBundle.CUSTOMER_PRODUCT_DETAILS, productMockHandler.mockCustomerProductDetailDto(false));
 
         var creditStateDTO = conditionSectionMockHandler.mockBlockCreditStateDto();
         var dto = LoanConditionSectionAdapterDTO.builder()
@@ -431,6 +437,7 @@ class CreditStateAdapterImplTest extends BaseUnitTest {
         note.put(ConditionSectionBundle.PRODUCT, productStatusDtos.get(0));
         note.put(ConditionSectionBundle.CREDIT_STATE, creditEngineResponseDto);
         note.put(ConditionSectionBundle.CONDITION_SECTION, "1");
+        note.put(ConditionSectionBundle.CUSTOMER_PRODUCT_DETAILS, productMockHandler.mockCustomerProductDetailDto(false));
 
         var creditStateDTO = conditionSectionMockHandler.mockNextStepLoanGrayListCreditStateDto();
         var dto = LoanConditionSectionAdapterDTO.builder()

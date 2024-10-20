@@ -9,6 +9,7 @@ import lombok.experimental.FieldDefaults;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @EqualsAndHashCode(callSuper = true)
 @ToString
@@ -17,7 +18,7 @@ import java.time.LocalDate;
 public final class AvailableProductDto extends ProductStatusDto {
     String creditGroupCode;
     LocalDate expirationDate;
-    LocalDate registrationDueDate;
+    LocalDateTime registrationDueDate;
     String samatProfileCode;
     BigDecimal totalRevolvedAmount;
 

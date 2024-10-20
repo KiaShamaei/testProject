@@ -74,7 +74,7 @@ public interface ProductCreditStateMapper {
     }
 
     @Named("mapLoanProductCreditStateBadgeStatus")
-    default LoanProductCreditStateBadgeStatus mapLoanProductCreditStateBadgeStatus(CreditStateScoreDto state) {
+    default LoanProductCreditStateBadgeStatus mapLoanProductCreditStateBadgeStatus(CreditStateScoreDto state, boolean isWhiteList) {
         CreditEngineReason creditEngineReason = CreditEngineReason.of(state.getReason());
         return switch (state.getStatus()) {
             case INPROGRESS, WAITING:
@@ -86,7 +86,7 @@ public interface ProductCreditStateMapper {
                     yield LOAN_PRODUCT_CREDIT_STATE_BADGE_STATUS_INACTIVE;
                 }
             case COMPLETED:
-                if (creditEngineReason.equals(CreditEngineReason.PENDING_WHITELIST)) {
+                if (creditEngineReason.equals(CreditEngineReason.PENDING_WHITELIST) && !isWhiteList) {
                     yield LOAN_PRODUCT_CREDIT_STATE_BADGE_STATUS_IN_PROGRESS;
                 } else {
                     yield LOAN_PRODUCT_CREDIT_STATE_BADGE_STATUS_COMPLETED;
