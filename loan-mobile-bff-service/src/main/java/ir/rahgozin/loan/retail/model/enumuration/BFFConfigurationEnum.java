@@ -29,7 +29,8 @@ public enum BFFConfigurationEnum {
     DEFAULT_PRODUCT_PLAN_IDS(Set.of(ConfigGroupType.GENERAL)),
     ACTION_REFERENCES_MAX_NUMBER(Set.of(ConfigGroupType.GENERAL)),
     LOAN_ESTABLISHED_ACTION_URI(Set.of(ConfigGroupType.GENERAL)),
-    LOAN_DETAILS_ACTION_URI(Set.of(ConfigGroupType.GENERAL));
+    LOAN_DETAILS_ACTION_URI(Set.of(ConfigGroupType.GENERAL)),
+    LOAN_APPLICATION_INQUIRY_REJECTED_DISABLED_MESSAGE(Set.of(ConfigGroupType.GENERAL));
 
     private final Set<ConfigGroupType> eligibleGroupTypes;
 

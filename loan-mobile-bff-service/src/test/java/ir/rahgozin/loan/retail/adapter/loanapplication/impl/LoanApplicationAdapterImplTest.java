@@ -24,6 +24,7 @@ import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.retail.model.enumuration.InquiryResultErrorKeysEnum;
 import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
 import ir.rahgozin.loan.retail.model.enumuration.SectionType;
+import ir.rahgozin.loan.retail.repository.bffconfiguration.entity.BFFConfiguration;
 import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.retail.service.hint.impl.HintProfileServiceImpl;
@@ -128,7 +129,10 @@ class LoanApplicationAdapterImplTest extends BaseUnitTest {
                 .thenReturn(productMockHandler.mockProductForInstallmentType());
         when(productService.getProductHints(any(String.class)))
                 .thenReturn(hintMockHandler.mockHintList());
-
+        BFFConfiguration bffConfiguration = new BFFConfiguration();
+        bffConfiguration.setValue("action://toast/display?message=test&event.action=reinquiry-disabled");
+        when(bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOAN_APPLICATION_INQUIRY_REJECTED_DISABLED_MESSAGE))
+                .thenReturn(bffConfiguration);
         var loanApplicationDto = loanApplicationMockHandler.mockGetLoanApplicationDto(GetLoanApplicationDto.Status.WAITING_FOR_INQUIRY);
         when(protoMapperUtil.mapDateTime(any(ZonedDateTime.class)))
                 .thenReturn(protoMockHandler.mockDateTime(loanApplicationDto.getLoanApplicationDate()));

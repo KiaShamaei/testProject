@@ -19,6 +19,8 @@ import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtilImpl;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtilImpl;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
+import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
+import ir.rahgozin.loan.retail.repository.bffconfiguration.entity.BFFConfiguration;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
 import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
 import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
@@ -111,6 +113,10 @@ class FooterActionButtonAdapterTest extends BaseUnitTest {
                 .thenReturn(imageAssetFactoryMockHandler.mockImageAsset());
         when(configFeignHandler.getInquiryCoolDownCuration())
                 .thenReturn(new GetConfigDto("COOL_DOWN_DURATION", 1440L));
+        BFFConfiguration bffConfiguration = new BFFConfiguration();
+        bffConfiguration.setValue("action://toast/display?message=test&event.action=reinquiry-disabled");
+        when(bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOAN_APPLICATION_INQUIRY_REJECTED_DISABLED_MESSAGE))
+                .thenReturn(bffConfiguration);
     }
 
     @Test
