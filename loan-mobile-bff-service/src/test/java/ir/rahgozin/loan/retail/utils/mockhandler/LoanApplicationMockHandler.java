@@ -37,7 +37,7 @@ public class LoanApplicationMockHandler {
         return getLoanApplicationDtoList;
     }
 
-    public GetLoanApplicationDto mockGetLoanApplicationDto(GetLoanApplicationDto.Status status) {
+    public static GetLoanApplicationDto mockGetLoanApplicationDto(GetLoanApplicationDto.Status status) {
         GetLoanApplicationDto getLoanApplicationDto = new GetLoanApplicationDto();
         getLoanApplicationDto.setCif("50001234");
         getLoanApplicationDto.setCreditProductCode("10");
