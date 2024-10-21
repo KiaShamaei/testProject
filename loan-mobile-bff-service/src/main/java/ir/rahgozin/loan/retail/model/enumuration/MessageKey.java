@@ -37,7 +37,6 @@ public enum MessageKey {
     LOAN_APPLICATION_STATUS_WAITING_FOR_SIGN("loan.application.status.waiting.for.sign"),
     LOAN_APPLICATION_STATUS_INQUIRY_REJECTED("loan.application.status.inquiry.rejected"),
     LOAN_APPLICATION_INQUIRY_REJECTED_NO_RETRY("loan.application.inquiry.result.message.INQUIRY_REJECTED.false"),
-    LOAN_APPLICATION_INQUIRY_REJECTED_SCORE_NO_RETRY("loan.application.inquiry.result.message.INQUIRY_REJECTED.score.false"),
     LOAN_APPLICATION_INQUIRY_REJECTED_RETRY("loan.application.inquiry.result.message.INQUIRY_REJECTED.true"),
     LOAN_APPLICATION_INQUIRY_EXPIRED("loan.application.inquiry.expired"),
     LOAN_APPLICATION_INQUIRY_EXPIRED_MESSAGE("loan.application.inquiry.result.message.INQUIRY_EXPIRED"),

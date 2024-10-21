@@ -74,4 +74,16 @@
                     'active loans list uri', 'GENERAL', 'GENERAL', null);
         </sql>
     </changeSet>
+
+    <changeSet id="add_new_configs_for_re_inquiry_toast_action_uri_LR_CONFIGURATION" author="rasoul">
+        <sql>
+            INSERT INTO LR_CONFIGURATION (ID, CREATED_BY, CREATED_DATE, LAST_MODIFIED_BY, LAST_MODIFIED_DATE, KEY,
+                                          VALUE,
+                                          DESCRIPTION, VALUE_TYPE, GROUP_TYPE, GROUP_KEY)
+            VALUES (LR_CONFIGURATION_SEQUENCE.nextval, 1, sysdate, 1, sysdate,
+                    'LOAN_APPLICATION_INQUIRY_REJECTED_DISABLED_MESSAGE',
+                    'action://toast/display?message=برای استعلام دوباره، باید از استعلام قبلی %s روز گذشته‌ باشد&amp;event.action=reinquiry-disabled',
+                    'toast error message for re-inquiry unavailable state', 'GENERAL', 'GENERAL', null);
+        </sql>
+    </changeSet>
 </databaseChangeLog>

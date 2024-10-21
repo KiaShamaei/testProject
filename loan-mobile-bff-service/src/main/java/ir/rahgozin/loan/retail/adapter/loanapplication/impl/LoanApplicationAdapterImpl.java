@@ -90,7 +90,7 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
                     .isAfter(CurrentDateUtils.getCurrentZonedDateTime()));
             if (!reInquiryAvailabilityDto.isAvailable()) {
                 long daysBetweenInquiries = getDaysUntilNextInquiryAvailable(loanApplicationDto, inquiryCoolDown);
-                String message = String.format(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_REJECTED_SCORE_NO_RETRY),
+                String message = String.format(bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOAN_APPLICATION_INQUIRY_REJECTED_DISABLED_MESSAGE).getStringValue(),
                         NumberUtil.getFarsiNumber(String.valueOf(Math.toIntExact(daysBetweenInquiries))));
                 reInquiryAvailabilityDto.setDisabledMessage(message);
             }
