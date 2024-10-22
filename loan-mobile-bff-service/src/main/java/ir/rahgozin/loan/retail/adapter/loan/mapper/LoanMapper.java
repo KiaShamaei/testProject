@@ -1,10 +1,11 @@
 package ir.rahgozin.loan.retail.adapter.loan.mapper;
 
+import ir.rahgozin.common.dateutils.CurrentDateUtils;
 import ir.rahgozin.loan.common.utils.BigDecimalUtils;
 import ir.rahgozin.loan.retail.infrastructure.config.MapstructConfig;
-import ir.rahgozin.loan.retail.model.BannerAlert;
 import ir.rahgozin.loan.retail.infrastructure.utils.ImageAssetFactory;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtil;
+import ir.rahgozin.loan.retail.model.BannerAlert;
 import ir.rahgozin.loan.retail.model.dto.LoanSummaryDto;
 import ir.rahgozin.loan.retail.model.enumuration.LoanLayoutType;
 import org.mapstruct.*;
@@ -33,7 +34,15 @@ public abstract class LoanMapper {
                 BigDecimalUtils.divide(loanSummaryDto.getTotalPaidAmount(), loanSummaryDto.getTotalAmount()).multiply(BigDecimal.valueOf(100));
         BigDecimal maturityAmount = loanSummaryDto.getTotalAmount().subtract(loanSummaryDto.getTotalPenaltyAmount());
         BigDecimal outstandingBalance = loanSummaryDto.getTotalAmount().subtract(loanSummaryDto.getTotalPaidAmount());
-        BigDecimal actualRepaymentAmount = loanSummaryDto.getTotalOverdueAmount().add(loanSummaryDto.getCurrentUnpaidRepaymentAmount());
+        BigDecimal actualRepaymentAmount;
+        if (BigDecimalUtils.isZero(loanSummaryDto.getTotalOverdueAmount())) {
+            actualRepaymentAmount = loanSummaryDto.getCurrentUnpaidRepaymentAmount();
+        } else if (!BigDecimalUtils.isZero(loanSummaryDto.getTotalOverdueAmount()) &&
+                CurrentDateUtils.getCurrentLocalDate().isEqual(loanSummaryDto.getNextRepaymentDate())) {
+            actualRepaymentAmount = loanSummaryDto.getTotalOverdueAmount().add(loanSummaryDto.getCurrentUnpaidRepaymentAmount());
+        } else {
+            actualRepaymentAmount = loanSummaryDto.getTotalOverdueAmount();
+        }
         return LoanAmounts.newBuilder()
                 .setOutstandingBalance(protoMapperUtil.mapAmount(outstandingBalance))
                 .setPrincipalAmount(protoMapperUtil.mapAmount(loanSummaryDto.getTotalPrincipalAmount()))
