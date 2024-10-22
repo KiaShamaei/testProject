@@ -16,14 +16,20 @@ public class ProductPlanDto {
     String productCode;
     BigDecimal fromAmount;
     BigDecimal toAmount;
-    Integer amountDivider;
+    BigDecimal amountsValue;
     Integer fromInstallment;
     Integer toInstallment;
     String installmentsValue;
     InstallmentsCalculationType installmentsCalculationType;
+    AmountsCalculationType amountsCalculationType;
 
     public enum InstallmentsCalculationType {
         FIXED,
+        DIVIDER,
+    }
+
+    public enum AmountsCalculationType {
+        FIXED_INTERVAL,
         DIVIDER,
     }
 }

@@ -57,6 +57,7 @@ import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import solutions.saman.bluebank.LoanApplicationCustomization;
 import solutions.saman.bluebank.services.LoanRegisterApplicationRequest;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
@@ -189,7 +190,7 @@ class SelfFacadeServiceImplTest extends BaseUnitTest {
                 .thenReturn(productMockHandler.mockProductWithPreInitiateState());
         when(creditEngineFeignHandler.getCustomerActions(anyString(), anyString()))
                 .thenReturn(creditEngineMockHandler.mockUserActions(referenceNumbers, productStatusDtos.get(0).getMaxAmount()));
-        ProductPlan productPlan = productMockHandler.mockProductPlan(productStatusDtos.get(0).getMaxAmount(), productStatusDtos.get(0).getMaxAmount(), 1, installments, installments, "6");
+        ProductPlan productPlan = productMockHandler.mockProductPlan(productStatusDtos.get(0).getMaxAmount(), productStatusDtos.get(0).getMaxAmount(), BigDecimal.valueOf(1), installments, installments, "6");
         when(productPlanRepository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), anyBoolean()))
                 .thenReturn(List.of(productPlan));
         assertDoesNotThrow(() -> selfFacadeService.registerLoanApplication(UUID.randomUUID().toString(), request));
@@ -215,7 +216,7 @@ class SelfFacadeServiceImplTest extends BaseUnitTest {
                 .thenReturn(productMockHandler.mockProductWithPreInitiateState());
         when(creditEngineFeignHandler.getCustomerActions(anyString(), anyString()))
                 .thenReturn(creditEngineMockHandler.mockUserActions(differentReferenceNumbers, productStatusDtos.get(0).getMaxAmount()));
-        ProductPlan productPlan = productMockHandler.mockProductPlan(productStatusDtos.get(0).getMaxAmount(), productStatusDtos.get(0).getMaxAmount(), 1, installments, installments, "6");
+        ProductPlan productPlan = productMockHandler.mockProductPlan(productStatusDtos.get(0).getMaxAmount(), productStatusDtos.get(0).getMaxAmount(), BigDecimal.valueOf(1), installments, installments, "6");
         when(productPlanRepository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), anyBoolean()))
                 .thenReturn(List.of(productPlan));
         assertThrows(LoanGeneralException.class, () -> selfFacadeService.registerLoanApplication(UUID.randomUUID().toString(), request));

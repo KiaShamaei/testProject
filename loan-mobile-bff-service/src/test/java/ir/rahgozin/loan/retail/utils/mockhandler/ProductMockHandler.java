@@ -39,17 +39,18 @@ public class ProductMockHandler {
         return product;
     }
 
-    public ProductPlan mockProductPlan(BigDecimal fromAmount, BigDecimal toAmount, Integer amountDivider,
+    public ProductPlan mockProductPlan(BigDecimal fromAmount, BigDecimal toAmount, BigDecimal stepAmount,
                                        Integer fromInstallment, Integer toInstallment, String installmentDeterminer) {
 
         ProductPlan plan = new ProductPlan();
         plan.setProduct(new Product());
         plan.setFromAmount(fromAmount);
         plan.setToAmount(toAmount);
-        plan.setAmountDivider(amountDivider);
+        plan.setAmountsValue(stepAmount);
         plan.setFromInstallment(fromInstallment);
         plan.setToInstallment(toInstallment);
         plan.setInstallmentsValue(installmentDeterminer);
+        plan.setAmountsCalculationType(ProductPlan.AmountsCalculationType.DIVIDER);
         plan.setInstallmentsCalculationType(ProductPlan.InstallmentsCalculationType.DIVIDER);
         plan.setEnabled(true);
 
@@ -63,10 +64,11 @@ public class ProductMockHandler {
         plan1.setProduct(new Product());
         plan1.setFromAmount(BigDecimal.valueOf(100_000L));
         plan1.setToAmount(BigDecimal.valueOf(300_000L));
-        plan1.setAmountDivider(5);
+        plan1.setAmountsValue(BigDecimal.valueOf(5));
         plan1.setFromInstallment(1);
         plan1.setToInstallment(6);
         plan1.setInstallmentsValue("3");
+        plan1.setAmountsCalculationType(ProductPlan.AmountsCalculationType.DIVIDER);
         plan1.setInstallmentsCalculationType(ProductPlan.InstallmentsCalculationType.DIVIDER);
         plan1.setEnabled(true);
 
@@ -76,10 +78,11 @@ public class ProductMockHandler {
         plan2.setProduct(new Product());
         plan2.setFromAmount(BigDecimal.valueOf(300_000L));
         plan2.setToAmount(BigDecimal.valueOf(700_000L));
-        plan2.setAmountDivider(2);
+        plan2.setAmountsValue(BigDecimal.valueOf(2));
         plan2.setFromInstallment(1);
         plan2.setToInstallment(6);
         plan2.setInstallmentsValue("3");
+        plan2.setAmountsCalculationType(ProductPlan.AmountsCalculationType.DIVIDER);
         plan2.setInstallmentsCalculationType(ProductPlan.InstallmentsCalculationType.DIVIDER);
         plan2.setEnabled(true);
 
@@ -90,10 +93,11 @@ public class ProductMockHandler {
         plan3.setProduct(new Product());
         plan3.setFromAmount(BigDecimal.valueOf(700_000L));
         plan3.setToAmount(BigDecimal.valueOf(1_000_000L));
-        plan3.setAmountDivider(1);
+        plan3.setAmountsValue(BigDecimal.valueOf(1));
         plan3.setFromInstallment(1);
         plan3.setToInstallment(12);
         plan3.setInstallmentsValue("6");
+        plan3.setAmountsCalculationType(ProductPlan.AmountsCalculationType.DIVIDER);
         plan3.setInstallmentsCalculationType(InstallmentsCalculationType.DIVIDER);
         plan3.setEnabled(true);
 
@@ -552,10 +556,11 @@ public class ProductMockHandler {
         productPlan1.setId(1L);
         productPlan1.setFromAmount(BigDecimal.valueOf(10_000_000));
         productPlan1.setToAmount(BigDecimal.valueOf(30_000_000));
-        productPlan1.setAmountDivider(4);
+        productPlan1.setAmountsValue(BigDecimal.valueOf(4));
         productPlan1.setFromInstallment(1);
         productPlan1.setToInstallment(4);
         productPlan1.setInstallmentsValue("1,2,3,4");
+        productPlan1.setAmountsCalculationType(ProductPlan.AmountsCalculationType.DIVIDER);
         productPlan1.setEnabled(true);
         productPlan1.setInstallmentsCalculationType(ProductPlan.InstallmentsCalculationType.FIXED);
         productPlans.add(productPlan1);
@@ -564,10 +569,11 @@ public class ProductMockHandler {
         productPlan2.setId(2L);
         productPlan2.setFromAmount(BigDecimal.valueOf(40_000_000));
         productPlan2.setToAmount(BigDecimal.valueOf(200_000_000));
-        productPlan2.setAmountDivider(4);
+        productPlan2.setAmountsValue(BigDecimal.valueOf(4));
         productPlan2.setFromInstallment(1);
         productPlan2.setToInstallment(4);
         productPlan2.setInstallmentsValue("4");
+        productPlan2.setAmountsCalculationType(ProductPlan.AmountsCalculationType.DIVIDER);
         productPlan2.setEnabled(true);
         productPlan2.setInstallmentsCalculationType(ProductPlan.InstallmentsCalculationType.DIVIDER);
         productPlans.add(productPlan2);
@@ -576,10 +582,11 @@ public class ProductMockHandler {
         productPlan3.setId(3L);
         productPlan3.setFromAmount(BigDecimal.valueOf(220_000_000));
         productPlan3.setToAmount(BigDecimal.valueOf(400_000_000));
-        productPlan3.setAmountDivider(3);
+        productPlan3.setAmountsValue(BigDecimal.valueOf(3));
         productPlan3.setFromInstallment(3);
         productPlan3.setToInstallment(5);
         productPlan3.setInstallmentsValue("3,4,5");
+        productPlan3.setAmountsCalculationType(ProductPlan.AmountsCalculationType.DIVIDER);
         productPlan3.setEnabled(true);
         productPlan3.setInstallmentsCalculationType(InstallmentsCalculationType.FIXED);
         productPlans.add(productPlan3);
@@ -660,10 +667,11 @@ public class ProductMockHandler {
         productPlan.setProduct(new Product());
         productPlan.setFromAmount(productStatusDto.getMinAmount());
         productPlan.setToAmount(productStatusDto.getMaxAmount());
-        productPlan.setAmountDivider(amountDivider);
+        productPlan.setAmountsValue(BigDecimal.valueOf(amountDivider));
         productPlan.setFromInstallment(productStatusDto.getMinInstallmentCount());
         productPlan.setToInstallment(productStatusDto.getMaxInstallmentCount());
         productPlan.setInstallmentsValue(String.valueOf(Math.max(productStatusDto.getMaxInstallmentCount() - productStatusDto.getMinInstallmentCount(), 1)));
+        productPlan.setAmountsCalculationType(ProductPlan.AmountsCalculationType.DIVIDER);
         productPlan.setEnabled(true);
         productPlan.setInstallmentsCalculationType(InstallmentsCalculationType.DIVIDER);
         return productPlan;
