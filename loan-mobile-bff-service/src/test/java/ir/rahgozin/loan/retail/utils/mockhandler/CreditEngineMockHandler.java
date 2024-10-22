@@ -271,6 +271,7 @@ public class CreditEngineMockHandler {
         response4.setWhitelistCount(1);
         response4.setMaxLevelAmount(BigDecimal.valueOf(100000000));
         response4.setMinLevelAmount(BigDecimal.valueOf(10000000));
+        response4.setAvailableAmount(BigDecimal.valueOf(100000000));
         if (allocationCount < 1) {
             LoanProductCreditStateDto loanProductCreditStateDto1_4 = new LoanProductCreditStateDto();
             loanProductCreditStateDto1_4.setStatus(LoanProductCreditStateDto.Status.PASSED);

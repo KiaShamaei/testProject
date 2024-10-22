@@ -14,4 +14,5 @@ public class CustomerProductDetailDTO {
     boolean isWhiteList;
     boolean isCreditEngineInquiryRequired;
     boolean reInquiryDisabled;
+    boolean isExternalInquiryFailed;
 }

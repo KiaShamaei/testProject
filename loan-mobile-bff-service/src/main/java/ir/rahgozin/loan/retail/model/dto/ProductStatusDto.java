@@ -9,6 +9,7 @@ import lombok.experimental.FieldDefaults;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
 
@@ -56,7 +57,7 @@ public class ProductStatusDto {
 
     String creditGroupCode; // optional
     LocalDate expirationDate; // optional
-    LocalDate registrationDueDate; // optional
+    LocalDateTime registrationDueDate; // optional
     String samatProfileCode; // optional
     BigDecimal totalRevolvedAmount; // optional
 

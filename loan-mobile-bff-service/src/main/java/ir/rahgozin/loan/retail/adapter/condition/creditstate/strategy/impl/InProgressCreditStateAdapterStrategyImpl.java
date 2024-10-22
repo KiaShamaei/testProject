@@ -19,6 +19,7 @@ import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
 import ir.rahgozin.loan.retail.repository.hint.entity.Hint;
 import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.retail.service.condition.dto.CreditStateDTO;
+import ir.rahgozin.loan.retail.service.condition.dto.CustomerProductDetailDTO;
 import ir.rahgozin.loan.retail.service.hint.HintManagementService;
 import ir.rahgozin.loan.retail.service.hint.HintProfileService;
 import ir.rahgozin.loan.retail.service.hint.dto.HintDto;
@@ -57,13 +58,14 @@ public class InProgressCreditStateAdapterStrategyImpl implements CreditStateAdap
         CreditEngineResponseDto creditState = (CreditEngineResponseDto) dto.getBundle().get(ConditionSectionBundle.CREDIT_STATE);
         ProductStatusDto productStatusDto = (ProductStatusDto) dto.getBundle().get(ConditionSectionBundle.PRODUCT);
         ConditionTemplate.State templateState = (ConditionTemplate.State) dto.getBundle().get(ConditionSectionBundle.TEMPLATE_STATE);
+        CustomerProductDetailDTO customerProductDetailDTO = (CustomerProductDetailDTO) dto.getBundle().get(ConditionSectionBundle.CUSTOMER_PRODUCT_DETAILS);
 
         LoanProductCreditStateAchievement.Builder creditStateBuilder = LoanProductCreditStateAchievement.newBuilder();
 
         log.info("Setting badge status in InProgressCreditStateAdapter for product {}", productStatusDto.getCode());
         creditStateBuilder.setBadgeStatus(LoanBadgeStatus.newBuilder()
                 .setText(MessageUtil.getMessage(MessageKey.CONDITION_CREDIT_STATE_BADGE_INACTIVE))
-                .setScoreStatus(productCreditStateMapper.mapLoanProductCreditStateBadgeStatus(creditState.getState()))
+                .setScoreStatus(productCreditStateMapper.mapLoanProductCreditStateBadgeStatus(creditState.getState(), customerProductDetailDTO.isWhiteList()))
                 .build());
 
         log.info("Setting credit steps in InProgressCreditStateAdapter for product {}", productStatusDto.getCode());

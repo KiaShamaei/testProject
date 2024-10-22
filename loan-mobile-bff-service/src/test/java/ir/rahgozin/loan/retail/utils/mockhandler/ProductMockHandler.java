@@ -1,22 +1,16 @@
 package ir.rahgozin.loan.retail.utils.mockhandler;
 
 import ir.rahgozin.common.dateutils.CurrentDateUtils;
-import ir.rahgozin.loan.retail.repository.calculator.entity.ProductPlan.InstallmentsCalculationType;
-
-import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate.State;
-import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
-import ir.rahgozin.loan.retail.repository.productproperty.entity.ProductProperty.StyleType;
-import ir.rahgozin.loan.retail.repository.productproperty.entity.ProductProperty.ValueType;
-import ir.rahgozin.loan.retail.model.enumuration.SectionStatus;
-
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
-import ir.rahgozin.loan.retail.model.enumuration.GrayListCheckingType;
-import ir.rahgozin.loan.retail.model.enumuration.LoanLayoutType;
-import ir.rahgozin.loan.retail.model.enumuration.ProductAvailabilityStatus;
-import ir.rahgozin.loan.retail.model.enumuration.SectionType;
+import ir.rahgozin.loan.retail.model.enumuration.*;
 import ir.rahgozin.loan.retail.repository.calculator.entity.ProductPlan;
+import ir.rahgozin.loan.retail.repository.calculator.entity.ProductPlan.InstallmentsCalculationType;
+import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
+import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate.State;
 import ir.rahgozin.loan.retail.repository.product.entity.Product;
 import ir.rahgozin.loan.retail.repository.productproperty.entity.ProductProperty;
+import ir.rahgozin.loan.retail.repository.productproperty.entity.ProductProperty.StyleType;
+import ir.rahgozin.loan.retail.repository.productproperty.entity.ProductProperty.ValueType;
 import ir.rahgozin.loan.retail.repository.section.entity.Section;
 import ir.rahgozin.loan.retail.repository.section.entity.SectionItem;
 import ir.rahgozin.loan.retail.service.condition.dto.CustomerProductDetailDTO;
@@ -387,7 +381,7 @@ public class ProductMockHandler {
         productStatusDto1.setProductStatus(ProductAvailabilityStatus.AVAILABLE);
         productStatusDto1.setMaxAmount(BigDecimal.valueOf(1_000_000));
         productStatusDto1.setMinAmount(BigDecimal.valueOf(500_000));
-        productStatusDto1.setRegistrationDueDate(CurrentDateUtils.getCurrentLocalDate().plusMonths(1));
+        productStatusDto1.setRegistrationDueDate(CurrentDateUtils.getCurrentLocalDateTime().plusMonths(1));
         productStatusDto1.setIntervalAmount(BigDecimal.valueOf(100_000));
         ProductStatusDto productStatusDto2 = new ProductStatusDto();
         productStatusDto2.setCode("20");
@@ -399,7 +393,7 @@ public class ProductMockHandler {
         productStatusDto2.setProductStatus(ProductAvailabilityStatus.AVAILABLE);
         productStatusDto2.setMaxAmount(BigDecimal.valueOf(1_000_000));
         productStatusDto2.setMinAmount(BigDecimal.valueOf(500_000));
-        productStatusDto2.setRegistrationDueDate(CurrentDateUtils.getCurrentLocalDate().plusMonths(1));
+        productStatusDto2.setRegistrationDueDate(CurrentDateUtils.getCurrentLocalDateTime().plusMonths(1));
         productStatusDto1.setIntervalAmount(BigDecimal.valueOf(100_000));
         productStatusDtoList.add(productStatusDto1);
         productStatusDtoList.add(productStatusDto2);
@@ -420,7 +414,7 @@ public class ProductMockHandler {
         productStatusDto1.setMinAmount(BigDecimal.valueOf(500_000));
         productStatusDto1.setIntervalAmount(BigDecimal.valueOf(100_000));
         productStatusDto1.setInstallmentType(ProductStatusDto.InstallmentType.MULTIPLE_EQUAL);
-        productStatusDto1.setRegistrationDueDate(CurrentDateUtils.getCurrentLocalDate().plusMonths(1));
+        productStatusDto1.setRegistrationDueDate(CurrentDateUtils.getCurrentLocalDateTime().plusMonths(1));
         ProductStatusDto productStatusDto2 = new ProductStatusDto();
         productStatusDto2.setCode("20");
         productStatusDto2.setName("test2");
@@ -429,7 +423,7 @@ public class ProductMockHandler {
         productStatusDto2.setInterestRate(BigDecimal.valueOf(12.5));
         productStatusDto2.setProductStatus(ProductAvailabilityStatus.NOT_AVAILABLE);
         productStatusDto2.setMaxAmount(BigDecimal.valueOf(1_000_000));
-        productStatusDto2.setRegistrationDueDate(CurrentDateUtils.getCurrentLocalDate().plusMonths(1));
+        productStatusDto2.setRegistrationDueDate(CurrentDateUtils.getCurrentLocalDateTime().plusMonths(1));
         productStatusDtoList.add(productStatusDto1);
         productStatusDtoList.add(productStatusDto2);
         return productStatusDtoList;
@@ -441,7 +435,7 @@ public class ProductMockHandler {
         return product;
     }
 
-    public Product mockProductForCondition(State state) {
+    public Product mockProductForCondition(State state, boolean isCreditEngineInquiryRequired) {
         Product product = new Product();
         product.setId(0L);
         product.setCode("123");
@@ -450,6 +444,7 @@ public class ProductMockHandler {
         product.setVisibleBanner(true);
         product.setInstallmentLayoutType(LoanLayoutType.REGULAR);
         product.setCancelable(true);
+        product.setCreditEngineInquiryRequired(isCreditEngineInquiryRequired);
 
         SectionItem sectionItem = new SectionItem();
         sectionItem.setId(0L);
@@ -507,7 +502,7 @@ public class ProductMockHandler {
         productStatusDto1.setMaxAmount(BigDecimal.valueOf(1_000_000));
         productStatusDto1.setMinAmount(BigDecimal.valueOf(500_000));
         productStatusDto1.setIntervalAmount(BigDecimal.valueOf(100_000));
-        productStatusDto1.setRegistrationDueDate(CurrentDateUtils.getCurrentLocalDate().minusDays(1));
+        productStatusDto1.setRegistrationDueDate(CurrentDateUtils.getCurrentLocalDateTime().minusDays(1));
         ProductStatusDto productStatusDto2 = new ProductStatusDto();
         productStatusDto2.setCode("20");
         productStatusDto2.setName("test2");
@@ -519,7 +514,7 @@ public class ProductMockHandler {
         productStatusDto2.setMaxAmount(BigDecimal.valueOf(1_000_000));
         productStatusDto2.setMinAmount(BigDecimal.valueOf(500_000));
         productStatusDto2.setIntervalAmount(BigDecimal.valueOf(100_000));
-        productStatusDto2.setRegistrationDueDate(CurrentDateUtils.getCurrentLocalDate().plusMonths(1));
+        productStatusDto2.setRegistrationDueDate(CurrentDateUtils.getCurrentLocalDateTime().plusMonths(1));
         ProductStatusDto productStatusDto3 = new ProductStatusDto();
         productStatusDto3.setCode("10");
         productStatusDto3.setName("test3");
@@ -531,7 +526,7 @@ public class ProductMockHandler {
         productStatusDto3.setMaxAmount(BigDecimal.valueOf(1_000_000));
         productStatusDto3.setMinAmount(BigDecimal.valueOf(500_000));
         productStatusDto3.setIntervalAmount(BigDecimal.valueOf(100_000));
-        productStatusDto3.setRegistrationDueDate(CurrentDateUtils.getCurrentLocalDate().plusMonths(1));
+        productStatusDto3.setRegistrationDueDate(CurrentDateUtils.getCurrentLocalDateTime().plusMonths(1));
         ProductStatusDto productStatusDto4 = new ProductStatusDto();
         productStatusDto4.setCode("10");
         productStatusDto4.setName("test4");
@@ -543,7 +538,7 @@ public class ProductMockHandler {
         productStatusDto4.setMaxAmount(BigDecimal.valueOf(1_000_000));
         productStatusDto4.setMinAmount(BigDecimal.valueOf(500_000));
         productStatusDto4.setIntervalAmount(BigDecimal.valueOf(100_000));
-        productStatusDto4.setRegistrationDueDate(CurrentDateUtils.getCurrentLocalDate().minusDays(1));
+        productStatusDto4.setRegistrationDueDate(CurrentDateUtils.getCurrentLocalDateTime().minusDays(1));
         productStatusDtoList.add(productStatusDto1);
         productStatusDtoList.add(productStatusDto2);
         productStatusDtoList.add(productStatusDto3);

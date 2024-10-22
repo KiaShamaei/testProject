@@ -3,25 +3,27 @@ package ir.rahgozin.loan.retail.service.condition.impl;
 import ir.rahgozin.common.tokenmanager.SecurityUtils;
 import ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
+import ir.rahgozin.loan.common.exception.LogUtils;
 import ir.rahgozin.loan.retail.adapter.condition.ConditionTemplateAdapter;
 import ir.rahgozin.loan.retail.adapter.condition.model.LoanConditionSectionAdapterDTO;
 import ir.rahgozin.loan.retail.client.creditengine.CreditEngineFeignHandler;
 import ir.rahgozin.loan.retail.client.creditengine.model.CreditEngineResponseDto;
 import ir.rahgozin.loan.retail.client.loanonboarding.ProductOnboardingFeignHandler;
 import ir.rahgozin.loan.retail.client.loanorigination.LoanOriginationFeignHandler;
-import ir.rahgozin.loan.retail.infrastructure.exception.MobileExceptionErrorCodeEnum;
+import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ByteStringUtil;
+import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtil;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.retail.model.enumuration.CreditEngineReason;
-import ir.rahgozin.loan.retail.repository.product.entity.Product;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionSection;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplateSection;
+import ir.rahgozin.loan.retail.repository.product.entity.Product;
 import ir.rahgozin.loan.retail.service.condition.ConditionManagementService;
 import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.retail.service.condition.ConditionTemplateSectionService;
-import ir.rahgozin.loan.retail.service.condition.dto.GetConditionTemplateCommand;
 import ir.rahgozin.loan.retail.service.condition.dto.CustomerProductDetailDTO;
+import ir.rahgozin.loan.retail.service.condition.dto.GetConditionTemplateCommand;
 import ir.rahgozin.loan.retail.service.condition.factory.ConditionSectionTypeFactory;
 import ir.rahgozin.loan.retail.service.condition.mapper.ConditionTemplateMapper;
 import ir.rahgozin.loan.retail.service.condition.strategy.AdaptedResult;
@@ -29,8 +31,6 @@ import ir.rahgozin.loan.retail.service.condition.strategy.ConditionSectionStrate
 import ir.rahgozin.loan.retail.service.product.ProductService;
 import ir.rahgozin.loan.retail.service.product.ProductStatusService;
 import ir.rahgozin.loan.retail.service.productgraylist.ProductGrayListManagementService;
-import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ByteStringUtil;
-import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtil;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -83,9 +83,11 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         log.info("Status of Product Code {} is {}", productStatusDto.getCode(), productStatusDto.getProductStatus().name());
 
         Optional<CreditEngineResponseDto> creditState;
+        boolean isExternalInquiryFailed = false;
+
         if (getLoanApplicationDto.isEmpty() && product.isCreditEngineInquiryRequired()) {
-            log.info("Call credit engin for product: getting credit state");
-            creditState = Optional.ofNullable(creditEngineFeignHandler.getConditionCreditState(cif, product.getCode()));
+            creditState = performCreditEngineInquiry(cif, productStatusDto.getCode());
+            isExternalInquiryFailed = creditState.isEmpty();
         } else {
             creditState = Optional.empty();
         }
@@ -93,6 +95,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
                 .isWhiteList(productStatusService.isWhiteList(productStatusDto))
                 .isGrayList(productGrayListManagementService.isGrayList(product, productStatusDto, cif))
                 .isCreditEngineInquiryRequired(product.isCreditEngineInquiryRequired())
+                .isExternalInquiryFailed(isExternalInquiryFailed)
                 .reInquiryDisabled(!product.getCancelable())
                 .build();
 
@@ -217,30 +220,34 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
                                                      Optional<CreditEngineResponseDto> optionalCreditState, String cif, CustomerProductDetailDTO customerProductDetailDTO) {
         //Todo add a use case service
         return getLoanApplicationDto.map(dto -> conditionTemplateMapper.toTemplateState(dto.getLoanApplicationStatus()))
-            .orElseGet(() -> {
-                if (!customerProductDetailDTO.isCreditEngineInquiryRequired()) {
-                    log.info("getting template state without inquiry from credit engine for product {} and cif {}", productStatusDto.getCode(), cif);
-                    return getTemplateStateWithoutCreditState(customerProductDetailDTO);
-                }
-                CreditEngineResponseDto creditState = optionalCreditState
-                        .orElseThrow(() -> new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_CREDIT_ENGINE_RESPONSE_NOT_FOUND));
-                CreditEngineReason creditEngineReason = CreditEngineReason.of(creditState.getState().getReason());
+                .orElseGet(() -> {
+                    if (!customerProductDetailDTO.isCreditEngineInquiryRequired()) {
+                        log.info("getting template state without inquiry from credit engine for product {} and cif {}", productStatusDto.getCode(), cif);
+                        return getTemplateStateWithoutCreditState(customerProductDetailDTO);
+                    }
+                    if (customerProductDetailDTO.isExternalInquiryFailed()) {
+                        log.info("External inquiry failed template state detected for product code: {} and cif: {}", productStatusDto.getCode(), cif);
+                        return ConditionTemplate.State.EXTERNAL_INQUIRY_FAILED;
+                    }
 
-                if (customerProductDetailDTO.isWhiteList()) {
-                    return getTemplateStateForCompleteStatus(creditEngineReason, creditState);
-                }
+                    CreditEngineResponseDto creditState = optionalCreditState.get();
+                    CreditEngineReason creditEngineReason = CreditEngineReason.of(creditState.getState().getReason());
 
-                if (creditState.getState().getStatus().equals(CreditEngineResponseDto.CreditStateScoreStatus.BLOCK)) {
-                    return getTemplateStateForBlockStatus(creditEngineReason);
-                }
+                    if (customerProductDetailDTO.isWhiteList()) {
+                        return getTemplateStateForCompleteStatus(creditEngineReason, creditState);
+                    }
 
-                if (customerProductDetailDTO.isGrayList()) {
-                    return getTemplateStateForGrayList(creditState, creditEngineReason);
-                }
+                    if (creditState.getState().getStatus().equals(CreditEngineResponseDto.CreditStateScoreStatus.BLOCK)) {
+                        return getTemplateStateForBlockStatus(creditEngineReason);
+                    }
 
-                log.info("No suitable condition state was found for product {} and cif {}, credit state={}", productStatusDto.getCode(), cif, creditState);
-                throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_PRODUCT_EMPTY_STATE);
-            });
+                    if (customerProductDetailDTO.isGrayList()) {
+                        return getTemplateStateForGrayList(creditState, creditEngineReason);
+                    }
+
+                    log.info("No suitable condition state was found for product {} and cif {}, credit state={}", productStatusDto.getCode(), cif, creditState);
+                    throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_PRODUCT_EMPTY_STATE);
+                });
     }
 
     private ConditionTemplate.State getTemplateStateWithoutCreditState(CustomerProductDetailDTO customerProductDetailDTO) {
@@ -308,5 +315,15 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
             case MAIN -> conditionTemplateAdapter.adaptConditionTemplateHeader(productStatusDto.getName());
             case BOTTOM_SHEET -> conditionTemplateAdapter.adaptConditionTemplateHeader(template.getTitle(), template.getDescription());
         };
+    }
+
+    private Optional<CreditEngineResponseDto> performCreditEngineInquiry(String cif, String productCode) {
+        try {
+            log.info("Attempting credit engine inquiry for product code: {} and cif: {}", productCode, cif);
+            return Optional.ofNullable(creditEngineFeignHandler.getConditionCreditState(cif, productCode));
+        } catch (Exception e) {
+            log.error("Credit engine inquiry failed: {}", LogUtils.getErrorPattern(e));
+            return Optional.empty();
+        }
     }
 }

@@ -208,7 +208,7 @@ class WhatIfServiceImplTest extends BaseUnitTest {
         when(productService.getProductHints(anyString()))
                 .thenReturn(hints);
         when(productService.getByCode(anyString()))
-                .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.GRAY_LIST_FIRST_STEP));
+                .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.GRAY_LIST_FIRST_STEP, false));
         List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(productStatusDtos.get(0), Optional.empty(), Optional.empty());
 
         Map<BigDecimal, List<DecisionParam>> decisionResultmap = decisionParams.stream().collect(Collectors.groupingBy(DecisionParam::getLoanPrincipalAmount));
@@ -277,7 +277,7 @@ class WhatIfServiceImplTest extends BaseUnitTest {
         when(productService.getProductHints(anyString()))
                 .thenReturn(hints);
         when(productService.getByCode(anyString()))
-                .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.GRAY_LIST_FIRST_STEP));
+                .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.GRAY_LIST_FIRST_STEP, false));
         List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(productStatusDtos.get(0), Optional.empty(), Optional.empty());
 
         Map<BigDecimal, List<DecisionParam>> decisionResultmap = decisionParams.stream().collect(Collectors.groupingBy(DecisionParam::getLoanPrincipalAmount));
@@ -344,7 +344,7 @@ class WhatIfServiceImplTest extends BaseUnitTest {
         when(productOnboardingFeignHandler.getEligibleProductStatus(anyString(), anyList()))
                 .thenReturn(productStatusDtos);
         when(productService.getByCode(anyString()))
-                .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.GRAY_LIST_FIRST_STEP));
+                .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.GRAY_LIST_FIRST_STEP, false));
         List<Hint> hints = hintMockHandler.mockHintList();
         when(productService.getProductHints(anyString()))
                 .thenReturn(hints);
@@ -423,7 +423,7 @@ class WhatIfServiceImplTest extends BaseUnitTest {
         when(productOnboardingFeignHandler.getEligibleProductStatus(anyString(), anyList()))
                 .thenReturn(productStatusDtos);
         when(productService.getByCode(anyString()))
-                .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.GRAY_LIST_FIRST_STEP));
+                .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.GRAY_LIST_FIRST_STEP, false));
         List<Hint> hints = hintMockHandler.mockHintList();
         when(productService.getProductHints(anyString()))
                 .thenReturn(hints);

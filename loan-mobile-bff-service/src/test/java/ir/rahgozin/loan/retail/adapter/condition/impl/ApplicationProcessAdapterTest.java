@@ -106,7 +106,7 @@ class ApplicationProcessAdapterTest extends BaseUnitTest {
         when(globalAppInfo.getCreditStateImagePath())
                 .thenReturn("credit-state/image/");
         when(productService.getByCode(any(String.class)))
-                .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.WAITING_FOR_SIGN));
+                .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.WAITING_FOR_SIGN, false));
         when(imageAssetFactory.createImagePath(anyString(), anyString()))
                 .thenReturn(imageAssetFactoryMockHandler.mockImageAsset());
     }
