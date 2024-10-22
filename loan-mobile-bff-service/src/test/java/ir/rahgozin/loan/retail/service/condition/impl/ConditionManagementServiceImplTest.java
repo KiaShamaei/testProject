@@ -246,7 +246,7 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
     void givenGetConditionTemplateCommand_whenLoanApplicationStateIsRejected_thenFooterHasTwoActionButtons() {
         when(conditionTemplateSectionRepository.findByConditionTemplate(any(ConditionTemplate.class)))
                 .thenReturn(conditionSectionMockHandler.getSectionsForRejectedState());
-        Product product = productMockHandler.mockProductForCondition(ConditionTemplate.State.WAITING_FOR_SIGN);
+        Product product = productMockHandler.mockProductForCondition(ConditionTemplate.State.WAITING_FOR_SIGN, false);
         product.setCancelable(false);
         when(productService.getByCode(any()))
                 .thenReturn(product);
