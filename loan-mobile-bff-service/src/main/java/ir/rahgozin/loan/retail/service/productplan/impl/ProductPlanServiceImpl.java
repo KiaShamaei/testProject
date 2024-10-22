@@ -67,7 +67,7 @@ public class ProductPlanServiceImpl implements ProductPlanService {
                 log.error("assigned plans for product status by code {} is invalid, reason: {}", productStatusDto.getCode(), MobileExceptionErrorCodeEnum.ERROR_PLAN_INVALID_PRODUCT_PARAM);
                 throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_PLAN_INVALID_PRODUCT_PARAM);
             }
-            validateDivider(plan);
+            validateAmountsValue(plan);
 
             Set<Integer> installmentList = getInstallmentList(plan, productStatusDto);
 
@@ -159,10 +159,18 @@ public class ProductPlanServiceImpl implements ProductPlanService {
         return true;
     }
 
-    private void validateDivider(ProductPlanDto plan) {
-        BigDecimal amountStep = plan.getToAmount().subtract(plan.getFromAmount()).divide(BigDecimal.valueOf(plan.getAmountDivider()), RoundingMode.DOWN);
+    private void validateAmountsValue(ProductPlanDto plan) {
+        if (ProductPlanDto.AmountsCalculationType.FIXED_INTERVAL.equals(plan.getAmountsCalculationType())) {
+            if (BigDecimalUtils.isLessThanOrEqual(plan.getAmountsValue(), BigDecimal.ZERO)) {
+                log.info("Divider is fixed and amountsValue is less than or equal zero, product code: {}, amount range: {} - {}", plan.getProductCode(), plan.getFromAmount(), plan.getToAmount());
+                throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_PLAN_INVALID_PRODUCT_PARAM);
+            }
+            return;
+        }
+        BigDecimal amountStep = plan.getToAmount().subtract(plan.getFromAmount()).divide(plan.getAmountsValue(), RoundingMode.DOWN);
         BigDecimal amount = plan.getFromAmount();
-        for (int i = 1; i <= plan.getAmountDivider(); i++) {
+        int amountDivider = plan.getAmountsValue().intValue();
+        for (int i = 1; i <= amountDivider; i++) {
             amount = amount.add(amountStep);
         }
         if (!amount.equals(plan.getToAmount())) {
@@ -186,6 +194,7 @@ public class ProductPlanServiceImpl implements ProductPlanService {
     }
 
     private List<BigDecimal> getAmountList(BigDecimal previousAmount, ProductPlanDto plan, ProductStatusDto productStatusDto, Optional<BigDecimal> minAmount, Optional<BigDecimal> maxAmount) {
+        log.info("get amount list based on {}, product code: {}, plan range:{} - {}", plan.getAmountsCalculationType(), plan.getProductCode(), plan.getFromAmount(), plan.getToAmount());
         BigDecimal comparableMinAmount;
         BigDecimal comparableMaxAmount;
 
@@ -198,24 +207,28 @@ public class ProductPlanServiceImpl implements ProductPlanService {
         }
         BigDecimal fromAmount = BigDecimalUtils.max(plan.getFromAmount(), comparableMinAmount);
         BigDecimal toAmount = BigDecimalUtils.min(plan.getToAmount(), comparableMaxAmount);
+        log.info("{} - {} range is selected after comparing", fromAmount, toAmount);
+
+        BigDecimal amount = fromAmount;
+        BigDecimal stepAmount;
+        if (plan.getAmountsCalculationType().equals(ProductPlanDto.AmountsCalculationType.DIVIDER)) {
+            stepAmount = toAmount.subtract(amount).divide(plan.getAmountsValue(), RoundingMode.DOWN);
+        } else {
+            stepAmount = plan.getAmountsValue();
+        }
 
         List<BigDecimal> amountList = new ArrayList<>();
         if (BigDecimalUtils.isLessThan(toAmount, fromAmount)) {
             return amountList;
         }
 
-        BigDecimal amount = fromAmount;
-        BigDecimal stepAmount = toAmount.subtract(amount).divide(BigDecimal.valueOf(plan.getAmountDivider()), RoundingMode.DOWN);
-
         if (BigDecimalUtils.isGreaterThan(amount, previousAmount)) {
             amountList.add(amount);
         }
-
         while (BigDecimalUtils.isLessThan(amount, toAmount)) {
             amount = amount.add(stepAmount);
             amountList.add(BigDecimalUtils.min(amount, toAmount));
         }
-
         return amountList;
     }
 }

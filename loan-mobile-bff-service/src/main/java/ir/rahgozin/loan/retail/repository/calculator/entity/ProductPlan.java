@@ -32,8 +32,8 @@ public class ProductPlan extends BaseFullAuditable {
     @Column(name = "TO_AMOUNT", nullable = false)
     BigDecimal toAmount;
 
-    @Column(name = "AMOUNT_DIVIDER", nullable = false)
-    Integer amountDivider;
+    @Column(name = "AMOUNTS_VALUE", nullable = false)
+    BigDecimal amountsValue;
 
     @Column(name = "FROM_INSTALLMENT", nullable = false)
     Integer fromInstallment;
@@ -53,9 +53,20 @@ public class ProductPlan extends BaseFullAuditable {
     @Column(name = "INSTALLMENTS_CALCULATION_TYPE", nullable = false)
     InstallmentsCalculationType installmentsCalculationType;
 
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "AMOUNTS_CALCULATION_TYPE", nullable = false)
+    AmountsCalculationType amountsCalculationType;
+
     public enum InstallmentsCalculationType {
         // Installments Calculation Type
         FIXED,
+        DIVIDER,
+    }
+
+    public enum AmountsCalculationType {
+        // Amount Calculation Type
+        FIXED_INTERVAL,
         DIVIDER,
     }
 }

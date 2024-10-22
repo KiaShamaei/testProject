@@ -86,4 +86,24 @@
                     'toast error message for re-inquiry unavailable state', 'GENERAL', 'GENERAL', null);
         </sql>
     </changeSet>
+
+    <changeSet id="add_amount_interval_to_LR_PRODUCT_PLAN" author="rasoul">
+        <sql>
+            ALTER TABLE LR_PRODUCT_PLAN
+                ADD AMOUNTS_CALCULATION_TYPE VARCHAR2(255) DEFAULT 'DIVIDER' NOT NULL;
+
+            ALTER TABLE LR_PRODUCT_PLAN
+                ADD AMOUNTS_VALUE NUMBER(29);
+
+            UPDATE LR_PRODUCT_PLAN
+            SET AMOUNTS_VALUE=AMOUNT_DIVIDER;
+
+            ALTER TABLE LR_PRODUCT_PLAN MODIFY AMOUNTS_VALUE NOT NULL;
+
+            ALTER TABLE LR_PRODUCT_PLAN MODIFY (AMOUNT_DIVIDER NULL);
+
+            ALTER TABLE LR_PRODUCT_PLAN
+                RENAME COLUMN AMOUNT_DIVIDER TO DEPRECATED_AMOUNT_DIVIDER;
+        </sql>
+    </changeSet>
 </databaseChangeLog>
