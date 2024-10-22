@@ -1,6 +1,7 @@
 package ir.rahgozin.loan.retail.utils.mockhandler;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionSection.Code;
 
+import ir.rahgozin.loan.retail.repository.condition.entity.Type;
 import ir.rahgozin.loan.retail.service.condition.dto.OverviewDTO.StepState;
 import ir.rahgozin.loan.retail.service.condition.dto.OverviewDTO.StepStatus;
 
@@ -12,7 +13,6 @@ import ir.rahgozin.loan.retail.model.dto.ActionButton.LoanActionButtonStyle;
 
 import ir.rahgozin.loan.retail.model.dto.ActionButton;
 
-import ir.rahgozin.loan.retail.repository.condition.entity.ConditionSection.Type;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionSection;
 
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplateSection;

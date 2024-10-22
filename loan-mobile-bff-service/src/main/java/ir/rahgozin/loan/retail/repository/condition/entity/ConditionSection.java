@@ -41,23 +41,6 @@ public class ConditionSection extends BaseFullAuditable {
     @Column(name = "HAS_PLACEHOLDER")
     Boolean hasPlaceHolder = false;
 
-    public enum Type {
-        /*Text with markdown*/
-        MARKDOWN,
-        /*Ordered Items */
-        OVERVIEW,
-        /*Banner with Action*/
-        BANNER,
-        /*Component type */
-        COMPONENT,
-        /*States of loan application workflow */
-        LOAN_APPLICATION_PROCESS,
-        /*Call to Action*/
-        FOOTER_ACTION_BUTTON,
-        /*Credit State*/
-        CREDIT_STATE
-    }
-
     public enum Code {
         /*General*/
         GENERAL,
