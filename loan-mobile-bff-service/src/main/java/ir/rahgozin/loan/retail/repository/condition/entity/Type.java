@@ -58,6 +58,13 @@ public enum Type {
         public Object createDTO(String content) {
             return mapToDto(content, CreditStateDTO.class);
         }
+    },
+    /*Failure State*/
+    FAILURE_STATE {
+        @Override
+        public Object createDTO(String content) {
+            return mapToDto(content, FailureStateDTO.class);
+        }
     };
 
     public abstract Object createDTO(String content);

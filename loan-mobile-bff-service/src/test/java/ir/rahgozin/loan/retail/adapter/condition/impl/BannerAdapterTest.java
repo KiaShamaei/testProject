@@ -14,6 +14,7 @@ import ir.rahgozin.loan.retail.infrastructure.utils.ImageAssetFactory;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtilImpl;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtilImpl;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
+import ir.rahgozin.loan.retail.model.mapper.ActionButtonMapperImpl;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
 import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.retail.service.condition.mapper.ConditionTemplateMapperImpl;
@@ -57,7 +58,8 @@ import static org.mockito.Mockito.when;
         ProductMockHandler.class,
         StringMapperUtilImpl.class,
         BannerMockHandler.class,
-        HintMapperImpl.class
+        HintMapperImpl.class,
+        ActionButtonMapperImpl.class
 })
 class BannerAdapterTest extends BaseUnitTest {
     @Autowired
