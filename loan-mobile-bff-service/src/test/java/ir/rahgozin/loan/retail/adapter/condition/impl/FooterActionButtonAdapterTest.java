@@ -20,6 +20,7 @@ import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtilImpl
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
+import ir.rahgozin.loan.retail.model.mapper.ActionButtonMapperImpl;
 import ir.rahgozin.loan.retail.repository.bffconfiguration.entity.BFFConfiguration;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
 import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
@@ -67,7 +68,8 @@ import static org.mockito.Mockito.when;
         ProductMockHandler.class,
         StringMapperUtilImpl.class,
         ProtoMathUtil.class,
-        BannerMockHandler.class
+        BannerMockHandler.class,
+        ActionButtonMapperImpl.class,
 })
 class FooterActionButtonAdapterTest extends BaseUnitTest {
     @Autowired

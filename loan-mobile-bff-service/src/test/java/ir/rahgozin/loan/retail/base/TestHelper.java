@@ -241,20 +241,7 @@ public class TestHelper {
         ConditionTemplate savedConditionTemplate = conditionTemplateRepository.saveAndFlush(conditionTemplate);
 
         List<ConditionTemplateSection> sectionsForGrayListFirstStep = ConditionSectionMockHandler.getSectionsForGrayListFirstStep();
-        sectionsForGrayListFirstStep.forEach(conditionTemplateSection -> {
-            conditionTemplateSection.setId(null);
-            ConditionSection conditionSection = conditionTemplateSection.getConditionSection();
-            conditionSection.setId(null);
-            if (conditionSection.getConditionSectionChild() != null) {
-                ConditionSection conditionSectionChild = conditionSection.getConditionSectionChild();
-                conditionSectionChild.setId(null);
-                ConditionSection savedChild = conditionSectionRepository.saveAndFlush(conditionSectionChild);
-                conditionSection.setConditionSectionChild(savedChild);
-            }
-            ConditionSection savedSection = conditionSectionRepository.saveAndFlush(conditionSection);
-            conditionTemplateSection.setConditionSection(savedSection);
-            conditionTemplateSection.setConditionTemplate(savedConditionTemplate);
-        });
+        saveConditionSectionsAndItsRelationWithTemplate(sectionsForGrayListFirstStep, savedConditionTemplate);
         jdbcTemplate.update("insert into LR_CONDITION_TEMPLATE_PRODUCT (ID, PRODUCT_ID, CONDITION_TEMPLATE_ID) VALUES (1,?,?)", product.getId(), savedConditionTemplate.getId());
         product.setConditionTemplates(Set.of(conditionTemplate));
         conditionTemplateSectionRepository.saveAll(sectionsForGrayListFirstStep);
@@ -270,7 +257,30 @@ public class TestHelper {
         ConditionTemplate savedConditionTemplate = conditionTemplateRepository.saveAndFlush(conditionTemplate);
 
         List<ConditionTemplateSection> sectionsForWaitingForInquiry = ConditionSectionMockHandler.getSectionsForWaitingForInquiry();
-        sectionsForWaitingForInquiry.forEach(conditionTemplateSection -> {
+        saveConditionSectionsAndItsRelationWithTemplate(sectionsForWaitingForInquiry, conditionTemplate);
+        jdbcTemplate.update("insert into LR_CONDITION_TEMPLATE_PRODUCT (ID, PRODUCT_ID, CONDITION_TEMPLATE_ID) VALUES (1,?,?)", product.getId(), savedConditionTemplate.getId());
+        product.setConditionTemplates(Set.of(conditionTemplate));
+        conditionTemplateSectionRepository.saveAll(sectionsForWaitingForInquiry);
+    }
+
+    public void saveFailureStateTemplateForProduct(Product product) {
+        ConditionTemplate conditionTemplate = new ConditionTemplate();
+        conditionTemplate.setCode(RandomStringUtils.randomAlphabetic(7));
+        conditionTemplate.setType(ConditionTemplate.Type.MAIN);
+        conditionTemplate.setTitle("test");
+        conditionTemplate.setState(ConditionTemplate.State.EXTERNAL_INQUIRY_FAILED);
+        conditionTemplate.setDescription("test description");
+        ConditionTemplate savedConditionTemplate = conditionTemplateRepository.saveAndFlush(conditionTemplate);
+
+        List<ConditionTemplateSection> sectionsForWaitingForInquiry = ConditionSectionMockHandler.mockExternalInquiryFailedTemplateSection();
+        saveConditionSectionsAndItsRelationWithTemplate(sectionsForWaitingForInquiry, conditionTemplate);
+        jdbcTemplate.update("insert into LR_CONDITION_TEMPLATE_PRODUCT (ID, PRODUCT_ID, CONDITION_TEMPLATE_ID) VALUES (1,?,?)", product.getId(), savedConditionTemplate.getId());
+        product.setConditionTemplates(Set.of(conditionTemplate));
+        conditionTemplateSectionRepository.saveAll(sectionsForWaitingForInquiry);
+    }
+
+    public void saveConditionSectionsAndItsRelationWithTemplate(List<ConditionTemplateSection> sections, ConditionTemplate conditionTemplate) {
+        sections.forEach(conditionTemplateSection -> {
             conditionTemplateSection.setId(null);
             ConditionSection conditionSection = conditionTemplateSection.getConditionSection();
             conditionSection.setId(null);
@@ -282,10 +292,7 @@ public class TestHelper {
             }
             ConditionSection savedSection = conditionSectionRepository.saveAndFlush(conditionSection);
             conditionTemplateSection.setConditionSection(savedSection);
-            conditionTemplateSection.setConditionTemplate(savedConditionTemplate);
+            conditionTemplateSection.setConditionTemplate(conditionTemplate);
         });
-        jdbcTemplate.update("insert into LR_CONDITION_TEMPLATE_PRODUCT (ID, PRODUCT_ID, CONDITION_TEMPLATE_ID) VALUES (1,?,?)", product.getId(), savedConditionTemplate.getId());
-        product.setConditionTemplates(Set.of(conditionTemplate));
-        conditionTemplateSectionRepository.saveAll(sectionsForWaitingForInquiry);
     }
 }

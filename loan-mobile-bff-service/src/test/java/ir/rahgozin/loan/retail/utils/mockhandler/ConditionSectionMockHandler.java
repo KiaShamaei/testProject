@@ -1130,20 +1130,27 @@ public class ConditionSectionMockHandler {
         return actionComponentDTO;
     }
 
-    public List<ConditionTemplateSection> mockExternalInquiryFailedTemplateSection() {
+    public static List<ConditionTemplateSection> mockExternalInquiryFailedTemplateSection() {
         List<ConditionTemplateSection> sections = new ArrayList<>();
         ConditionTemplateSection section = new ConditionTemplateSection();
         section.setId(1L);
         ConditionSection conditionSection = new ConditionSection();
         conditionSection.setCode(Code.GENERAL);
-        conditionSection.setType(Type.MARKDOWN);
+        conditionSection.setType(Type.FAILURE_STATE);
         conditionSection.setId(1L);
         conditionSection.setContent("""
                 {
-                  "text": "Error occurred",
-                  "style": "0",
-                  "imagePath": "LOAN_ERROR",
-                  "title": "ERROR"
+                  "title": "Failure state",
+                  "description": "A test for failure state",
+                  "illustrationImage": "test-image",
+                  "action": {
+                    "title": "Reload",
+                    "size": "MEDIUM",
+                    "style": "PRIMARY",
+                    "absoluteAddress": "test address",
+                    "disabled": false,
+                    "disabledByExternalDecision": false
+                  }
                 }
                 """);
         section.setConditionSection(conditionSection);

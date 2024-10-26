@@ -10,7 +10,7 @@ import solutions.saman.base.URI;
 import solutions.saman.presentation.ActionButtonSize;
 import solutions.saman.presentation.ActionButtonStyle;
 
-@Mapper(config = MapstructConfig.class)
+@Mapper(componentModel = "spring", config = MapstructConfig.class)
 public interface ActionButtonMapper {
     @Mapping(target = "title", source = "button.title")
     @Mapping(target = "disabled", source = "button.disabled")

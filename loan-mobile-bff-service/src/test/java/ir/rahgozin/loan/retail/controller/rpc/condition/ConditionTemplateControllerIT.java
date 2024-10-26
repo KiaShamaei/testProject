@@ -128,4 +128,27 @@ class ConditionTemplateControllerIT extends BaseIntegrationTest {
         LoanCancelApplicationRequest cancelApplicationRequest = LoanCancelApplicationRequest.newBuilder().setLoanApplicationId(applicationId).build();
         assertThrows(LoanGeneralException.class, () -> loanApplicationController.cancelLoan(requestId, cancelApplicationRequest));
     }
+
+    @Test
+    void testCreditEngineFailureState() throws JsonProcessingException {
+        testHelper.initTPClient();
+        testHelper.saveFailureStateTemplateForProduct(product);
+        testHelper.initCifClient(testHelper.getUSER_CIF());
+        LoanGetConditionTemplateRequest request = LoanGetConditionTemplateRequest.newBuilder()
+                .setLoanConditionTemplateQuery(LoanConditionTemplateQuery.newBuilder().setProductId(product.getCode()).build())
+                .build();
+        List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoListContainsOverDueRegistrationDateForWhiteList();
+        productStatusDtos.forEach(productStatusDto -> productStatusDto.setRegistrationDueDate(null));
+        WireMockFactory.stubForGetRequestMatching(FeignClientsConstant.LOAN_GET_PRODUCT_STATUS.replace("{cif}", TestHelper.getUSER_CIF()),
+                productStatusDtos, HttpStatus.OK);
+        WireMockFactory.stubForGetRequestMatching(FeignClientsConstant.CREDIT_ENGINE_GET_CREDIT_STATUS,
+                null, HttpStatus.NOT_FOUND);
+
+        String requestId = UUID.randomUUID().toString();
+
+        LoanGetConditionTemplateResponse executedResult = transactionTemplate.execute(status -> conditionTemplateController.getConditionTemplate(requestId, request));
+
+        LoanConditionTemplate loanConditionTemplate = executedResult.getLoanConditionTemplate();
+        assertEquals(1, loanConditionTemplate.getSectionsCount());
+    }
 }

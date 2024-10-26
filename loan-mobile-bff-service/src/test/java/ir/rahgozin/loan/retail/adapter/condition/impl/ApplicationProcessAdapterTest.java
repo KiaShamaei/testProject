@@ -16,6 +16,7 @@ import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtilImpl;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtilImpl;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
+import ir.rahgozin.loan.retail.model.mapper.ActionButtonMapperImpl;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
 import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
 import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
@@ -63,7 +64,8 @@ import static org.mockito.Mockito.when;
         LoanApplicationMockHandler.class,
         LoanApplicationAdapterImpl.class,
         ProtoMathUtil.class,
-        StringMapperUtilImpl.class
+        StringMapperUtilImpl.class,
+        ActionButtonMapperImpl.class
 })
 class ApplicationProcessAdapterTest extends BaseUnitTest {
     @Autowired

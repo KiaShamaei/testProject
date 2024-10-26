@@ -27,7 +27,8 @@ public class ConditionSectionStrategy<T> implements LoanConditionSectionAdapter<
             BannerAdapter bannerAdapter,
             FooterActionButtonAdapter footerActionButtonAdapter,
             ApplicationProcessAdapter applicationProcessAdapter,
-            CreditStateAdapterImpl creditStateAdapterImpl
+            CreditStateAdapterImpl creditStateAdapterImpl,
+            FailureStateAdapter failureStateAdapter
     ) {
         this.adapterMap = Map.of(
                 MarkdownDTO.class, markdownAdapter,
@@ -36,7 +37,8 @@ public class ConditionSectionStrategy<T> implements LoanConditionSectionAdapter<
                 ActionComponentDTO.class, actionComponentAdapter,
                 ApplicationProcessDTO.class, applicationProcessAdapter,
                 FooterActionButtonDTO.class, footerActionButtonAdapter,
-                CreditStateDTO.class, creditStateAdapterImpl
+                CreditStateDTO.class, creditStateAdapterImpl,
+                FailureStateDTO.class, failureStateAdapter
         );
     }
 
