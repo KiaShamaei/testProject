@@ -113,6 +113,6 @@ public abstract class ConditionTemplateMapper {
     @Mapping(target = "title", source = "title")
     @Mapping(target = "description", source = "description")
     @Mapping(target = "illustrationImage", expression = "java(imageAssetFactory.createImagePath(failureStateDTO.getIllustrationImage(), failureStateDTO.getIllustrationImage()))")
-    @Mapping(target = "action", source = "action")
+    @Mapping(target = "action", source = "action", conditionExpression = "java(failureStateDTO.getAction() != null)" )
     public abstract LoanConditionFailureState toLoanConditionFailureState(FailureStateDTO failureStateDTO);
 }
