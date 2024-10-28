@@ -35,7 +35,8 @@ class PrInitiateServiceIT extends BaseIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        product = testHelper.saveAllHintsAndProduct(false, true);
+        testHelper.saveAllHintsAndTheirProfile();
+        product = testHelper.saveSectionsAndProducts(false, true);
     }
 
     @Test

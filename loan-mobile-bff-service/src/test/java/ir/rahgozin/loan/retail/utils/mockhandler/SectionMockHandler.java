@@ -10,7 +10,7 @@ import java.util.List;
 
 @Profile("test")
 public class SectionMockHandler {
-    public List<Section> mockActiveSectionList() {
+    public static List<Section> mockActiveSectionList() {
         List<Section> sectionList = new ArrayList<>();
         Section section1 = new Section();
         section1.setId(1L);
