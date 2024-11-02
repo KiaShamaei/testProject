@@ -51,7 +51,8 @@ class WhatIfServiceIT extends BaseIntegrationTest {
     @BeforeEach
     void setUp() {
         testHelper.initCifClient(testHelper.getUSER_CIF());
-        product = testHelper.saveAllHintsAndProduct(false, false);
+        testHelper.saveAllHintsAndTheirProfile();
+        product = testHelper.saveSectionsAndProducts(false, false);
     }
 
     @Test

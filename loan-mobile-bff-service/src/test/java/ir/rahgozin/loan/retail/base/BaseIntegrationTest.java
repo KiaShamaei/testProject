@@ -5,10 +5,7 @@ import ir.rahgozin.common.lock.LockCacheService;
 import ir.rahgozin.common.lock.LockObject;
 import ir.rahgozin.common.lock.RedisConfig;
 import ir.rahgozin.loan.retail.LoanBFFApplication;
-import ir.rahgozin.loan.retail.config.EmbeddedTestConfig;
-import ir.rahgozin.loan.retail.config.TestContainerConfig;
-import ir.rahgozin.loan.retail.config.WireMockConfig;
-import ir.rahgozin.loan.retail.config.WireMockExtension;
+import ir.rahgozin.loan.retail.config.*;
 import ir.rahgozin.loan.retail.utils.WireMockFactory;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
@@ -37,7 +34,7 @@ import static org.mockito.Mockito.when;
 @AutoConfigureMockMvc
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, classes = {LoanBFFApplication.class, WireMockConfig.class})
 @ActiveProfiles("test")
-@Import({EmbeddedTestConfig.class, TestContainerConfig.class})
+@Import({EmbeddedTestConfig.class, TestContainerConfig.class, ObjectMapperConfig.class})
 @FieldDefaults(level = AccessLevel.PROTECTED)
 @ExtendWith(WireMockExtension.class)
 public class BaseIntegrationTest {

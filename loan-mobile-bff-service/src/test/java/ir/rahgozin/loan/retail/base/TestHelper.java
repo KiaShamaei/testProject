@@ -23,6 +23,7 @@ import ir.rahgozin.loan.retail.repository.section.entity.SectionItem;
 import ir.rahgozin.loan.retail.utils.mockhandler.ConditionSectionMockHandler;
 import ir.rahgozin.loan.retail.utils.mockhandler.HintMockHandler;
 import ir.rahgozin.loan.retail.utils.mockhandler.ProductMockHandler;
+import ir.rahgozin.loan.retail.utils.mockhandler.SectionMockHandler;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.experimental.FieldDefaults;
@@ -46,6 +47,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static ir.rahgozin.common.tokenmanager.SecurityUtils.JWT_USER;
 import static ir.rahgozin.common.tokenmanager.SecurityUtils.SYSTEM_APP_USER;
@@ -126,8 +129,13 @@ public class TestHelper {
                 "LR_CONFIGURATION",
                 "LR_HINT_PROFILE_HINTS",
                 "LR_PRODUCT_PLAN",
+                "LR_PRODUCT_PROPERTY",
+                "LR_PROPERTY",
                 "LR_PRODUCT",
                 "LR_HINT",
+                "LR_BANNER",
+                "LR_SECTION_ITEM",
+                "LR_SECTION",
                 "LR_HINT_PROFILE"
         );
     }
@@ -140,7 +148,48 @@ public class TestHelper {
         }
     }
 
-    public Product saveAllHintsAndProduct(boolean inquiryRequired, boolean hasPreInitiate) {
+    public Product saveSectionsAndProducts(boolean inquiryRequired, boolean hasPreInitiate) {
+        AtomicReference<SectionItem> primarySectionItem = new AtomicReference<>();
+        List<HintProfile> hintProfiles = hintProfileRepository.findAll().stream().filter(profile -> profile.getName().equals("GENERAL")).toList();
+        AtomicInteger productCode = new AtomicInteger(20);
+        SectionMockHandler.mockActiveSectionList().forEach(section -> {
+            Section savedSection = sectionRepository.saveAndFlush(section);
+            SectionItem sectionItem = new SectionItem();
+            sectionItem.setPriority(1);
+            sectionItem.setVisible(true);
+            sectionItem.setSection(savedSection);
+            sectionItem = sectionItemRepository.saveAndFlush(sectionItem);
+            if (section.getType().equals(SectionType.PRIMARY)) {
+                primarySectionItem.set(sectionItem);
+            }
+            Product product = productMockHandler.mockProduct(savedSection.getType());
+            product.setProperties(null);
+            product.setCode(String.valueOf(productCode.get()));
+            product.setCreditEngineInquiryRequired(inquiryRequired);
+            product.setHasPreInitiate(hasPreInitiate);
+            product.setHintProfileId(hintProfiles.get(0).getId());
+            product.setSectionItem(sectionItem);
+            product.setVisibleBanner(true);
+            product.setVisibleInLoanList(true);
+            product.setCancelable(true);
+            productRepository.saveAndFlush(product);
+            productCode.addAndGet(10);
+        });
+        Product defaultProdut = productMockHandler.mockProduct(SectionType.PRIMARY);
+        defaultProdut.setProperties(null);
+        defaultProdut.setCode("10");
+        defaultProdut.setCreditEngineInquiryRequired(inquiryRequired);
+        defaultProdut.setHasPreInitiate(hasPreInitiate);
+        defaultProdut.setHintProfileId(hintProfiles.get(0).getId());
+        defaultProdut.setSectionItem(primarySectionItem.get());
+        defaultProdut.setVisibleBanner(true);
+        defaultProdut.setVisibleInLoanList(true);
+        defaultProdut.setCancelable(true);
+        defaultProdut = productRepository.saveAndFlush(defaultProdut);
+        return defaultProdut;
+    }
+
+    public void saveAllHintsAndTheirProfile() {
         List<Hint> hints = HintMockHandler.mockHintList();
         hints.forEach(hint -> hint.setId(null));
         //todo add hint repository and use it for inserting hints
@@ -204,31 +253,6 @@ public class TestHelper {
                 return hintIds.size();
             }
         });
-
-        Section section = new Section();
-        section.setPriority(1);
-        section.setTitle("test");
-        section.setStatus(SectionStatus.ACTIVE);
-        section.setType(SectionType.PRIMARY);
-        section = sectionRepository.saveAndFlush(section);
-        SectionItem sectionItem = new SectionItem();
-        sectionItem.setPriority(1);
-        sectionItem.setVisible(true);
-        sectionItem.setSection(section);
-        sectionItem = sectionItemRepository.saveAndFlush(sectionItem);
-        List<HintProfile> hintProfiles = hintProfileRepository.findAll().stream().filter(profile -> profile.getName().equals("GENERAL")).toList();
-        Product product = productMockHandler.mockProduct(SectionType.PRIMARY);
-        product.setProperties(null);
-        product.setCode("10");
-        product.setCreditEngineInquiryRequired(inquiryRequired);
-        product.setHasPreInitiate(hasPreInitiate);
-        product.setHintProfileId(hintProfiles.get(0).getId());
-        product.setSectionItem(sectionItem);
-        product.setVisibleBanner(true);
-        product.setVisibleInLoanList(true);
-        product.setCancelable(true);
-        product = productRepository.saveAndFlush(product);
-        return product;
     }
 
     public void saveGrayListFirstStepTemplateForProduct(Product product) {
@@ -294,5 +318,9 @@ public class TestHelper {
             conditionTemplateSection.setConditionSection(savedSection);
             conditionTemplateSection.setConditionTemplate(conditionTemplate);
         });
+    }
+
+    public void saveRequiredConfigs() {
+        jdbcTemplate.update("insert into LR_CONFIGURATION (ID, CREATED_BY, CREATED_DATE, LAST_MODIFIED_BY, LAST_MODIFIED_DATE, KEY, VALUE, DESCRIPTION, VALUE_TYPE, GROUP_TYPE, GROUP_KEY) VALUES (LR_CONFIGURATION_SEQUENCE.nextval, 1, sysdate, 1, sysdate, 'LOAN_APPLICATION_INQUIRY_REJECTED_DISABLED_MESSAGE','action://toast/display?message=%s days to reinquiry&event.action=reinquiry-disabled','toast error message for re-inquiry unavailable state', 'GENERAL', 'GENERAL', null)");
     }
 }

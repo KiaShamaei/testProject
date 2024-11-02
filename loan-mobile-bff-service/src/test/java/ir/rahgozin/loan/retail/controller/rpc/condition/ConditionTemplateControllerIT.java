@@ -64,7 +64,10 @@ class ConditionTemplateControllerIT extends BaseIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        product = testHelper.saveAllHintsAndProduct(true, false);
+        testHelper.initTPClient();
+        testHelper.saveAllHintsAndTheirProfile();
+        product = testHelper.saveSectionsAndProducts(true, false);
+        testHelper.saveRequiredConfigs();
         testHelper.initCifClient(testHelper.getUSER_CIF());
     }
 
@@ -138,7 +141,6 @@ class ConditionTemplateControllerIT extends BaseIntegrationTest {
                 .setLoanConditionTemplateQuery(LoanConditionTemplateQuery.newBuilder().setProductId(product.getCode()).build())
                 .build();
         List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoListContainsOverDueRegistrationDateForWhiteList();
-        productStatusDtos.forEach(productStatusDto -> productStatusDto.setRegistrationDueDate(null));
         WireMockFactory.stubForGetRequestMatching(FeignClientsConstant.LOAN_GET_PRODUCT_STATUS.replace("{cif}", TestHelper.getUSER_CIF()),
                 productStatusDtos, HttpStatus.OK);
         WireMockFactory.stubForGetRequestMatching(FeignClientsConstant.CREDIT_ENGINE_GET_CREDIT_STATUS,
