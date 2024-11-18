@@ -380,7 +380,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         Optional<BigDecimal> minAndMaxAmount = Optional.empty();
 
         if (product.isHasPreInitiate()) {
-            validateCreditEngineActionIds(cif, product.getCode(), principalAmount, request.getLoanCustomization().getActionIdsList().stream().toList());
+            validateCreditEngineActionIds(cif, productStatusDto, principalAmount, request.getLoanCustomization().getActionIdsList().stream().toList());
             minAndMaxAmount = Optional.of(principalAmount);
         }
 
@@ -1079,30 +1079,30 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     }
 
 
-    private void validateCreditEngineActionIds(String cif, String productCode, BigDecimal principalAmount, List<String> actionIds) {
+    private void validateCreditEngineActionIds(String cif, ProductStatusDto productStatusDto, BigDecimal principalAmount, List<String> actionIds) {
         if (actionIds.isEmpty()) {
-            log.info("entered action id list is empty, cif: {}, productCode: {}", cif, productCode);
+            log.info("entered action id list is empty, cif: {}, productCode: {}", cif, productStatusDto.getCode());
             throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_ACTION_ID_LIST_IS_EMPTY);
         }
 
         if (new HashSet<>(actionIds).size() != actionIds.size()) {
-            log.info("entered reference numbers are duplicated, cif: {}, productCode: {}, entered references: {}", cif, productCode, actionIds);
+            log.info("entered reference numbers are duplicated, cif: {}, productCode: {}, entered references: {}", cif, productStatusDto.getCode(), actionIds);
             throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_BAD_REQUEST_INPUT);
         }
 
         Integer maxReferencesCount = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.ACTION_REFERENCES_MAX_NUMBER).getIntegerValue();
         if (maxReferencesCount < actionIds.size()) {
-            log.info("entered references count is greater than maximum number, cif: {}, productCode: {}, max reference number: {}, entered references size:{}", cif, productCode, maxReferencesCount, actionIds.size());
+            log.info("entered references count is greater than maximum number, cif: {}, productCode: {}, max reference number: {}, entered references size:{}", cif, productStatusDto.getCode(), maxReferencesCount, actionIds.size());
             throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_NUMBER_OF_REFERENCE_NUMBERS_EXCEEDS_THE_LIMIT, String.valueOf(maxReferencesCount));
         }
 
-        List<CreditEngineCustomerActionDto> customerActions = creditEngineFeignHandler.getCustomerActions(cif, productCode);
+        List<CreditEngineCustomerActionDto> customerActions = creditEngineFeignHandler.getCustomerActions(cif, productStatusDto.getCode(), productStatusDto.getMaxAmount());
         List<CreditEngineCustomerActionDto> selectedActions = customerActions.stream().filter(creditEngineCustomerActionDto -> actionIds.contains(creditEngineCustomerActionDto.getReferenceNumber()))
                 .toList();
         BigDecimal sumOfSelectedActions = selectedActions.stream().map(CreditEngineCustomerActionDto::getAmount).reduce(BigDecimal.ZERO, BigDecimal::add);
         if (!BigDecimalUtils.areEqual(sumOfSelectedActions, principalAmount) || selectedActions.size() != actionIds.size()) {
             log.info("sum of entered action's amount is not equal to principal amount, cif: {}, product code: {}, actionIds: {}, sum of selected actions: {}, principal amount: {}, selected actions count: {}",
-                    cif, productCode, actionIds, sumOfSelectedActions, principalAmount, selectedActions.size());
+                    cif, productStatusDto.getCode(), actionIds, sumOfSelectedActions, principalAmount, selectedActions.size());
             throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_REQUESTED_AMOUNT_IS_NOT_EQUAL_TO_SELECTED_ACTION_AMOUNTS);
         }
     }

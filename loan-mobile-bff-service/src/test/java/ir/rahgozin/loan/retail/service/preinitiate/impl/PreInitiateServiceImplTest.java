@@ -42,8 +42,7 @@ import solutions.saman.bluebank.services.LoanApplicationPreInitiateResponse;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.when;
 
 @FieldDefaults(level = AccessLevel.PRIVATE)
@@ -114,7 +113,7 @@ class PreInitiateServiceImplTest extends BaseUnitTest {
                 .thenReturn(productStatusDtos);
         ProductStatusDto productStatusDto = productStatusDtos.get(0);
         List<CreditEngineCustomerActionDto> userActionDtos = creditEngineMockHandler.mockUserActions(10, productStatusDto.getMaxAmount());
-        when(creditEngineFeign.getCustomerActions(anyString(), anyString()))
+        when(creditEngineFeign.getCustomerActions(anyString(), anyString(), any()))
                 .thenReturn(userActionDtos);
 
         LoanApplicationPreInitiateResponse loanApplicationPreInitiateResponse = preInitiateService.preInitiate(request);

@@ -96,7 +96,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
                 .isGrayList(productGrayListManagementService.isGrayList(product, productStatusDto, cif))
                 .isCreditEngineInquiryRequired(product.isCreditEngineInquiryRequired())
                 .isExternalInquiryFailed(isExternalInquiryFailed)
-                .reInquiryDisabled(!product.getCancelable())
+                .cancelLoanDisabled(!product.getCancelable())
                 .build();
 
         ConditionTemplate.State templateState = getTemplateState(getLoanApplicationDto, productStatusDto, creditState, cif, customerProductDetailDTO);
