@@ -89,7 +89,7 @@ public class ConditionSectionMockHandler {
         ConditionSection conditionSection2 = new ConditionSection();
         conditionSection2.setCode(Code.GENERAL);
         conditionSection2.setId(61L);
-        conditionSection2.setContent("{\"actionButtons\" : [{\"title\":\"Test Title\", \"size\":\"MEDIUM\",\"style\":\"PRIMARY\",\"absoluteAddress\":\"Test Absolute Address\",\"disabled\":\"false\"}, {\"title\":\"Test Title\", \"size\":\"MEDIUM\",\"style\":\"DESTRUCTIVE\",\"absoluteAddress\":\"Test Absolute Address\",\"disabled\":\"{{customerProductDetails.reInquiryDisabled}}\"}]\n" +
+        conditionSection2.setContent("{\"actionButtons\" : [{\"title\":\"Test Title\", \"size\":\"MEDIUM\",\"style\":\"PRIMARY\",\"absoluteAddress\":\"Test Absolute Address\",\"disabled\":\"false\"}, {\"title\":\"Test Title\", \"size\":\"MEDIUM\",\"style\":\"DESTRUCTIVE\",\"absoluteAddress\":\"Test Absolute Address\",\"disabled\":\"{{customerProductDetails.cancelLoanDisabled}}\"}]\n" +
                 "}");
         conditionSection2.setType(Type.FOOTER_ACTION_BUTTON);
         conditionSection2.setConditionSectionChild(null);
@@ -494,7 +494,7 @@ public class ConditionSectionMockHandler {
                       "size": "MEDIUM",
                       "style": "DESTRUCTIVE",
                       "absoluteAddress": "Test Absolute Address 2",
-                      "disabled": "{{customerProductDetails.reInquiryDisabled}}"
+                      "disabled": "{{customerProductDetails.cancelLoanDisabled}}"
                     }
                   ]
                 }""");
