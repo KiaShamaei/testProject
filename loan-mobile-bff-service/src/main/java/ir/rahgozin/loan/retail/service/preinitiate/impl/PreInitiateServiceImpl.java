@@ -57,7 +57,7 @@ public class PreInitiateServiceImpl implements PreInitiateService {
 
         validateAccessAndProduct(productStatusDto, product, cif);
 
-        List<CreditEngineCustomerActionDto> customerActions = creditEngineFeignHandler.getCustomerActions(cif, product.getCode());
+        List<CreditEngineCustomerActionDto> customerActions = creditEngineFeignHandler.getCustomerActions(cif, product.getCode(), productStatusDto.getMaxAmount());
         log.info("{} customer actions fetched from credit engine, product: {}, cif: {}", customerActions.size(), product.getCode(), cif);
 
         LoanApplicationPreInitiate.Builder loanApplicationPreinitiateBuilder = LoanApplicationPreInitiate.newBuilder();
