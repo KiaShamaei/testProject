@@ -6,6 +6,7 @@ import ir.rahgozin.loan.retail.client.creditengine.model.CreditEngineResponseDto
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
 import java.util.Optional;
@@ -30,8 +31,8 @@ public class CreditEngineFeignHandlerImpl implements CreditEngineFeignHandler {
     }
 
     @Override
-    public List<CreditEngineCustomerActionDto> getCustomerActions(String cif, String productCode) {
-        List<CreditEngineCustomerActionDto> analysedCustomerInteractions = creditEngineFeign.getCustomerActions(cif, productCode);
+    public List<CreditEngineCustomerActionDto> getCustomerActions(String cif, String productCode, BigDecimal availableAmount) {
+        List<CreditEngineCustomerActionDto> analysedCustomerInteractions = creditEngineFeign.getCustomerActions(cif, productCode, availableAmount);
         analysedCustomerInteractions.forEach(creditEngineCustomerActionDto ->
                 Optional.ofNullable(creditEngineCustomerActionDto.getAmount())
                         .ifPresent(amount -> amount.setScale(0, RoundingMode.DOWN))

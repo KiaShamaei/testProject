@@ -188,7 +188,7 @@ class SelfFacadeServiceImplTest extends BaseUnitTest {
                 .thenReturn(productStatusDtos);
         when(productService.getByCode(anyString()))
                 .thenReturn(productMockHandler.mockProductWithPreInitiateState());
-        when(creditEngineFeignHandler.getCustomerActions(anyString(), anyString()))
+        when(creditEngineFeignHandler.getCustomerActions(anyString(), anyString(), any()))
                 .thenReturn(creditEngineMockHandler.mockUserActions(referenceNumbers, productStatusDtos.get(0).getMaxAmount()));
         ProductPlan productPlan = productMockHandler.mockProductPlan(productStatusDtos.get(0).getMaxAmount(), productStatusDtos.get(0).getMaxAmount(), BigDecimal.valueOf(1), installments, installments, "6");
         when(productPlanRepository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), anyBoolean()))
@@ -214,7 +214,7 @@ class SelfFacadeServiceImplTest extends BaseUnitTest {
                 .thenReturn(productStatusDtos);
         when(productService.getByCode(anyString()))
                 .thenReturn(productMockHandler.mockProductWithPreInitiateState());
-        when(creditEngineFeignHandler.getCustomerActions(anyString(), anyString()))
+        when(creditEngineFeignHandler.getCustomerActions(anyString(), anyString(), any()))
                 .thenReturn(creditEngineMockHandler.mockUserActions(differentReferenceNumbers, productStatusDtos.get(0).getMaxAmount()));
         ProductPlan productPlan = productMockHandler.mockProductPlan(productStatusDtos.get(0).getMaxAmount(), productStatusDtos.get(0).getMaxAmount(), BigDecimal.valueOf(1), installments, installments, "6");
         when(productPlanRepository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), anyBoolean()))
