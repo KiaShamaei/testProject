@@ -23,6 +23,7 @@ import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtilImpl
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
+import ir.rahgozin.loan.retail.model.mapper.GuarantorMapperImpl;
 import ir.rahgozin.loan.retail.repository.bffconfiguration.entity.BFFConfiguration;
 import ir.rahgozin.loan.retail.repository.calculator.ProductPlanRepository;
 import ir.rahgozin.loan.retail.repository.calculator.entity.ProductPlan;
@@ -86,7 +87,8 @@ import static org.mockito.Mockito.when;
         LoanApplicationMockHandler.class,
         ImageAssetFactoryMockHandler.class,
         HintMapperImpl.class,
-        LoanSummaryServiceMapperImpl.class
+        LoanSummaryServiceMapperImpl.class,
+        GuarantorMapperImpl.class
 })
 class SelfFacadeServiceImplTest extends BaseUnitTest {
     @Autowired

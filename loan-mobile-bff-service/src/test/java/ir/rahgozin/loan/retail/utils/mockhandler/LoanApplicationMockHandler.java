@@ -2,6 +2,7 @@ package ir.rahgozin.loan.retail.utils.mockhandler;
 
 import ir.rahgozin.common.dateutils.CurrentDateUtils;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
+import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto.GuarantorStatus;
 import org.springframework.context.annotation.Profile;
 
 import java.math.BigDecimal;
@@ -48,6 +49,30 @@ public class LoanApplicationMockHandler {
         getLoanApplicationDto.setLoanApplicationStatus(status);
         getLoanApplicationDto.setLoanApplicationDate(ZonedDateTime.now());
         getLoanApplicationDto.setLastInquiryDate(ZonedDateTime.now());
+        return getLoanApplicationDto;
+    }
+
+    public static GetLoanApplicationDto mockGetLoanApplicationDtoWithGuarantor(GetLoanApplicationDto.Status status, int requiredGuarantors, int presentNo) {
+        GetLoanApplicationDto getLoanApplicationDto = new GetLoanApplicationDto();
+        getLoanApplicationDto.setCif("50001234");
+        getLoanApplicationDto.setCreditProductCode("10");
+        getLoanApplicationDto.setLoanPrincipalAmount(BigDecimal.valueOf(1_000_000));
+        getLoanApplicationDto.setCreditProductName("test1");
+        getLoanApplicationDto.setInterestRate(BigDecimal.valueOf(12.5));
+        getLoanApplicationDto.setLoanApplicationReference("LN_10004444");
+        getLoanApplicationDto.setLoanApplicationStatus(status);
+        getLoanApplicationDto.setLoanApplicationDate(ZonedDateTime.now());
+        getLoanApplicationDto.setLastInquiryDate(ZonedDateTime.now());
+        getLoanApplicationDto.setRequiredGuarantors(requiredGuarantors);
+        ArrayList<GetLoanApplicationDto.GuarantorDTO> guarantorDTOs = new ArrayList<>();
+        for (int i = 0; i < presentNo; i++) {
+            GetLoanApplicationDto.GuarantorDTO guarantor = new GetLoanApplicationDto.GuarantorDTO();
+            guarantor.setIndex(i);
+            guarantor.setCif("5000123" + i);
+            guarantor.setStatus(GuarantorStatus.INIT);
+            guarantorDTOs.add(guarantor);
+        }
+        getLoanApplicationDto.setGuarantors(guarantorDTOs);
         return getLoanApplicationDto;
     }
 

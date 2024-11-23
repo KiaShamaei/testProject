@@ -16,6 +16,7 @@ import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.retail.model.dto.LoanSummaryDto;
 import ir.rahgozin.loan.retail.model.enumuration.*;
 import ir.rahgozin.loan.retail.model.enumuration.SectionType;
+import ir.rahgozin.loan.retail.model.mapper.GuarantorMapper;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.retail.service.hint.mapper.HintMapper;
 import ir.rahgozin.loan.retail.service.product.ProductService;
@@ -35,6 +36,8 @@ import solutions.saman.bluebank.*;
 
 import java.math.BigDecimal;
 import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Log4j2
 @RequiredArgsConstructor
@@ -51,10 +54,13 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
     final LoanApplicationMapper mapper;
     final HintMapper hintMapper;
     final GlobalAppInfo globalAppInfo;
+    final GuarantorMapper guarantorMapper;
 
     public LoanApplication adaptLoanApplication(GetLoanApplicationDto loanApplicationDto, SectionType sectionType) {
         Optional<LoanSummaryDto> loanSummaryDto;
         switch (loanApplicationDto.getLoanApplicationStatus()) {
+            case WAITING_FOR_ADD_GUARANTOR:
+                return buildWaitingForAddGuarantorLoanApplication(loanApplicationDto, sectionType);
             case WAITING_FOR_INQUIRY:
                 return buildWaitingForInquiryLoanApplication(loanApplicationDto, sectionType);
             case WAITING_FOR_SIGN:
@@ -430,6 +436,37 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
             .build();
 
         return loanBuilder.build();
+    }
+
+    private LoanApplication buildWaitingForAddGuarantorLoanApplication(GetLoanApplicationDto loanApplicationDto, SectionType sectionType) {
+        LoanApplicationStepIntroduceGuarantor.Builder guarantorStepbuilder = LoanApplicationStepIntroduceGuarantor.newBuilder();
+        Map<Integer, GetLoanApplicationDto.GuarantorDTO> guarantorMap = Optional.ofNullable(loanApplicationDto.getGuarantors())
+                .orElse(Collections.emptyList()).stream().collect(Collectors.toMap(GetLoanApplicationDto.GuarantorDTO::getIndex, Function.identity()));
+
+        for (int i = 0; i < loanApplicationDto.getRequiredGuarantors(); i++) {
+            if (guarantorMap.containsKey(i)) {
+                GetLoanApplicationDto.GuarantorDTO guarantorDTO = guarantorMap.get(i);
+                LoanApplicationGuarantorInfo guarantorInfo = guarantorMapper.toLoanApplicationGuarantorInfo(guarantorDTO);
+                LoanApplicationGuarantorInfo.Builder guarantorInfoBuilder = guarantorInfo.toBuilder();
+                if (Objects.isNull(guarantorDTO.getIndex())) {
+                    guarantorInfoBuilder.setGuarantorIndex(i);
+                }
+                guarantorStepbuilder.addGuarantors(guarantorInfoBuilder);
+            } else {
+                guarantorStepbuilder.addGuarantors(LoanApplicationGuarantorInfo.newBuilder().setGuarantorIndex(i)
+                        .setGuarantorStatus(LoanApplicationGuarantorStatus.LOAN_APPLICATION_GUARANTOR_STATUS_UNSPECIFIED));
+            }
+        }
+        return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto), globalAppInfo.getWhiteListProductImagePath()).toBuilder()
+                .setCurrentStep(LoanApplicationStep.newBuilder()
+                        .setIntroduceGuarantor(guarantorStepbuilder)
+                        .build())
+                .setStatus(LocalizedLoanApplicationStatus.newBuilder()
+                        .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_SETUP_IN_PROCESS)
+                        .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_STATUS_WAITING_FOR_ADD_GUARANTOR)))
+                .setPrincipalAmount(protoMapperUtil.mapAmount(Optional.ofNullable(loanApplicationDto.getLoanPrincipalAmount())
+                        .orElse(BigDecimal.ZERO)))
+                .build();
     }
 
     private LoanDisbursementInfo buildDisburseInfo(LoanSummaryDto loanSummaryDto) {

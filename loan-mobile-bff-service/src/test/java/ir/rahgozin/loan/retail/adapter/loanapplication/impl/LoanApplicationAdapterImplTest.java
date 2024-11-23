@@ -24,6 +24,7 @@ import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.retail.model.enumuration.InquiryResultErrorKeysEnum;
 import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
 import ir.rahgozin.loan.retail.model.enumuration.SectionType;
+import ir.rahgozin.loan.retail.model.mapper.GuarantorMapperImpl;
 import ir.rahgozin.loan.retail.repository.bffconfiguration.entity.BFFConfiguration;
 import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
@@ -70,7 +71,8 @@ import static org.mockito.Mockito.when;
         AccountMockHandler.class,
         LoanSummaryMockHandler.class,
         ProtoMockHandler.class,
-        StringMapperUtilImpl.class
+        StringMapperUtilImpl.class,
+        GuarantorMapperImpl.class
 })
 class LoanApplicationAdapterImplTest extends BaseUnitTest {
 

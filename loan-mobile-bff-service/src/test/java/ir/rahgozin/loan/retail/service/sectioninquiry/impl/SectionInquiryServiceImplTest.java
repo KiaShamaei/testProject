@@ -28,6 +28,7 @@ import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtil;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtilImpl;
 import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
 import ir.rahgozin.loan.retail.model.enumuration.SectionType;
+import ir.rahgozin.loan.retail.model.mapper.GuarantorMapperImpl;
 import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
 import ir.rahgozin.loan.retail.service.app.AppManagementService;
 import ir.rahgozin.loan.retail.service.banner.BannerService;
@@ -83,7 +84,8 @@ import static org.mockito.ArgumentMatchers.any;
         LoanProductMapperImpl.class,
         BFFConfigurationMockHandler.class,
         LoanOnboardingFeignHandlerImpl.class,
-        HintMockHandler.class
+        HintMockHandler.class,
+        GuarantorMapperImpl.class
 })
 public class SectionInquiryServiceImplTest extends BaseUnitTest {
     @MockBean

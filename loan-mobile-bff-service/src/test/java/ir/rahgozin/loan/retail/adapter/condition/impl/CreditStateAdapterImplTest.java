@@ -4,10 +4,7 @@ import com.blubank.commons.types.util.NumberUtil;
 import ir.rahgozin.common.tokenmanager.SecurityUtils;
 import ir.rahgozin.loan.retail.adapter.condition.creditstate.impl.CreditStateAdapterImpl;
 import ir.rahgozin.loan.retail.adapter.condition.creditstate.strategy.CreditStateAdapterFactory;
-import ir.rahgozin.loan.retail.adapter.condition.creditstate.strategy.impl.BlockCreditStateAdapterStrategyImpl;
-import ir.rahgozin.loan.retail.adapter.condition.creditstate.strategy.impl.CompletedCreditStateAdapterStrategyImpl;
-import ir.rahgozin.loan.retail.adapter.condition.creditstate.strategy.impl.InProgressCreditStateAdapterStrategyImpl;
-import ir.rahgozin.loan.retail.adapter.condition.creditstate.strategy.impl.WaitingCreditStateAdapterStrategyImpl;
+import ir.rahgozin.loan.retail.adapter.condition.creditstate.strategy.impl.*;
 import ir.rahgozin.loan.retail.adapter.condition.model.LoanConditionSectionAdapterDTO;
 import ir.rahgozin.loan.retail.adapter.creditstate.mapper.ProductCreditStateMapperImpl;
 import ir.rahgozin.loan.retail.base.BaseUnitTest;
@@ -83,7 +80,9 @@ import static org.mockito.Mockito.when;
         InProgressCreditStateAdapterStrategyImpl.class,
         HintManagementServiceImpl.class,
         CompletedCreditStateAdapterStrategyImpl.class,
-        ProductStatusServiceImpl.class
+        ProductStatusServiceImpl.class,
+        GrayListCreditStateAdapterStrategyImpl.class,
+        WhiteListCreditStateAdapterStrategyImpl.class
 })
 class CreditStateAdapterImplTest extends BaseUnitTest {
     @Autowired
@@ -461,6 +460,64 @@ class CreditStateAdapterImplTest extends BaseUnitTest {
         assertEquals(hint.getMessage(), adaptedSection.getCreditState().getHints(0).getMessage());
         assertEquals(hint.isHasIcon(), adaptedSection.getCreditState().getHints(0).getHasIcon());
         assertEquals(0, adaptedSection.getCreditState().getCreditStateStepsCount());
+    }
+
+    @Test
+    void givenGrayListCreditState_whenProductStatusIsGrayListAndCreditEngineIsNotRequired_thenValidateAdaptedSection() {
+        when(productGrayListManagementService.isGrayList(any(Product.class), any(ProductStatusDto.class), anyString()))
+                .thenReturn(true);
+        List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoListForGrayList();
+        CustomerProductDetailDTO customerProductDetailDto = productMockHandler.mockCustomerProductDetailDto(false);
+        customerProductDetailDto.setCreditEngineInquiryRequired(false);
+        Map<ConditionSectionBundle, Object> note = new EnumMap<>(ConditionSectionBundle.class);
+        note.put(ConditionSectionBundle.TEMPLATE_STATE, ConditionTemplate.State.GRAY_LIST_FIRST_STEP);
+        note.put(ConditionSectionBundle.PRODUCT, productStatusDtos.get(0));
+        note.put(ConditionSectionBundle.CONDITION_SECTION, "1");
+        note.put(ConditionSectionBundle.CUSTOMER_PRODUCT_DETAILS, customerProductDetailDto);
+
+        var creditStateDTO = conditionSectionMockHandler.mockGrayListCreditState();
+        var dto = LoanConditionSectionAdapterDTO.builder()
+                .sectionId("1")
+                .object(creditStateDTO)
+                .bundle(note)
+                .sectionChileId("")
+                .build();
+
+        LoanConditionSection adaptedSection = creditStateAdapterImpl.adapt(dto);
+
+        String expectedTitle = creditStateDTO.getTitle().formatted(NumberUtil.convertNumberToText(productStatusDtos.get(0).getMaxAmount(), LocaleContextHolder.getLocale()).concat(MessageUtil.getMessage(MessageKey.IRAN_CURRENCY_WITH_SPACE)));
+        assertEquals(0, adaptedSection.getCreditState().getActionButtonsCount());
+        assertEquals(expectedTitle, adaptedSection.getCreditState().getTitle());
+        assertEquals(MessageUtil.getMessage(MessageKey.CONDITION_CREDIT_STATE_BADGE_INACTIVE), adaptedSection.getCreditState().getBadgeStatus().getText());
+    }
+
+    @Test
+    void givenWhiteListCreditState_whenProductStatusIsWhiteListAndCreditEngineIsNotRequired_thenValidateAdaptedSection() {
+        when(productGrayListManagementService.isGrayList(any(Product.class), any(ProductStatusDto.class), anyString()))
+                .thenReturn(false);
+        List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoListForWhiteList();
+        CustomerProductDetailDTO customerProductDetailDto = productMockHandler.mockCustomerProductDetailDto(true);
+        customerProductDetailDto.setCreditEngineInquiryRequired(false);
+        Map<ConditionSectionBundle, Object> note = new EnumMap<>(ConditionSectionBundle.class);
+        note.put(ConditionSectionBundle.TEMPLATE_STATE, ConditionTemplate.State.WHITE_LIST_FIRST_STEP);
+        note.put(ConditionSectionBundle.PRODUCT, productStatusDtos.get(0));
+        note.put(ConditionSectionBundle.CONDITION_SECTION, "1");
+        note.put(ConditionSectionBundle.CUSTOMER_PRODUCT_DETAILS, customerProductDetailDto);
+
+        var creditStateDTO = conditionSectionMockHandler.mockWhiteListCreditState();
+        var dto = LoanConditionSectionAdapterDTO.builder()
+                .sectionId("1")
+                .object(creditStateDTO)
+                .bundle(note)
+                .sectionChileId("")
+                .build();
+
+        LoanConditionSection adaptedSection = creditStateAdapterImpl.adapt(dto);
+
+        String expectedTitle = creditStateDTO.getTitle().formatted(NumberUtil.convertNumberToText(productStatusDtos.get(0).getMaxAmount(), LocaleContextHolder.getLocale()).concat(MessageUtil.getMessage(MessageKey.IRAN_CURRENCY_WITH_SPACE)));
+        assertEquals(1, adaptedSection.getCreditState().getActionButtonsCount());
+        assertEquals(expectedTitle, adaptedSection.getCreditState().getTitle());
+        assertEquals(MessageUtil.getMessage(MessageKey.CONDITION_CREDIT_STATE_BADGE_ACTIVE), adaptedSection.getCreditState().getBadgeStatus().getText());
     }
 
     @AfterEach

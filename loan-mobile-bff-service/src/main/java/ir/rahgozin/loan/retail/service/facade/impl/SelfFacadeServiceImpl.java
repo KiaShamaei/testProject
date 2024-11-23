@@ -30,6 +30,7 @@ import ir.rahgozin.loan.retail.model.command.CreateLoanApplicationCommand;
 import ir.rahgozin.loan.retail.model.command.SignLoanApplicationCommand;
 import ir.rahgozin.loan.retail.model.dto.*;
 import ir.rahgozin.loan.retail.model.BannerAlert;
+import ir.rahgozin.loan.retail.model.mapper.GuarantorMapper;
 import ir.rahgozin.loan.retail.repository.product.entity.Product;
 import ir.rahgozin.loan.retail.model.enumuration.*;
 import ir.rahgozin.loan.retail.service.blacklist.LoyaltyCardBlackListService;
@@ -64,6 +65,7 @@ import javax.annotation.Nullable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 
@@ -90,6 +92,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     ProductGrayListManagementService productGrayListManagementService;
     ProductStatusService productStatusService;
     CreditEngineFeignHandler creditEngineFeignHandler;
+    final GuarantorMapper guarantorMapper;
 
     @Override
     public LoanListAllResponse getCustomerLoans(LoanListAllRequest request) {
@@ -577,6 +580,8 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
     private LoanApplication buildLoanApplication(GetLoanApplicationDto loanApplicationDto) {
         switch (loanApplicationDto.getLoanApplicationStatus()) {
+            case WAITING_FOR_ADD_GUARANTOR:
+                return buildWaitingForAddGuarantorLoanApplication(loanApplicationDto);
             case WAITING_FOR_INQUIRY:
                 return buildWaitingForInquiryLoanApplication(loanApplicationDto);
             case WAITING_FOR_SIGN:
@@ -886,6 +891,37 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
             .build();
 
         return loanBuilder.build();
+    }
+
+    private LoanApplication buildWaitingForAddGuarantorLoanApplication(GetLoanApplicationDto loanApplicationDto) {
+        LoanApplicationStepIntroduceGuarantor.Builder guarantorStepbuilder = LoanApplicationStepIntroduceGuarantor.newBuilder();
+        Map<Integer, GetLoanApplicationDto.GuarantorDTO> guarantorMap = Optional.ofNullable(loanApplicationDto.getGuarantors())
+                .orElse(Collections.emptyList()).stream().collect(Collectors.toMap(GetLoanApplicationDto.GuarantorDTO::getIndex, Function.identity()));
+
+        for (int i = 0; i < loanApplicationDto.getRequiredGuarantors(); i++) {
+            if (guarantorMap.containsKey(i)) {
+                GetLoanApplicationDto.GuarantorDTO guarantorDTO = guarantorMap.get(i);
+                LoanApplicationGuarantorInfo guarantorInfo = guarantorMapper.toLoanApplicationGuarantorInfo(guarantorDTO);
+                LoanApplicationGuarantorInfo.Builder guarantorInfoBuilder = guarantorInfo.toBuilder();
+                if (Objects.isNull(guarantorDTO.getIndex())) {
+                    guarantorInfoBuilder.setGuarantorIndex(i);
+                }
+                guarantorStepbuilder.addGuarantors(guarantorInfoBuilder);
+            } else {
+                guarantorStepbuilder.addGuarantors(LoanApplicationGuarantorInfo.newBuilder().setGuarantorIndex(i)
+                        .setGuarantorStatus(LoanApplicationGuarantorStatus.LOAN_APPLICATION_GUARANTOR_STATUS_UNSPECIFIED));
+            }
+        }
+        return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto)).toBuilder()
+                .setCurrentStep(LoanApplicationStep.newBuilder()
+                        .setIntroduceGuarantor(guarantorStepbuilder)
+                        .build())
+                .setStatus(LocalizedLoanApplicationStatus.newBuilder()
+                        .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_SETUP_IN_PROCESS)
+                        .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_STATUS_WAITING_FOR_ADD_GUARANTOR)))
+                .setPrincipalAmount(protoMapperUtil.mapAmount(Optional.ofNullable(loanApplicationDto.getLoanPrincipalAmount())
+                        .orElse(BigDecimal.ZERO)))
+                .build();
     }
 
     private LoanExtraAmount addAllExtraAmountsToLoan(LoanSummaryDto loanSummaryDto) {

@@ -1,21 +1,17 @@
 package ir.rahgozin.loan.retail.utils.mockhandler;
-import ir.rahgozin.loan.retail.repository.condition.entity.ConditionSection.Code;
-
-import ir.rahgozin.loan.retail.repository.condition.entity.Type;
-import ir.rahgozin.loan.retail.service.condition.dto.OverviewDTO.StepState;
-import ir.rahgozin.loan.retail.service.condition.dto.OverviewDTO.StepStatus;
-
-import ir.rahgozin.loan.retail.service.condition.dto.*;
-import ir.rahgozin.loan.retail.service.condition.dto.MarkdownDTO.MarkDownStyle;
-
-import ir.rahgozin.loan.retail.model.dto.ActionButton.LoanActionButtonSize;
-import ir.rahgozin.loan.retail.model.dto.ActionButton.LoanActionButtonStyle;
 
 import ir.rahgozin.loan.retail.model.dto.ActionButton;
-
+import ir.rahgozin.loan.retail.model.dto.ActionButton.LoanActionButtonSize;
+import ir.rahgozin.loan.retail.model.dto.ActionButton.LoanActionButtonStyle;
+import ir.rahgozin.loan.retail.model.enumuration.HintKey;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionSection;
-
+import ir.rahgozin.loan.retail.repository.condition.entity.ConditionSection.Code;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplateSection;
+import ir.rahgozin.loan.retail.repository.condition.entity.Type;
+import ir.rahgozin.loan.retail.service.condition.dto.*;
+import ir.rahgozin.loan.retail.service.condition.dto.MarkdownDTO.MarkDownStyle;
+import ir.rahgozin.loan.retail.service.condition.dto.OverviewDTO.StepState;
+import ir.rahgozin.loan.retail.service.condition.dto.OverviewDTO.StepStatus;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.context.annotation.Profile;
 
@@ -1158,5 +1154,158 @@ public class ConditionSectionMockHandler {
         section.setVisible(true);
         sections.add(section);
         return sections;
+    }
+
+    public GuarantorComponentDTO mockGuarantorComponentDTO() {
+        var guarantorComponentDTO = new GuarantorComponentDTO();
+        guarantorComponentDTO.setTitle("guarantors");
+        ArrayList<ActionButton> actionButtons = new ArrayList<>();
+        ActionButton actionButton = new ActionButton();
+        actionButton.setTitle("register guarantors");
+        actionButton.setSize(LoanActionButtonSize.MEDIUM);
+        actionButton.setStyle(LoanActionButtonStyle.PRIMARY);
+        actionButton.setAbsoluteAddress("action://loan/application/guarantor/register?application_id={{loanApplication.loanApplicationReference}}");
+        actionButton.setDisabled(false);
+        actionButton.setDisabledByExternalDecision(false);
+
+        actionButtons.add(actionButton);
+        guarantorComponentDTO.setActionButtons(actionButtons);
+
+        return guarantorComponentDTO;
+    }
+
+    public static List<ConditionTemplateSection> mockWaitingForAddGuarantorSections() {
+        List<ConditionTemplateSection> sections = new ArrayList<>();
+        ConditionTemplateSection conditionTemplateSection1 = new ConditionTemplateSection();
+        conditionTemplateSection1.setId(1L);
+        ConditionSection conditionSection1 = new ConditionSection();
+        conditionSection1.setId(0L);
+        conditionSection1.setContent("""
+                {
+                  "hintKey": "WAITING_FOR_ADD_GUARANTOR"
+                }
+                """);
+        conditionSection1.setType(Type.HINT_WRAPPER);
+        conditionSection1.setCode(Code.GENERAL);
+        conditionSection1.setHasPlaceHolder(false);
+        conditionTemplateSection1.setVisible(true);
+        conditionTemplateSection1.setConditionSection(conditionSection1);
+        conditionTemplateSection1.setPriority(1L);
+        sections.add(conditionTemplateSection1);
+
+        ConditionTemplateSection conditionTemplateSection2 = new ConditionTemplateSection();
+        conditionTemplateSection2.setId(1L);
+        ConditionSection conditionSection2 = new ConditionSection();
+        conditionSection2.setCode(Code.GENERAL);
+        conditionSection2.setType(Type.GUARANTOR_COMPONENT);
+        conditionSection2.setId(1L);
+        conditionSection2.setContent("""
+                {
+                  "title": "guarantors",
+                  "actionButtons": [
+                    {
+                      "title": "register guarantors",
+                      "size": "MEDIUM",
+                      "style": "PRIMARY",
+                      "absoluteAddress": "action://loan/application/guarantor/register?application_id={{loanApplication.loanApplicationReference}}",
+                      "disabled": false,
+                      "disabledByExternalDecision": false
+                    }
+                  ]
+                }
+                """);
+        conditionTemplateSection2.setConditionSection(conditionSection2);
+        conditionTemplateSection2.setPriority(2L);
+        conditionTemplateSection2.setVisible(true);
+        sections.add(conditionTemplateSection2);
+
+        ConditionTemplateSection conditionTemplateSection3 = new ConditionTemplateSection();
+        conditionTemplateSection3.setId(1L);
+        ConditionSection conditionSection3 = new ConditionSection();
+        conditionSection3.setCode(Code.GENERAL);
+        conditionSection3.setType(Type.OVERVIEW);
+        conditionSection3.setId(1L);
+        conditionSection3.setContent("""
+                {
+                  "loanConditionSteps": [
+                    {
+                      "title": "فعال شدن وام",
+                      "description": "بلو براساس رفتار مالی شما، سقف مبلغ وام را تعیین می‌کند.",
+                      "status": "DONE",
+                      "name": "GRAY_LIST"
+                    },
+                    {
+                      "title": "درخواست وام",
+                      "description": "پس از فعال شدن وام، می‌توانید مبلغ و تعداد اقساط را تعیین کنید.",
+                      "status": "IN_PROGRESS",
+                      "name": "WHITE_LIST"
+                    },
+                    {
+                      "title": "معرفی ضامن",
+                      "description": "به ضامنی با حساب بلو نیاز دارید. بلو رفتار مالی و سابقه بانکی ضامن را بررسی می‌کند.",
+                      "status": "NOT_INITIATED",
+                      "name": "WAITING_FOR_ADD_GUARANTOR"
+                    },
+                    {
+                      "title": "تایید ضامن",
+                      "description": "ضامن باید درخواست شما را تایید کند. همچنین رفتار مالی ضامن باید مورد تایید بلو باشد.",
+                      "status": "NOT_INITIATED",
+                      "name": "WAITING_FOR_GUARANTOR_APPROVE"
+                    },
+                    {
+                      "title": "استعلام سوابق بانکی وام‌گیرنده و ضامن",
+                      "description": "وضعیت چک برگشتی، اقساط معوق و امتیاز اعتباری شما و ضامن، از بانک مرکزی استعلام می‌شود.",
+                      "status": "NOT_INITIATED",
+                      "name": "WAITING_FOR_INQUIRY"
+                    },
+                    {
+                      "title": "امضای قرارداد وام‌گیرنده و ضامن‌ها",
+                      "description": "پس از تایید سامانه‌های بانک مرکزی، ۲۴ ساعت برای امضای قرارداد فرصت هست. پس از امضای قرارداد توسط شما، ضامن هم باید قرارداد را امضا کند.",
+                      "status": "NOT_INITIATED",
+                      "name": "WAITING_FOR_SIGN"
+                    },
+                    {
+                      "title": "واریز وام",
+                      "description": "وام درخواستی اعطا می‌شود.",
+                      "status": "NOT_INITIATED",
+                      "name": "WAITING_FOR_ESTABLISH"
+                    }
+                  ]
+                }
+                """);
+        conditionTemplateSection3.setConditionSection(conditionSection3);
+        conditionTemplateSection3.setPriority(3L);
+        conditionTemplateSection3.setVisible(true);
+        sections.add(conditionTemplateSection3);
+        return sections;
+    }
+
+    public static HintWrapperDTO mockHintWrapper(HintKey hintKey) {
+        HintWrapperDTO hintWrapperDTO = new HintWrapperDTO();
+        hintWrapperDTO.setHintKey(hintKey);
+        return hintWrapperDTO;
+    }
+
+    public CreditStateDTO mockGrayListCreditState() {
+        CreditStateDTO creditStateDTO = new CreditStateDTO();
+        creditStateDTO.setTitle("وام نقدی تا سقف %s");
+        return creditStateDTO;
+    }
+
+    public CreditStateDTO mockWhiteListCreditState() {
+        CreditStateDTO creditStateDTO = new CreditStateDTO();
+        creditStateDTO.setTitle("وام نقدی تا سقف %s");
+
+        ArrayList<ActionButton> actionButtons = new ArrayList<>();
+        ActionButton actionButton1 = new ActionButton();
+        actionButton1.setTitle("درخواست");
+        actionButton1.setSize(LoanActionButtonSize.MEDIUM);
+        actionButton1.setStyle(LoanActionButtonStyle.PRIMARY);
+        actionButton1.setAbsoluteAddress("Test Absolute Address 1");
+        actionButton1.setDisabled(false);
+        actionButtons.add(actionButton1);
+
+        creditStateDTO.setActionButtons(actionButtons);
+        return creditStateDTO;
     }
 }

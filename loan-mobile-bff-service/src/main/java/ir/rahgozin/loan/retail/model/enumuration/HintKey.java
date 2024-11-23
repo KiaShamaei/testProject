@@ -45,5 +45,8 @@ public enum HintKey {
     WAITING_PENDING_WHITE_LIST,
 
     // pre-initiate keys
-    PRE_INITIATE_DESC
+    PRE_INITIATE_DESC,
+
+    // Hints that is shown as condition section in condition page
+    WAITING_FOR_ADD_GUARANTOR
 }

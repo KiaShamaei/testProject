@@ -1,7 +1,11 @@
 package ir.rahgozin.loan.retail.service.condition.dto;
 
+import ir.rahgozin.loan.retail.client.party.model.CustomerInfoDTO;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
+
+import java.util.HashMap;
+import java.util.Map;
 
 @Getter
 @Setter
@@ -15,4 +19,6 @@ public class CustomerProductDetailDTO {
     boolean isCreditEngineInquiryRequired;
     boolean cancelLoanDisabled;
     boolean isExternalInquiryFailed;
+
+    Map<String, CustomerInfoDTO> guarantorsInfo = new HashMap<>(); //cif is key
 }

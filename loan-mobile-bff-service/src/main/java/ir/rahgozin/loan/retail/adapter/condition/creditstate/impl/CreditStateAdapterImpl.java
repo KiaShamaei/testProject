@@ -9,6 +9,7 @@ import ir.rahgozin.loan.retail.infrastructure.exception.MobileExceptionErrorCode
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.retail.service.condition.dto.CreditStateDTO;
+import ir.rahgozin.loan.retail.service.condition.dto.CustomerProductDetailDTO;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -32,10 +33,15 @@ public class CreditStateAdapterImpl implements LoanConditionSectionAdapter<LoanC
             throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_CLASS_TYPE_NOT_MATCH);
         }
         CreditEngineResponseDto creditState = (CreditEngineResponseDto) dto.getBundle().get(ConditionSectionBundle.CREDIT_STATE);
+        CustomerProductDetailDTO customerProductDetailDTO = (CustomerProductDetailDTO) dto.getBundle().get(ConditionSectionBundle.CUSTOMER_PRODUCT_DETAILS);
 
         LoanConditionSection.Builder loanConditionSectionBuilder = LoanConditionSection.newBuilder();
-        if (!Objects.isNull(creditState)) {
+        if (!Objects.isNull(creditState) && customerProductDetailDTO.isCreditEngineInquiryRequired()) {
             LoanProductCreditStateAchievement creditStateAchievement = creditStateAdapterFactory.getAdapterByCreditState(creditState.getState())
+                    .adapt(dto);
+            loanConditionSectionBuilder.setCreditState(creditStateAchievement);
+        } else if (!customerProductDetailDTO.isCreditEngineInquiryRequired()) {
+            LoanProductCreditStateAchievement creditStateAchievement = creditStateAdapterFactory.getAdapterBasedOnProductStatus(customerProductDetailDTO.isWhiteList())
                     .adapt(dto);
             loanConditionSectionBuilder.setCreditState(creditStateAchievement);
         } else {
