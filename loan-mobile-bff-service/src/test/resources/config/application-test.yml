@@ -68,6 +68,7 @@ address:
   iam: http://localhost:9561/iam/oauth2/token
   creditEngine: http://localhost:9561/credit-engine-api/blu
   autoRepayment: http://localhost:9561
+  party: http://localhost:9561/party
 
 blu:
   lock:

@@ -1,5 +1,6 @@
 package ir.rahgozin.loan.retail.model.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import ir.rahgozin.loan.common.dto.TenorCode;
 import ir.rahgozin.loan.retail.model.enumuration.ProductAvailabilityStatus;
 import lombok.AccessLevel;
@@ -16,6 +17,7 @@ import java.util.Set;
 @ToString
 @Data
 @FieldDefaults(level = AccessLevel.PRIVATE)
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class ProductStatusDto {
     String name;
     String code;
@@ -60,6 +62,8 @@ public class ProductStatusDto {
     LocalDateTime registrationDueDate; // optional
     String samatProfileCode; // optional
     BigDecimal totalRevolvedAmount; // optional
+    String guarantorProfileCode;
+    Integer guarantorsCount;
 
     public enum FrequencyTypeDto {
         DAILY, MONTHLY

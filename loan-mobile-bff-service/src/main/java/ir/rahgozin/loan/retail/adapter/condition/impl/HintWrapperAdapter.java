@@ -1,0 +1,41 @@
+package ir.rahgozin.loan.retail.adapter.condition.impl;
+
+import ir.rahgozin.loan.retail.adapter.condition.LoanConditionSectionAdapter;
+import ir.rahgozin.loan.retail.adapter.condition.model.LoanConditionSectionAdapterDTO;
+import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
+import ir.rahgozin.loan.retail.repository.hint.entity.Hint;
+import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
+import ir.rahgozin.loan.retail.service.condition.dto.HintWrapperDTO;
+import ir.rahgozin.loan.retail.service.hint.HintManagementService;
+import ir.rahgozin.loan.retail.service.hint.mapper.HintMapper;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import lombok.extern.log4j.Log4j2;
+import org.springframework.stereotype.Component;
+import solutions.saman.bluebank.LoanConditionSection;
+
+import java.util.List;
+
+@Log4j2
+@RequiredArgsConstructor
+@Component
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class HintWrapperAdapter implements LoanConditionSectionAdapter<LoanConditionSection> {
+    final HintMapper hintMapper;
+    final HintManagementService hintManagementService;
+
+    @Override
+    public LoanConditionSection adapt(LoanConditionSectionAdapterDTO dto) {
+        HintWrapperDTO hintWrapperDTO = (HintWrapperDTO) dto.getObject();
+        ProductStatusDto productStatusDto = (ProductStatusDto) dto.getBundle().get(ConditionSectionBundle.PRODUCT);
+
+        List<Hint> hints = hintManagementService.getHintsByProductStateCheckingAndKeysInAndPagesIn(productStatusDto, List.of(hintWrapperDTO.getHintKey()), List.of(Hint.Page.CONDITION_PAGE));
+        log.info("{} hints are fetched in hint wrapper adapter, hint key: {}", hints.size(), hintWrapperDTO.getHintKey());
+
+        LoanConditionSection.Builder sectionBuilder = LoanConditionSection.newBuilder();
+        hints.forEach(hint -> sectionBuilder.setConditionHint(hintMapper.mapLoanHint(hint)));
+
+        return sectionBuilder.setId(dto.getSectionId()).build();
+    }
+}

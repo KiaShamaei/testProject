@@ -405,6 +405,21 @@ public class HintMockHandler {
         hint28.setPage(Hint.Page.PRE_INITIATE_PAGE);
         hint28.setState(Hint.State.WHITE_LIST);
         hintList.add(hint28);
+
+        Hint hint29 = new Hint();
+        hint29.setId(6L);
+        hint29.setStatus(Hint.HintStatus.ACTIVE);
+        hint29.setKey(HintKey.WAITING_FOR_ADD_GUARANTOR);
+        hint29.setType(HintTypeEnum.UNSPECIFIED);
+        hint29.setMessage("waiting for add guarantor hint message");
+        hint29.setAlertLevel(AlertLevelEnum.INFO);
+        hint29.setMessageAlignment(Hint.MessageAlignment.LEADING);
+        hint29.setPosition(HintPositionEnum.UNSPECIFIED);
+        hint29.setPositionNumber(1);
+        hint29.setPage(Hint.Page.CONDITION_PAGE);
+        hint29.setState(Hint.State.WHITE_LIST);
+        hint29.setHasIcon(false);
+        hintList.add(hint29);
         return hintList;
     }
 }

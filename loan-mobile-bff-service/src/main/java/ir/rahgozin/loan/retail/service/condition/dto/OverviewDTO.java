@@ -43,5 +43,7 @@ public class OverviewDTO {
         WAITING_FOR_ESTABLISH,
         BLOCK_LOAN,
         BLOCK_USER,
+        WAITING_FOR_ADD_GUARANTOR,
+        WAITING_FOR_GUARANTOR_APPROVE,
     }
 }

@@ -1,5 +1,6 @@
 package ir.rahgozin.loan.retail.model.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
@@ -12,6 +13,7 @@ import java.util.List;
 @Setter
 @Getter
 @FieldDefaults(level = AccessLevel.PRIVATE)
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class GetLoanApplicationDto {
     ZonedDateTime loanApplicationDate;
     String cif;
@@ -30,6 +32,8 @@ public class GetLoanApplicationDto {
     Long inquiryCoolDownDuration;
     List<String> loanApplicationStatusDescList;
     String descriptionLink;
+    int requiredGuarantors;
+    List<GuarantorDTO> guarantors;
 
     public enum Status {
         WAITING_FOR_INQUIRY,
@@ -42,7 +46,32 @@ public class GetLoanApplicationDto {
         ESTABLISHED,
         WAITING_FOR_APPROVE,
         WAITING_FOR_COLLATERAL,
+        WAITING_FOR_ADD_GUARANTOR,
         ;
     }
 
+    @Setter
+    @Getter
+    @FieldDefaults(level = AccessLevel.PRIVATE)
+    public static class GuarantorDTO {
+        Integer index;
+
+        String cif;
+
+        GuarantorStatus status;
+    }
+
+    public enum GuarantorStatus {
+        INIT,
+        WAITING_FOR_APPROVE,
+        APPROVED,
+        NOT_APPROVED,
+        WAITING_FOR_INQUIRY,
+        INQUIRY_REJECTED,
+        INQUIRY_ACCEPTED,
+        WAITING_FOR_CUSTOMER_SIGN,
+        WAITING_FOR_SIGN,
+        SIGNED,
+        GUARANTEED,
+    }
 }

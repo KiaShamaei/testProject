@@ -28,6 +28,7 @@ import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.retail.model.enumuration.HintTypeEnum;
 import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
+import ir.rahgozin.loan.retail.model.mapper.GuarantorMapperImpl;
 import ir.rahgozin.loan.retail.repository.calculator.ProductPlanRepository;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
 import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
@@ -115,6 +116,7 @@ import static org.mockito.Mockito.when;
         ProductPlanServiceMapperImpl.class,
         LoanSummaryServiceMapperImpl.class,
         HintMapperImpl.class,
+        GuarantorMapperImpl.class
 })
 class WhatIfServiceImplTest extends BaseUnitTest {
     @Autowired

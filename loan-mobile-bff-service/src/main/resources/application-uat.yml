@@ -33,6 +33,7 @@ address:
   loanSchedule: ${LOAN_ORIGINATION_ADDRESS}
   creditEngine: ${CREDIT_ENGINE}
   autoRepayment: ${AUTO_REPAYMENT}
+  party: ${PARTY_ADDRESS}
 
 debug: true
 logging:

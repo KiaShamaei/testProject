@@ -303,6 +303,22 @@ public class TestHelper {
         conditionTemplateSectionRepository.saveAll(sectionsForWaitingForInquiry);
     }
 
+    public void saveWaitingForAddGuarantorStateTemplateForProduct(Product product) {
+        ConditionTemplate conditionTemplate = new ConditionTemplate();
+        conditionTemplate.setCode(RandomStringUtils.randomAlphabetic(7));
+        conditionTemplate.setType(ConditionTemplate.Type.MAIN);
+        conditionTemplate.setTitle("test");
+        conditionTemplate.setState(ConditionTemplate.State.WAITING_FOR_ADD_GUARANTOR);
+        conditionTemplate.setDescription("test description");
+        ConditionTemplate savedConditionTemplate = conditionTemplateRepository.saveAndFlush(conditionTemplate);
+
+        List<ConditionTemplateSection> sectionsForWaitingForAddGuarantor = ConditionSectionMockHandler.mockWaitingForAddGuarantorSections();
+        saveConditionSectionsAndItsRelationWithTemplate(sectionsForWaitingForAddGuarantor, conditionTemplate);
+        jdbcTemplate.update("insert into LR_CONDITION_TEMPLATE_PRODUCT (ID, PRODUCT_ID, CONDITION_TEMPLATE_ID) VALUES (1,?,?)", product.getId(), savedConditionTemplate.getId());
+        product.setConditionTemplates(Set.of(conditionTemplate));
+        conditionTemplateSectionRepository.saveAll(sectionsForWaitingForAddGuarantor);
+    }
+
     public void saveConditionSectionsAndItsRelationWithTemplate(List<ConditionTemplateSection> sections, ConditionTemplate conditionTemplate) {
         sections.forEach(conditionTemplateSection -> {
             conditionTemplateSection.setId(null);

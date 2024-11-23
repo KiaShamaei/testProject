@@ -2,25 +2,27 @@ package ir.rahgozin.loan.retail.controller.rpc.condition;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
+import ir.rahgozin.loan.retail.adapter.condition.template.GuarantorTemplate;
 import ir.rahgozin.loan.retail.base.BaseIntegrationTest;
 import ir.rahgozin.loan.retail.base.TestHelper;
 import ir.rahgozin.loan.retail.client.config.model.GetConfigDto;
 import ir.rahgozin.loan.retail.client.creditengine.model.CreditEngineResponseDto;
+import ir.rahgozin.loan.retail.client.party.model.CustomerInfoDTO;
 import ir.rahgozin.loan.retail.config.FeignClientsConstant;
 import ir.rahgozin.loan.retail.controller.rpc.loanapplication.LoanApplicationController;
 import ir.rahgozin.loan.retail.infrastructure.utils.MessageUtil;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
+import ir.rahgozin.loan.retail.model.enumuration.HintKey;
 import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
 import ir.rahgozin.loan.retail.repository.condition.ConditionSectionRepository;
 import ir.rahgozin.loan.retail.repository.condition.ConditionTemplateRepository;
 import ir.rahgozin.loan.retail.repository.condition.ConditionTemplateSectionRepository;
+import ir.rahgozin.loan.retail.repository.hint.entity.Hint;
 import ir.rahgozin.loan.retail.repository.product.ProductRepository;
 import ir.rahgozin.loan.retail.repository.product.entity.Product;
 import ir.rahgozin.loan.retail.utils.WireMockFactory;
-import ir.rahgozin.loan.retail.utils.mockhandler.CreditEngineMockHandler;
-import ir.rahgozin.loan.retail.utils.mockhandler.LoanApplicationMockHandler;
-import ir.rahgozin.loan.retail.utils.mockhandler.ProductMockHandler;
+import ir.rahgozin.loan.retail.utils.mockhandler.*;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import org.junit.jupiter.api.BeforeEach;
@@ -152,5 +154,43 @@ class ConditionTemplateControllerIT extends BaseIntegrationTest {
 
         LoanConditionTemplate loanConditionTemplate = executedResult.getLoanConditionTemplate();
         assertEquals(1, loanConditionTemplate.getSectionsCount());
+    }
+
+    @Test
+    void givenGetConditionTemplateRequest_whenLoanApplicationStatusIsWaitingForAddGuarantorAndAllOfGuarantorsAreNotIntroduced_thenVerifyTheResponse() throws JsonProcessingException {
+        testHelper.initTPClient();
+        testHelper.saveWaitingForAddGuarantorStateTemplateForProduct(product);
+        testHelper.initCifClient(testHelper.getUSER_CIF());
+        String applicationId = "LN_123456";
+        LoanGetConditionTemplateRequest request = LoanGetConditionTemplateRequest.newBuilder()
+                .setLoanConditionTemplateQuery(LoanConditionTemplateQuery.newBuilder().setProductId(product.getCode()).setLoanApplicationId(applicationId).build())
+                .build();
+
+        List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoList();
+        WireMockFactory.stubForGetRequestMatching(FeignClientsConstant.LOAN_GET_PRODUCT_STATUS.replace("{cif}", TestHelper.getUSER_CIF()),
+                productStatusDtos, HttpStatus.OK);
+
+        CustomerInfoDTO customerInfoDTO = PartyMockHandler.mockCustomer("12345");
+        WireMockFactory.stubForGetRequestMatching(FeignClientsConstant.PARTY_GET_CLIENT_INFO,
+                customerInfoDTO, HttpStatus.OK);
+
+        GetLoanApplicationDto getLoanApplicationDto = LoanApplicationMockHandler.mockGetLoanApplicationDtoWithGuarantor(GetLoanApplicationDto.Status.WAITING_FOR_ADD_GUARANTOR, 3, 1);
+        getLoanApplicationDto.setCif(TestHelper.getUSER_CIF());
+        getLoanApplicationDto.setCreditProductCode(product.getCode());
+        WireMockFactory.stubForGetRequestMatching(FeignClientsConstant.LOAN_GET_LOAN_APPLICATION.replace("{loanApplicationReference}", request.getLoanConditionTemplateQuery().getLoanApplicationId()),
+                getLoanApplicationDto, HttpStatus.OK);
+
+        String requestId = UUID.randomUUID().toString();
+        Hint expectedHint = HintMockHandler.mockHintList().stream().filter(hint -> hint.getKey().equals(HintKey.WAITING_FOR_ADD_GUARANTOR)).findFirst().get();
+        LoanGetConditionTemplateResponse executedResult = transactionTemplate.execute(status -> conditionTemplateController.getConditionTemplate(requestId, request));
+
+        LoanConditionTemplate loanConditionTemplate = executedResult.getLoanConditionTemplate();
+        assertEquals(3, loanConditionTemplate.getSectionsCount());
+        assertEquals(3, loanConditionTemplate.getSections(1).getGuarantorSection().getGuarantorsCount());
+        assertEquals(customerInfoDTO.getFirstname(), loanConditionTemplate.getSections(1).getGuarantorSection().getGuarantors(0).getPerson().getName().getFirstName());
+        assertEquals(customerInfoDTO.getLastname(), loanConditionTemplate.getSections(1).getGuarantorSection().getGuarantors(0).getPerson().getName().getLastName());
+        assertEquals(MessageUtil.getMessage(MessageKey.GUARANTOR_WORD) + " " + MessageUtil.getMessage(GuarantorTemplate.builder().index(1).build()), loanConditionTemplate.getSections(1).getGuarantorSection().getGuarantors(1).getDescription());
+        assertEquals(MessageUtil.getMessage(MessageKey.GUARANTOR_WORD) + " " + MessageUtil.getMessage(GuarantorTemplate.builder().index(2).build()), loanConditionTemplate.getSections(1).getGuarantorSection().getGuarantors(2).getDescription());
+        assertEquals(expectedHint.getMessage(), loanConditionTemplate.getSections(0).getConditionHint().getMessage());
     }
 }

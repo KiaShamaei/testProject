@@ -1,15 +1,19 @@
 package ir.rahgozin.loan.retail.service.condition.mapper;
 
 import ir.rahgozin.loan.retail.adapter.loanapplication.model.ReInquiryAvailabilityDto;
+import ir.rahgozin.loan.retail.client.party.model.CustomerInfoDTO;
+import ir.rahgozin.loan.retail.infrastructure.utils.GlobalAppInfo;
+import ir.rahgozin.loan.retail.infrastructure.utils.ImageAssetFactory;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.retail.model.mapper.ActionButtonMapper;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
 import ir.rahgozin.loan.retail.service.condition.dto.*;
-import ir.rahgozin.loan.retail.infrastructure.utils.GlobalAppInfo;
-import ir.rahgozin.loan.retail.infrastructure.utils.ImageAssetFactory;
 import org.mapstruct.*;
 import org.mapstruct.factory.Mappers;
 import org.springframework.beans.factory.annotation.Autowired;
+import solutions.saman.base.Person;
+import solutions.saman.base.PersonGender;
+import solutions.saman.base.PersonName;
 import solutions.saman.bluebank.*;
 import solutions.saman.presentation.ImageAsset;
 
@@ -27,6 +31,7 @@ public abstract class ConditionTemplateMapper {
     @ValueMapping(target = "INQUIRY_EXPIRED", source = "INQUIRY_EXPIRED")
     @ValueMapping(target = "INQUIRY_REJECTED", source = "INQUIRY_REJECTED")
     @ValueMapping(target = "WAITING_FOR_ESTABLISH", source = "WAITING_FOR_ESTABLISH")
+    @ValueMapping(target = "WAITING_FOR_ADD_GUARANTOR", source = "WAITING_FOR_ADD_GUARANTOR")
     @ValueMapping(target = MappingConstants.THROW_EXCEPTION, source = MappingConstants.ANY_UNMAPPED)
     public abstract ConditionTemplate.State toTemplateState(GetLoanApplicationDto.Status status);
 
@@ -107,12 +112,35 @@ public abstract class ConditionTemplateMapper {
     @ValueMapping(target = "WAITING_FOR_INQUIRY", source = "INQUIRY_REJECTED")
     @ValueMapping(target = "WAITING_FOR_SIGN", source = "WAITING_FOR_SIGN")
     @ValueMapping(target = "WAITING_FOR_ESTABLISH", source = "WAITING_FOR_ESTABLISH")
+    @ValueMapping(target = "WAITING_FOR_ADD_GUARANTOR", source = "WAITING_FOR_ADD_GUARANTOR")
     @ValueMapping(target = MappingConstants.THROW_EXCEPTION, source = MappingConstants.ANY_UNMAPPED)
     public abstract OverviewDTO.StepState mapOverviewStepState(ConditionTemplate.State conditionTemplateState);
 
     @Mapping(target = "title", source = "title")
     @Mapping(target = "description", source = "description")
     @Mapping(target = "illustrationImage", expression = "java(imageAssetFactory.createImagePath(failureStateDTO.getIllustrationImage(), failureStateDTO.getIllustrationImage()))")
-    @Mapping(target = "action", source = "action", conditionExpression = "java(failureStateDTO.getAction() != null)" )
+    @Mapping(target = "action", source = "action", conditionExpression = "java(failureStateDTO.getAction() != null)")
     public abstract LoanConditionFailureState toLoanConditionFailureState(FailureStateDTO failureStateDTO);
+
+    @Mapping(target = "title", source = "title")
+    public abstract LoanConditionGuarantorSection toLoanConditionGuarantorSection(GuarantorComponentDTO guarantorComponentDTO);
+
+    public Person toPerson(CustomerInfoDTO customerInfoDTO) {
+        return Person.newBuilder()
+                .setName(toPersonName(customerInfoDTO))
+                .setGender(toPersonGender(customerInfoDTO.getGender().getName()))
+                .build();
+    }
+
+    @Named("toPersonGender")
+    @ValueMapping(target = "PERSON_GENDER_FEMALE", source = "woman")
+    @ValueMapping(target = "PERSON_GENDER_MALE", source = "man")
+    @ValueMapping(target = "PERSON_GENDER_UNSPECIFIED", source = MappingConstants.ANY_UNMAPPED)
+    public abstract PersonGender toPersonGender(String genderName);
+
+    @Named("toPersonName")
+    @Mapping(target = "firstName", source = "firstname")
+    @Mapping(target = "lastName", source = "lastname")
+    @Mapping(target = "id", ignore = true)
+    public abstract PersonName toPersonName(CustomerInfoDTO customerInfoDTO);
 }

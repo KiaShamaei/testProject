@@ -19,6 +19,9 @@ public class FeignClientsConstant {
     //    ACCOUNT
     public static final String ACCOUNT_POST_CUSTOMER_INQUIRY = "/account/api/v3/customers/inquiry";
 
+    //    PARTY
+    public static final String PARTY_GET_CLIENT_INFO = "/party/api/v1/clients/clientnumber.*";
+
 }
 
 

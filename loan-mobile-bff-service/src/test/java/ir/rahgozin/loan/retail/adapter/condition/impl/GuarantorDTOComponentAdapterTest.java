@@ -1,0 +1,123 @@
+package ir.rahgozin.loan.retail.adapter.condition.impl;
+
+import ir.rahgozin.common.tokenmanager.SecurityUtils;
+import ir.rahgozin.loan.retail.adapter.condition.model.LoanConditionSectionAdapterDTO;
+import ir.rahgozin.loan.retail.base.BaseUnitTest;
+import ir.rahgozin.loan.retail.infrastructure.utils.GlobalAppInfo;
+import ir.rahgozin.loan.retail.infrastructure.utils.ImageAssetFactory;
+import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
+import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
+import ir.rahgozin.loan.retail.model.mapper.ActionButtonMapperImpl;
+import ir.rahgozin.loan.retail.model.mapper.GuarantorMapperImpl;
+import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
+import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
+import ir.rahgozin.loan.retail.service.condition.mapper.ConditionTemplateMapperImpl;
+import ir.rahgozin.loan.retail.utils.mockhandler.ConditionSectionMockHandler;
+import ir.rahgozin.loan.retail.utils.mockhandler.ImageAssetFactoryMockHandler;
+import ir.rahgozin.loan.retail.utils.mockhandler.LoanApplicationMockHandler;
+import ir.rahgozin.loan.retail.utils.mockhandler.ProductMockHandler;
+import lombok.AccessLevel;
+import lombok.experimental.FieldDefaults;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
+import solutions.saman.bluebank.LoanConditionSection;
+
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
+
+@FieldDefaults(level = AccessLevel.PRIVATE)
+@SpringJUnitConfig({ActionButtonMapperImpl.class,
+        ProductMockHandler.class,
+        GuarantorComponentAdapter.class,
+        LoanApplicationMockHandler.class,
+        ImageAssetFactoryMockHandler.class,
+        ConditionSectionMockHandler.class,
+        ConditionTemplateMapperImpl.class,
+        ActionButtonMapperImpl.class,
+        GuarantorMapperImpl.class
+})
+class GuarantorDTOComponentAdapterTest extends BaseUnitTest {
+    @Autowired
+    GuarantorComponentAdapter guarantorComponentAdapter;
+    @Autowired
+    ProductMockHandler productMockHandler;
+    @Autowired
+    ImageAssetFactoryMockHandler imageAssetFactoryMockHandler;
+    @Autowired
+    ConditionSectionMockHandler conditionSectionMockHandler;
+    @MockBean
+    ImageAssetFactory imageAssetFactory;
+    @MockBean
+    GlobalAppInfo globalAppInfo;
+
+    MockedStatic<SecurityUtils> securityUtilsMockedStatic;
+
+    public static Stream<Arguments> mockLoanApplication() {
+        List<GetLoanApplicationDto> applicationDtos = List.of(
+                LoanApplicationMockHandler.mockGetLoanApplicationDtoWithGuarantor(GetLoanApplicationDto.Status.WAITING_FOR_ADD_GUARANTOR, 2, 1),
+                LoanApplicationMockHandler.mockGetLoanApplicationDtoWithGuarantor(GetLoanApplicationDto.Status.WAITING_FOR_ADD_GUARANTOR, 3, 0),
+                LoanApplicationMockHandler.mockGetLoanApplicationDtoWithGuarantor(GetLoanApplicationDto.Status.WAITING_FOR_ADD_GUARANTOR, 3, 3)
+        );
+        return applicationDtos.stream().map(Arguments::of);
+    }
+
+    @BeforeEach
+    void setUp() {
+        when(imageAssetFactory.createIconPath(anyString()))
+                .thenReturn(imageAssetFactoryMockHandler.mockImageAsset());
+        when(imageAssetFactory.createImagePath(anyString(), anyString()))
+                .thenReturn(imageAssetFactoryMockHandler.mockImageAsset());
+        securityUtilsMockedStatic = Mockito.mockStatic(SecurityUtils.class);
+        when(SecurityUtils.getCif())
+                .thenReturn("10003333");
+    }
+
+    @ParameterizedTest
+    @MethodSource({"mockLoanApplication"})
+    void givenGuarantorComponent_whileLoanApplicationStatusIsWaitingForAddGuarantor_thenValidateAdaptedSection(GetLoanApplicationDto loanApplicationDto) {
+        List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoListForWhiteList();
+        Map<ConditionSectionBundle, Object> note = new EnumMap<>(ConditionSectionBundle.class);
+        note.put(ConditionSectionBundle.TEMPLATE_STATE, ConditionTemplate.State.WAITING_FOR_ADD_GUARANTOR);
+        note.put(ConditionSectionBundle.PRODUCT, productStatusDtos.get(0));
+        note.put(ConditionSectionBundle.CONDITION_SECTION, "1");
+        note.put(ConditionSectionBundle.LOAN_APPLICATION, loanApplicationDto);
+        List<String> guarantorsCif = loanApplicationDto.getGuarantors().stream().map(GetLoanApplicationDto.GuarantorDTO::getCif).toList();
+        note.put(ConditionSectionBundle.CUSTOMER_PRODUCT_DETAILS, productMockHandler.mockCustomerProductDetailDto(guarantorsCif));
+
+        var guarantorComponentDTO = conditionSectionMockHandler.mockGuarantorComponentDTO();
+        var dto = LoanConditionSectionAdapterDTO.builder()
+                .sectionId("1")
+                .object(guarantorComponentDTO)
+                .bundle(note)
+                .sectionChileId("")
+                .build();
+
+        LoanConditionSection adaptedGuarantorSection = guarantorComponentAdapter.adapt(dto);
+        boolean buttonDisabled = adaptedGuarantorSection.getGuarantorSection().getGuarantorsList().stream().anyMatch(loanApplicationGuarantor -> !loanApplicationGuarantor.hasPerson());
+
+        assertEquals(guarantorComponentDTO.getTitle(), adaptedGuarantorSection.getGuarantorSection().getTitle());
+        assertEquals(guarantorComponentDTO.getActionButtons().get(0).getAbsoluteAddress(), adaptedGuarantorSection.getGuarantorSection().getActionButtons(0).getActionUri().getAbsoluteString());
+        assertEquals(guarantorComponentDTO.getActionButtons().get(0).getTitle(), adaptedGuarantorSection.getGuarantorSection().getActionButtons(0).getTitle());
+        assertEquals(buttonDisabled, adaptedGuarantorSection.getGuarantorSection().getActionButtons(0).getDisabled());
+    }
+
+    @AfterEach
+    public void afterEach() {
+        securityUtilsMockedStatic.close();
+    }
+}

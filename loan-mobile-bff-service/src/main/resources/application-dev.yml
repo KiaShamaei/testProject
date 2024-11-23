@@ -37,6 +37,7 @@ address:
   iam: http://sit.sdb247.com:30080/iam/oauth2/token
   creditEngine: http://sit.sdb247.com:30080/credit-engine-api/blu
   autoRepayment: http://localhost:8083
+  party: http://sit.sdb247.com:30080/blu-party
 
 debug: true
 logging:

@@ -10,6 +10,8 @@ import ir.rahgozin.loan.retail.client.creditengine.CreditEngineFeignHandler;
 import ir.rahgozin.loan.retail.client.creditengine.model.CreditEngineResponseDto;
 import ir.rahgozin.loan.retail.client.loanonboarding.ProductOnboardingFeignHandler;
 import ir.rahgozin.loan.retail.client.loanorigination.LoanOriginationFeignHandler;
+import ir.rahgozin.loan.retail.client.party.PartyFeignHandler;
+import ir.rahgozin.loan.retail.client.party.model.CustomerInfoDTO;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ByteStringUtil;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtil;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
@@ -64,6 +66,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
     final ConditionSectionTypeFactory conditionSectionTypeFactory;
     final ProtoMapperUtil protoMapperUtil;
     final CreditEngineFeignHandler creditEngineFeignHandler;
+    final PartyFeignHandler partyFeignHandler;
 
     @Override
     public LoanGetConditionTemplateResponse getConditionTemplate(GetConditionTemplateCommand request) {
@@ -91,12 +94,16 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         } else {
             creditState = Optional.empty();
         }
+
+        Map<String, CustomerInfoDTO> guarantorsInfo = getGuarantorsInfo(getLoanApplicationDto);
+
         CustomerProductDetailDTO customerProductDetailDTO = CustomerProductDetailDTO.builder()
                 .isWhiteList(productStatusService.isWhiteList(productStatusDto))
                 .isGrayList(productGrayListManagementService.isGrayList(product, productStatusDto, cif))
                 .isCreditEngineInquiryRequired(product.isCreditEngineInquiryRequired())
                 .isExternalInquiryFailed(isExternalInquiryFailed)
                 .cancelLoanDisabled(!product.getCancelable())
+                .guarantorsInfo(guarantorsInfo)
                 .build();
 
         ConditionTemplate.State templateState = getTemplateState(getLoanApplicationDto, productStatusDto, creditState, cif, customerProductDetailDTO);
@@ -140,6 +147,18 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
 
         return conditionTemplateAdapter.adaptLoanGetConditionTemplateResponse(loanConditionSections, conditionTemplateFooter.get(),
             loanConditionTemplateHeader, protoMapperUtil.buildResponseContext(ByteStringUtil.map((request.getRequestId()))));
+    }
+
+    private Map<String, CustomerInfoDTO> getGuarantorsInfo(Optional<GetLoanApplicationDto> getLoanApplicationDto) {
+        log.info("set guarantors info");
+        Map<String, CustomerInfoDTO> customerInfoMap = new HashMap<>();
+        getLoanApplicationDto.flatMap(loanApplicationDto -> Optional.ofNullable(loanApplicationDto.getGuarantors()))
+                .ifPresent(guarantors -> guarantors.forEach(guarantor ->
+                        customerInfoMap.put(guarantor.getCif(), partyFeignHandler.getCustomerInfo(guarantor.getCif()))));
+        if (!customerInfoMap.isEmpty()) {
+            log.info("{} guarantors info fetched for application: {}", customerInfoMap.size(), getLoanApplicationDto.get().getLoanApplicationReference());
+        }
+        return customerInfoMap;
     }
 
     private void setSectionAndFooter(List<AdaptedResult<?>> adaptedResults, List<LoanConditionSection> loanConditionSections, AtomicReference<LoanConditionTemplateFooter> loanConditionTemplateFooter) {
