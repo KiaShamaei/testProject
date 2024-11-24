@@ -45,6 +45,7 @@ public abstract class WhatIfServiceMapper {
     @Mapping(target = "maximumAmount", source = "productStatusDto.maxAmount")
     @Mapping(target = "maximumInstallments", source = "productStatusDto.maxInstallmentCount")
     @Mapping(target = "image", expression = "java(imageAssetFactory.createImagePath(globalAppInfo.getProductCardBaseImagePath().concat(BannerColorEnum.BLUE.getBannerColor()), BannerColorEnum.BLUE.getBannerColor()))")
+    @Mapping(target = "icon", expression = "java(imageAssetFactory.createImagePath(globalAppInfo.getProductCardBaseImagePath().concat(BannerColorEnum.BLUE.getBannerColor()), BannerColorEnum.BLUE.getBannerColor()))")
     public abstract LoanProduct toLoanProduct(ProductStatusDto productStatusDto, BannerColorEnum bannerColorEnum);
 
     public abstract GetWhatifDto toGetWhatifDto(WhatIfResult whatIfResult);
