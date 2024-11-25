@@ -143,10 +143,10 @@ public class WhatIfServiceImpl implements WhatIfService {
                         .setCustomizeProduct(customizeProductBuilder.addAllHints(buildAllHints(productStatusDto, hints))
                                 .addAllPrincipalCustomizations(whatIfDto.getLoanSchedules().stream()
                                         .map(whatifItem -> {
-                                            var customizationPrincipal = mapper.toLoanApplicationCustomizationPrincipal(whatifItem, whatIfDto.getSettlementFullyGrantMonth());
-                                            customizationPrincipal = fillDiscountAmountsAndHints(discountHints,
+                                            var customizationPrincipal = mapper.toLoanApplicationCustomizationPrincipal(whatifItem, productStatusDto.getGuarantorsCount());
+                                            customizationPrincipal = fillDiscountAmountsAndHintsAndGuarantorsCount(discountHints,
                                                     whatifItem, whatIfDto.getSettlementFullyGrantMonth(),
-                                                    customizationPrincipal.toBuilder());
+                                                    customizationPrincipal.toBuilder(), productStatusDto.getGuarantorsCount());
                                             return customizationPrincipal;
                                         }).collect(Collectors.toList()))
                                 .build()))
@@ -383,8 +383,8 @@ public class WhatIfServiceImpl implements WhatIfService {
         return loanHints;
     }
 
-    private LoanApplicationCustomizationPrincipal fillDiscountAmountsAndHints(List<LoanHint> discountHints, GetWhatifDto.WhatifItem whatifItem, Integer settlementFullyGrantMonth,
-                                                                              LoanApplicationCustomizationPrincipal.Builder builder) {
+    private LoanApplicationCustomizationPrincipal fillDiscountAmountsAndHintsAndGuarantorsCount(List<LoanHint> discountHints, GetWhatifDto.WhatifItem whatifItem, Integer settlementFullyGrantMonth,
+                                                                                                LoanApplicationCustomizationPrincipal.Builder builder, Integer guarantorsCount) {
         IntStream.range(0, builder.getCasesList().size()).forEach(i -> {
             LoanApplicationCustomizationCase.Builder caseBuilder = builder.getCases(i).toBuilder();
             GetWhatifDto.WhatifRepaymentOptions option = whatifItem.getRepaymentOptions().get(i);
@@ -416,6 +416,7 @@ public class WhatIfServiceImpl implements WhatIfService {
                     caseBuilder.addAllHints(discountNotAppliedNotes);
                 }
             }
+            Optional.ofNullable(guarantorsCount).ifPresent(caseBuilder::setRequiredGuarantorsCount);
             builder.setCases(i, caseBuilder.build());
         });
         return builder.build();

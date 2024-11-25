@@ -418,6 +418,7 @@ class WhatIfServiceImplTest extends BaseUnitTest {
     void givenLoanInitiateApplicationRequestWithMinAndMax_whenProductStatusIsGrayListAndMinAndMaxMustBeAppliedOnSinglePlan_thenVerifyTheWhatIfResponsePrincipalAmountsAndTheirCases() {
         List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoListForGrayList();
         productStatusDtos.get(0).setMinInstallmentCount(1);
+        productStatusDtos.get(0).setGuarantorsCount(2);
         when(productOnboardingFeignHandler.getProductStatus(anyString(), anyList()))
                 .thenReturn(productStatusDtos);
         when(productPlanRepository.findAllByIdInAndEnabledOrderByFromAmount(anyList(), anyBoolean()))
@@ -489,6 +490,10 @@ class WhatIfServiceImplTest extends BaseUnitTest {
         BigDecimal feeAmount = new BigDecimal(whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getCases(0).getFeeAmount().getValue().getRawValue());
         BigDecimal totalRepaymentAmount = new BigDecimal(whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getCases(0).getTotalRepaymentAmount().getValue().getRawValue());
         BigDecimal discountAmount = new BigDecimal(whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getCases(0).getDiscountAmount().getValue().getRawValue());
+        assertEquals(totalRepaymentAmount.add(discountAmount), feeAmount.add(installmentAmount));
+        if (Objects.nonNull(productStatusDtos.get(0).getGuarantorsCount())) {
+            assertEquals(productStatusDtos.get(0).getGuarantorsCount(), whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getCases(0).getRequiredGuarantorsCount());
+        }
         assertEquals(totalRepaymentAmount.add(discountAmount), feeAmount.add(installmentAmount));
 
         //in single installment cases, we don't initialize outstandingAmount
