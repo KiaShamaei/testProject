@@ -57,7 +57,7 @@ public interface LoanOriginationFeign {
                                                  @PathVariable("loanApplicationReference") String loanApplicationReference,
                                                  @RequestBody AddCustomerGuarantorCommand addCustomerGuarantorCommand);
 
-    @PostMapping("/api/v1/loan-applications/{loanApplicationReference}/register-guarantors")
+    @PostMapping("/api/v1/loan-applications/{loanApplicationReference}/guarantors/register")
     GetLoanApplicationDto registerGuarantor(@RequestHeader("x-request-id") String requestId,
                                             @PathVariable("loanApplicationReference") String loanApplicationReference);
 }
