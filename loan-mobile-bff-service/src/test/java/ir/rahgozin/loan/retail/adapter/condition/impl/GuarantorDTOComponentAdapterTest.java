@@ -7,11 +7,14 @@ import ir.rahgozin.loan.retail.infrastructure.utils.GlobalAppInfo;
 import ir.rahgozin.loan.retail.infrastructure.utils.ImageAssetFactory;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
+import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.retail.model.mapper.ActionButtonMapperImpl;
 import ir.rahgozin.loan.retail.model.mapper.GuarantorMapperImpl;
+import ir.rahgozin.loan.retail.repository.bffconfiguration.entity.BFFConfiguration;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
 import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.retail.service.condition.mapper.ConditionTemplateMapperImpl;
+import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.retail.utils.mockhandler.ConditionSectionMockHandler;
 import ir.rahgozin.loan.retail.utils.mockhandler.ImageAssetFactoryMockHandler;
 import ir.rahgozin.loan.retail.utils.mockhandler.LoanApplicationMockHandler;
@@ -33,7 +36,6 @@ import solutions.saman.bluebank.LoanConditionSection;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -64,6 +66,8 @@ class GuarantorDTOComponentAdapterTest extends BaseUnitTest {
     ImageAssetFactory imageAssetFactory;
     @MockBean
     GlobalAppInfo globalAppInfo;
+    @MockBean
+    BFFConfigurationService configurationService;
 
     MockedStatic<SecurityUtils> securityUtilsMockedStatic;
 
@@ -90,6 +94,10 @@ class GuarantorDTOComponentAdapterTest extends BaseUnitTest {
     @ParameterizedTest
     @MethodSource({"mockLoanApplication"})
     void givenGuarantorComponent_whileLoanApplicationStatusIsWaitingForAddGuarantor_thenValidateAdaptedSection(GetLoanApplicationDto loanApplicationDto) {
+        BFFConfiguration bffConfiguration = new BFFConfiguration();
+        bffConfiguration.setValue("action://toast/display?message=test toast");
+        when(configurationService.get(BFFConfigurationEnum.DISABLED_REGISTER_GUARANTOR_BUTTON_TOAST))
+                .thenReturn(bffConfiguration);
         List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoListForWhiteList();
         Map<ConditionSectionBundle, Object> note = new EnumMap<>(ConditionSectionBundle.class);
         note.put(ConditionSectionBundle.TEMPLATE_STATE, ConditionTemplate.State.WAITING_FOR_ADD_GUARANTOR);
@@ -111,7 +119,11 @@ class GuarantorDTOComponentAdapterTest extends BaseUnitTest {
         boolean buttonDisabled = adaptedGuarantorSection.getGuarantorSection().getGuarantorsList().stream().anyMatch(loanApplicationGuarantor -> !loanApplicationGuarantor.hasPerson());
 
         assertEquals(guarantorComponentDTO.getTitle(), adaptedGuarantorSection.getGuarantorSection().getTitle());
-        assertEquals(guarantorComponentDTO.getActionButtons().get(0).getAbsoluteAddress(), adaptedGuarantorSection.getGuarantorSection().getActionButtons(0).getActionUri().getAbsoluteString());
+        if (loanApplicationDto.getGuarantors().size() == loanApplicationDto.getGuarantorsCount()) {
+            assertEquals(guarantorComponentDTO.getActionButtons().get(0).getAbsoluteAddress(), adaptedGuarantorSection.getGuarantorSection().getActionButtons(0).getActionUri().getAbsoluteString());
+        } else {
+            assertEquals(bffConfiguration.getStringValue(), adaptedGuarantorSection.getGuarantorSection().getActionButtons(0).getActionUri().getAbsoluteString());
+        }
         assertEquals(guarantorComponentDTO.getActionButtons().get(0).getTitle(), adaptedGuarantorSection.getGuarantorSection().getActionButtons(0).getTitle());
         assertEquals(buttonDisabled, adaptedGuarantorSection.getGuarantorSection().getActionButtons(0).getDisabled());
     }

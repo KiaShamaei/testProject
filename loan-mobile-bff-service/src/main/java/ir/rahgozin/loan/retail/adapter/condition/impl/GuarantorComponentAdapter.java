@@ -7,8 +7,10 @@ import ir.rahgozin.loan.retail.adapter.condition.model.LoanConditionSectionAdapt
 import ir.rahgozin.loan.retail.adapter.condition.template.GuarantorTemplate;
 import ir.rahgozin.loan.retail.client.party.model.CustomerInfoDTO;
 import ir.rahgozin.loan.retail.infrastructure.utils.MessageUtil;
+import ir.rahgozin.loan.retail.model.dto.ActionButton;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
+import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
 import ir.rahgozin.loan.retail.model.mapper.ActionButtonMapper;
 import ir.rahgozin.loan.retail.model.mapper.GuarantorMapper;
@@ -17,6 +19,7 @@ import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.retail.service.condition.dto.CustomerProductDetailDTO;
 import ir.rahgozin.loan.retail.service.condition.dto.GuarantorComponentDTO;
 import ir.rahgozin.loan.retail.service.condition.mapper.ConditionTemplateMapper;
+import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -25,10 +28,7 @@ import org.springframework.stereotype.Component;
 import solutions.saman.base.Person;
 import solutions.saman.bluebank.*;
 
-import java.util.Collections;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -40,6 +40,7 @@ public class GuarantorComponentAdapter implements LoanConditionSectionAdapter<Lo
     final ConditionTemplateMapper conditionTemplateMapper;
     final GuarantorMapper guarantorMapper;
     final ActionButtonMapper actionButtonMapper;
+    final BFFConfigurationService configurationService;
 
 
     @Override
@@ -62,13 +63,17 @@ public class GuarantorComponentAdapter implements LoanConditionSectionAdapter<Lo
         LoanConditionGuarantorSection loanConditionGuarantor = conditionTemplateMapper.toLoanConditionGuarantorSection(guarantorComponentDTO);
         LoanConditionGuarantorSection.Builder guarantorSectionBuilder = loanConditionGuarantor.toBuilder();
 
+        Optional.ofNullable(guarantorComponentDTO.getActionButtons()).ifPresent(actionButtons -> {
+            setButtonDisable(loanApplicationDto, templateState, actionButtons);
+        });
+
         // map action buttons
-        guarantorComponentDTO.getActionButtons().forEach(actionButton ->
-                guarantorSectionBuilder.addActionButtons(actionButtonMapper.toActionButton(actionButton))
-        );
+        Optional.ofNullable(guarantorComponentDTO.getActionButtons()).ifPresent(actionButtons ->
+                actionButtons.forEach(actionButton ->
+                        guarantorSectionBuilder.addActionButtons(actionButtonMapper.toActionButton(actionButton))
+                ));
 
         setGuarantors(customerProductDetailDTO, loanApplicationDto, guarantorSectionBuilder);
-        setButtonDisable(loanApplicationDto, templateState, guarantorSectionBuilder);
 
         return LoanConditionSection.newBuilder()
                 .setId(dto.getSectionId())
@@ -117,13 +122,15 @@ public class GuarantorComponentAdapter implements LoanConditionSectionAdapter<Lo
         }
     }
 
-    private void setButtonDisable(GetLoanApplicationDto getLoanApplicationDto, ConditionTemplate.State templateState, LoanConditionGuarantorSection.Builder guarantorSectionBuilder) {
+    private void setButtonDisable(GetLoanApplicationDto getLoanApplicationDto, ConditionTemplate.State templateState, List<ActionButton> actionButtons) {
         switch (templateState) {
             case WAITING_FOR_ADD_GUARANTOR -> {
                 boolean disabled = getLoanApplicationDto.getGuarantorsCount() != 0 && (Objects.isNull(getLoanApplicationDto.getGuarantors()) || getLoanApplicationDto.getGuarantors().size() != getLoanApplicationDto.getGuarantorsCount());
-                guarantorSectionBuilder
-                        .getActionButtonsBuilder(0)// we assumed that first index is the register button
-                        .setDisabled(disabled);
+                if (disabled) {
+                    String toastUrl = configurationService.get(BFFConfigurationEnum.DISABLED_REGISTER_GUARANTOR_BUTTON_TOAST).getStringValue();
+                    actionButtons.get(0).setDisabled(true);
+                    actionButtons.get(0).setAbsoluteAddress(toastUrl);
+                }
             }
             //todo add other states
         }
