@@ -1,5 +1,7 @@
 package ir.rahgozin.loan.retail.client.loanorigination;
 
+import ir.rahgozin.loan.retail.client.loanorigination.model.AddCustomerGuarantorCommand;
+import ir.rahgozin.loan.retail.client.loanorigination.model.AddCustomerGuarantorDTO;
 import ir.rahgozin.loan.retail.client.loanorigination.model.UpdateLoanApplicationCommand;
 import ir.rahgozin.loan.retail.model.command.CreateContractDownloadLinkCommand;
 import ir.rahgozin.loan.retail.model.command.CreateContractDraftCommand;
@@ -35,4 +37,8 @@ public interface LoanOriginationFeignHandler {
     DraftContractDto createContractDraft(CreateContractDraftCommand draftCommand);
 
     String createCustomerContractDownloadLink(CreateContractDownloadLinkCommand createContractDownloadLinkCommand);
+
+    AddCustomerGuarantorDTO addCustomerGuarantor(String requestId, String loanApplicationReference, AddCustomerGuarantorCommand addCustomerGuarantorCommand);
+
+    GetLoanApplicationDto registerGuarantor(String requestId, String loanApplicationReference);
 }

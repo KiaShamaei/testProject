@@ -81,7 +81,7 @@ public class GuarantorComponentAdapter implements LoanConditionSectionAdapter<Lo
         Map<Integer, GetLoanApplicationDto.GuarantorDTO> cguarantorMap = Optional.ofNullable(loanApplicationDto.getGuarantors())
                 .orElse(Collections.emptyList()).stream().collect(Collectors.toMap(GetLoanApplicationDto.GuarantorDTO::getIndex, Function.identity()));
 
-        for (int i = 0; i < loanApplicationDto.getRequiredGuarantors(); i++) {
+        for (int i = 0; i < loanApplicationDto.getGuarantorsCount(); i++) {
             if (cguarantorMap.containsKey(i)) {
                 GetLoanApplicationDto.GuarantorDTO guarantor = cguarantorMap.get(i);
                 CustomerInfoDTO customerInfoDTO = guarantorsInfoMap.get(guarantor.getCif());
@@ -120,7 +120,7 @@ public class GuarantorComponentAdapter implements LoanConditionSectionAdapter<Lo
     private void setButtonDisable(GetLoanApplicationDto getLoanApplicationDto, ConditionTemplate.State templateState, LoanConditionGuarantorSection.Builder guarantorSectionBuilder) {
         switch (templateState) {
             case WAITING_FOR_ADD_GUARANTOR -> {
-                boolean disabled = getLoanApplicationDto.getRequiredGuarantors() != 0 && (Objects.isNull(getLoanApplicationDto.getGuarantors()) || getLoanApplicationDto.getGuarantors().size() != getLoanApplicationDto.getRequiredGuarantors());
+                boolean disabled = getLoanApplicationDto.getGuarantorsCount() != 0 && (Objects.isNull(getLoanApplicationDto.getGuarantors()) || getLoanApplicationDto.getGuarantors().size() != getLoanApplicationDto.getGuarantorsCount());
                 guarantorSectionBuilder
                         .getActionButtonsBuilder(0)// we assumed that first index is the register button
                         .setDisabled(disabled);

@@ -63,7 +63,7 @@ public class LoanApplicationMockHandler {
         getLoanApplicationDto.setLoanApplicationStatus(status);
         getLoanApplicationDto.setLoanApplicationDate(ZonedDateTime.now());
         getLoanApplicationDto.setLastInquiryDate(ZonedDateTime.now());
-        getLoanApplicationDto.setRequiredGuarantors(requiredGuarantors);
+        getLoanApplicationDto.setGuarantorsCount(requiredGuarantors);
         ArrayList<GetLoanApplicationDto.GuarantorDTO> guarantorDTOs = new ArrayList<>();
         for (int i = 0; i < presentNo; i++) {
             GetLoanApplicationDto.GuarantorDTO guarantor = new GetLoanApplicationDto.GuarantorDTO();

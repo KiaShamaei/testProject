@@ -1,5 +1,7 @@
 package ir.rahgozin.loan.retail.client.loanorigination.client;
 
+import ir.rahgozin.loan.retail.client.loanorigination.model.AddCustomerGuarantorCommand;
+import ir.rahgozin.loan.retail.client.loanorigination.model.AddCustomerGuarantorDTO;
 import ir.rahgozin.loan.retail.infrastructure.config.SelFeignConfiguration;
 import ir.rahgozin.loan.retail.model.command.CreateContractDownloadLinkCommand;
 import ir.rahgozin.loan.retail.model.command.CreateContractDraftCommand;
@@ -49,4 +51,13 @@ public interface LoanOriginationFeign {
     @PutMapping("/api/v1/loan-applications/{loanApplicationReference}/contract")
     String createOrGetCustomerContract(@RequestParam("loanApplicationReference") String loanApplicationReference,
                                        @RequestBody CreateContractDownloadLinkCommand createContractDownloadLinkCommand);
+
+    @PostMapping("/api/v1/loan-applications/{loanApplicationReference}/guarantors")
+    AddCustomerGuarantorDTO addCustomerGuarantor(@RequestHeader("x-request-id") String requestId,
+                                                 @PathVariable("loanApplicationReference") String loanApplicationReference,
+                                                 @RequestBody AddCustomerGuarantorCommand addCustomerGuarantorCommand);
+
+    @PostMapping("/api/v1/loan-applications/{loanApplicationReference}/register-guarantors")
+    GetLoanApplicationDto registerGuarantor(@RequestHeader("x-request-id") String requestId,
+                                            @PathVariable("loanApplicationReference") String loanApplicationReference);
 }

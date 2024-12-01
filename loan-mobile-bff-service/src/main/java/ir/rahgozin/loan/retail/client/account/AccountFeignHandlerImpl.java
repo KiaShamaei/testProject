@@ -3,9 +3,12 @@ package ir.rahgozin.loan.retail.client.account;
 import ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
 import ir.rahgozin.loan.retail.client.account.client.AccountFeign;
+import ir.rahgozin.loan.retail.client.account.client.AccountInquiryFeign;
 import ir.rahgozin.loan.retail.client.account.model.Account;
 import ir.rahgozin.loan.retail.client.account.model.GetAccountInfoDto;
 import ir.rahgozin.loan.retail.client.account.model.RedisRequest;
+import ir.rahgozin.loan.retail.client.account.model.AccountInquiryDTO;
+import ir.rahgozin.loan.retail.client.account.model.InquiryKeyType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -17,6 +20,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class AccountFeignHandlerImpl implements AccountFeignHandler {
     private final AccountFeign accountFeign;
+    private final AccountInquiryFeign accountInquiryFeign;
 
     @Override
     public GetAccountInfoDto getAccountInfo(String cif) {
@@ -60,5 +64,8 @@ public class AccountFeignHandlerImpl implements AccountFeignHandler {
         return Optional.empty();
     }
 
-
+    @Override
+    public AccountInquiryDTO inquiryAccount(InquiryKeyType keyType, String keyValue) {
+        return accountInquiryFeign.inquiry(keyType, keyValue, "SAVINGS%2CPARTY%2CCARD");
+    }
 }
