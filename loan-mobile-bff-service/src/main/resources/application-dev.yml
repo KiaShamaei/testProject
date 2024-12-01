@@ -38,6 +38,7 @@ address:
   creditEngine: http://sit.sdb247.com:30080/credit-engine-api/blu
   autoRepayment: http://localhost:8083
   party: http://sit.sdb247.com:30080/blu-party
+  accountInquiry: http://sit.sdb247.com:30080/cbs-account-inquiry
 
 debug: true
 logging:

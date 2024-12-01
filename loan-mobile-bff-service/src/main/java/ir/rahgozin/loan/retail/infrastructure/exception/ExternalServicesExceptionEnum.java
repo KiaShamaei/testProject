@@ -12,7 +12,8 @@ public enum ExternalServicesExceptionEnum implements ErrorCodeEnumInterface {
 
     BUDGET_CAPACITY_AMOUNT_HAS_BEEN_FINISHED(HttpStatus.INTERNAL_SERVER_ERROR, "budget.capacity.amount.has.been.finished", "13000011"),
     BUDGET_CAPACITY_COUNT_HAS_BEEN_FINISHED(HttpStatus.INTERNAL_SERVER_ERROR, "budget.capacity.count.has.been.finished", "13000021"),
-    ;
+    GUARANTOR_ACCOUNT_IS_NOT_AVAILABLE(HttpStatus.BAD_REQUEST, "borrower.account.is.not.available", "001-00018"),
+    GUARANTOR_IS_ALREADY_ADDED(HttpStatus.BAD_REQUEST, "error.msg.the.guarantor.is.already.added", "001-00021");
 
     private HttpStatus httpStatus;
     private String errorName;

@@ -1,6 +1,7 @@
 package ir.rahgozin.loan.retail.controller.rpc.loanapplication;
 
 import ir.rahgozin.loan.retail.service.facade.SelfFacadeService;
+import ir.rahgozin.loan.retail.service.guarantor.GuarantorService;
 import ir.rahgozin.loan.retail.service.loanapplicationinquiry.LoanApplicationInquiryService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
@@ -15,6 +16,7 @@ public class LoanApplicationController {
 
     private final SelfFacadeService loanService;
     private final LoanApplicationInquiryService loanApplicationInquiryService;
+    private final GuarantorService guarantorService;
 
     @PostMapping("register")
     public LoanRegisterApplicationResponse registerLoan(@RequestHeader("x-request-id") String requestId,
@@ -47,6 +49,18 @@ public class LoanApplicationController {
     @PostMapping("list/archive")
     public LoanApplicationListArchiveResponse getAllArchiveList(@RequestBody LoanApplicationListArchiveRequest request) {
         return loanApplicationInquiryService.archiveLoanApplicationInquiry(request);
+    }
+
+    @PostMapping("guarantor/add")
+    public LoanApplicationAddGuarantorResponse addGuarantor(@RequestHeader("x-request-id") String requestId,
+                                                             @RequestBody LoanApplicationAddGuarantorRequest request) {
+        return guarantorService.addGuarantor(requestId, request);
+    }
+
+    @PostMapping("guarantor/register")
+    public LoanApplicationRegisterGuarantorResponse registerGuarantor(@RequestHeader("x-request-id") String requestId,
+                                                                      @RequestBody LoanApplicationRegisterGuarantorRequest request) {
+        return guarantorService.register(requestId, request);
     }
 
 }

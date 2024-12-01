@@ -69,6 +69,7 @@ address:
   creditEngine: http://localhost:9561/credit-engine-api/blu
   autoRepayment: http://localhost:9561
   party: http://localhost:9561/party
+  accountInquiry: http://localhost:9561/cbs-account-inquiry
 
 blu:
   lock:

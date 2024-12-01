@@ -443,7 +443,7 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
         Map<Integer, GetLoanApplicationDto.GuarantorDTO> guarantorMap = Optional.ofNullable(loanApplicationDto.getGuarantors())
                 .orElse(Collections.emptyList()).stream().collect(Collectors.toMap(GetLoanApplicationDto.GuarantorDTO::getIndex, Function.identity()));
 
-        for (int i = 0; i < loanApplicationDto.getRequiredGuarantors(); i++) {
+        for (int i = 0; i < loanApplicationDto.getGuarantorsCount(); i++) {
             if (guarantorMap.containsKey(i)) {
                 GetLoanApplicationDto.GuarantorDTO guarantorDTO = guarantorMap.get(i);
                 LoanApplicationGuarantorInfo guarantorInfo = guarantorMapper.toLoanApplicationGuarantorInfo(guarantorDTO);

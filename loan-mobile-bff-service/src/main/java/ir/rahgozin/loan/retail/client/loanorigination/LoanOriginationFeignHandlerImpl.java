@@ -1,6 +1,8 @@
 package ir.rahgozin.loan.retail.client.loanorigination;
 
 import ir.rahgozin.loan.retail.client.loanorigination.client.LoanOriginationFeign;
+import ir.rahgozin.loan.retail.client.loanorigination.model.AddCustomerGuarantorCommand;
+import ir.rahgozin.loan.retail.client.loanorigination.model.AddCustomerGuarantorDTO;
 import ir.rahgozin.loan.retail.client.loanorigination.model.UpdateLoanApplicationCommand;
 import ir.rahgozin.loan.retail.model.command.CreateContractDownloadLinkCommand;
 import ir.rahgozin.loan.retail.model.command.CreateContractDraftCommand;
@@ -77,6 +79,16 @@ public class LoanOriginationFeignHandlerImpl implements LoanOriginationFeignHand
     @Override
     public String createCustomerContractDownloadLink(CreateContractDownloadLinkCommand createContractDownloadLinkCommand) {
         return loanOriginationFeign.createOrGetCustomerContract(createContractDownloadLinkCommand.getLoanApplicationRef(), createContractDownloadLinkCommand);
+    }
+
+    @Override
+    public AddCustomerGuarantorDTO addCustomerGuarantor(String requestId, String loanApplicationReference, AddCustomerGuarantorCommand addCustomerGuarantorCommand) {
+        return loanOriginationFeign.addCustomerGuarantor(requestId,loanApplicationReference, addCustomerGuarantorCommand);
+    }
+
+    @Override
+    public GetLoanApplicationDto registerGuarantor(String requestId, String loanApplicationReference) {
+        return loanOriginationFeign.registerGuarantor(requestId, loanApplicationReference);
     }
 
 }

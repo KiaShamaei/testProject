@@ -32,7 +32,7 @@ public class GetLoanApplicationDto {
     Long inquiryCoolDownDuration;
     List<String> loanApplicationStatusDescList;
     String descriptionLink;
-    int requiredGuarantors;
+    int guarantorsCount;
     List<GuarantorDTO> guarantors;
 
     public enum Status {
