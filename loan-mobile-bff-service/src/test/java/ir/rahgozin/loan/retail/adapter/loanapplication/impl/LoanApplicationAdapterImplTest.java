@@ -40,6 +40,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
+import solutions.saman.bluebank.LoanApplicationGuarantorStatus;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -433,5 +434,21 @@ class LoanApplicationAdapterImplTest extends BaseUnitTest {
         var loanApplication = loanApplicationAdapter.adaptLoanApplication(loanApplicationDto, SectionType.SECONDARY);
         assertTrue(loanApplication.getCurrentStep().hasDisbursement());
         assertEquals(MessageUtil.getMessage(MessageKey.SECONDARY_LOAN_APPLICATION_ESTABLISHED_V2), loanApplication.getStatus().getLocalizedDescription());
+    }
+
+    @Test
+    void givenLoanApplicationDto_whenStatusIsWaitingForGuarantorApprove_thenReturnLoanApplication() {
+        when(loanEstablishmentFeignHandler.getLoanSummaryByReferenceNumber(anyString())).thenReturn(Optional.of(loanSummaryDtoMockHandler.mockLoanSummaryDto(LoanSummaryDto.Status.ESTABLISHED)));
+        when(accountFeignHandler.getAccountInfo(anyString())).thenReturn(accountMockHandler.mockGetAccountInfoDto());
+        when(protoMapperUtil.mapAccountNumber(anyString())).thenReturn(protoMockHandler.mockAccountNumber("1234567890"));
+        when(protoMapperUtil.mapPercent(any())).thenReturn(protoMockHandler.mockPercent(BigDecimal.ONE));
+        var loanApplicationDto = loanApplicationMockHandler.mockGetLoanApplicationDtoWithGuarantor(GetLoanApplicationDto.Status.WAITING_FOR_APPROVE, 2, 2);
+        var adaptedLoanApplication = loanApplicationAdapter.adaptLoanApplication(loanApplicationDto, SectionType.PRIMARY);
+        assertTrue(adaptedLoanApplication.getCurrentStep().hasGuarantorApproveWaiting());
+        assertEquals(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_STATUS_WAITING_FOR_GUARANTOR_APPROVE), adaptedLoanApplication.getStatus().getLocalizedDescription());
+        assertEquals(loanApplicationDto.getGuarantors().size(), adaptedLoanApplication.getCurrentStep().getGuarantorApproveWaiting().getGuarantorsCount());
+        assertFalse(adaptedLoanApplication.getCurrentStep().getGuarantorApproveWaiting().getGuarantorsList().stream()
+                .anyMatch(loanApplicationGuarantorInfo -> loanApplicationGuarantorInfo.getGuarantorStatus()
+                        .equals(LoanApplicationGuarantorStatus.LOAN_APPLICATION_GUARANTOR_STATUS_INIT)));
     }
 }

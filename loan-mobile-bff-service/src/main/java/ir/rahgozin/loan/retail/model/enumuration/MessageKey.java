@@ -45,6 +45,7 @@ public enum MessageKey {
     LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH("loan.application.status.waiting.for.established"),
     LOAN_APPLICATION_WHAT_IS_CREDIT_SCORE_ACTION_BUTTON_TITLE("loan.application.what.is.credit.score.action.button.title"),
     LOAN_APPLICATION_STATUS_WAITING_FOR_ADD_GUARANTOR("loan.application.status.waiting.for.add.guarantor"),
+    LOAN_APPLICATION_STATUS_WAITING_FOR_GUARANTOR_APPROVE("loan.application.status.waiting.for.guarantor.approve"),
 
     // *** redesign
     PRIMARY_PRODUCT_REQUIRED_UPDATE("primary.product.required.update"),

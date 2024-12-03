@@ -9,6 +9,7 @@ import java.math.BigDecimal;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Profile("test")
 public class LoanApplicationMockHandler {
@@ -64,16 +65,27 @@ public class LoanApplicationMockHandler {
         getLoanApplicationDto.setLoanApplicationDate(ZonedDateTime.now());
         getLoanApplicationDto.setLastInquiryDate(ZonedDateTime.now());
         getLoanApplicationDto.setGuarantorsCount(requiredGuarantors);
+        ArrayList<GetLoanApplicationDto.GuarantorDTO> guarantorDTOs = mockGuarantorDTOS(status, presentNo);
+        getLoanApplicationDto.setGuarantors(guarantorDTOs);
+        return getLoanApplicationDto;
+    }
+
+    public static ArrayList<GetLoanApplicationDto.GuarantorDTO> mockGuarantorDTOS(GetLoanApplicationDto.Status status, int presentNo) {
+        GuarantorStatus guarantorStatus;
+        if (Objects.requireNonNull(status) == GetLoanApplicationDto.Status.WAITING_FOR_APPROVE) {
+            guarantorStatus = GuarantorStatus.WAITING_FOR_APPROVE;
+        } else {
+            guarantorStatus = GuarantorStatus.INIT;
+        }
         ArrayList<GetLoanApplicationDto.GuarantorDTO> guarantorDTOs = new ArrayList<>();
         for (int i = 0; i < presentNo; i++) {
             GetLoanApplicationDto.GuarantorDTO guarantor = new GetLoanApplicationDto.GuarantorDTO();
             guarantor.setIndex(i);
             guarantor.setCif("5000123" + i);
-            guarantor.setStatus(GuarantorStatus.INIT);
+            guarantor.setStatus(guarantorStatus);
             guarantorDTOs.add(guarantor);
         }
-        getLoanApplicationDto.setGuarantors(guarantorDTOs);
-        return getLoanApplicationDto;
+        return guarantorDTOs;
     }
 
     public static List<GetLoanApplicationDto> mockGetLoanApplicationDtoList() {

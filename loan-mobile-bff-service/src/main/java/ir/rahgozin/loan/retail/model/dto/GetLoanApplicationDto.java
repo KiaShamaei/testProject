@@ -71,7 +71,17 @@ public class GetLoanApplicationDto {
         INQUIRY_ACCEPTED,
         WAITING_FOR_CUSTOMER_SIGN,
         WAITING_FOR_SIGN,
+        /**
+         * This status must be set only if guarantor status is not "GUARANTEED" yet(Not Confirmed in Samat)
+         * This status will happen in any step like these Guaranteed User delete guarantor manually, loan application expiration or cancellation.
+         */
+        CANCELED,
         SIGNED,
         GUARANTEED,
+        /**
+         * This status must be set only if guarantor has passed "GUARANTEED" status(Any Step After Sending to Samat)
+         * This status will happen when loan is canceled.
+         */
+        DE_LINKED
     }
 }
