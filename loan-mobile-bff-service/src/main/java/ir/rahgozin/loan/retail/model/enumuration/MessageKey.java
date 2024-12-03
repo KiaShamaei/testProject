@@ -117,7 +117,10 @@ public enum MessageKey {
     LOAN_PRODUCT_PREFIX("loan.product.prefix"),
 
     //guarantor
-    GUARANTOR_WORD("guarantor.word");
+    GUARANTOR_WORD("guarantor.word"),
+    GUARANTOR_WAITING_FOR_APPROVE_STATUS("guarantor.status.waiting.for.approve"),
+    GUARANTOR_NOT_APPROVED_STATUS("guarantor.status.not.approved"),
+    GUARANTOR_APPROVED_STATUS("guarantor.status.approved");
 
     final String key;
 

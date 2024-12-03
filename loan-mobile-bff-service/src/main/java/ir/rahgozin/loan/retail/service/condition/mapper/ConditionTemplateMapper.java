@@ -31,7 +31,6 @@ public abstract class ConditionTemplateMapper {
     @ValueMapping(target = "INQUIRY_EXPIRED", source = "INQUIRY_EXPIRED")
     @ValueMapping(target = "INQUIRY_REJECTED", source = "INQUIRY_REJECTED")
     @ValueMapping(target = "WAITING_FOR_ESTABLISH", source = "WAITING_FOR_ESTABLISH")
-    @ValueMapping(target = "WAITING_FOR_ADD_GUARANTOR", source = "WAITING_FOR_ADD_GUARANTOR")
     @ValueMapping(target = MappingConstants.THROW_EXCEPTION, source = MappingConstants.ANY_UNMAPPED)
     public abstract ConditionTemplate.State toTemplateState(GetLoanApplicationDto.Status status);
 
@@ -113,6 +112,8 @@ public abstract class ConditionTemplateMapper {
     @ValueMapping(target = "WAITING_FOR_SIGN", source = "WAITING_FOR_SIGN")
     @ValueMapping(target = "WAITING_FOR_ESTABLISH", source = "WAITING_FOR_ESTABLISH")
     @ValueMapping(target = "WAITING_FOR_ADD_GUARANTOR", source = "WAITING_FOR_ADD_GUARANTOR")
+    @ValueMapping(target = "WAITING_FOR_GUARANTOR_APPROVE", source = "WAITING_FOR_GUARANTOR_APPROVE")
+    @ValueMapping(target = "WAITING_FOR_GUARANTOR_APPROVE", source = "NOT_APPROVED_AND_ROLLED_BACK_TO_WAITING_FOR_ADD_GUARANTOR")
     @ValueMapping(target = MappingConstants.THROW_EXCEPTION, source = MappingConstants.ANY_UNMAPPED)
     public abstract OverviewDTO.StepState mapOverviewStepState(ConditionTemplate.State conditionTemplateState);
 

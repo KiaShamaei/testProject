@@ -59,9 +59,9 @@ import static ir.rahgozin.common.tokenmanager.SecurityUtils.SYSTEM_APP_USER;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class TestHelper {
     @Getter
-    final static String TOKEN = "eyJ4NXQiOiJNV0l3TWpWa1pHWmhNR1l6WlRZMVl6YzJNR016WW1ZeVpUQTVNakkzWVRobFkyVmxaamhsWWciLCJraWQiOiJNV0l3TWpWa1pHWmhNR1l6WlRZMVl6YzJNR016WW1ZeVpUQTVNakkzWVRobFkyVmxaamhsWWciLCJhbGciOiJSUzI1NiJ9.eyJtaWJQcml2aWxlZ2VzIjoiRk9SQ0VEX09UUCIsInN1YiI6ImguaXphZHBhbmFoQGNhcmJvbi5zdXBlciIsImt5Y1N0YXR1cyI6IntcIld5aWdQQ1dSMmdEMW94ZUp5Mm81c1lcIjpcImNcIn0iLCJpc3MiOiJodHRwczpcL1wvbG9jYWxob3N0OjE0MjU3XC9vYXV0aDJcL3Rva2VuIiwibW9iaWxlIjoiMDkxMjgzMjE2NzIiLCJhdWQiOiJyaUMzTFJaX0tqRE5vaE56OXVscV93QzBfeklhIiwiVXNlck9UUFN0YXR1cyI6IkZJTkFMIiwiUGFydHlJZCI6IjUwMDAxMzI3IiwiYXpwIjoicmlDM0xSWl9LakROb2hOejl1bHFfd0MwX3pJYSIsInNjb3BlIjoib3BlbmlkIiwiRm9yY2VDaGFuZ2UiOiJGYWxzZSIsImV4cCI6MTcyNTk1NTY2OCwiaWF0IjoxNzI1OTUyMDY4LCJqdGkiOiIwZDRhZWI1OS05MmUzLTRjMDAtOTBhMy1mZGMyMDhjZDJlNzEifQ.a15OhgyOZOkjlvx4oRPPN13u1Empk6yh0iQvYOmy6n2pyu8Um7KvXlCH6h7kaLl0O5hE9Q3yC_Enz4ZKuAaRcNlp_kn5EFnmtkZAQIkHE5OE5qN2zFdNPRZCuTyeOonoKgudrPXmfWbcZwWZw7FJmVKJAMjAc10qf6n8pqLuZNOpBnTBXRlaR7rvrjFO6yB1Xe1thY9hPVgCLZSwiEtfUGXlclTitYU1uY84abcnt6cP7DZcbm5MB6SoWEFaC-awCfyIU4Hk5I9WnAFoQl8nkeloXDfANeQfeZINwRBOhxk-a8HUyFHyRpQ9xs-N_wgfL-jKFl3rrVQIjcR9SK08NA";
+    static final String TOKEN = "eyJ4NXQiOiJNV0l3TWpWa1pHWmhNR1l6WlRZMVl6YzJNR016WW1ZeVpUQTVNakkzWVRobFkyVmxaamhsWWciLCJraWQiOiJNV0l3TWpWa1pHWmhNR1l6WlRZMVl6YzJNR016WW1ZeVpUQTVNakkzWVRobFkyVmxaamhsWWciLCJhbGciOiJSUzI1NiJ9.eyJtaWJQcml2aWxlZ2VzIjoiRk9SQ0VEX09UUCIsInN1YiI6ImguaXphZHBhbmFoQGNhcmJvbi5zdXBlciIsImt5Y1N0YXR1cyI6IntcIld5aWdQQ1dSMmdEMW94ZUp5Mm81c1lcIjpcImNcIn0iLCJpc3MiOiJodHRwczpcL1wvbG9jYWxob3N0OjE0MjU3XC9vYXV0aDJcL3Rva2VuIiwibW9iaWxlIjoiMDkxMjgzMjE2NzIiLCJhdWQiOiJyaUMzTFJaX0tqRE5vaE56OXVscV93QzBfeklhIiwiVXNlck9UUFN0YXR1cyI6IkZJTkFMIiwiUGFydHlJZCI6IjUwMDAxMzI3IiwiYXpwIjoicmlDM0xSWl9LakROb2hOejl1bHFfd0MwX3pJYSIsInNjb3BlIjoib3BlbmlkIiwiRm9yY2VDaGFuZ2UiOiJGYWxzZSIsImV4cCI6MTcyNTk1NTY2OCwiaWF0IjoxNzI1OTUyMDY4LCJqdGkiOiIwZDRhZWI1OS05MmUzLTRjMDAtOTBhMy1mZGMyMDhjZDJlNzEifQ.a15OhgyOZOkjlvx4oRPPN13u1Empk6yh0iQvYOmy6n2pyu8Um7KvXlCH6h7kaLl0O5hE9Q3yC_Enz4ZKuAaRcNlp_kn5EFnmtkZAQIkHE5OE5qN2zFdNPRZCuTyeOonoKgudrPXmfWbcZwWZw7FJmVKJAMjAc10qf6n8pqLuZNOpBnTBXRlaR7rvrjFO6yB1Xe1thY9hPVgCLZSwiEtfUGXlclTitYU1uY84abcnt6cP7DZcbm5MB6SoWEFaC-awCfyIU4Hk5I9WnAFoQl8nkeloXDfANeQfeZINwRBOhxk-a8HUyFHyRpQ9xs-N_wgfL-jKFl3rrVQIjcR9SK08NA";
     @Getter
-    final static String USER_CIF = "500001327";
+    static final String USER_CIF = "500001327";
     @Autowired
     CacheManager cacheManager;
     @Autowired
@@ -338,5 +338,48 @@ public class TestHelper {
 
     public void saveRequiredConfigs() {
         jdbcTemplate.update("insert into LR_CONFIGURATION (ID, CREATED_BY, CREATED_DATE, LAST_MODIFIED_BY, LAST_MODIFIED_DATE, KEY, VALUE, DESCRIPTION, VALUE_TYPE, GROUP_TYPE, GROUP_KEY) VALUES (LR_CONFIGURATION_SEQUENCE.nextval, 1, sysdate, 1, sysdate, 'LOAN_APPLICATION_INQUIRY_REJECTED_DISABLED_MESSAGE','action://toast/display?message=%s days to reinquiry&event.action=reinquiry-disabled','toast error message for re-inquiry unavailable state', 'GENERAL', 'GENERAL', null)");
+    }
+
+    public void saveWaitingForGuarantorApproveStateTemplateForProduct(Product product) {
+        ConditionTemplate conditionTemplate = new ConditionTemplate();
+        conditionTemplate.setCode(RandomStringUtils.randomAlphabetic(7));
+        conditionTemplate.setType(ConditionTemplate.Type.MAIN);
+        conditionTemplate.setTitle("test");
+        conditionTemplate.setState(ConditionTemplate.State.WAITING_FOR_GUARANTOR_APPROVE);
+        conditionTemplate.setDescription("test description");
+        ConditionTemplate savedConditionTemplate = conditionTemplateRepository.saveAndFlush(conditionTemplate);
+
+        List<ConditionTemplateSection> sectionsForWaitingForGuarantorApprove = ConditionSectionMockHandler.mockWaitingGuarantorApproveSections();
+        saveConditionSectionsAndItsRelationWithTemplate(sectionsForWaitingForGuarantorApprove, conditionTemplate);
+        jdbcTemplate.update("insert into LR_CONDITION_TEMPLATE_PRODUCT (ID, PRODUCT_ID, CONDITION_TEMPLATE_ID) VALUES (1,?,?)", product.getId(), savedConditionTemplate.getId());
+        product.setConditionTemplates(Set.of(conditionTemplate));
+        conditionTemplateSectionRepository.saveAll(sectionsForWaitingForGuarantorApprove);
+    }
+
+    public void saveConfiguration(BFFConfigurationEnum bffConfigurationEnum, String value) {
+        jdbcTemplate.execute("""
+                insert into LR_CONFIGURATION (ID, CREATED_BY, CREATED_DATE, LAST_MODIFIED_BY, LAST_MODIFIED_DATE, KEY, VALUE,
+                                                  DESCRIPTION, VALUE_TYPE, GROUP_TYPE, GROUP_KEY)
+                    VALUES (LR_CONFIGURATION_SEQUENCE.nextval, 1, sysdate, 1, sysdate, '%s',
+                            '%s',
+                            'test description', 'GENERAL', 'GENERAL', null)
+
+                """.formatted(bffConfigurationEnum, value));
+    }
+
+    public void saveNotApprovedAndRolledBackToWaitingForAddGuarantorStateTemplateForProduct(Product product) {
+        ConditionTemplate conditionTemplate = new ConditionTemplate();
+        conditionTemplate.setCode(RandomStringUtils.randomAlphabetic(7));
+        conditionTemplate.setType(ConditionTemplate.Type.MAIN);
+        conditionTemplate.setTitle("test");
+        conditionTemplate.setState(ConditionTemplate.State.NOT_APPROVED_AND_ROLLED_BACK_TO_WAITING_FOR_ADD_GUARANTOR);
+        conditionTemplate.setDescription("test description");
+        ConditionTemplate savedConditionTemplate = conditionTemplateRepository.saveAndFlush(conditionTemplate);
+
+        List<ConditionTemplateSection> sectionsForWaitingForGuarantorApprove = ConditionSectionMockHandler.mockNotApprovedWaitingForAddGuarantorSections();
+        saveConditionSectionsAndItsRelationWithTemplate(sectionsForWaitingForGuarantorApprove, conditionTemplate);
+        jdbcTemplate.update("insert into LR_CONDITION_TEMPLATE_PRODUCT (ID, PRODUCT_ID, CONDITION_TEMPLATE_ID) VALUES (1,?,?)", product.getId(), savedConditionTemplate.getId());
+        product.setConditionTemplates(Set.of(conditionTemplate));
+        conditionTemplateSectionRepository.saveAll(sectionsForWaitingForGuarantorApprove);
     }
 }

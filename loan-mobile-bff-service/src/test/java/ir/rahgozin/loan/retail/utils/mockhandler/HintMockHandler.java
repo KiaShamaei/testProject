@@ -412,7 +412,7 @@ public class HintMockHandler {
         hint29.setKey(HintKey.WAITING_FOR_ADD_GUARANTOR);
         hint29.setType(HintTypeEnum.UNSPECIFIED);
         hint29.setMessage("waiting for add guarantor hint message");
-        hint29.setAlertLevel(AlertLevelEnum.INFO);
+        hint29.setAlertLevel(AlertLevelEnum.UNSPECIFIED);
         hint29.setMessageAlignment(Hint.MessageAlignment.LEADING);
         hint29.setPosition(HintPositionEnum.UNSPECIFIED);
         hint29.setPositionNumber(1);
@@ -420,6 +420,36 @@ public class HintMockHandler {
         hint29.setState(Hint.State.WHITE_LIST);
         hint29.setHasIcon(false);
         hintList.add(hint29);
+
+        Hint hint30 = new Hint();
+        hint30.setId(6L);
+        hint30.setStatus(Hint.HintStatus.ACTIVE);
+        hint30.setKey(HintKey.WAITING_FOR_GUARANTOR_APPROVE);
+        hint30.setType(HintTypeEnum.UNSPECIFIED);
+        hint30.setMessage("waiting for guarantor approve hint message");
+        hint30.setAlertLevel(AlertLevelEnum.UNSPECIFIED);
+        hint30.setMessageAlignment(Hint.MessageAlignment.LEADING);
+        hint30.setPosition(HintPositionEnum.UNSPECIFIED);
+        hint30.setPositionNumber(1);
+        hint30.setPage(Hint.Page.CONDITION_PAGE);
+        hint30.setState(Hint.State.WHITE_LIST);
+        hint30.setHasIcon(false);
+        hintList.add(hint30);
+
+        Hint hint31 = new Hint();
+        hint31.setId(6L);
+        hint31.setStatus(Hint.HintStatus.ACTIVE);
+        hint31.setKey(HintKey.NOT_APPROVED_AND_ROLLED_BACK_TO_WAITING_FOR_ADD_GUARANTOR);
+        hint31.setType(HintTypeEnum.UNSPECIFIED);
+        hint31.setMessage("not approved and rolled back to waiting for add guarantor hint message");
+        hint31.setAlertLevel(AlertLevelEnum.DANGER);
+        hint31.setMessageAlignment(Hint.MessageAlignment.LEADING);
+        hint31.setPosition(HintPositionEnum.UNSPECIFIED);
+        hint31.setPositionNumber(1);
+        hint31.setPage(Hint.Page.CONDITION_PAGE);
+        hint31.setState(Hint.State.WHITE_LIST);
+        hint31.setHasIcon(false);
+        hintList.add(hint31);
         return hintList;
     }
 }

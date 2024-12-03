@@ -32,7 +32,7 @@ public class GetLoanApplicationDto {
     Long inquiryCoolDownDuration;
     List<String> loanApplicationStatusDescList;
     String descriptionLink;
-    int guarantorsCount;
+    Integer guarantorsCount;
     List<GuarantorDTO> guarantors;
 
     public enum Status {
@@ -47,6 +47,7 @@ public class GetLoanApplicationDto {
         WAITING_FOR_APPROVE,
         WAITING_FOR_COLLATERAL,
         WAITING_FOR_ADD_GUARANTOR,
+        WAITING_FOR_APPROVE_GUARANTOR
         ;
     }
 

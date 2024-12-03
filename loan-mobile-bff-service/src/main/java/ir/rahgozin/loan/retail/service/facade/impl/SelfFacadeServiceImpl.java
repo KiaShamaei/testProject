@@ -582,7 +582,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         switch (loanApplicationDto.getLoanApplicationStatus()) {
             case WAITING_FOR_ADD_GUARANTOR:
                 return buildWaitingForAddGuarantorLoanApplication(loanApplicationDto);
-            case WAITING_FOR_APPROVE:
+            case WAITING_FOR_APPROVE_GUARANTOR:
                 return buildWaitingForGuarantorApproveLoanApplication(loanApplicationDto);
             case WAITING_FOR_INQUIRY:
                 return buildWaitingForInquiryLoanApplication(loanApplicationDto);
