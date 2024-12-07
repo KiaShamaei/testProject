@@ -143,7 +143,8 @@ import static org.mockito.Mockito.*;
         FailureStateAdapter.class,
         GuarantorMapperImpl.class,
         GuarantorComponentAdapter.class,
-        HintWrapperAdapter.class
+        HintWrapperAdapter.class,
+        ConditionTemplateServiceImpl.class,
 })
 class ConditionManagementServiceImplTest extends BaseUnitTest {
     @Autowired

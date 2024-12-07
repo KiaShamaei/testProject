@@ -48,5 +48,7 @@ public enum HintKey {
     PRE_INITIATE_DESC,
 
     // Hints that is shown as condition section in condition page
-    WAITING_FOR_ADD_GUARANTOR
+    WAITING_FOR_ADD_GUARANTOR,
+    WAITING_FOR_GUARANTOR_APPROVE,
+    NOT_APPROVED_AND_ROLLED_BACK_TO_WAITING_FOR_ADD_GUARANTOR
 }

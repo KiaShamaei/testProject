@@ -1178,16 +1178,7 @@ public class ConditionSectionMockHandler {
         List<ConditionTemplateSection> sections = new ArrayList<>();
         ConditionTemplateSection conditionTemplateSection1 = new ConditionTemplateSection();
         conditionTemplateSection1.setId(1L);
-        ConditionSection conditionSection1 = new ConditionSection();
-        conditionSection1.setId(0L);
-        conditionSection1.setContent("""
-                {
-                  "hintKey": "WAITING_FOR_ADD_GUARANTOR"
-                }
-                """);
-        conditionSection1.setType(Type.HINT_WRAPPER);
-        conditionSection1.setCode(Code.GENERAL);
-        conditionSection1.setHasPlaceHolder(false);
+        ConditionSection conditionSection1 = mockHintWrapperSection(HintKey.WAITING_FOR_ADD_GUARANTOR);
         conditionTemplateSection1.setVisible(true);
         conditionTemplateSection1.setConditionSection(conditionSection1);
         conditionTemplateSection1.setPriority(1L);
@@ -1221,11 +1212,34 @@ public class ConditionSectionMockHandler {
 
         ConditionTemplateSection conditionTemplateSection3 = new ConditionTemplateSection();
         conditionTemplateSection3.setId(1L);
-        ConditionSection conditionSection3 = new ConditionSection();
-        conditionSection3.setCode(Code.GENERAL);
-        conditionSection3.setType(Type.OVERVIEW);
-        conditionSection3.setId(1L);
-        conditionSection3.setContent("""
+        ConditionSection conditionSection3 = mockGuarantorSupportOverview();
+        conditionTemplateSection3.setConditionSection(conditionSection3);
+        conditionTemplateSection3.setPriority(3L);
+        conditionTemplateSection3.setVisible(true);
+        sections.add(conditionTemplateSection3);
+        return sections;
+    }
+
+    private static ConditionSection mockHintWrapperSection(HintKey hintKey) {
+        ConditionSection conditionSection = new ConditionSection();
+        conditionSection.setId(0L);
+        conditionSection.setContent(String.format("""
+                {
+                  "hintKey": "%s"
+                }
+                """, hintKey));
+        conditionSection.setType(Type.HINT_WRAPPER);
+        conditionSection.setCode(Code.GENERAL);
+        conditionSection.setHasPlaceHolder(false);
+        return conditionSection;
+    }
+
+    private static ConditionSection mockGuarantorSupportOverview() {
+        ConditionSection conditionSection = new ConditionSection();
+        conditionSection.setCode(Code.GENERAL);
+        conditionSection.setType(Type.OVERVIEW);
+        conditionSection.setId(1L);
+        conditionSection.setContent("""
                 {
                   "loanConditionSteps": [
                     {
@@ -1273,11 +1287,7 @@ public class ConditionSectionMockHandler {
                   ]
                 }
                 """);
-        conditionTemplateSection3.setConditionSection(conditionSection3);
-        conditionTemplateSection3.setPriority(3L);
-        conditionTemplateSection3.setVisible(true);
-        sections.add(conditionTemplateSection3);
-        return sections;
+        return conditionSection;
     }
 
     public static HintWrapperDTO mockHintWrapper(HintKey hintKey) {
@@ -1307,5 +1317,86 @@ public class ConditionSectionMockHandler {
 
         creditStateDTO.setActionButtons(actionButtons);
         return creditStateDTO;
+    }
+
+    public static List<ConditionTemplateSection> mockWaitingGuarantorApproveSections() {
+        List<ConditionTemplateSection> sections = new ArrayList<>();
+        ConditionTemplateSection conditionTemplateSection1 = new ConditionTemplateSection();
+        conditionTemplateSection1.setId(1L);
+        ConditionSection conditionSection1 = mockHintWrapperSection(HintKey.WAITING_FOR_GUARANTOR_APPROVE);
+        conditionTemplateSection1.setVisible(true);
+        conditionTemplateSection1.setConditionSection(conditionSection1);
+        conditionTemplateSection1.setPriority(1L);
+        sections.add(conditionTemplateSection1);
+
+        ConditionTemplateSection conditionTemplateSection2 = new ConditionTemplateSection();
+        conditionTemplateSection2.setId(1L);
+        ConditionSection conditionSection2 = new ConditionSection();
+        conditionSection2.setCode(Code.GENERAL);
+        conditionSection2.setType(Type.GUARANTOR_COMPONENT);
+        conditionSection2.setId(1L);
+        conditionSection2.setContent("""
+                {
+                  "title": "guarantors"
+                }
+                """);
+        conditionTemplateSection2.setConditionSection(conditionSection2);
+        conditionTemplateSection2.setPriority(2L);
+        conditionTemplateSection2.setVisible(true);
+        sections.add(conditionTemplateSection2);
+
+        ConditionTemplateSection conditionTemplateSection3 = new ConditionTemplateSection();
+        conditionTemplateSection3.setId(1L);
+        ConditionSection conditionSection3 = mockGuarantorSupportOverview();
+        conditionTemplateSection3.setConditionSection(conditionSection3);
+        conditionTemplateSection3.setPriority(3L);
+        conditionTemplateSection3.setVisible(true);
+        sections.add(conditionTemplateSection3);
+        return sections;
+    }
+
+    public static List<ConditionTemplateSection> mockNotApprovedWaitingForAddGuarantorSections() {
+        List<ConditionTemplateSection> sections = new ArrayList<>();
+        ConditionTemplateSection conditionTemplateSection1 = new ConditionTemplateSection();
+        conditionTemplateSection1.setId(1L);
+        ConditionSection conditionSection1 = mockHintWrapperSection(HintKey.NOT_APPROVED_AND_ROLLED_BACK_TO_WAITING_FOR_ADD_GUARANTOR);
+        conditionTemplateSection1.setVisible(true);
+        conditionTemplateSection1.setConditionSection(conditionSection1);
+        conditionTemplateSection1.setPriority(1L);
+        sections.add(conditionTemplateSection1);
+
+        ConditionTemplateSection conditionTemplateSection2 = new ConditionTemplateSection();
+        conditionTemplateSection2.setId(1L);
+        ConditionSection conditionSection2 = new ConditionSection();
+        conditionSection2.setCode(Code.GENERAL);
+        conditionSection2.setType(Type.GUARANTOR_COMPONENT);
+        conditionSection2.setId(1L);
+        conditionSection2.setContent("""
+                {
+                  "title": "guarantors title",
+                  "actionButtons": [
+                    {
+                      "title": "register guarantor",
+                      "size": "MEDIUM",
+                      "style": "PRIMARY",
+                      "absoluteAddress": "action://toast/display?message=add guarantor",
+                      "disabled": true,
+                      "disabledByExternalDecision": true
+                    }
+                  ]
+                }""");
+        conditionTemplateSection2.setConditionSection(conditionSection2);
+        conditionTemplateSection2.setPriority(2L);
+        conditionTemplateSection2.setVisible(true);
+        sections.add(conditionTemplateSection2);
+
+        ConditionTemplateSection conditionTemplateSection3 = new ConditionTemplateSection();
+        conditionTemplateSection3.setId(1L);
+        ConditionSection conditionSection3 = mockGuarantorSupportOverview();
+        conditionTemplateSection3.setConditionSection(conditionSection3);
+        conditionTemplateSection3.setPriority(3L);
+        conditionTemplateSection3.setVisible(true);
+        sections.add(conditionTemplateSection3);
+        return sections;
     }
 }

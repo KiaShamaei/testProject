@@ -75,7 +75,10 @@ public class ConditionTemplate extends BaseFullAuditable {
         INQUIRY_REJECTED,
         WAITING_FOR_ESTABLISH,
         EXTERNAL_INQUIRY_FAILED,
-        WAITING_FOR_ADD_GUARANTOR
+        // Guarantor Based State
+        WAITING_FOR_ADD_GUARANTOR,
+        NOT_APPROVED_AND_ROLLED_BACK_TO_WAITING_FOR_ADD_GUARANTOR,
+        WAITING_FOR_GUARANTOR_APPROVE
     }
 
     private static final EnumSet<State> ALL_STATES = EnumSet.allOf(State.class);

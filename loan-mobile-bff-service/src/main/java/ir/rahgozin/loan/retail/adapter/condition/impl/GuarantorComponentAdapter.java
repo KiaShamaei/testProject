@@ -64,14 +64,11 @@ public class GuarantorComponentAdapter implements LoanConditionSectionAdapter<Lo
         LoanConditionGuarantorSection.Builder guarantorSectionBuilder = loanConditionGuarantor.toBuilder();
 
         Optional.ofNullable(guarantorComponentDTO.getActionButtons()).ifPresent(actionButtons -> {
+            //ignore or disable button
             setButtonDisable(loanApplicationDto, templateState, actionButtons);
+            //map buttons
+            actionButtons.forEach(actionButton -> guarantorSectionBuilder.addActionButtons(actionButtonMapper.toActionButton(actionButton)));
         });
-
-        // map action buttons
-        Optional.ofNullable(guarantorComponentDTO.getActionButtons()).ifPresent(actionButtons ->
-                actionButtons.forEach(actionButton ->
-                        guarantorSectionBuilder.addActionButtons(actionButtonMapper.toActionButton(actionButton))
-                ));
 
         setGuarantors(customerProductDetailDTO, loanApplicationDto, guarantorSectionBuilder);
 
@@ -113,6 +110,24 @@ public class GuarantorComponentAdapter implements LoanConditionSectionAdapter<Lo
                     return MessageUtil.getMessage(MessageKey.GUARANTOR_WORD).concat(" ")
                             .concat(MessageUtil.getMessage(GuarantorTemplate.builder().index(index).build()));
                 }
+                case WAITING_FOR_APPROVE -> {
+                    return MessageUtil.getMessage(MessageKey.GUARANTOR_WORD).concat(" ")
+                            .concat(MessageUtil.getMessage(GuarantorTemplate.builder().index(index).build()))
+                            .concat(": ")
+                            .concat(MessageUtil.getMessage(MessageKey.GUARANTOR_WAITING_FOR_APPROVE_STATUS));
+                }
+                case NOT_APPROVED -> {
+                    return MessageUtil.getMessage(MessageKey.GUARANTOR_WORD).concat(" ")
+                            .concat(MessageUtil.getMessage(GuarantorTemplate.builder().index(index).build()))
+                            .concat(": ")
+                            .concat(MessageUtil.getMessage(MessageKey.GUARANTOR_NOT_APPROVED_STATUS));
+                }
+                case APPROVED -> {
+                    return MessageUtil.getMessage(MessageKey.GUARANTOR_WORD).concat(" ")
+                            .concat(MessageUtil.getMessage(GuarantorTemplate.builder().index(index).build()))
+                            .concat(": ")
+                            .concat(MessageUtil.getMessage(MessageKey.GUARANTOR_APPROVED_STATUS));
+                }
                 //todo add other statuses
                 default -> {
                     log.info("any match not found for status: {}", guarantorStatus);
@@ -133,6 +148,7 @@ public class GuarantorComponentAdapter implements LoanConditionSectionAdapter<Lo
                 }
             }
             //todo add other states
+            default -> log.info("setting button disabled is ignored for state: {}", templateState);
         }
     }
 }
