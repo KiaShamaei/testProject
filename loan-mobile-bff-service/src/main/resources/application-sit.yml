@@ -35,6 +35,7 @@ address:
   creditEngine: ${CREDIT_ENGINE}
   autoRepayment: ${AUTO_REPAYMENT}
   party: ${PARTY_ADDRESS}
+  accountInquiry: ${ACCOUNT_INQUIRY_ADDRESS}
 
 debug: true
 logging:

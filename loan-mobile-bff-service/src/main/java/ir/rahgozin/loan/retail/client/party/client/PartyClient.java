@@ -7,7 +7,7 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
-@FeignClient(value = "loanOnboardingClient", url = "${address.party}", configuration = SelFeignConfiguration.class)
+@FeignClient(value = "partyClient", url = "${address.party}", configuration = SelFeignConfiguration.class)
 public interface PartyClient {
 
     @GetMapping("api/v1/clients/clientnumber/{cif}")
