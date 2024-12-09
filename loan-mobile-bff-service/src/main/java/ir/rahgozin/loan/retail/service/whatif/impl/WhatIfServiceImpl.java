@@ -19,6 +19,7 @@ import ir.rahgozin.loan.retail.client.loanproduct.model.DecisionParam;
 import ir.rahgozin.loan.retail.client.loanproduct.model.DecisionResultDto;
 import ir.rahgozin.loan.retail.client.loanproduct.model.ProductBulkDecisionMakerRequest;
 import ir.rahgozin.loan.retail.infrastructure.exception.MobileExceptionErrorCodeEnum;
+import ir.rahgozin.loan.retail.infrastructure.utils.GlobalAppInfo;
 import ir.rahgozin.loan.retail.infrastructure.utils.MessageUtil;
 import ir.rahgozin.loan.retail.infrastructure.utils.ProtoMathUtil;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtil;
@@ -84,6 +85,7 @@ public class WhatIfServiceImpl implements WhatIfService {
     final ProductFeign productFeign;
     final WhatIfServiceMapper mapper;
     final HintMapper hintMapper;
+    final GlobalAppInfo globalAppInfo;
 
     public LoanInitiateApplicationResponse whatIf(LoanInitiateApplicationRequest request) {
         String productCode;
@@ -136,9 +138,9 @@ public class WhatIfServiceImpl implements WhatIfService {
         setHintList(customizeProductBuilder, hints, productStatusDto.getCode(), cif, isWhiteList, isGrayList);
         List<LoanHint> discountHints = getLoanHintsByKeys(hints, productStatusDto.getCode(), cif,
                 Set.of(HintKey.DISCOUNT_APPLIED_NOTE, HintKey.DISCOUNT_NOT_APPLIED_NOTE), isWhiteList, isGrayList);
-
+        String cardPath = isWhiteList ? globalAppInfo.getWhiteListProductImagePath() : globalAppInfo.getGrayListProductImagePath();
         LoanApplication loanApplication = LoanApplication.newBuilder()
-                .setProduct(mapper.toLoanProduct(productStatusDto, BannerColorEnum.BLUE))
+                .setProduct(mapper.toLoanProduct(productStatusDto, cardPath))
                 .setCurrentStep(LoanApplicationStep.newBuilder()
                         .setCustomizeProduct(customizeProductBuilder.addAllHints(buildAllHints(productStatusDto, hints))
                                 .addAllPrincipalCustomizations(whatIfDto.getLoanSchedules().stream()
