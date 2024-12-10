@@ -3,10 +3,12 @@ package ir.rahgozin.loan.retail.service.facade.impl;
 import com.blubank.commons.types.types.BDateTime;
 import com.blubank.commons.types.types.BDecimalValue;
 import com.blubank.commons.types.types.BluAccountNumber;
+import com.blubank.commons.types.util.NumberUtil;
 import com.google.common.base.Splitter;
 import com.google.protobuf.Duration;
 import com.ibm.icu.text.ListFormatter;
 import ir.rahgozin.common.dateutils.CurrentDateUtils;
+import ir.rahgozin.common.dateutils.DateUtils;
 import ir.rahgozin.common.tokenmanager.SecurityUtils;
 import ir.rahgozin.loan.common.dto.TenorCode;
 import ir.rahgozin.loan.common.dto.TenorDto;
@@ -15,10 +17,13 @@ import ir.rahgozin.loan.common.exception.LoanGeneralException;
 import ir.rahgozin.loan.common.utils.BigDecimalUtils;
 import ir.rahgozin.loan.retail.client.account.AccountFeignHandler;
 import ir.rahgozin.loan.retail.client.config.ConfigFeignHandler;
+import ir.rahgozin.loan.retail.client.creditengine.CreditEngineFeignHandler;
+import ir.rahgozin.loan.retail.client.creditengine.model.CreditEngineCustomerActionDto;
 import ir.rahgozin.loan.retail.client.loanestablishment.LoanEstablishmentFeignHandler;
 import ir.rahgozin.loan.retail.client.loanestablishment.LoanScheduleRepaymentFeignHandler;
 import ir.rahgozin.loan.retail.client.loanonboarding.ProductOnboardingFeignHandler;
 import ir.rahgozin.loan.retail.client.loanorigination.LoanOriginationFeignHandler;
+import ir.rahgozin.loan.retail.infrastructure.exception.MobileExceptionErrorCodeEnum;
 import ir.rahgozin.loan.retail.model.command.CreateContractDownloadLinkCommand;
 import ir.rahgozin.loan.retail.model.command.CreateContractDraftCommand;
 import ir.rahgozin.loan.retail.model.command.CreateLoanApplicationCommand;
@@ -84,6 +89,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     LoanApplicationValidationService loanApplicationValidationService;
     ProductGrayListManagementService productGrayListManagementService;
     ProductStatusService productStatusService;
+    CreditEngineFeignHandler creditEngineFeignHandler;
 
     @Override
     public LoanListAllResponse getCustomerLoans(LoanListAllRequest request) {
@@ -359,12 +365,27 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         } else {
             productCode = request.getLoanProductId();
         }
+
+        Product product = productService.getByCode(productCode);
+
         ProductStatusDto productStatusDto = productOnboardingFeignHandler.getEligibleProductStatus(cif, List.of(productCode))
                 .stream().findFirst().orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));
 
-        productPlanService.generateDecisionParams(productStatusDto, Optional.empty(), Optional.empty()).stream().filter(param ->
-                BigDecimalUtils.areEqual(param.getLoanPrincipalAmount(),
-                        protoMapperUtil.mapBigDecimal(request.getLoanCustomization().getPrincipalAmount())) &&
+        if (!productStatusService.isWhiteList(productStatusDto)) {
+            log.info("register request for not white list product: {}, cif: {}", productCode, cif);
+            throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_BAD_REQUEST_INPUT);
+        }
+
+        BigDecimal principalAmount = protoMapperUtil.mapBigDecimal(request.getLoanCustomization().getPrincipalAmount());
+        Optional<BigDecimal> minAndMaxAmount = Optional.empty();
+
+        if (product.isHasPreInitiate()) {
+            validateCreditEngineActionIds(cif, productStatusDto, principalAmount, request.getLoanCustomization().getActionIdsList().stream().toList());
+            minAndMaxAmount = Optional.of(principalAmount);
+        }
+
+        productPlanService.generateDecisionParams(productStatusDto, minAndMaxAmount, minAndMaxAmount).stream().filter(param ->
+                BigDecimalUtils.areEqual(param.getLoanPrincipalAmount(), principalAmount) &&
                 param.getLoanTerm().equals(request.getLoanCustomization().getInstallments())).findFirst().orElseThrow(() ->
                 new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_BAD_REQUEST_INPUT));
 
@@ -372,6 +393,13 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         createLoanApplicationCommand.setFundingAccount(accountFeignHandler.getAccountInfo(cif).getFindingAccountNumber());
         createLoanApplicationCommand.setRepaymentTenor(new TenorDto(TenorCode.MONTH, 1));
         createLoanApplicationCommand.setLoanTermTenor(new TenorDto(TenorCode.MONTH, createLoanApplicationCommand.numberOfRepayments));
+        //set action ids in CreateLoanApplicationCommand
+        if (product.isHasPreInitiate()) {
+            Map<CreateLoanApplicationCommand.LoanApplicationNoteKey, Object> note = Map.of(CreateLoanApplicationCommand.LoanApplicationNoteKey.EXTERNAL_REFERENCES,
+                    String.join(",", request.getLoanCustomization().getActionIdsList()));
+            createLoanApplicationCommand.setNote(note);
+        }
+
         GetLoanApplicationDto loanApplicationDto = loanOriginationFeignHandler.createLoanApplication(requestId, createLoanApplicationCommand);
         return LoanRegisterApplicationResponse.newBuilder()
             .setContext(protoMapperUtil.buildResponseContext(ByteStringUtil.map(requestId)))
@@ -626,11 +654,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 .stream().filter(inquiryResultKey -> inquiryResultKey.equals(InquiryResultErrorKeysEnum.SCORING_FAILED.name())).findFirst();
 
             if (scoringInquiryKey.isPresent()) {
-                String descriptionLink = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.SCORING_DESCRIPTION_LINK).getValue();
-                if (StringUtils.isNotBlank(descriptionLink)) {
-                    stepBuilder.setCreditScoreHelpLink(URI.newBuilder().setAbsoluteString(descriptionLink).build());
-                }
-                message = MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_SCORING_FAILED);
+                message = getScoringFailedMessage(loanApplicationDto);
             } else {
                 List<String> parameters = new ArrayList<>();
                 if (!inquiryResultKeys.isEmpty()) {
@@ -642,7 +666,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                             parameters.add(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_BOUNCED_CHEQUE_INQUIRY_FAILED));
                         }
                     });
-                    message = String.format(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_MAIN_INQUIRY_FAILED), StringUtils.join(parameters, " و "));
+                    message = getMainInquiryFailedMessage(loanApplicationDto, StringUtils.join(parameters, " و "));
                 }
             }
         }
@@ -659,10 +683,30 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
             .setCurrentStep(LoanApplicationStep.newBuilder().setInquiryResult(stepBuilder))
             .setStatus(LocalizedLoanApplicationStatus
                 .newBuilder()
-                .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_SETUP_IN_PROCESS)
+                .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_DENIED)
                 .setLocalizedDescription(inquiryRejectedMessage)
                 .build())
             .build();
+    }
+
+    private String getMainInquiryFailedMessage(GetLoanApplicationDto loanApplicationDto, String parameter) {
+        Long inquiryCoolDown = configFeignHandler.getInquiryCoolDownCuration().getValue();
+        long daysBetweenInquiries = getDaysUntilNextInquiryAvailable(loanApplicationDto, inquiryCoolDown);
+        return String.format(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_MAIN_INQUIRY_FAILED), parameter, NumberUtil.getFarsiNumber(String.valueOf(Math.toIntExact(daysBetweenInquiries))));
+    }
+
+    private String getScoringFailedMessage(GetLoanApplicationDto loanApplicationDto) {
+        Long inquiryCoolDown = configFeignHandler.getInquiryCoolDownCuration().getValue();
+        long daysBetweenInquiries = getDaysUntilNextInquiryAvailable(loanApplicationDto, inquiryCoolDown);
+        String message = MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_SCORING_FAILED);
+        message = String.format(message, NumberUtil.getFarsiNumber(String.valueOf(Math.toIntExact(daysBetweenInquiries))));
+        return message;
+    }
+
+    private long getDaysUntilNextInquiryAvailable(GetLoanApplicationDto loanApplicationDto, Long inquiryCoolDown) {
+        long daysBetweenInquiries = DateUtils.calculateDaysBetween(CurrentDateUtils.getCurrentZonedDateTime(), loanApplicationDto.getLastInquiryDate().plusMinutes(inquiryCoolDown));
+        daysBetweenInquiries = BigDecimalUtils.max(BigDecimal.ONE, BigDecimal.valueOf(daysBetweenInquiries)).intValue();
+        return daysBetweenInquiries;
     }
 
     private LoanApplication buildInquiryExpiredLoanApplication(GetLoanApplicationDto loanApplicationDto) {
@@ -1032,6 +1076,35 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
             .setImage(imageAssetFactory.createIconPath(boxLogoPath))
             .setActionUri(URI.newBuilder().setAbsoluteString(String.format(boxDeepLink, loanSummaryDto.getDisburseAccount())).build())
             .build();
+    }
+
+
+    private void validateCreditEngineActionIds(String cif, ProductStatusDto productStatusDto, BigDecimal principalAmount, List<String> actionIds) {
+        if (actionIds.isEmpty()) {
+            log.info("entered action id list is empty, cif: {}, productCode: {}", cif, productStatusDto.getCode());
+            throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_ACTION_ID_LIST_IS_EMPTY);
+        }
+
+        if (new HashSet<>(actionIds).size() != actionIds.size()) {
+            log.info("entered reference numbers are duplicated, cif: {}, productCode: {}, entered references: {}", cif, productStatusDto.getCode(), actionIds);
+            throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_BAD_REQUEST_INPUT);
+        }
+
+        Integer maxReferencesCount = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.ACTION_REFERENCES_MAX_NUMBER).getIntegerValue();
+        if (maxReferencesCount < actionIds.size()) {
+            log.info("entered references count is greater than maximum number, cif: {}, productCode: {}, max reference number: {}, entered references size:{}", cif, productStatusDto.getCode(), maxReferencesCount, actionIds.size());
+            throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_NUMBER_OF_REFERENCE_NUMBERS_EXCEEDS_THE_LIMIT, String.valueOf(maxReferencesCount));
+        }
+
+        List<CreditEngineCustomerActionDto> customerActions = creditEngineFeignHandler.getCustomerActions(cif, productStatusDto.getCode(), productStatusDto.getMaxAmount());
+        List<CreditEngineCustomerActionDto> selectedActions = customerActions.stream().filter(creditEngineCustomerActionDto -> actionIds.contains(creditEngineCustomerActionDto.getReferenceNumber()))
+                .toList();
+        BigDecimal sumOfSelectedActions = selectedActions.stream().map(CreditEngineCustomerActionDto::getAmount).reduce(BigDecimal.ZERO, BigDecimal::add);
+        if (!BigDecimalUtils.areEqual(sumOfSelectedActions, principalAmount) || selectedActions.size() != actionIds.size()) {
+            log.info("sum of entered action's amount is not equal to principal amount, cif: {}, product code: {}, actionIds: {}, sum of selected actions: {}, principal amount: {}, selected actions count: {}",
+                    cif, productStatusDto.getCode(), actionIds, sumOfSelectedActions, principalAmount, selectedActions.size());
+            throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_REQUESTED_AMOUNT_IS_NOT_EQUAL_TO_SELECTED_ACTION_AMOUNTS);
+        }
     }
 
 }

@@ -1,6 +1,9 @@
 package ir.rahgozin.loan.retail.adapter.loanapplication.impl;
 
+import com.blubank.commons.types.util.NumberUtil;
 import ir.rahgozin.common.dateutils.CurrentDateUtils;
+import ir.rahgozin.common.dateutils.DateUtils;
+import ir.rahgozin.loan.common.utils.BigDecimalUtils;
 import ir.rahgozin.loan.retail.adapter.loanapplication.mapper.LoanApplicationMapperImpl;
 import ir.rahgozin.loan.retail.adapter.loanapplication.model.ReInquiryAvailabilityDto;
 import ir.rahgozin.loan.retail.base.BaseUnitTest;
@@ -21,13 +24,13 @@ import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.retail.model.enumuration.InquiryResultErrorKeysEnum;
 import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
 import ir.rahgozin.loan.retail.model.enumuration.SectionType;
+import ir.rahgozin.loan.retail.repository.bffconfiguration.entity.BFFConfiguration;
 import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.retail.service.hint.impl.HintProfileServiceImpl;
-import ir.rahgozin.loan.retail.service.hint.mapper.HintMapper;
 import ir.rahgozin.loan.retail.service.hint.mapper.HintMapperImpl;
 import ir.rahgozin.loan.retail.service.product.ProductService;
-import ir.rahgozin.loan.retail.utils.*;
+import ir.rahgozin.loan.retail.utils.mockhandler.*;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -126,7 +129,10 @@ class LoanApplicationAdapterImplTest extends BaseUnitTest {
                 .thenReturn(productMockHandler.mockProductForInstallmentType());
         when(productService.getProductHints(any(String.class)))
                 .thenReturn(hintMockHandler.mockHintList());
-
+        BFFConfiguration bffConfiguration = new BFFConfiguration();
+        bffConfiguration.setValue("action://toast/display?message=test&event.action=reinquiry-disabled");
+        when(bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOAN_APPLICATION_INQUIRY_REJECTED_DISABLED_MESSAGE))
+                .thenReturn(bffConfiguration);
         var loanApplicationDto = loanApplicationMockHandler.mockGetLoanApplicationDto(GetLoanApplicationDto.Status.WAITING_FOR_INQUIRY);
         when(protoMapperUtil.mapDateTime(any(ZonedDateTime.class)))
                 .thenReturn(protoMockHandler.mockDateTime(loanApplicationDto.getLoanApplicationDate()));
@@ -267,7 +273,9 @@ class LoanApplicationAdapterImplTest extends BaseUnitTest {
         loanApplicationDto.setLoanApplicationStatusDescList(List.of(InquiryResultErrorKeysEnum.SCORING_FAILED.name()));
         var loanApplication = loanApplicationAdapter.adaptLoanApplication(loanApplicationDto, SectionType.PRIMARY);
         assertTrue(loanApplication.getCurrentStep().hasInquiryResult());
-        assertEquals(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_SCORING_FAILED), loanApplication.getCurrentStep().getInquiryResult().getMessageMarkdown());
+
+        String expectedMessage = getExpectedScoringFailedMessage(loanApplicationDto);
+        assertEquals(expectedMessage, loanApplication.getCurrentStep().getInquiryResult().getMessageMarkdown());
     }
 
     @Test
@@ -282,7 +290,17 @@ class LoanApplicationAdapterImplTest extends BaseUnitTest {
         var loanApplication = loanApplicationAdapter.adaptLoanApplication(loanApplicationDto, SectionType.PRIMARY);
         assertTrue(loanApplication.getCurrentStep().hasInquiryResult());
         assertEquals("", loanApplication.getCurrentStep().getInquiryResult().getHelpLinkAction().getTitle());
-        assertEquals(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_SCORING_FAILED), loanApplication.getCurrentStep().getInquiryResult().getMessageMarkdown());
+        String expectedMessage = getExpectedScoringFailedMessage(loanApplicationDto);
+        assertEquals(expectedMessage, loanApplication.getCurrentStep().getInquiryResult().getMessageMarkdown());
+    }
+
+    private String getExpectedScoringFailedMessage(GetLoanApplicationDto loanApplicationDto) {
+        Long inquiryCoolDown = configFeignHandler.getInquiryCoolDownCuration().getValue();
+        long daysBetweenInquiries = DateUtils.calculateDaysBetween(CurrentDateUtils.getCurrentZonedDateTime(), loanApplicationDto.getLastInquiryDate().plusMinutes(inquiryCoolDown));
+        daysBetweenInquiries = BigDecimalUtils.max(BigDecimal.ONE, BigDecimal.valueOf(daysBetweenInquiries)).intValue();
+        String expectedMessage = MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_SCORING_FAILED);
+        expectedMessage = String.format(expectedMessage, NumberUtil.getFarsiNumber(String.valueOf(Math.toIntExact(daysBetweenInquiries))));
+        return expectedMessage;
     }
 
     @Test
@@ -293,10 +311,18 @@ class LoanApplicationAdapterImplTest extends BaseUnitTest {
         loanApplicationDto.setLoanApplicationStatusDescList(List.of(InquiryResultErrorKeysEnum.SAMAT_FAILED.name(), InquiryResultErrorKeysEnum.BOUNCED_CHEQUE_FAILED.name()));
         var loanApplication = loanApplicationAdapter.adaptLoanApplication(loanApplicationDto, SectionType.PRIMARY);
         assertTrue(loanApplication.getCurrentStep().hasInquiryResult());
-        assertEquals(String.format(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_MAIN_INQUIRY_FAILED),
-                        StringUtils.join(List.of(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_SAMAT_INQUIRY_FAILED), MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_BOUNCED_CHEQUE_INQUIRY_FAILED)),
-                                " و ")),
+        String expectedMainInquiryFailedMessage = getMainInquiryFailedMessage(loanApplicationDto,
+                StringUtils.join(List.of(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_SAMAT_INQUIRY_FAILED), MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_BOUNCED_CHEQUE_INQUIRY_FAILED)),
+                " و "));
+        assertEquals(expectedMainInquiryFailedMessage,
                 loanApplication.getCurrentStep().getInquiryResult().getMessageMarkdown());
+    }
+
+    private String getMainInquiryFailedMessage(GetLoanApplicationDto loanApplicationDto, String parameter) {
+        Long inquiryCoolDown = configFeignHandler.getInquiryCoolDownCuration().getValue();
+        long daysBetweenInquiries = DateUtils.calculateDaysBetween(CurrentDateUtils.getCurrentZonedDateTime(), loanApplicationDto.getLastInquiryDate().plusMinutes(inquiryCoolDown));
+        daysBetweenInquiries = BigDecimalUtils.max(BigDecimal.ONE, BigDecimal.valueOf(daysBetweenInquiries)).intValue();
+        return String.format(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_MAIN_INQUIRY_FAILED), parameter, NumberUtil.getFarsiNumber(String.valueOf(Math.toIntExact(daysBetweenInquiries))));
     }
 
     @Test

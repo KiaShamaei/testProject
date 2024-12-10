@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <property name="now" value="sysdate" dbms="oracle"/>
+    <property name="now" value="CURRENT_TIMESTAMP()" dbms="h2"/>
+
+    <!--  this sequence was missed in the main change sets and during integration test throws exception  -->
+    <changeSet id="add_MISSED_PRODUCT_SEQUENCE" author="rasoul">
+        <createSequence cacheSize="20"
+                        incrementBy="1"
+                        startValue="1"
+                        minValue="1"
+                        maxValue="9223372036854775807"
+                        ordered="true"
+                        sequenceName="PRODUCT_SEQUENCE"/>
+    </changeSet>
+
+    <changeSet id="drop_DEPRECATED_INSTALLMENT_DIVIDER_LR_PRODUCT_PLAN" author="rasoul">
+        <dropColumn tableName="LR_PRODUCT_PLAN" columnName="DEPRECATED_INSTALLMENT_DIVIDER">
+        </dropColumn>
+    </changeSet>
+</databaseChangeLog>

@@ -7,16 +7,17 @@ import ir.rahgozin.loan.retail.base.BaseUnitTest;
 import ir.rahgozin.loan.retail.infrastructure.utils.GlobalAppInfo;
 import ir.rahgozin.loan.retail.infrastructure.utils.ImageAssetFactory;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtilImpl;
+import ir.rahgozin.loan.retail.model.mapper.ActionButtonMapperImpl;
 import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
 import ir.rahgozin.loan.retail.service.condition.mapper.ConditionTemplateMapperImpl;
 import ir.rahgozin.loan.retail.service.hint.impl.HintProfileServiceImpl;
 import ir.rahgozin.loan.retail.service.hint.mapper.HintMapper;
 import ir.rahgozin.loan.retail.service.hint.mapper.HintMapperImpl;
 import ir.rahgozin.loan.retail.service.product.ProductService;
-import ir.rahgozin.loan.retail.utils.ConditionSectionMockHandler;
-import ir.rahgozin.loan.retail.utils.ImageAssetFactoryMockHandler;
-import ir.rahgozin.loan.retail.utils.LoanApplicationMockHandler;
-import ir.rahgozin.loan.retail.utils.ProductMockHandler;
+import ir.rahgozin.loan.retail.utils.mockhandler.ConditionSectionMockHandler;
+import ir.rahgozin.loan.retail.utils.mockhandler.ImageAssetFactoryMockHandler;
+import ir.rahgozin.loan.retail.utils.mockhandler.LoanApplicationMockHandler;
+import ir.rahgozin.loan.retail.utils.mockhandler.ProductMockHandler;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import org.junit.jupiter.api.BeforeEach;
@@ -43,7 +44,8 @@ import static org.mockito.Mockito.when;
         ConditionSectionMockHandler.class,
         LoanApplicationMockHandler.class,
         HintMapperImpl.class,
-        HintProfileServiceImpl.class
+        HintProfileServiceImpl.class,
+        ActionButtonMapperImpl.class
 })
 class ConditionTemplateAdapterImplTest extends BaseUnitTest {
     @Autowired

@@ -13,7 +13,7 @@ import ir.rahgozin.loan.retail.model.BannerAlert;
 import ir.rahgozin.loan.retail.model.dto.PrimaryLoanSummaryDto;
 import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
 import ir.rahgozin.loan.retail.service.banneralert.BannerAlertService;
-import ir.rahgozin.loan.retail.utils.LoanSummaryMockHandler;
+import ir.rahgozin.loan.retail.utils.mockhandler.LoanSummaryMockHandler;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import org.junit.jupiter.api.Test;

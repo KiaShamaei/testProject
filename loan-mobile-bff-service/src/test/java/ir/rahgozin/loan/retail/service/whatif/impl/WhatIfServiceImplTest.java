@@ -2,6 +2,7 @@ package ir.rahgozin.loan.retail.service.whatif.impl;
 
 import com.google.protobuf.ByteString;
 import ir.rahgozin.common.tokenmanager.SecurityUtils;
+import ir.rahgozin.loan.common.exception.LoanGeneralException;
 import ir.rahgozin.loan.retail.adapter.condition.impl.BannerAdapter;
 import ir.rahgozin.loan.retail.adapter.loanapplication.impl.LoanApplicationAdapterImpl;
 import ir.rahgozin.loan.retail.adapter.loanapplication.mapper.LoanApplicationMapperImpl;
@@ -52,7 +53,7 @@ import ir.rahgozin.loan.retail.service.section.SectionService;
 import ir.rahgozin.loan.retail.service.sectioninquiry.impl.SectionInquiryServiceImpl;
 import ir.rahgozin.loan.retail.service.whatif.WhatIfService;
 import ir.rahgozin.loan.retail.service.whatif.mapper.WhatIfServiceMapperImpl;
-import ir.rahgozin.loan.retail.utils.*;
+import ir.rahgozin.loan.retail.utils.mockhandler.*;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import org.junit.jupiter.api.AfterEach;
@@ -186,7 +187,11 @@ class WhatIfServiceImplTest extends BaseUnitTest {
                 .thenReturn(imageAssetFactoryMockHandler.mockImageAsset());
         when(globalAppInfo.getProductCardBaseImagePath())
                 .thenReturn("product_base_image");
-        when(productPlanRepository.findAllByIdInOrderById(anyList()))
+        when(globalAppInfo.getGrayListProductImagePath())
+                .thenReturn("product_base_image");
+        when(globalAppInfo.getWhiteListProductImagePath())
+                .thenReturn("product_base_image");
+        when(productPlanRepository.findAllByIdInAndEnabledOrderByFromAmount(anyList(), anyBoolean()))
                 .thenReturn(Collections.emptyList());
         when(bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.DEFAULT_PRODUCT_PLAN_IDS))
                 .thenReturn(bffConfigurationMockHandler.mockGeneralConfig(BFFConfigurationEnum.DEFAULT_PRODUCT_PLAN_IDS, null));
@@ -201,7 +206,7 @@ class WhatIfServiceImplTest extends BaseUnitTest {
         List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoListForWhiteList();
         when(productOnboardingFeignHandler.getEligibleProductStatus(anyString(), anyList()))
                 .thenReturn(productStatusDtos);
-        when(productPlanRepository.findAllByIdInOrderById(anyList()))
+        when(productPlanRepository.findAllByIdInAndEnabledOrderByFromAmount(anyList(), anyBoolean()))
                 .thenReturn(List.of(productMockHandler.mockProductPlan(productStatusDtos.get(0))));
         List<Hint> hints = hintMockHandler.mockHintList();
         when(productService.getProductHints(anyString()))
@@ -270,7 +275,7 @@ class WhatIfServiceImplTest extends BaseUnitTest {
         List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoList();
         when(productOnboardingFeignHandler.getEligibleProductStatus(anyString(), anyList()))
                 .thenReturn(productStatusDtos);
-        when(productPlanRepository.findAllByIdInOrderById(anyList()))
+        when(productPlanRepository.findAllByIdInAndEnabledOrderByFromAmount(anyList(), anyBoolean()))
                 .thenReturn(List.of(productMockHandler.mockProductPlan(productStatusDtos.get(0))));
         List<Hint> hints = hintMockHandler.mockHintList();
         when(productService.getProductHints(anyString()))
@@ -338,7 +343,7 @@ class WhatIfServiceImplTest extends BaseUnitTest {
         productStatusDtos.get(0).setMinInstallmentCount(1);
         when(productOnboardingFeignHandler.getProductStatus(anyString(), anyList()))
                 .thenReturn(productStatusDtos);
-        when(productPlanRepository.findAllByIdInOrderById(anyList()))
+        when(productPlanRepository.findAllByIdInAndEnabledOrderByFromAmount(anyList(), anyBoolean()))
                 .thenReturn(List.of(productMockHandler.mockProductPlan(productStatusDtos.get(0))));
         when(productOnboardingFeignHandler.getEligibleProductStatus(anyString(), anyList()))
                 .thenReturn(productStatusDtos);
@@ -417,7 +422,7 @@ class WhatIfServiceImplTest extends BaseUnitTest {
         productStatusDtos.get(0).setMinInstallmentCount(1);
         when(productOnboardingFeignHandler.getProductStatus(anyString(), anyList()))
                 .thenReturn(productStatusDtos);
-        when(productPlanRepository.findAllByIdInOrderById(anyList()))
+        when(productPlanRepository.findAllByIdInAndEnabledOrderByFromAmount(anyList(), anyBoolean()))
                 .thenReturn(List.of(productMockHandler.mockProductPlan(productStatusDtos.get(0))));
         when(productOnboardingFeignHandler.getEligibleProductStatus(anyString(), anyList()))
                 .thenReturn(productStatusDtos);
@@ -490,6 +495,68 @@ class WhatIfServiceImplTest extends BaseUnitTest {
 
         //in single installment cases, we don't initialize outstandingAmount
         assertEquals(Amount.getDefaultInstance(), whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getCases(0).getOutstandingAmount());
+    }
+
+    @Test
+    void givenLoanInitiateApplicationRequestWithMinAndMax_whenProductStatusIsGrayListAndMinAndMaxAndProductHasPreInitiate_thenDoesThrowException() {
+        List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoListForGrayList();
+        productStatusDtos.get(0).setMinInstallmentCount(1);
+        when(productOnboardingFeignHandler.getProductStatus(anyString(), anyList()))
+                .thenReturn(productStatusDtos);
+        when(productPlanRepository.findAllByIdInAndEnabledOrderByFromAmount(anyList(), anyBoolean()))
+                .thenReturn(List.of(productMockHandler.mockProductPlan(productStatusDtos.get(0))));
+        when(productOnboardingFeignHandler.getEligibleProductStatus(anyString(), anyList()))
+                .thenReturn(productStatusDtos);
+        BigDecimal min = BigDecimal.valueOf(600_000);
+        BigDecimal max = BigDecimal.valueOf(600_000);
+        when(productGrayListManagementService.isGrayList(any(), any(), anyString()))
+                .thenReturn(true);
+        when(productStatusService.isWhiteList(any(ProductStatusDto.class)))
+                .thenReturn(false);
+        when(productService.getByCode(anyString()))
+                .thenReturn(productMockHandler.mockProductWithPreInitiateState());
+
+        var request = LoanInitiateApplicationRequest.newBuilder()
+                .setContext(RequestContext.newBuilder().setRequestId(ByteString.copyFromUtf8(UUID.randomUUID().toString())).build())
+                .setLoanApplicationInitiateQuery(LoanApplicationInitiateQuery.newBuilder()
+                        .setLoanProductId("10")
+                        .setAmountRange(AmountRange.newBuilder().setMinimumDecimalValue(min.toString())
+                                .setMaximumDecimalValue(max.toString()).build()))
+
+                .build();
+
+        assertThrows(LoanGeneralException.class, () -> whatIfService.whatIf(request));
+    }
+
+    @Test
+    void givenLoanInitiateApplicationRequestWithMinAndMax_whenProductStatusIsWhiteListAndMinAndMaxAreNotEqualAndProductHasPreInitiate_thenDoesThrowException() {
+        List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoListForGrayList();
+        productStatusDtos.get(0).setMinInstallmentCount(1);
+        when(productOnboardingFeignHandler.getProductStatus(anyString(), anyList()))
+                .thenReturn(productStatusDtos);
+        when(productPlanRepository.findAllByIdInAndEnabledOrderByFromAmount(anyList(), anyBoolean()))
+                .thenReturn(List.of(productMockHandler.mockProductPlan(productStatusDtos.get(0))));
+        when(productOnboardingFeignHandler.getEligibleProductStatus(anyString(), anyList()))
+                .thenReturn(productStatusDtos);
+        BigDecimal min = BigDecimal.valueOf(600_000);
+        BigDecimal max = BigDecimal.valueOf(700_000);
+        when(productGrayListManagementService.isGrayList(any(), any(), anyString()))
+                .thenReturn(false);
+        when(productStatusService.isWhiteList(any(ProductStatusDto.class)))
+                .thenReturn(true);
+        when(productService.getByCode(anyString()))
+                .thenReturn(productMockHandler.mockProductWithPreInitiateState());
+
+        var request = LoanInitiateApplicationRequest.newBuilder()
+                .setContext(RequestContext.newBuilder().setRequestId(ByteString.copyFromUtf8(UUID.randomUUID().toString())).build())
+                .setLoanApplicationInitiateQuery(LoanApplicationInitiateQuery.newBuilder()
+                        .setLoanProductId("10")
+                        .setAmountRange(AmountRange.newBuilder().setMinimumDecimalValue(min.toString())
+                                .setMaximumDecimalValue(max.toString()).build()))
+
+                .build();
+
+        assertThrows(LoanGeneralException.class, () -> whatIfService.whatIf(request));
     }
 
     @AfterEach

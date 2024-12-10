@@ -1,5 +1,6 @@
 package ir.rahgozin.loan.retail.service.loaninquiry.impl;
 
+import ir.rahgozin.common.dateutils.CurrentDateUtils;
 import ir.rahgozin.common.tokenmanager.SecurityUtils;
 import ir.rahgozin.loan.retail.adapter.loan.impl.LoanAdapterImpl;
 import ir.rahgozin.loan.retail.adapter.loan.mapper.LoanMapperImpl;
@@ -17,7 +18,10 @@ import ir.rahgozin.loan.retail.service.loaninquiry.LoanInquiryService;
 import ir.rahgozin.loan.retail.service.loansummary.impl.LoanSummaryServiceImpl;
 import ir.rahgozin.loan.retail.service.loansummary.mapper.LoanSummaryServiceMapperImpl;
 import ir.rahgozin.loan.retail.service.product.ProductService;
-import ir.rahgozin.loan.retail.utils.*;
+import ir.rahgozin.loan.retail.utils.mockhandler.BannerAlertMockHandler;
+import ir.rahgozin.loan.retail.utils.mockhandler.ImageAssetFactoryMockHandler;
+import ir.rahgozin.loan.retail.utils.mockhandler.LoanSummaryMockHandler;
+import ir.rahgozin.loan.retail.utils.mockhandler.ProductMockHandler;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import org.junit.jupiter.api.AfterEach;
@@ -35,6 +39,7 @@ import solutions.saman.bluebank.services.LoanListActiveResponse;
 import solutions.saman.bluebank.services.LoanListArchiveRequest;
 import solutions.saman.bluebank.services.LoanListArchiveResponse;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -166,6 +171,25 @@ class LoanInquiryServiceImplTest extends BaseUnitTest {
         LoanListActiveResponse loanListActiveResponse = loanInquiryService.activeLoanInquiry(request);
 
         assertFalse(loanListActiveResponse.getLoansList().isEmpty());
+        assertEquals(loanSummaryDtos.get(0).getCurrentUnpaidRepaymentAmount().toString(), loanListActiveResponse.getLoansList().get(0).getAmounts().getActualRepaymentAmount().getValue().getRawValue());
+    }
+
+    @Test
+    void givenLoanListActiveRequest_whenGetInProgressLoanSummaryIsNotEmptyWithSelfRepaymentParticipateAndDifferentProductCodeAndNextRepaymentDateIsToday_thenReturnEmptyLoanSummaryList() {
+        LoanListActiveRequest request = LoanListActiveRequest.getDefaultInstance();
+        List<LoanSummaryDto> loanSummaryDtos = loanSummaryMockHandler.mockLoanSummaries();
+        loanSummaryDtos.get(0).setRepaymentParticipates(List.of(LoanSummaryDto.RepaymentParticipate.SELF));
+        loanSummaryDtos.get(0).setCreditProductCode("123");
+        loanSummaryDtos.get(0).setTotalOverdueAmount(BigDecimal.valueOf(2_000_000));
+        when(loanEstablishmentFeignHandler.getInProgressLoanSummaryByCif(any(String.class)))
+                .thenReturn(loanSummaryDtos);
+        Mockito.when(productService.getVisibleInListProductCodes())
+                .thenReturn(productMockHandler.mockActiveVisibleProductListWithVisibleInLoanListTrue());
+
+        LoanListActiveResponse loanListActiveResponse = loanInquiryService.activeLoanInquiry(request);
+
+        assertFalse(loanListActiveResponse.getLoansList().isEmpty());
+        assertEquals(loanSummaryDtos.get(0).getCurrentUnpaidRepaymentAmount().add(loanSummaryDtos.get(0).getTotalOverdueAmount()).toString(), loanListActiveResponse.getLoansList().get(0).getAmounts().getActualRepaymentAmount().getValue().getRawValue());
     }
 
     @Test
@@ -185,6 +209,8 @@ class LoanInquiryServiceImplTest extends BaseUnitTest {
     void givenLoanListActiveRequest_whenGetArchivedLoanSummaryIsNotEmptyWithSettledStatus_thenReturnNotEmptyLoanSummaryList() {
         List<LoanSummaryDto> loanSummaryDtos = loanSummaryMockHandler.mockLoanSummaries();
         loanSummaryDtos.get(0).setStatus(LoanSummaryDto.Status.SETTLED);
+        loanSummaryDtos.get(0).setNextRepaymentDate(CurrentDateUtils.getCurrentLocalDate().minusDays(1));
+        loanSummaryDtos.get(0).setTotalOverdueAmount(new BigDecimal(10_000_000));
         when(loanEstablishmentFeignHandler.getArchivedLoanSummaryByCif(any(String.class)))
                 .thenReturn(loanSummaryDtos);
 
@@ -192,6 +218,7 @@ class LoanInquiryServiceImplTest extends BaseUnitTest {
         LoanListArchiveResponse loanListArchiveResponse = loanInquiryService.archivedLoanInquiry(request);
 
         assertFalse(loanListArchiveResponse.getLoansList().isEmpty());
+        assertEquals(loanSummaryDtos.get(0).getTotalOverdueAmount().toString(), loanListArchiveResponse.getLoansList().get(0).getAmounts().getActualRepaymentAmount().getValue().getRawValue());
     }
 
     @AfterEach

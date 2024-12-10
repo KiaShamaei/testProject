@@ -34,6 +34,7 @@ import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
 import ir.rahgozin.loan.retail.model.mapper.ActionButtonMapperImpl;
 import ir.rahgozin.loan.retail.repository.condition.ConditionTemplateSectionRepository;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
+import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplateSection;
 import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
 import ir.rahgozin.loan.retail.repository.hint.entity.Hint;
 import ir.rahgozin.loan.retail.repository.product.entity.Product;
@@ -57,7 +58,7 @@ import ir.rahgozin.loan.retail.service.product.impl.ProductStatusServiceImpl;
 import ir.rahgozin.loan.retail.service.productgraylist.ProductGrayListManagementService;
 import ir.rahgozin.loan.retail.service.productgraylist.ProductGrayListService;
 import ir.rahgozin.loan.retail.service.productgraylist.impl.ProductGrayListManagementServiceImpl;
-import ir.rahgozin.loan.retail.utils.*;
+import ir.rahgozin.loan.retail.utils.mockhandler.*;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import org.junit.jupiter.api.AfterEach;
@@ -136,7 +137,8 @@ import static org.mockito.Mockito.*;
         WaitingCreditStateAdapterStrategyImpl.class,
         InProgressCreditStateAdapterStrategyImpl.class,
         CompletedCreditStateAdapterStrategyImpl.class,
-        HintManagementServiceImpl.class
+        HintManagementServiceImpl.class,
+        FailureStateAdapter.class
 })
 class ConditionManagementServiceImplTest extends BaseUnitTest {
     @Autowired
@@ -246,6 +248,10 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
     void givenGetConditionTemplateCommand_whenLoanApplicationStateIsRejected_thenFooterHasTwoActionButtons() {
         when(conditionTemplateSectionRepository.findByConditionTemplate(any(ConditionTemplate.class)))
                 .thenReturn(conditionSectionMockHandler.getSectionsForRejectedState());
+        Product product = productMockHandler.mockProductForCondition(ConditionTemplate.State.WAITING_FOR_SIGN, false);
+        product.setCancelable(false);
+        when(productService.getByCode(any()))
+                .thenReturn(product);
         GetConditionTemplateCommand request = new GetConditionTemplateCommand();
         request.setRequestId(UUID.randomUUID().toString());
         request.setProductCode("123");
@@ -259,7 +265,7 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
         assertEquals("Test Absolute Address 1", conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().get(0).getActionUri().getAbsoluteString());
         assertEquals("Test Title 2", conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().get(1).getTitle());
         assertEquals("Test Absolute Address 2", conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().get(1).getActionUri().getAbsoluteString());
-
+        assertTrue(conditionTemplate.getLoanConditionTemplate().getFooter().getActionButtonsList().get(1).getDisabled());
     }
 
     @Test
@@ -631,8 +637,9 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
 
     @Test
     void givenGetConditionTemplateCommand_whenCreditEngineInquiryFailed_thenReturnConditionTemplateInExternalInquiryFailedState() {
+        List<ConditionTemplateSection> conditionTemplateSections = conditionSectionMockHandler.mockExternalInquiryFailedTemplateSection();
         when(conditionTemplateSectionRepository.findByConditionTemplate(any(ConditionTemplate.class)))
-                .thenReturn(conditionSectionMockHandler.mockExternalInquiryFailedTemplateSection());
+                .thenReturn(conditionTemplateSections);
         when(creditEngineFeignHandler.getConditionCreditState(anyString(), anyString()))
                 .thenThrow(new RuntimeException("credit engine is down"));
         when(productService.getProductHints(anyString()))
@@ -651,15 +658,15 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
 
         LoanGetConditionTemplateResponse conditionTemplate = conditionManagementService.getConditionTemplate(request);
 
-        assertNotNull(conditionTemplate.getLoanConditionTemplate().getSections(0).getMarkDown().getMarkdownText());
-        assertNotNull(conditionTemplate.getLoanConditionTemplate().getSections(0).getMarkDown().getTitle());
-        assertNotNull(conditionTemplate.getLoanConditionTemplate().getSections(0).getMarkDown().getImage());
-        assertNotNull(conditionTemplate.getLoanConditionTemplate().getSections(0).getMarkDown().getStyle());
+        assertNotNull(conditionTemplate.getLoanConditionTemplate().getSections(0).getFailureState().getTitle());
+        assertNotNull(conditionTemplate.getLoanConditionTemplate().getSections(0).getFailureState().getDescription());
+        assertNotNull(conditionTemplate.getLoanConditionTemplate().getSections(0).getFailureState().getAction());
+        assertNotNull(conditionTemplate.getLoanConditionTemplate().getSections(0).getFailureState().getIllustrationImage());
 
         assertEquals(1, conditionTemplate.getLoanConditionTemplate().getSectionsCount());
         assertEquals(0, conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getActionButtonsCount());
         assertEquals(0, conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().getCreditStateStepsCount());
-        assertEquals(false, conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().hasBadgeStatus());
+        assertFalse(conditionTemplate.getLoanConditionTemplate().getSections(0).getCreditState().hasBadgeStatus());
     }
 
     @AfterEach

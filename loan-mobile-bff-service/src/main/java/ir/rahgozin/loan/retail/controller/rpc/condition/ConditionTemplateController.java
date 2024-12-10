@@ -23,8 +23,9 @@ public class ConditionTemplateController {
     @PostMapping("/get")
     public LoanGetConditionTemplateResponse getConditionTemplate(@RequestHeader("x-request-id") String requestId,
                                                                  @RequestBody LoanGetConditionTemplateRequest request) {
-        log.info("Get Template by ProductCode {}, LoanApplicationReference={}", request.getLoanConditionTemplateQuery().getLoanApplicationId(),
-            request.getLoanConditionTemplateQuery().getProductId());
+        log.info("Get Template by ProductCode {}, LoanApplicationReference={}",
+            request.getLoanConditionTemplateQuery().getProductId(),
+            request.getLoanConditionTemplateQuery().getLoanApplicationId());
         return service.getConditionTemplate(mapper.toGetConditionTemplateCommand(requestId, request));
     }
 }

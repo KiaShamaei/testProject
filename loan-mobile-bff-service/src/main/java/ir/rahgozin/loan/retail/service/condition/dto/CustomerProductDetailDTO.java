@@ -13,5 +13,6 @@ public class CustomerProductDetailDTO {
     boolean isGrayList;
     boolean isWhiteList;
     boolean isCreditEngineInquiryRequired;
+    boolean cancelLoanDisabled;
     boolean isExternalInquiryFailed;
 }

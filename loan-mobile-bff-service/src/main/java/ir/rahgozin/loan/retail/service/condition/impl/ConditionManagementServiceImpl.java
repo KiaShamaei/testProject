@@ -75,7 +75,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         log.info("The product that the template of it has been fetched is {}", product.getCode());
 
         Set<ConditionTemplate> templates = product.getConditionTemplates();
-        log.debug("For the Product Code {} there are these templates {}", product.getCode(), templates.stream().map(ConditionTemplate::getCode).toList());
+        log.info("For the Product Code {} there are these templates {}", product.getCode(), templates.stream().map(ConditionTemplate::getCode).toList());
 
         ProductStatusDto productStatusDto = getLoanApplicationDto.isPresent() ?
                 getProductStatusDto(getLoanApplicationDto.get(), cif) : getEligableProductStatusDto(product.getCode(), cif);
@@ -96,6 +96,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
                 .isGrayList(productGrayListManagementService.isGrayList(product, productStatusDto, cif))
                 .isCreditEngineInquiryRequired(product.isCreditEngineInquiryRequired())
                 .isExternalInquiryFailed(isExternalInquiryFailed)
+                .cancelLoanDisabled(!product.getCancelable())
                 .build();
 
         ConditionTemplate.State templateState = getTemplateState(getLoanApplicationDto, productStatusDto, creditState, cif, customerProductDetailDTO);
@@ -107,7 +108,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         log.info("Template is opted, template id {}, code {}", template.getId(), template.getCode());
 
         List<ConditionSection> conditionSections = getConditionSectionsOfTemplate(template);
-        log.info("Sections of templates, section ids {}", conditionSections.stream().map(ConditionSection::getId).toList());
+        log.info("Sections of template id: {}, section ids {}", template.getId(), conditionSections.stream().map(ConditionSection::getId).toList());
 
         if (Objects.nonNull(sectionChildId) && conditionSections.stream().noneMatch(conditionSection -> conditionSection.getId().equals(sectionChildId))) {
             throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_SECTION_FOR_TEMPLATE_NOT_FOUND);
@@ -206,7 +207,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
             .toList();
 
         if (filteredTemplate.size() != 1) {
-            log.info("Either no template was found or more than one of the found for the Product {}", product.getCode());
+            log.error("Either no template was found or more than one of the found for the Product {}", product.getCode());
             throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_FOUND_ONE_SPECIFIC_TEMPLATE_FOR_PRODUCT);
         }
 

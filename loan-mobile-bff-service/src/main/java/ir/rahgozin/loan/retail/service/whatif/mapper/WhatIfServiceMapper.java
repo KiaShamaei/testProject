@@ -9,7 +9,6 @@ import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtil;
 import ir.rahgozin.loan.retail.model.ProductHint;
 import ir.rahgozin.loan.retail.model.dto.GetWhatifDto;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
-import ir.rahgozin.loan.retail.model.enumuration.BannerColorEnum;
 import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
 import ir.rahgozin.loan.retail.service.whatif.model.WhatIfResult;
 import ir.rahgozin.loanschedule.enumerations.LoanScheduleTypeEnum;
@@ -44,8 +43,9 @@ public abstract class WhatIfServiceMapper {
     @Mapping(target = "id", source = "productStatusDto.code", qualifiedByName = "mapId")
     @Mapping(target = "maximumAmount", source = "productStatusDto.maxAmount")
     @Mapping(target = "maximumInstallments", source = "productStatusDto.maxInstallmentCount")
-    @Mapping(target = "image", expression = "java(imageAssetFactory.createImagePath(globalAppInfo.getProductCardBaseImagePath().concat(BannerColorEnum.BLUE.getBannerColor()), BannerColorEnum.BLUE.getBannerColor()))")
-    public abstract LoanProduct toLoanProduct(ProductStatusDto productStatusDto, BannerColorEnum bannerColorEnum);
+    @Mapping(target = "image", expression = "java(imageAssetFactory.createImagePath(cardPath.concat(productStatusDto.getCode()), productStatusDto.getCode()))")
+    @Mapping(target = "icon", expression = "java(imageAssetFactory.createImagePath(cardPath.concat(productStatusDto.getCode()), productStatusDto.getCode()))")
+    public abstract LoanProduct toLoanProduct(ProductStatusDto productStatusDto, String cardPath);
 
     public abstract GetWhatifDto toGetWhatifDto(WhatIfResult whatIfResult);
 

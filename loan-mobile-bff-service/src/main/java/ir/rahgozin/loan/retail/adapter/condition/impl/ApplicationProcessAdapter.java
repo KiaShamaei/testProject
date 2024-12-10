@@ -6,6 +6,7 @@ import ir.rahgozin.loan.retail.adapter.condition.LoanConditionSectionAdapter;
 import ir.rahgozin.loan.retail.adapter.condition.model.LoanConditionSectionAdapterDTO;
 import ir.rahgozin.loan.retail.adapter.loanapplication.LoanApplicationAdapter;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
+import ir.rahgozin.loan.retail.model.mapper.ActionButtonMapper;
 import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.retail.service.condition.dto.ApplicationProcessDTO;
 import ir.rahgozin.loan.retail.service.condition.mapper.ConditionTemplateMapper;
@@ -27,6 +28,7 @@ import static ir.rahgozin.loan.retail.model.enumuration.SectionType.PRIMARY;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class ApplicationProcessAdapter implements LoanConditionSectionAdapter<LoanConditionSection> {
     final ConditionTemplateMapper conditionTemplateMapper;
+    final ActionButtonMapper actionButtonMapper;
     final LoanApplicationAdapter loanApplicationAdapter;
 
     @Override
@@ -38,7 +40,7 @@ public class ApplicationProcessAdapter implements LoanConditionSectionAdapter<Lo
         processDTO.setLoanApplication(loanApplicationAdapter.adaptLoanApplication(loanApplicationDto, PRIMARY));
         LoanApplicationProcess.Builder loanApplicationProcess = conditionTemplateMapper.toLoanApplicationProcess(processDTO).toBuilder();
         if (processDTO.getButtonAction() != null) {
-            loanApplicationProcess.setActionButton(conditionTemplateMapper.toLoanActionButton(processDTO.getButtonAction()));
+            loanApplicationProcess.setActionButton(actionButtonMapper.toActionButton(processDTO.getButtonAction()));
         }
         return loanConditionSectionBuilder.setId(dto.getSectionId())
             .setConditionSectionChildId(dto.getSectionChileId())

@@ -15,7 +15,7 @@ import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.retail.service.productplan.ProductPlanService;
 import ir.rahgozin.loan.retail.service.productplan.mapper.ProductPlanServiceMapper;
 import ir.rahgozin.loan.retail.service.productplan.mapper.ProductPlanServiceMapperImpl;
-import ir.rahgozin.loan.retail.utils.ProductMockHandler;
+import ir.rahgozin.loan.retail.utils.mockhandler.ProductMockHandler;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -125,9 +125,9 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
 
         List<ProductPlan> plans = new ArrayList<>();
-        plans.add(productMockHandler.mockProductPlan(BigDecimal.valueOf(700_000), BigDecimal.valueOf(800_000), 4,
+        plans.add(productMockHandler.mockProductPlan(BigDecimal.valueOf(700_000), BigDecimal.valueOf(800_000), BigDecimal.valueOf(4),
                 3, 3, "1"));
-        plans.add(productMockHandler.mockProductPlan(BigDecimal.valueOf(900_000), BigDecimal.valueOf(1_000_000), 4,
+        plans.add(productMockHandler.mockProductPlan(BigDecimal.valueOf(900_000), BigDecimal.valueOf(1_000_000), BigDecimal.valueOf(4),
                 1, 4, "2"));
         when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
                 .thenReturn(plans);
@@ -148,9 +148,9 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
 
         List<ProductPlan> plans = new ArrayList<>();
-        plans.add(productMockHandler.mockProductPlan(BigDecimal.valueOf(700_000), BigDecimal.valueOf(800_000), 1,
+        plans.add(productMockHandler.mockProductPlan(BigDecimal.valueOf(700_000), BigDecimal.valueOf(800_000), BigDecimal.valueOf(1),
                 3, 3, "1"));
-        plans.add(productMockHandler.mockProductPlan(BigDecimal.valueOf(900_000), BigDecimal.valueOf(1_000_000), 4,
+        plans.add(productMockHandler.mockProductPlan(BigDecimal.valueOf(900_000), BigDecimal.valueOf(1_000_000), BigDecimal.valueOf(4),
                 1, 4, "2"));
         when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
                 .thenReturn(plans);
@@ -177,9 +177,9 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
 
         List<ProductPlan> plans = new ArrayList<>();
-        plans.add(productMockHandler.mockProductPlan(BigDecimal.valueOf(700_000), BigDecimal.valueOf(800_000), 1,
+        plans.add(productMockHandler.mockProductPlan(BigDecimal.valueOf(700_000), BigDecimal.valueOf(800_000), BigDecimal.valueOf(1),
                 3, 3, "1"));
-        plans.add(productMockHandler.mockProductPlan(BigDecimal.valueOf(500_000), BigDecimal.valueOf(600_000), 4,
+        plans.add(productMockHandler.mockProductPlan(BigDecimal.valueOf(500_000), BigDecimal.valueOf(600_000), BigDecimal.valueOf(4),
                 1, 4, "2"));
         when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
                 .thenReturn(plans);
@@ -198,7 +198,7 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
 
         when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
-                .thenReturn(List.of(productMockHandler.mockProductPlan(BigDecimal.valueOf(700000), BigDecimal.valueOf(1000000), 4,
+                .thenReturn(List.of(productMockHandler.mockProductPlan(BigDecimal.valueOf(700000), BigDecimal.valueOf(1000000), BigDecimal.valueOf(4),
                         5, 12, "5")));
         ProductStatusDto statusDto = productMockHandler.mockProductStatusDto();
         List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(statusDto, Optional.empty(), Optional.empty());
@@ -274,7 +274,7 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
 
         when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
-                .thenReturn(List.of(productMockHandler.mockProductPlan(BigDecimal.valueOf(700000), BigDecimal.valueOf(700000), 1,
+                .thenReturn(List.of(productMockHandler.mockProductPlan(BigDecimal.valueOf(700000), BigDecimal.valueOf(700000), BigDecimal.valueOf(1),
                         1, 12, "12")));
         ProductStatusDto statusDto = productMockHandler.mockProductStatusDto();
         List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(statusDto, Optional.empty(), Optional.empty());
@@ -325,9 +325,10 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         productPlan.setProduct(productMockHandler.mockProduct(SectionType.PRIMARY));
         productPlan.setFromAmount(BigDecimal.valueOf(100_000_000));
         productPlan.setToAmount(BigDecimal.valueOf(400_000_000));
-        productPlan.setAmountDivider(3);
+        productPlan.setAmountsValue(BigDecimal.valueOf(3));
         productPlan.setFromInstallment(6);
         productPlan.setToInstallment(6);
+        productPlan.setAmountsCalculationType(ProductPlan.AmountsCalculationType.DIVIDER);
         productPlan.setInstallmentsValue("1");
         productPlan.setInstallmentsCalculationType(ProductPlan.InstallmentsCalculationType.DIVIDER);
         productPlan.setEnabled(true);
@@ -367,9 +368,10 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         productPlan.setProduct(productMockHandler.mockProduct(SectionType.PRIMARY));
         productPlan.setFromAmount(BigDecimal.valueOf(100_000_000));
         productPlan.setToAmount(BigDecimal.valueOf(400_000_000));
-        productPlan.setAmountDivider(3);
+        productPlan.setAmountsValue(BigDecimal.valueOf(3));
         productPlan.setFromInstallment(3);
         productPlan.setToInstallment(9);
+        productPlan.setAmountsCalculationType(ProductPlan.AmountsCalculationType.DIVIDER);
         productPlan.setInstallmentsValue("2");
         productPlan.setInstallmentsCalculationType(ProductPlan.InstallmentsCalculationType.DIVIDER);
         productPlan.setEnabled(true);
@@ -399,9 +401,10 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         productPlan.setProduct(productMockHandler.mockProduct(SectionType.PRIMARY));
         productPlan.setFromAmount(BigDecimal.valueOf(10_000_000));
         productPlan.setToAmount(BigDecimal.valueOf(100_000_000));
-        productPlan.setAmountDivider(4);
+        productPlan.setAmountsValue(BigDecimal.valueOf(4));
         productPlan.setFromInstallment(1);
         productPlan.setToInstallment(9);
+        productPlan.setAmountsCalculationType(ProductPlan.AmountsCalculationType.DIVIDER);
         productPlan.setInstallmentsValue("2");
         productPlan.setInstallmentsCalculationType(ProductPlan.InstallmentsCalculationType.DIVIDER);
         productPlan.setEnabled(true);
@@ -410,9 +413,10 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         secondPlan.setProduct(productMockHandler.mockProduct(SectionType.PRIMARY));
         secondPlan.setFromAmount(BigDecimal.valueOf(100_000_000));
         secondPlan.setToAmount(BigDecimal.valueOf(400_000_000));
-        secondPlan.setAmountDivider(6);
+        secondPlan.setAmountsValue(BigDecimal.valueOf(6));
         secondPlan.setFromInstallment(1);
         secondPlan.setToInstallment(18);
+        secondPlan.setAmountsCalculationType(ProductPlan.AmountsCalculationType.DIVIDER);
         secondPlan.setInstallmentsValue("2");
         secondPlan.setInstallmentsCalculationType(ProductPlan.InstallmentsCalculationType.DIVIDER);
         secondPlan.setEnabled(true);
@@ -443,9 +447,10 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         firstPlan.setProduct(productMockHandler.mockProduct(SectionType.PRIMARY));
         firstPlan.setFromAmount(BigDecimal.valueOf(100_000_000));
         firstPlan.setToAmount(BigDecimal.valueOf(400_000_000));
-        firstPlan.setAmountDivider(4);
+        firstPlan.setAmountsValue(BigDecimal.valueOf(4));
         firstPlan.setFromInstallment(3);
         firstPlan.setToInstallment(9);
+        firstPlan.setAmountsCalculationType(ProductPlan.AmountsCalculationType.DIVIDER);
         firstPlan.setInstallmentsValue("3");
         firstPlan.setInstallmentsCalculationType(ProductPlan.InstallmentsCalculationType.DIVIDER);
         firstPlan.setEnabled(true);
@@ -454,9 +459,10 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         secondPlan.setProduct(productMockHandler.mockProduct(SectionType.PRIMARY));
         secondPlan.setFromAmount(BigDecimal.valueOf(300_000_000));
         secondPlan.setToAmount(BigDecimal.valueOf(400_000_000));
-        secondPlan.setAmountDivider(4);
+        secondPlan.setAmountsValue(BigDecimal.valueOf(4));
         secondPlan.setFromInstallment(3);
         secondPlan.setToInstallment(9);
+        secondPlan.setAmountsCalculationType(ProductPlan.AmountsCalculationType.DIVIDER);
         secondPlan.setInstallmentsValue("3");
         secondPlan.setInstallmentsCalculationType(ProductPlan.InstallmentsCalculationType.DIVIDER);
         secondPlan.setEnabled(true);
@@ -483,9 +489,10 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         firstPlan.setProduct(productMockHandler.mockProduct(SectionType.PRIMARY));
         firstPlan.setFromAmount(BigDecimal.valueOf(100_000_000));
         firstPlan.setToAmount(BigDecimal.valueOf(400_000_000));
-        firstPlan.setAmountDivider(4);
+        firstPlan.setAmountsValue(BigDecimal.valueOf(4));
         firstPlan.setFromInstallment(3);
         firstPlan.setToInstallment(9);
+        firstPlan.setAmountsCalculationType(ProductPlan.AmountsCalculationType.DIVIDER);
         firstPlan.setInstallmentsValue("3");
         firstPlan.setInstallmentsCalculationType(ProductPlan.InstallmentsCalculationType.DIVIDER);
         firstPlan.setEnabled(true);
@@ -494,9 +501,10 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         secondPlan.setProduct(productMockHandler.mockProduct(SectionType.PRIMARY));
         secondPlan.setFromAmount(BigDecimal.valueOf(100_000_000));
         secondPlan.setToAmount(BigDecimal.valueOf(400_000_000));
-        secondPlan.setAmountDivider(4);
+        secondPlan.setAmountsValue(BigDecimal.valueOf(4));
         secondPlan.setFromInstallment(3);
         secondPlan.setToInstallment(9);
+        secondPlan.setAmountsCalculationType(ProductPlan.AmountsCalculationType.DIVIDER);
         secondPlan.setInstallmentsValue("3");
         secondPlan.setInstallmentsCalculationType(ProductPlan.InstallmentsCalculationType.DIVIDER);
         secondPlan.setEnabled(true);
@@ -523,9 +531,10 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         firstPlan.setProduct(productMockHandler.mockProduct(SectionType.PRIMARY));
         firstPlan.setFromAmount(BigDecimal.valueOf(100_000_000));
         firstPlan.setToAmount(BigDecimal.valueOf(400_000_000));
-        firstPlan.setAmountDivider(4);
+        firstPlan.setAmountsValue(BigDecimal.valueOf(4));
         firstPlan.setFromInstallment(3);
         firstPlan.setToInstallment(9);
+        firstPlan.setAmountsCalculationType(ProductPlan.AmountsCalculationType.DIVIDER);
         firstPlan.setInstallmentsValue("3");
         firstPlan.setInstallmentsCalculationType(ProductPlan.InstallmentsCalculationType.DIVIDER);
         firstPlan.setEnabled(true);
@@ -534,9 +543,10 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         secondPlan.setProduct(productMockHandler.mockProduct(SectionType.PRIMARY));
         secondPlan.setFromAmount(BigDecimal.valueOf(400_000_000));
         secondPlan.setToAmount(BigDecimal.valueOf(100_000_000));
-        secondPlan.setAmountDivider(4);
+        secondPlan.setAmountsValue(BigDecimal.valueOf(4));
         secondPlan.setFromInstallment(3);
         secondPlan.setToInstallment(9);
+        secondPlan.setAmountsCalculationType(ProductPlan.AmountsCalculationType.DIVIDER);
         secondPlan.setInstallmentsValue("3");
         secondPlan.setInstallmentsCalculationType(ProductPlan.InstallmentsCalculationType.DIVIDER);
         secondPlan.setEnabled(true);
@@ -621,11 +631,14 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         List<ProductPlan> plans = productMockHandler.mockProductPlans();
         plans.get(0).setFromInstallment(1);
         plans.get(0).setToInstallment(9);
+        plans.get(0).setAmountsCalculationType(ProductPlan.AmountsCalculationType.DIVIDER);
         plans.get(0).setInstallmentsValue("5,6,7,8,9");
         plans.get(1).setFromInstallment(1);
         plans.get(1).setToInstallment(9);
+        plans.get(1).setAmountsCalculationType(ProductPlan.AmountsCalculationType.DIVIDER);
         plans.get(2).setFromInstallment(1);
         plans.get(2).setToInstallment(18);
+        plans.get(2).setAmountsCalculationType(ProductPlan.AmountsCalculationType.DIVIDER);
         plans.get(2).setInstallmentsValue("9,12,14,18");
 
         when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
@@ -644,7 +657,6 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
     }
 
 
-
     @ParameterizedTest
     @MethodSource({"mockProductStatusDTOs"})
     void givenMultiplePlanAndMinAndMaxFilter_whenGeneratingDecisionParam_thenReturnListInLimitedValues(ProductStatusDto productStatusDto) {
@@ -652,11 +664,130 @@ class ProductPlanServiceImplTest extends BaseUnitTest {
         List<ProductPlan> plans = productMockHandler.mockProductPlans();
         plans.get(0).setFromInstallment(1);
         plans.get(0).setToInstallment(9);
+        plans.get(0).setAmountsCalculationType(ProductPlan.AmountsCalculationType.DIVIDER);
         plans.get(0).setInstallmentsValue("5,6,7,8,9");
         plans.get(1).setFromInstallment(1);
         plans.get(1).setToInstallment(9);
+        plans.get(1).setAmountsCalculationType(ProductPlan.AmountsCalculationType.DIVIDER);
         plans.get(2).setFromInstallment(1);
         plans.get(2).setToInstallment(18);
+        plans.get(2).setAmountsCalculationType(ProductPlan.AmountsCalculationType.DIVIDER);
+        plans.get(2).setInstallmentsValue("9,12,14,18");
+        when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
+                .thenReturn(plans);
+
+        BigDecimal min = BigDecimal.valueOf(20_000_000);
+        BigDecimal max = BigDecimal.valueOf(100_000_000);
+        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(productStatusDto, Optional.of(min), Optional.of(max));
+
+        BigDecimal theMinimumFromAmountInPlans = plans.stream().map(ProductPlan::getFromAmount).min(BigDecimal::compareTo).get();
+        BigDecimal theMaximumToAmountInPlans = plans.stream().map(ProductPlan::getToAmount).max(BigDecimal::compareTo).get();
+        BigDecimal theMinimumPrincipalAmount = BigDecimalUtils.max(BigDecimalUtils.max(theMinimumFromAmountInPlans, min), productStatusDto.getMinAmount());
+        BigDecimal theMaximumPrincipalAmount = BigDecimalUtils.min(BigDecimalUtils.min(theMaximumToAmountInPlans, max), productStatusDto.getMaxAmount());
+
+        assertNotNull(decisionParams);
+        assertTrue(decisionParams.stream().noneMatch(decisionParam -> BigDecimalUtils.isGreaterThan(decisionParam.getLoanPrincipalAmount(), theMaximumPrincipalAmount)));
+        assertTrue(decisionParams.stream().noneMatch(decisionParam -> BigDecimalUtils.isLessThan(decisionParam.getLoanPrincipalAmount(), theMinimumPrincipalAmount)));
+        assertTrue(decisionParams.stream().noneMatch(decisionParam -> decisionParam.getLoanTerm() < productStatusDto.getMinInstallmentCount()));
+        assertTrue(decisionParams.stream().noneMatch(decisionParam -> decisionParam.getLoanTerm() > productStatusDto.getMaxInstallmentCount()));
+        assertTrue(BigDecimalUtils.areEqual(theMaximumPrincipalAmount, decisionParams.get(decisionParams.size() - 1).getLoanPrincipalAmount()));
+        assertTrue(BigDecimalUtils.areEqual(theMinimumPrincipalAmount, decisionParams.get(0).getLoanPrincipalAmount()));
+    }
+
+    @ParameterizedTest
+    @MethodSource({"mockProductStatusDTOs"})
+    void givenMultiplePlan_whenAmountsCalculationTypeIsFixedInterval_thenReturnListInLimitedValues(ProductStatusDto productStatusDto) {
+        when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
+        List<ProductPlan> plans = productMockHandler.mockProductPlans();
+        plans.get(0).setFromInstallment(1);
+        plans.get(0).setToInstallment(9);
+        plans.get(0).setAmountsCalculationType(ProductPlan.AmountsCalculationType.FIXED_INTERVAL);
+        plans.get(0).setAmountsValue(new BigDecimal(10_000_000));
+        plans.get(0).setInstallmentsValue("5,6,7,8,9");
+        plans.get(1).setFromInstallment(1);
+        plans.get(1).setToInstallment(9);
+        plans.get(1).setAmountsCalculationType(ProductPlan.AmountsCalculationType.DIVIDER);
+        plans.get(2).setFromInstallment(1);
+        plans.get(2).setToInstallment(18);
+        plans.get(2).setAmountsCalculationType(ProductPlan.AmountsCalculationType.FIXED_INTERVAL);
+        plans.get(2).setAmountsValue(new BigDecimal(70_000_000));
+        plans.get(2).setInstallmentsValue("9,12,14,18");
+        when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
+                .thenReturn(plans);
+
+        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(productStatusDto, Optional.empty(), Optional.empty());
+
+        BigDecimal theMinimumFromAmountInPlans = plans.stream().map(ProductPlan::getFromAmount).min(BigDecimal::compareTo).get();
+        BigDecimal theMaximumToAmountInPlans = plans.stream().map(ProductPlan::getToAmount).max(BigDecimal::compareTo).get();
+        BigDecimal theMinimumPrincipalAmount = BigDecimalUtils.max(theMinimumFromAmountInPlans, productStatusDto.getMinAmount());
+        BigDecimal theMaximumPrincipalAmount = BigDecimalUtils.min(theMaximumToAmountInPlans, productStatusDto.getMaxAmount());
+
+        assertNotNull(decisionParams);
+        assertTrue(decisionParams.stream().noneMatch(decisionParam -> BigDecimalUtils.isGreaterThan(decisionParam.getLoanPrincipalAmount(), theMaximumPrincipalAmount)));
+        assertTrue(decisionParams.stream().noneMatch(decisionParam -> BigDecimalUtils.isLessThan(decisionParam.getLoanPrincipalAmount(), theMinimumPrincipalAmount)));
+        assertTrue(decisionParams.stream().noneMatch(decisionParam -> decisionParam.getLoanTerm() < productStatusDto.getMinInstallmentCount()));
+        assertTrue(decisionParams.stream().noneMatch(decisionParam -> decisionParam.getLoanTerm() > productStatusDto.getMaxInstallmentCount()));
+        assertTrue(BigDecimalUtils.areEqual(theMaximumPrincipalAmount, decisionParams.get(decisionParams.size() - 1).getLoanPrincipalAmount()));
+        assertTrue(BigDecimalUtils.areEqual(theMinimumPrincipalAmount, decisionParams.get(0).getLoanPrincipalAmount()));
+    }
+
+    @ParameterizedTest
+    @MethodSource({"mockProductStatusDTOs"})
+    void givenMultiplePlan_whenAmountsCalculationTypeIsFixedIntervalAndProductStatusAmountIsLessThanPlanRange_thenReturnListInLimitedValues(ProductStatusDto productStatusDto) {
+        when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
+        productStatusDto.setMinAmount(BigDecimal.valueOf(12_000_000));
+        productStatusDto.setMaxAmount(BigDecimal.valueOf(19_000_000));
+        List<ProductPlan> plans = productMockHandler.mockProductPlans();
+        plans.get(0).setFromInstallment(1);
+        plans.get(0).setToInstallment(9);
+        plans.get(0).setAmountsCalculationType(ProductPlan.AmountsCalculationType.FIXED_INTERVAL);
+        plans.get(0).setAmountsValue(new BigDecimal(10000000));
+        plans.get(0).setInstallmentsValue("5,6,7,8,9");
+        plans.get(1).setFromInstallment(1);
+        plans.get(1).setToInstallment(9);
+        plans.get(1).setAmountsCalculationType(ProductPlan.AmountsCalculationType.DIVIDER);
+        plans.get(2).setFromInstallment(1);
+        plans.get(2).setToInstallment(18);
+        plans.get(2).setAmountsCalculationType(ProductPlan.AmountsCalculationType.FIXED_INTERVAL);
+        plans.get(2).setAmountsValue(new BigDecimal(70000000));
+        plans.get(2).setInstallmentsValue("9,12,14,18");
+        when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
+                .thenReturn(plans);
+
+        List<DecisionParam> decisionParams = productPlanService.generateDecisionParams(productStatusDto, Optional.empty(), Optional.empty());
+
+        BigDecimal theMinimumFromAmountInPlans = plans.stream().map(ProductPlan::getFromAmount).min(BigDecimal::compareTo).get();
+        BigDecimal theMaximumToAmountInPlans = plans.stream().map(ProductPlan::getToAmount).max(BigDecimal::compareTo).get();
+        BigDecimal theMinimumPrincipalAmount = BigDecimalUtils.max(theMinimumFromAmountInPlans, productStatusDto.getMinAmount());
+        BigDecimal theMaximumPrincipalAmount = BigDecimalUtils.min(theMaximumToAmountInPlans, productStatusDto.getMaxAmount());
+
+        assertNotNull(decisionParams);
+        assertTrue(decisionParams.stream().noneMatch(decisionParam -> BigDecimalUtils.isGreaterThan(decisionParam.getLoanPrincipalAmount(), theMaximumPrincipalAmount)));
+        assertTrue(decisionParams.stream().noneMatch(decisionParam -> BigDecimalUtils.isLessThan(decisionParam.getLoanPrincipalAmount(), theMinimumPrincipalAmount)));
+        assertTrue(decisionParams.stream().noneMatch(decisionParam -> decisionParam.getLoanTerm() < productStatusDto.getMinInstallmentCount()));
+        assertTrue(decisionParams.stream().noneMatch(decisionParam -> decisionParam.getLoanTerm() > productStatusDto.getMaxInstallmentCount()));
+        assertTrue(BigDecimalUtils.areEqual(theMaximumPrincipalAmount, decisionParams.get(decisionParams.size() - 1).getLoanPrincipalAmount()));
+        assertTrue(BigDecimalUtils.areEqual(theMinimumPrincipalAmount, decisionParams.get(0).getLoanPrincipalAmount()));
+    }
+
+    @ParameterizedTest
+    @MethodSource({"mockProductStatusDTOs"})
+    void givenMultiplePlan_whenAmountsCalculationTypeIsFixedIntervalWithMinAndMax_thenReturnListInLimitedValues(ProductStatusDto productStatusDto) {
+        when(systemConfig.getWhatIfMaxModes()).thenReturn(300);
+        List<ProductPlan> plans = productMockHandler.mockProductPlans();
+        plans.get(0).setFromInstallment(1);
+        plans.get(0).setToInstallment(9);
+        plans.get(0).setAmountsCalculationType(ProductPlan.AmountsCalculationType.FIXED_INTERVAL);
+        plans.get(0).setAmountsValue(new BigDecimal(10000000));
+        plans.get(0).setInstallmentsValue("5,6,7,8,9");
+        plans.get(1).setFromInstallment(1);
+        plans.get(1).setToInstallment(9);
+        plans.get(1).setAmountsCalculationType(ProductPlan.AmountsCalculationType.FIXED_INTERVAL);
+        plans.get(1).setAmountsValue(new BigDecimal(17000000));
+        plans.get(2).setFromInstallment(1);
+        plans.get(2).setToInstallment(18);
+        plans.get(2).setAmountsCalculationType(ProductPlan.AmountsCalculationType.FIXED_INTERVAL);
+        plans.get(2).setAmountsValue(new BigDecimal(70000000));
         plans.get(2).setInstallmentsValue("9,12,14,18");
         when(repository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), eq(true)))
                 .thenReturn(plans);

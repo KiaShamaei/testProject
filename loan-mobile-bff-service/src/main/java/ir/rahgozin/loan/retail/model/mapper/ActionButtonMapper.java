@@ -10,7 +10,7 @@ import solutions.saman.base.URI;
 import solutions.saman.presentation.ActionButtonSize;
 import solutions.saman.presentation.ActionButtonStyle;
 
-@Mapper(config = MapstructConfig.class)
+@Mapper(componentModel = "spring", config = MapstructConfig.class)
 public interface ActionButtonMapper {
     @Mapping(target = "title", source = "button.title")
     @Mapping(target = "disabled", source = "button.disabled")
@@ -22,8 +22,8 @@ public interface ActionButtonMapper {
     @ValueMapping(target = "ACTION_BUTTON_STYLE_TEXT", source = "TEXT")
     @ValueMapping(target = "ACTION_BUTTON_STYLE_PRIMARY", source = "PRIMARY")
     @ValueMapping(target = "ACTION_BUTTON_STYLE_SECONDARY", source = "SECONDARY")
-    @ValueMapping(target = "ACTION_BUTTON_STYLE_SECONDARY", source = "TERTIARY")
-    @ValueMapping(target = "ACTION_BUTTON_STYLE_SECONDARY", source = "DESTRUCTIVE")
+    @ValueMapping(target = "ACTION_BUTTON_STYLE_TERTIARY", source = "TERTIARY")
+    @ValueMapping(target = "ACTION_BUTTON_STYLE_DESTRUCTIVE", source = "DESTRUCTIVE")
     @ValueMapping(target = "ACTION_BUTTON_STYLE_UNSPECIFIED", source = MappingConstants.ANY_UNMAPPED)
     ActionButtonStyle toActionButtonStyle(ActionButton.LoanActionButtonStyle loanActionButtonStyle);
 

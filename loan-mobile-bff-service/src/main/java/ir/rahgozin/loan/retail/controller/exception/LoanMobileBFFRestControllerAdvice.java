@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
 import javax.servlet.http.HttpServletRequest;
+import java.text.MessageFormat;
 import java.util.Arrays;
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -33,10 +34,11 @@ public class LoanMobileBFFRestControllerAdvice {
         response.setCode(getConvertedToIntegerErrorCode(e.getCode()));
         response.addInternalErrorName(e.getErrorName());
         Optional<String> errorMessage = MessageUtil.getErrorMessage(e.getErrorName());
-        response.setMessage(errorMessage.orElseGet(() -> MessageUtil.getErrorMessage(ErrorMessageKey.UNHANDLED_ERROR)));
         if (errorMessage.isPresent()) {
+            response.setMessage(MessageFormat.format(errorMessage.get(), e.getArgs()));
             response.addDetail("args", Arrays.toString(e.getArgs()));
         } else {
+            response.setMessage(MessageUtil.getErrorMessage(ErrorMessageKey.UNHANDLED_ERROR));
             response.addDetail("reason", "message not found.");
         }
         return new ResponseEntity<>(response, HttpStatus.UNPROCESSABLE_ENTITY);

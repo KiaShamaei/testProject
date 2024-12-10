@@ -89,9 +89,8 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
             reInquiryAvailabilityDto.setAvailable(!loanApplicationDto.getLastInquiryDate().plusMinutes(inquiryCoolDown)
                     .isAfter(CurrentDateUtils.getCurrentZonedDateTime()));
             if (!reInquiryAvailabilityDto.isAvailable()) {
-                long daysBetweenInquiries = DateUtils.calculateDaysBetween(CurrentDateUtils.getCurrentZonedDateTime(), loanApplicationDto.getLastInquiryDate().plusMinutes(inquiryCoolDown));
-                daysBetweenInquiries = BigDecimalUtils.max(BigDecimal.ONE, BigDecimal.valueOf(daysBetweenInquiries)).intValue();
-                String message = String.format(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_REJECTED_SCORE_NO_RETRY),
+                long daysBetweenInquiries = getDaysUntilNextInquiryAvailable(loanApplicationDto, inquiryCoolDown);
+                String message = String.format(bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOAN_APPLICATION_INQUIRY_REJECTED_DISABLED_MESSAGE).getStringValue(),
                         NumberUtil.getFarsiNumber(String.valueOf(Math.toIntExact(daysBetweenInquiries))));
                 reInquiryAvailabilityDto.setDisabledMessage(message);
             }
@@ -100,6 +99,11 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
         return reInquiryAvailabilityDto;
     }
 
+    private long getDaysUntilNextInquiryAvailable(GetLoanApplicationDto loanApplicationDto, Long inquiryCoolDown) {
+        long daysBetweenInquiries = DateUtils.calculateDaysBetween(CurrentDateUtils.getCurrentZonedDateTime(), loanApplicationDto.getLastInquiryDate().plusMinutes(inquiryCoolDown));
+        daysBetweenInquiries = BigDecimalUtils.max(BigDecimal.ONE, BigDecimal.valueOf(daysBetweenInquiries)).intValue();
+        return daysBetweenInquiries;
+    }
 
     private LoanApplication buildWaitingForInquiryLoanApplication(GetLoanApplicationDto loanApplicationDto, SectionType sectionType) {
         return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto), globalAppInfo.getWhiteListProductImagePath()).toBuilder()
@@ -182,7 +186,7 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
                 .stream().filter(inquiryResultKey -> inquiryResultKey.equals(InquiryResultErrorKeysEnum.SCORING_FAILED.name())).findFirst();
 
             if (scoringInquiryKey.isPresent()) {
-                message = MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_SCORING_FAILED);
+                message = getScoringFailedMessage(loanApplicationDto);
             } else {
                 List<String> parameters = new ArrayList<>();
                 if (!inquiryResultKeys.isEmpty()) {
@@ -194,7 +198,7 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
                             parameters.add(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_BOUNCED_CHEQUE_INQUIRY_FAILED));
                         }
                     });
-                    message = String.format(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_MAIN_INQUIRY_FAILED), StringUtils.join(parameters, " و "));
+                    message = getMainInquiryFailedMessage(loanApplicationDto, StringUtils.join(parameters, " و "));
                 }
             }
         }
@@ -207,12 +211,26 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
             .setCurrentStep(LoanApplicationStep.newBuilder().setInquiryResult(stepBuilder))
             .setStatus(LocalizedLoanApplicationStatus
                 .newBuilder()
-                .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_SETUP_IN_PROCESS)
+                .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_DENIED)
                 .setLocalizedDescription(inquiryRejectedMessage)
                 .build())
             .setPrincipalAmount(protoMapperUtil.mapAmount(Optional.ofNullable(loanApplicationDto.getLoanPrincipalAmount())
                 .orElse(BigDecimal.ZERO)))
             .build();
+    }
+
+    private String getMainInquiryFailedMessage(GetLoanApplicationDto loanApplicationDto, String parameter) {
+        Long inquiryCoolDown = configFeignHandler.getInquiryCoolDownCuration().getValue();
+        long daysBetweenInquiries = getDaysUntilNextInquiryAvailable(loanApplicationDto, inquiryCoolDown);
+        return String.format(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_MAIN_INQUIRY_FAILED), parameter, NumberUtil.getFarsiNumber(String.valueOf(Math.toIntExact(daysBetweenInquiries))));
+    }
+
+    private String getScoringFailedMessage(GetLoanApplicationDto loanApplicationDto) {
+        Long inquiryCoolDown = configFeignHandler.getInquiryCoolDownCuration().getValue();
+        long daysBetweenInquiries = getDaysUntilNextInquiryAvailable(loanApplicationDto, inquiryCoolDown);
+        String message = MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_SCORING_FAILED);
+        message = String.format(message, NumberUtil.getFarsiNumber(String.valueOf(Math.toIntExact(daysBetweenInquiries))));
+        return message;
     }
 
     private LoanApplication buildInquiryExpiredLoanApplication(GetLoanApplicationDto loanApplicationDto, SectionType sectionType) {

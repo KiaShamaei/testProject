@@ -19,6 +19,9 @@ import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtilImpl;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtilImpl;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
+import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
+import ir.rahgozin.loan.retail.model.mapper.ActionButtonMapperImpl;
+import ir.rahgozin.loan.retail.repository.bffconfiguration.entity.BFFConfiguration;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
 import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
 import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
@@ -27,7 +30,7 @@ import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.retail.service.hint.impl.HintProfileServiceImpl;
 import ir.rahgozin.loan.retail.service.hint.mapper.HintMapperImpl;
 import ir.rahgozin.loan.retail.service.product.ProductService;
-import ir.rahgozin.loan.retail.utils.*;
+import ir.rahgozin.loan.retail.utils.mockhandler.*;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import org.junit.jupiter.api.BeforeEach;
@@ -65,7 +68,8 @@ import static org.mockito.Mockito.when;
         ProductMockHandler.class,
         StringMapperUtilImpl.class,
         ProtoMathUtil.class,
-        BannerMockHandler.class
+        BannerMockHandler.class,
+        ActionButtonMapperImpl.class,
 })
 class FooterActionButtonAdapterTest extends BaseUnitTest {
     @Autowired
@@ -111,6 +115,10 @@ class FooterActionButtonAdapterTest extends BaseUnitTest {
                 .thenReturn(imageAssetFactoryMockHandler.mockImageAsset());
         when(configFeignHandler.getInquiryCoolDownCuration())
                 .thenReturn(new GetConfigDto("COOL_DOWN_DURATION", 1440L));
+        BFFConfiguration bffConfiguration = new BFFConfiguration();
+        bffConfiguration.setValue("action://toast/display?message=test&event.action=reinquiry-disabled");
+        when(bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOAN_APPLICATION_INQUIRY_REJECTED_DISABLED_MESSAGE))
+                .thenReturn(bffConfiguration);
     }
 
     @Test

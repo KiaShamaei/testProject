@@ -15,7 +15,7 @@ public interface ProductPlanRepository extends JpaRepository<ProductPlan, Long> 
     @Cacheable(value = ProductPlanCacheConfig.PRODUCT_PLAN_CACHE, key = "{#productCode, #enabled}")
     List<ProductPlan> findAllByProduct_CodeAndEnabledOrderByFromAmount(@Param("productCode") String productCode, @Param("enabled") boolean enabled);
 
-    @Cacheable(value = ProductPlanCacheConfig.PRODUCT_PLAN_CACHE, key = "#ids")
-    List<ProductPlan> findAllByIdInOrderById(List<Long> ids);
+    @Cacheable(value = ProductPlanCacheConfig.PRODUCT_PLAN_CACHE, key = "{#ids, #enabled}")
+    List<ProductPlan> findAllByIdInAndEnabledOrderByFromAmount(List<Long> ids, boolean enabled);
 }
 

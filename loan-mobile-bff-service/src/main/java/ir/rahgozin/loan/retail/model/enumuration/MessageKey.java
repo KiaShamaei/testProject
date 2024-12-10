@@ -37,7 +37,6 @@ public enum MessageKey {
     LOAN_APPLICATION_STATUS_WAITING_FOR_SIGN("loan.application.status.waiting.for.sign"),
     LOAN_APPLICATION_STATUS_INQUIRY_REJECTED("loan.application.status.inquiry.rejected"),
     LOAN_APPLICATION_INQUIRY_REJECTED_NO_RETRY("loan.application.inquiry.result.message.INQUIRY_REJECTED.false"),
-    LOAN_APPLICATION_INQUIRY_REJECTED_SCORE_NO_RETRY("loan.application.inquiry.result.message.INQUIRY_REJECTED.score.false"),
     LOAN_APPLICATION_INQUIRY_REJECTED_RETRY("loan.application.inquiry.result.message.INQUIRY_REJECTED.true"),
     LOAN_APPLICATION_INQUIRY_EXPIRED("loan.application.inquiry.expired"),
     LOAN_APPLICATION_INQUIRY_EXPIRED_MESSAGE("loan.application.inquiry.result.message.INQUIRY_EXPIRED"),
@@ -111,7 +110,9 @@ public enum MessageKey {
     //badge text
     CONDITION_CREDIT_STATE_BADGE_ACTIVE("condition.credit.state.badge.active"),
     CONDITION_CREDIT_STATE_BADGE_INACTIVE("condition.credit.state.badge.inactive"),
-    CONDITION_CREDIT_STATE_BADGE_WAITING_FOR_ACTIVATION("condition.credit.state.badge.waiting_for_activation");
+    CONDITION_CREDIT_STATE_BADGE_WAITING_FOR_ACTIVATION("condition.credit.state.badge.waiting_for_activation"),
+
+    LOAN_PRODUCT_PREFIX("loan.product.prefix");
     final String key;
 
 }
