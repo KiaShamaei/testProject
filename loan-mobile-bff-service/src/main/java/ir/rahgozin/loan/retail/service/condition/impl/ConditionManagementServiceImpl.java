@@ -12,6 +12,7 @@ import ir.rahgozin.loan.retail.client.loanonboarding.ProductOnboardingFeignHandl
 import ir.rahgozin.loan.retail.client.loanorigination.LoanOriginationFeignHandler;
 import ir.rahgozin.loan.retail.client.party.PartyFeignHandler;
 import ir.rahgozin.loan.retail.client.party.model.CustomerInfoDTO;
+import ir.rahgozin.loan.retail.infrastructure.exception.MobileExceptionErrorCodeEnum;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ByteStringUtil;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtil;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
@@ -225,11 +226,15 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
             .toList();
 
         if (filteredTemplate.size() != 1) {
-            log.error("Either no template was found or more than one of the found for the Product {}", product.getCode());
+            log.info("Either no template was found or more than one of the found for the Product {}", product.getCode());
             throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_FOUND_ONE_SPECIFIC_TEMPLATE_FOR_PRODUCT);
         }
 
         ConditionTemplate template = filteredTemplate.stream().findFirst().get();
+        if (!template.getSupportedStatesInConditionPage().contains(template.getState())) {
+            log.info("Template with state {} and id {} for product Code {} does not have a conditional state",template.getState(), template.getCode(), product.getCode());
+            throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_CONDITION_TEMPLATE_STATE_IS_NOT_SUPPORTED);
+        }
         log.info("Template of Product Code {} is {}", product.getCode(), template.getCode());
         return template;
     }

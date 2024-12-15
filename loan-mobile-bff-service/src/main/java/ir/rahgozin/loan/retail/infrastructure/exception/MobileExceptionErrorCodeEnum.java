@@ -25,7 +25,7 @@ public enum MobileExceptionErrorCodeEnum implements ErrorCodeEnumInterface {
     ERROR_PAN_NOT_FOUND(HttpStatus.BAD_REQUEST, "error.msg.pan.not.found", "010-00023"),
     ERROR_REQUIRED_GUARANTORS_NOT_INTRODUCED(HttpStatus.BAD_REQUEST, "error.msg.required.guarantors.not.introduced", "010-00024"),
     GUARANTOR_IS_ALREADY_ADDED(HttpStatus.BAD_REQUEST, "error.msg.the.guarantor.is.already.added", "010-00025"),
-    ;
+    ERROR_CONDITION_TEMPLATE_STATE_IS_NOT_SUPPORTED(HttpStatus.INTERNAL_SERVER_ERROR, "error.msg.condition.template.state.is.not.supported", "010-00026");
 
     private HttpStatus httpStatus;
     private String errorName;
