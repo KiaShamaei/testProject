@@ -8,6 +8,7 @@ import ir.rahgozin.loan.retail.adapter.loanapplication.impl.LoanApplicationAdapt
 import ir.rahgozin.loan.retail.adapter.loanapplication.mapper.LoanApplicationMapperImpl;
 import ir.rahgozin.loan.retail.adapter.loanbanner.impl.LoanBannerAdapterImpl;
 import ir.rahgozin.loan.retail.adapter.loanbanner.mapper.LoanBannerMapperImpl;
+import ir.rahgozin.loan.retail.adapter.loanguarantee.impl.LoanGuaranteeAdapterImpl;
 import ir.rahgozin.loan.retail.adapter.loanproduct.impl.LoanProductAdapterImpl;
 import ir.rahgozin.loan.retail.adapter.loanproduct.mapper.LoanProductMapperImpl;
 import ir.rahgozin.loan.retail.adapter.loansummary.impl.LoanSummaryAdapterImpl;
@@ -116,7 +117,8 @@ import static org.mockito.Mockito.when;
         ProductPlanServiceMapperImpl.class,
         LoanSummaryServiceMapperImpl.class,
         HintMapperImpl.class,
-        GuarantorMapperImpl.class
+        GuarantorMapperImpl.class,
+        LoanGuaranteeAdapterImpl.class
 })
 class WhatIfServiceImplTest extends BaseUnitTest {
     @Autowired

@@ -6,4 +6,5 @@ public enum SectionType {
     PRIMARY,
     SECONDARY,
     LOAN_SUMMARY,
+    GUARANTEE,
 }

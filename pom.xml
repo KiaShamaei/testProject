@@ -217,7 +217,7 @@
         <dependency>
             <groupId>com.samanpr.blu</groupId>
             <artifactId>protobuf-lib</artifactId>
-            <version>1.376</version>
+            <version>1.379</version>
         </dependency>
         <dependency>
             <groupId>org.springframework.cloud</groupId>

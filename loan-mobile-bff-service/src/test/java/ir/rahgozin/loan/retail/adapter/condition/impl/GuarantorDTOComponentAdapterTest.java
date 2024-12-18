@@ -6,6 +6,7 @@ import ir.rahgozin.loan.retail.base.BaseUnitTest;
 import ir.rahgozin.loan.retail.infrastructure.utils.GlobalAppInfo;
 import ir.rahgozin.loan.retail.infrastructure.utils.ImageAssetFactory;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
+import ir.rahgozin.loan.retail.model.dto.GuarantorDTO;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.retail.model.mapper.ActionButtonMapperImpl;
@@ -104,7 +105,7 @@ class GuarantorDTOComponentAdapterTest extends BaseUnitTest {
         note.put(ConditionSectionBundle.PRODUCT, productStatusDtos.get(0));
         note.put(ConditionSectionBundle.CONDITION_SECTION, "1");
         note.put(ConditionSectionBundle.LOAN_APPLICATION, loanApplicationDto);
-        List<String> guarantorsCif = loanApplicationDto.getGuarantors().stream().map(GetLoanApplicationDto.GuarantorDTO::getCif).toList();
+        List<String> guarantorsCif = loanApplicationDto.getGuarantors().stream().map(GuarantorDTO::getCif).toList();
         note.put(ConditionSectionBundle.CUSTOMER_PRODUCT_DETAILS, productMockHandler.mockCustomerProductDetailDto(guarantorsCif));
 
         var guarantorComponentDTO = conditionSectionMockHandler.mockGuarantorComponentDTO();

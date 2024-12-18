@@ -12,6 +12,7 @@ import ir.rahgozin.loan.retail.config.FeignClientsConstant;
 import ir.rahgozin.loan.retail.controller.rpc.loanapplication.LoanApplicationController;
 import ir.rahgozin.loan.retail.infrastructure.utils.MessageUtil;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
+import ir.rahgozin.loan.retail.model.dto.GuarantorDTO;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.retail.model.enumuration.HintKey;
@@ -255,8 +256,8 @@ class ConditionTemplateControllerIT extends BaseIntegrationTest {
                 customerInfoDTO, HttpStatus.OK);
 
         GetLoanApplicationDto getLoanApplicationDto = LoanApplicationMockHandler.mockGetLoanApplicationDtoWithGuarantor(GetLoanApplicationDto.Status.WAITING_FOR_ADD_GUARANTOR, 2, 2);
-        getLoanApplicationDto.getGuarantors().get(0).setStatus(GetLoanApplicationDto.GuarantorStatus.NOT_APPROVED);
-        getLoanApplicationDto.getGuarantors().get(1).setStatus(GetLoanApplicationDto.GuarantorStatus.APPROVED);
+        getLoanApplicationDto.getGuarantors().get(0).setStatus(GuarantorDTO.GuarantorStatus.NOT_APPROVED);
+        getLoanApplicationDto.getGuarantors().get(1).setStatus(GuarantorDTO.GuarantorStatus.APPROVED);
         getLoanApplicationDto.setCif(TestHelper.getUSER_CIF());
         getLoanApplicationDto.setCreditProductCode(product.getCode());
         WireMockFactory.stubForGetRequestMatching(FeignClientsConstant.LOAN_GET_LOAN_APPLICATION.replace("{loanApplicationReference}", request.getLoanConditionTemplateQuery().getLoanApplicationId()),

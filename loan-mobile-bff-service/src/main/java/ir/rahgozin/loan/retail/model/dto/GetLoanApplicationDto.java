@@ -50,39 +50,4 @@ public class GetLoanApplicationDto {
         WAITING_FOR_APPROVE_GUARANTOR
         ;
     }
-
-    @Setter
-    @Getter
-    @FieldDefaults(level = AccessLevel.PRIVATE)
-    public static class GuarantorDTO {
-        Integer index;
-
-        String cif;
-
-        GuarantorStatus status;
-    }
-
-    public enum GuarantorStatus {
-        INIT,
-        WAITING_FOR_APPROVE,
-        APPROVED,
-        NOT_APPROVED,
-        WAITING_FOR_INQUIRY,
-        INQUIRY_REJECTED,
-        INQUIRY_ACCEPTED,
-        WAITING_FOR_CUSTOMER_SIGN,
-        WAITING_FOR_SIGN,
-        /**
-         * This status must be set only if guarantor status is not "GUARANTEED" yet(Not Confirmed in Samat)
-         * This status will happen in any step like these Guaranteed User delete guarantor manually, loan application expiration or cancellation.
-         */
-        CANCELED,
-        SIGNED,
-        GUARANTEED,
-        /**
-         * This status must be set only if guarantor has passed "GUARANTEED" status(Any Step After Sending to Samat)
-         * This status will happen when loan is canceled.
-         */
-        DE_LINKED
-    }
 }

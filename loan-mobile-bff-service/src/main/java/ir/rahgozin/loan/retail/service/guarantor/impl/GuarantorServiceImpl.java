@@ -11,6 +11,7 @@ import ir.rahgozin.loan.retail.client.loanorigination.model.AddCustomerGuarantor
 import ir.rahgozin.loan.retail.infrastructure.exception.MobileExceptionErrorCodeEnum;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtil;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
+import ir.rahgozin.loan.retail.model.dto.GuarantorDTO;
 import ir.rahgozin.loan.retail.service.guarantor.GuarantorService;
 import ir.rahgozin.loan.retail.service.guarantor.StatusConstants;
 import lombok.AccessLevel;
@@ -89,7 +90,7 @@ public class GuarantorServiceImpl implements GuarantorService {
         log.info("fetch loan application from loan to register guarantor validations");
         GetLoanApplicationDto loanApplication = loanOriginationFeignHandler.getLoanApplicationByReference(loanApplicationId);
 
-        List<GetLoanApplicationDto.GuarantorDTO> guarantorDTOS = Optional.ofNullable(loanApplication.getGuarantors())
+        List<GuarantorDTO> guarantorDTOS = Optional.ofNullable(loanApplication.getGuarantors())
                 .orElseThrow(() -> new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_REQUIRED_GUARANTORS_NOT_INTRODUCED));
 
         if (guarantorDTOS.size() != loanApplication.getGuarantorsCount()) {

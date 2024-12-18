@@ -13,6 +13,7 @@ import ir.rahgozin.loan.retail.client.account.AccountFeignHandler;
 import ir.rahgozin.loan.retail.client.config.ConfigFeignHandler;
 import ir.rahgozin.loan.retail.client.loanestablishment.LoanEstablishmentFeignHandler;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
+import ir.rahgozin.loan.retail.model.dto.GuarantorDTO;
 import ir.rahgozin.loan.retail.model.dto.LoanSummaryDto;
 import ir.rahgozin.loan.retail.model.enumuration.*;
 import ir.rahgozin.loan.retail.model.enumuration.SectionType;
@@ -60,7 +61,7 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
         Optional<LoanSummaryDto> loanSummaryDto;
         switch (loanApplicationDto.getLoanApplicationStatus()) {
             case WAITING_FOR_ADD_GUARANTOR:
-                return buildWaitingForAddGuarantorLoanApplication(loanApplicationDto, sectionType);
+                return buildWaitingForAddGuarantorLoanApplication(loanApplicationDto);
             case WAITING_FOR_APPROVE_GUARANTOR:
                 return buildWaitingForGuarantorApproveLoanApplication(loanApplicationDto);
             case WAITING_FOR_INQUIRY:
@@ -440,14 +441,14 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
         return loanBuilder.build();
     }
 
-    private LoanApplication buildWaitingForAddGuarantorLoanApplication(GetLoanApplicationDto loanApplicationDto, SectionType sectionType) {
+    private LoanApplication buildWaitingForAddGuarantorLoanApplication(GetLoanApplicationDto loanApplicationDto) {
         LoanApplicationStepIntroduceGuarantor.Builder guarantorStepbuilder = LoanApplicationStepIntroduceGuarantor.newBuilder();
-        Map<Integer, GetLoanApplicationDto.GuarantorDTO> guarantorMap = Optional.ofNullable(loanApplicationDto.getGuarantors())
-                .orElse(Collections.emptyList()).stream().collect(Collectors.toMap(GetLoanApplicationDto.GuarantorDTO::getIndex, Function.identity()));
+        Map<Integer, GuarantorDTO> guarantorMap = Optional.ofNullable(loanApplicationDto.getGuarantors())
+                .orElse(Collections.emptyList()).stream().collect(Collectors.toMap(GuarantorDTO::getIndex, Function.identity()));
 
         for (int i = 0; i < loanApplicationDto.getGuarantorsCount(); i++) {
             if (guarantorMap.containsKey(i)) {
-                GetLoanApplicationDto.GuarantorDTO guarantorDTO = guarantorMap.get(i);
+                GuarantorDTO guarantorDTO = guarantorMap.get(i);
                 LoanApplicationGuarantorInfo guarantorInfo = guarantorMapper.toLoanApplicationGuarantorInfo(guarantorDTO);
                 LoanApplicationGuarantorInfo.Builder guarantorInfoBuilder = guarantorInfo.toBuilder();
                 if (Objects.isNull(guarantorDTO.getIndex())) {
@@ -474,12 +475,12 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
 
     private LoanApplication buildWaitingForGuarantorApproveLoanApplication(GetLoanApplicationDto loanApplicationDto) {
         LoanApplicationStepGuarantorApproveWaiting.Builder guarantorStepbuilder = LoanApplicationStepGuarantorApproveWaiting.newBuilder();
-        Map<Integer, GetLoanApplicationDto.GuarantorDTO> guarantorMap = Optional.ofNullable(loanApplicationDto.getGuarantors())
-                .orElse(Collections.emptyList()).stream().collect(Collectors.toMap(GetLoanApplicationDto.GuarantorDTO::getIndex, Function.identity()));
+        Map<Integer, GuarantorDTO> guarantorMap = Optional.ofNullable(loanApplicationDto.getGuarantors())
+                .orElse(Collections.emptyList()).stream().collect(Collectors.toMap(GuarantorDTO::getIndex, Function.identity()));
 
         for (int i = 0; i < loanApplicationDto.getGuarantorsCount(); i++) {
             if (guarantorMap.containsKey(i)) {
-                GetLoanApplicationDto.GuarantorDTO guarantorDTO = guarantorMap.get(i);
+                GuarantorDTO guarantorDTO = guarantorMap.get(i);
                 LoanApplicationGuarantorInfo guarantorInfo = guarantorMapper.toLoanApplicationGuarantorInfo(guarantorDTO);
                 LoanApplicationGuarantorInfo.Builder guarantorInfoBuilder = guarantorInfo.toBuilder();
                 if (Objects.isNull(guarantorDTO.getIndex())) {

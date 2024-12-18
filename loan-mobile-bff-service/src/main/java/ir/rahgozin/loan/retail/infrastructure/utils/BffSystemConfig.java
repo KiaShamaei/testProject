@@ -40,5 +40,6 @@ public class BffSystemConfig {
         String grayListProduct;
         String creditState;
         String loanApplicationProcesses;
+        String guaranteeImage;
     }
 }

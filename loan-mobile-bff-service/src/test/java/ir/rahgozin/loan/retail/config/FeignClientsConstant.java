@@ -15,6 +15,7 @@ public class FeignClientsConstant {
     public static final String LOAN_GET_IN_PROGRESS_LOAN_APPLICATION = "/api/v1/loan-applications?q=inProgress&cif={cif}";
     public static final String LOAN_POST_CONFIG_IS_DIGITAL_SIGN_REQUIRED = "/api/v1/configurations/is-digital-signature-required.*";
     public static final String LOAN_GET_LOAN_SUMMARIES = "/api/v1/loan-summaries.*";
+    public static final String LOAN_GET_LOAN_GUARANTEE_REQUESTS = "/api/v1/loan-applications/loan-guarantee-requests.*";
 
     //    ACCOUNT
     public static final String ACCOUNT_POST_CUSTOMER_INQUIRY = "/account/api/v3/customers/inquiry";
