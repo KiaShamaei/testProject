@@ -126,7 +126,7 @@ public class GuarantorServiceImpl implements GuarantorService {
             List<AccountInquiryDTO.Saving> savings = Optional.ofNullable(accountInquiryDTO.getSavings())
                     .orElseThrow(() -> new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_IBAN_NOT_FOUND));
 
-            AccountInquiryDTO.Saving savingAccount = savings.stream().filter(saving -> saving.getIban().equals(inquiredValue)).findFirst()
+            AccountInquiryDTO.Saving savingAccount = savings.stream().filter(saving -> inquiredValue.equals(saving.getIban())).findFirst()
                     .orElseThrow(() -> new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_IBAN_NOT_FOUND));
             if (savingAccount.getStatus().getId() != StatusConstants.ACTIVATE.getCode()) {
                 log.info("IBAN with status: {} can't be guarantor", savingAccount);
@@ -135,7 +135,7 @@ public class GuarantorServiceImpl implements GuarantorService {
         } else if (InquiryKeyType.PAN.equals(inquiryKeyType)) {
             List<AccountInquiryDTO.Card> cards = Optional.ofNullable(accountInquiryDTO.getCards())
                     .orElseThrow(() -> new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_PAN_NOT_FOUND));
-            AccountInquiryDTO.Card cardResponse = cards.stream().filter(card -> card.getPan().equals(inquiredValue)).findFirst()
+            AccountInquiryDTO.Card cardResponse = cards.stream().filter(card -> inquiredValue.equals(card.getPan())).findFirst()
                     .orElseThrow(() -> new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_PAN_NOT_FOUND));
             if (!cardResponse.getStatus().equals("VALID")) {
                 log.info("PAN with status: {} can't be guarantor", cardResponse);
