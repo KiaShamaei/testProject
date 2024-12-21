@@ -5,6 +5,7 @@ import ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
 import ir.rahgozin.loan.retail.client.creditengine.model.CreditEngineResponseDto;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
+import ir.rahgozin.loan.retail.model.dto.GuarantorDTO;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.retail.model.enumuration.CreditEngineReason;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
@@ -71,9 +72,9 @@ public class ConditionTemplateServiceImpl implements ConditionTemplateService {
             return conditionTemplateMapper.toTemplateState(loanApplicationDto.getLoanApplicationStatus());
         }
 
-        List<GetLoanApplicationDto.GuarantorDTO> guarantorDTOS = Optional.ofNullable(loanApplicationDto.getGuarantors())
+        List<GuarantorDTO> guarantorDTOS = Optional.ofNullable(loanApplicationDto.getGuarantors())
                 .orElse(new ArrayList<>());
-        boolean hasNotApprovedGuarantor = guarantorDTOS.stream().anyMatch(guarantorDTO -> guarantorDTO.getStatus().equals(GetLoanApplicationDto.GuarantorStatus.NOT_APPROVED));
+        boolean hasNotApprovedGuarantor = guarantorDTOS.stream().anyMatch(guarantorDTO -> guarantorDTO.getStatus().equals(GuarantorDTO.GuarantorStatus.NOT_APPROVED));
         switch (loanApplicationDto.getLoanApplicationStatus()) {
             case WAITING_FOR_ADD_GUARANTOR -> {
                 if (hasNotApprovedGuarantor) {

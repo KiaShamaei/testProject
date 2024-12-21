@@ -26,8 +26,16 @@ public class SectionMockHandler {
         section2.setPriority(2);
         section2.setStatus(SectionStatus.ACTIVE);
 
+        Section section3 = new Section();
+        section3.setId(2L);
+        section3.setTitle("section3");
+        section3.setType(SectionType.GUARANTEE);
+        section3.setPriority(3);
+        section3.setStatus(SectionStatus.ACTIVE);
+
         sectionList.add(section1);
         sectionList.add(section2);
+        sectionList.add(section3);
         return sectionList;
     }
 }

@@ -7,7 +7,7 @@ import solutions.saman.presentation.ImageAsset;
 
 @Profile("test")
 public class ImageAssetFactoryMockHandler {
-    public ImageAsset mockImageAsset() {
+    public static ImageAsset mockImageAsset() {
         return BImageAsset.builder("light.com")
                 .svgRelativePath("svg.com")
                 .pdfRelativePath("pdf.com")

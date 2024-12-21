@@ -9,6 +9,8 @@ import ir.rahgozin.loan.retail.model.command.CreateLoanApplicationCommand;
 import ir.rahgozin.loan.retail.model.command.SignLoanApplicationCommand;
 import ir.rahgozin.loan.retail.model.dto.DraftContractDto;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
+import ir.rahgozin.loan.retail.model.dto.LoanGuaranteeDTO;
+import ir.rahgozin.loan.retail.model.dto.LoanGuaranteeRequestDTO;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
 
@@ -60,4 +62,10 @@ public interface LoanOriginationFeign {
     @PostMapping("/api/v1/loan-applications/{loanApplicationReference}/guarantors/register")
     GetLoanApplicationDto registerGuarantor(@RequestHeader("x-request-id") String requestId,
                                             @PathVariable("loanApplicationReference") String loanApplicationReference);
+
+    @GetMapping("/api/v1/loan-applications/loan-guarantees/{guaranteeId}")
+    LoanGuaranteeDTO getLoanGuaranteeByGuaranteeId(@PathVariable("guaranteeId") String guaranteeId);
+
+    @GetMapping("/api/v1/loan-applications/loan-guarantee-requests")
+    List<LoanGuaranteeRequestDTO> getLoanGuaranteeRequestByCif(@RequestParam(value = "cif") String cif);
 }

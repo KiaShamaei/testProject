@@ -6,6 +6,7 @@ import ir.rahgozin.loan.retail.adapter.loanapplication.impl.LoanApplicationAdapt
 import ir.rahgozin.loan.retail.adapter.loanapplication.mapper.LoanApplicationMapper;
 import ir.rahgozin.loan.retail.adapter.loanapplication.mapper.LoanApplicationMapperImpl;
 import ir.rahgozin.loan.retail.adapter.loanbanner.LoanBannerAdapter;
+import ir.rahgozin.loan.retail.adapter.loanguarantee.impl.LoanGuaranteeAdapterImpl;
 import ir.rahgozin.loan.retail.adapter.loanproduct.LoanProductAdapter;
 import ir.rahgozin.loan.retail.adapter.loanproduct.impl.LoanProductAdapterImpl;
 import ir.rahgozin.loan.retail.adapter.loanproduct.mapper.LoanProductMapper;
@@ -85,7 +86,8 @@ import static org.mockito.ArgumentMatchers.any;
         BFFConfigurationMockHandler.class,
         LoanOnboardingFeignHandlerImpl.class,
         HintMockHandler.class,
-        GuarantorMapperImpl.class
+        GuarantorMapperImpl.class,
+        LoanGuaranteeAdapterImpl.class
 })
 public class SectionInquiryServiceImplTest extends BaseUnitTest {
     @MockBean

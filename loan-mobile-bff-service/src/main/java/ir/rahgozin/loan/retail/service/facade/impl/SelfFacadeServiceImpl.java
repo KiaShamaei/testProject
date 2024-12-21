@@ -897,12 +897,12 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
     private LoanApplication buildWaitingForAddGuarantorLoanApplication(GetLoanApplicationDto loanApplicationDto) {
         LoanApplicationStepIntroduceGuarantor.Builder guarantorStepbuilder = LoanApplicationStepIntroduceGuarantor.newBuilder();
-        Map<Integer, GetLoanApplicationDto.GuarantorDTO> guarantorMap = Optional.ofNullable(loanApplicationDto.getGuarantors())
-                .orElse(Collections.emptyList()).stream().collect(Collectors.toMap(GetLoanApplicationDto.GuarantorDTO::getIndex, Function.identity()));
+        Map<Integer, GuarantorDTO> guarantorMap = Optional.ofNullable(loanApplicationDto.getGuarantors())
+                .orElse(Collections.emptyList()).stream().collect(Collectors.toMap(GuarantorDTO::getIndex, Function.identity()));
 
         for (int i = 0; i < loanApplicationDto.getGuarantorsCount(); i++) {
             if (guarantorMap.containsKey(i)) {
-                GetLoanApplicationDto.GuarantorDTO guarantorDTO = guarantorMap.get(i);
+                GuarantorDTO guarantorDTO = guarantorMap.get(i);
                 LoanApplicationGuarantorInfo guarantorInfo = guarantorMapper.toLoanApplicationGuarantorInfo(guarantorDTO);
                 LoanApplicationGuarantorInfo.Builder guarantorInfoBuilder = guarantorInfo.toBuilder();
                 if (Objects.isNull(guarantorDTO.getIndex())) {
@@ -928,12 +928,12 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
     private LoanApplication buildWaitingForGuarantorApproveLoanApplication(GetLoanApplicationDto loanApplicationDto) {
         LoanApplicationStepGuarantorApproveWaiting.Builder guarantorStepbuilder = LoanApplicationStepGuarantorApproveWaiting.newBuilder();
-        Map<Integer, GetLoanApplicationDto.GuarantorDTO> guarantorMap = Optional.ofNullable(loanApplicationDto.getGuarantors())
-                .orElse(Collections.emptyList()).stream().collect(Collectors.toMap(GetLoanApplicationDto.GuarantorDTO::getIndex, Function.identity()));
+        Map<Integer, GuarantorDTO> guarantorMap = Optional.ofNullable(loanApplicationDto.getGuarantors())
+                .orElse(Collections.emptyList()).stream().collect(Collectors.toMap(GuarantorDTO::getIndex, Function.identity()));
 
         for (int i = 0; i < loanApplicationDto.getGuarantorsCount(); i++) {
             if (guarantorMap.containsKey(i)) {
-                GetLoanApplicationDto.GuarantorDTO guarantorDTO = guarantorMap.get(i);
+                GuarantorDTO guarantorDTO = guarantorMap.get(i);
                 LoanApplicationGuarantorInfo guarantorInfo = guarantorMapper.toLoanApplicationGuarantorInfo(guarantorDTO);
                 LoanApplicationGuarantorInfo.Builder guarantorInfoBuilder = guarantorInfo.toBuilder();
                 if (Objects.isNull(guarantorDTO.getIndex())) {

@@ -1,7 +1,7 @@
 package ir.rahgozin.loan.retail.model.mapper;
 
 import ir.rahgozin.loan.retail.infrastructure.config.MapstructConfig;
-import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
+import ir.rahgozin.loan.retail.model.dto.GuarantorDTO;
 import org.mapstruct.*;
 import solutions.saman.bluebank.LoanApplicationGuarantorInfo;
 import solutions.saman.bluebank.LoanApplicationGuarantorStatus;
@@ -12,7 +12,7 @@ public interface GuarantorMapper {
     @Mapping(target = "guarantorIndex", source = "index", conditionExpression = "java(guarantorDTO.getIndex() != null)")
     @Mapping(target = "customerId", source = "cif", conditionExpression = "java(guarantorDTO.getCif() != null)")
     @Mapping(target = "guarantorStatus", source = "status", qualifiedByName = "toLoanApplicationGuarantorStatus")
-    LoanApplicationGuarantorInfo toLoanApplicationGuarantorInfo(GetLoanApplicationDto.GuarantorDTO guarantorDTO);
+    LoanApplicationGuarantorInfo toLoanApplicationGuarantorInfo(GuarantorDTO guarantorDTO);
 
     @Named("toLoanApplicationGuarantorStatus")
     @ValueMapping(target = "LOAN_APPLICATION_GUARANTOR_STATUS_WAITING_FOR_APPROVE", source = "WAITING_FOR_APPROVE")
@@ -27,5 +27,5 @@ public interface GuarantorMapper {
     @ValueMapping(target = "LOAN_APPLICATION_GUARANTOR_STATUS_INIT", source = "INIT")
     @ValueMapping(target = "LOAN_APPLICATION_GUARANTOR_STATUS_GUARANTEED", source = "GUARANTEED")
     @ValueMapping(target = "LOAN_APPLICATION_GUARANTOR_STATUS_UNSPECIFIED", source = MappingConstants.ANY_UNMAPPED)
-    LoanApplicationGuarantorStatus toLoanApplicationGuarantorStatus(GetLoanApplicationDto.GuarantorStatus guarantorStatus);
+    LoanApplicationGuarantorStatus toLoanApplicationGuarantorStatus(GuarantorDTO.GuarantorStatus guarantorStatus);
 }

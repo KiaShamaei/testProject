@@ -2,7 +2,7 @@ package ir.rahgozin.loan.retail.utils.mockhandler;
 
 import ir.rahgozin.common.dateutils.CurrentDateUtils;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
-import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto.GuarantorStatus;
+import ir.rahgozin.loan.retail.model.dto.GuarantorDTO;
 import org.springframework.context.annotation.Profile;
 
 import java.math.BigDecimal;
@@ -65,21 +65,21 @@ public class LoanApplicationMockHandler {
         getLoanApplicationDto.setLoanApplicationDate(ZonedDateTime.now());
         getLoanApplicationDto.setLastInquiryDate(ZonedDateTime.now());
         getLoanApplicationDto.setGuarantorsCount(requiredGuarantors);
-        ArrayList<GetLoanApplicationDto.GuarantorDTO> guarantorDTOs = mockGuarantorDTOS(status, presentNo);
+        ArrayList<GuarantorDTO> guarantorDTOs = mockGuarantorDTOS(status, presentNo);
         getLoanApplicationDto.setGuarantors(guarantorDTOs);
         return getLoanApplicationDto;
     }
 
-    public static ArrayList<GetLoanApplicationDto.GuarantorDTO> mockGuarantorDTOS(GetLoanApplicationDto.Status status, int presentNo) {
-        GuarantorStatus guarantorStatus;
+    public static ArrayList<GuarantorDTO> mockGuarantorDTOS(GetLoanApplicationDto.Status status, int presentNo) {
+        GuarantorDTO.GuarantorStatus guarantorStatus;
         if (Objects.requireNonNull(status) == GetLoanApplicationDto.Status.WAITING_FOR_APPROVE_GUARANTOR) {
-            guarantorStatus = GuarantorStatus.WAITING_FOR_APPROVE;
+            guarantorStatus = GuarantorDTO.GuarantorStatus.WAITING_FOR_APPROVE;
         } else {
-            guarantorStatus = GuarantorStatus.INIT;
+            guarantorStatus = GuarantorDTO.GuarantorStatus.INIT;
         }
-        ArrayList<GetLoanApplicationDto.GuarantorDTO> guarantorDTOs = new ArrayList<>();
+        ArrayList<GuarantorDTO> guarantorDTOs = new ArrayList<>();
         for (int i = 0; i < presentNo; i++) {
-            GetLoanApplicationDto.GuarantorDTO guarantor = new GetLoanApplicationDto.GuarantorDTO();
+            GuarantorDTO guarantor = new GuarantorDTO();
             guarantor.setIndex(i);
             guarantor.setCif("5000123" + i);
             guarantor.setStatus(guarantorStatus);

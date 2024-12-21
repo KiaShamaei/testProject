@@ -10,6 +10,8 @@ import ir.rahgozin.loan.retail.model.command.CreateLoanApplicationCommand;
 import ir.rahgozin.loan.retail.model.command.SignLoanApplicationCommand;
 import ir.rahgozin.loan.retail.model.dto.DraftContractDto;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
+import ir.rahgozin.loan.retail.model.dto.LoanGuaranteeDTO;
+import ir.rahgozin.loan.retail.model.dto.LoanGuaranteeRequestDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -89,6 +91,16 @@ public class LoanOriginationFeignHandlerImpl implements LoanOriginationFeignHand
     @Override
     public GetLoanApplicationDto registerGuarantor(String requestId, String loanApplicationReference) {
         return loanOriginationFeign.registerGuarantor(requestId, loanApplicationReference);
+    }
+
+    @Override
+    public LoanGuaranteeDTO getLoanGuaranteeByGuaranteeId(String guaranteeId) {
+        return loanOriginationFeign.getLoanGuaranteeByGuaranteeId(guaranteeId);
+    }
+
+    @Override
+    public List<LoanGuaranteeRequestDTO> getLoanGuaranteeRequestByCif(String cif) {
+        return loanOriginationFeign.getLoanGuaranteeRequestByCif(cif);
     }
 
 }

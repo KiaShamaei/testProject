@@ -9,6 +9,7 @@ import ir.rahgozin.loan.retail.client.party.model.CustomerInfoDTO;
 import ir.rahgozin.loan.retail.infrastructure.utils.MessageUtil;
 import ir.rahgozin.loan.retail.model.dto.ActionButton;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
+import ir.rahgozin.loan.retail.model.dto.GuarantorDTO;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
@@ -80,12 +81,12 @@ public class GuarantorComponentAdapter implements LoanConditionSectionAdapter<Lo
 
     private void setGuarantors(CustomerProductDetailDTO customerProductDetailDTO, GetLoanApplicationDto loanApplicationDto, LoanConditionGuarantorSection.Builder guarantorSectionBuilder) {
         Map<String, CustomerInfoDTO> guarantorsInfoMap = customerProductDetailDTO.getGuarantorsInfo();
-        Map<Integer, GetLoanApplicationDto.GuarantorDTO> cguarantorMap = Optional.ofNullable(loanApplicationDto.getGuarantors())
-                .orElse(Collections.emptyList()).stream().collect(Collectors.toMap(GetLoanApplicationDto.GuarantorDTO::getIndex, Function.identity()));
+        Map<Integer, GuarantorDTO> cguarantorMap = Optional.ofNullable(loanApplicationDto.getGuarantors())
+                .orElse(Collections.emptyList()).stream().collect(Collectors.toMap(GuarantorDTO::getIndex, Function.identity()));
 
         for (int i = 0; i < loanApplicationDto.getGuarantorsCount(); i++) {
             if (cguarantorMap.containsKey(i)) {
-                GetLoanApplicationDto.GuarantorDTO guarantor = cguarantorMap.get(i);
+                GuarantorDTO guarantor = cguarantorMap.get(i);
                 CustomerInfoDTO customerInfoDTO = guarantorsInfoMap.get(guarantor.getCif());
                 Person person = conditionTemplateMapper.toPerson(customerInfoDTO);
                 guarantorSectionBuilder.addGuarantors(LoanApplicationGuarantor.newBuilder().setPerson(person)
@@ -100,7 +101,7 @@ public class GuarantorComponentAdapter implements LoanConditionSectionAdapter<Lo
         }
     }
 
-    private String getGuarantorDescription(GetLoanApplicationDto.GuarantorStatus guarantorStatus, int index) {
+    private String getGuarantorDescription(GuarantorDTO.GuarantorStatus guarantorStatus, int index) {
         if (Objects.isNull(guarantorStatus)) {
             return MessageUtil.getMessage(MessageKey.GUARANTOR_WORD).concat(" ")
                     .concat(MessageUtil.getMessage(GuarantorTemplate.builder().index(index).build()));

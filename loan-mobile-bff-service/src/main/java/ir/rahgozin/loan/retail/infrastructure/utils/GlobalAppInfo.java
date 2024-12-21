@@ -30,4 +30,8 @@ public class GlobalAppInfo {
     public String getLoanApplicationProcessesImagePath() {
         return bffSystemConfig.getMinioPath().getLoanApplicationProcesses();
     }
+
+    public String getGuaranteeImagePath() {
+        return bffSystemConfig.getMinioPath().getGuaranteeImage();
+    }
 }
