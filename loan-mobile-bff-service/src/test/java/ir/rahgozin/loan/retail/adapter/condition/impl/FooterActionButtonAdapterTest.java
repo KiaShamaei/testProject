@@ -25,6 +25,7 @@ import ir.rahgozin.loan.retail.model.mapper.GuarantorMapperImpl;
 import ir.rahgozin.loan.retail.repository.bffconfiguration.entity.BFFConfiguration;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
 import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
+import ir.rahgozin.loan.retail.repository.hint.HintRepository;
 import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.retail.service.condition.mapper.ConditionTemplateMapperImpl;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
@@ -100,6 +101,8 @@ class FooterActionButtonAdapterTest extends BaseUnitTest {
     BFFConfigurationService bffConfigurationService;
     @MockBean
     HintProfileRepository hintProfileRepository;
+    @MockBean
+    HintRepository hintRepository;
 
     @BeforeEach
     void setUp() {

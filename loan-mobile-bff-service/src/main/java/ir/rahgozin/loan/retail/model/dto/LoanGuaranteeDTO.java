@@ -1,8 +1,10 @@
 package ir.rahgozin.loan.retail.model.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.ToString;
 import lombok.experimental.FieldDefaults;
 
 import java.math.BigDecimal;
@@ -10,29 +12,44 @@ import java.util.List;
 
 @Setter
 @Getter
+@ToString
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class LoanGuaranteeDTO {
     String guaranteeId;
-
-    String loanApplicationReference;
 
     String productCode;
 
     String borrowerCif;
 
-    BigDecimal loanAmount;
+    @JsonProperty("guarantors")
+    GuarantorDetailDto guarantorDetail;
 
-    BigDecimal loanAmountPlusInterest;
+    GuaranteeLoanApplication loanApplicationInfo;
 
-    BigDecimal disburseFeeAmount;
+    @Setter
+    @Getter
+    @ToString
+    @FieldDefaults(level = AccessLevel.PRIVATE)
+    public static class GuarantorDetailDto {
+        Integer guarantorsCount;
 
-    BigDecimal repaymentAmount;
+        List<GuarantorDTO> guarantors;
+    }
 
-    BigDecimal lastRepaymentAmount;
+    @Getter
+    @Setter
+    @ToString
+    @FieldDefaults(level = AccessLevel.PRIVATE)
+    public static class GuaranteeLoanApplication {
+        String loanApplicationReference;
 
-    Integer guarantorCount;
+        Integer numberOfRepayments;
 
-    Integer installmentCount;
+        BigDecimal repaymentAmount;
 
-    List<GuarantorDTO> guarantors;
+        BigDecimal principalAmount;
+
+        @JsonProperty("totalAmount")
+        BigDecimal totalRepaymentAmount;//loanAmount + interest + disburse fee
+    }
 }

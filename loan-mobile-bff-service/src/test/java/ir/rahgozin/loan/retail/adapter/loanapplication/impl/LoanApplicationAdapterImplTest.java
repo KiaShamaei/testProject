@@ -27,6 +27,7 @@ import ir.rahgozin.loan.retail.model.enumuration.SectionType;
 import ir.rahgozin.loan.retail.model.mapper.GuarantorMapperImpl;
 import ir.rahgozin.loan.retail.repository.bffconfiguration.entity.BFFConfiguration;
 import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
+import ir.rahgozin.loan.retail.repository.hint.HintRepository;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.retail.service.hint.impl.HintProfileServiceImpl;
 import ir.rahgozin.loan.retail.service.hint.mapper.HintMapperImpl;
@@ -117,7 +118,8 @@ class LoanApplicationAdapterImplTest extends BaseUnitTest {
     ProtoMockHandler protoMockHandler;
     @MockBean
     HintProfileRepository hintProfileRepository;
-
+    @MockBean
+    HintRepository hintRepository;
 
     @BeforeEach
     void setUp() {

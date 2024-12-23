@@ -6,6 +6,7 @@ import ir.rahgozin.loan.retail.model.enumuration.HintKey;
 import ir.rahgozin.loan.retail.repository.hint.entity.Hint;
 import ir.rahgozin.loan.retail.repository.product.entity.Product;
 import ir.rahgozin.loan.retail.service.hint.HintManagementService;
+import ir.rahgozin.loan.retail.service.hint.HintProfileService;
 import ir.rahgozin.loan.retail.service.product.ProductService;
 import ir.rahgozin.loan.retail.service.product.ProductStatusService;
 import ir.rahgozin.loan.retail.service.productgraylist.ProductGrayListManagementService;
@@ -24,6 +25,7 @@ public class HintManagementServiceImpl implements HintManagementService {
     final ProductGrayListManagementService productGrayListManagementService;
     final ProductStatusService productStatusService;
     final ProductService productService;
+    final HintProfileService hintProfileService;
 
     //    TODO: Consider Specific DTO for product
     @Override
@@ -39,6 +41,13 @@ public class HintManagementServiceImpl implements HintManagementService {
         Product product = productService.getByCode(productStatusDto.getCode());
         List<Hint> hints = productService.getProductHintsByHintProfileIdAndPages(product.getHintProfileId(), pages);
         return filterHintsByProductStateCheckingAndKeysIn(hints, product, productStatusDto, keys);
+    }
+
+    @Override
+    public List<Hint> getHintsByKeysInAndPagesIn(List<HintKey> keys, List<Hint.Page> pages) {
+        return hintProfileService.getHintsByPages(pages)
+                .stream().filter(hint -> keys.contains(hint.getKey()))
+                .toList();
     }
 
     private List<Hint> filterHintsByProductStateCheckingAndKeysIn(List<Hint> hints, Product product, ProductStatusDto productStatusDto,

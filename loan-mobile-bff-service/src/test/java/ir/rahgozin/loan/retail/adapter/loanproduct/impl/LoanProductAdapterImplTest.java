@@ -15,6 +15,7 @@ import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
 import ir.rahgozin.loan.retail.model.enumuration.SectionType;
 import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
+import ir.rahgozin.loan.retail.repository.hint.HintRepository;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.retail.service.hint.impl.HintProfileServiceImpl;
 import ir.rahgozin.loan.retail.service.hint.mapper.HintMapperImpl;
@@ -82,6 +83,8 @@ public class LoanProductAdapterImplTest extends BaseUnitTest {
     private StringMapperUtil stringMapperUtil;
     @MockBean
     HintProfileRepository hintProfileRepository;
+    @MockBean
+    HintRepository hintRepository;
 
     @BeforeEach
     public void beforeEach() {

@@ -32,25 +32,26 @@ public class OverviewAdapter implements LoanConditionSectionAdapter<LoanConditio
         updateSectionStepsStatus(overviewDTO.getLoanConditionSteps(), (ConditionTemplate.State) dto.getBundle().get(ConditionSectionBundle.TEMPLATE_STATE));
         LoanConditionSection.Builder loanConditionSectionBuilder = LoanConditionSection.newBuilder();
         return loanConditionSectionBuilder.setId(dto.getSectionId())
-            .setConditionSectionChildId(dto.getSectionChileId())
-            .setStateOverview(conditionTemplateMapper.toLoanConditionStatusOverview(overviewDTO)).build();
+                .setConditionSectionChildId(dto.getSectionChileId())
+                .setStateOverview(conditionTemplateMapper.toLoanConditionStatusOverview(overviewDTO)).build();
     }
 
     private void updateSectionStepsStatus(List<OverviewDTO.LoanConditionStep> loanConditionSteps, ConditionTemplate.State templateState) {
         OverviewDTO.StepState stepState = conditionTemplateMapper.mapOverviewStepState(templateState);
         boolean foundInProgress = false;
-        boolean firstStep = true;
 
         for (OverviewDTO.LoanConditionStep step : loanConditionSteps) {
             if (step.getName().equals(stepState)) {
-                step.setStatus(firstStep ? OverviewDTO.StepStatus.NOT_INITIATED : OverviewDTO.StepStatus.IN_PROGRESS);
+                switch (templateState) {
+                    //add every state that have to be considered as a failed state
+                    default -> step.setStatus(OverviewDTO.StepStatus.IN_PROGRESS);
+                }
                 foundInProgress = true;
             } else if (foundInProgress) {
                 step.setStatus(OverviewDTO.StepStatus.NOT_INITIATED);
             } else {
                 step.setStatus(OverviewDTO.StepStatus.DONE);
             }
-            firstStep = false;
         }
     }
 }

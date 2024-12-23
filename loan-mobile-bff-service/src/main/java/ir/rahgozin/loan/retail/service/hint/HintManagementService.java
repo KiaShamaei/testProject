@@ -12,4 +12,6 @@ public interface HintManagementService {
     List<Hint> getHintsByProductStateCheckingAndKeysInAndPagesIn(Product product, ProductStatusDto productStatusDto, List<HintKey> keys, List<Hint.Page> pages);
 
     List<Hint> getHintsByProductStateCheckingAndKeysInAndPagesIn(ProductStatusDto productStatusDto, List<HintKey> keys, List<Hint.Page> pages);
+
+    List<Hint> getHintsByKeysInAndPagesIn(List<HintKey> keys, List<Hint.Page> pages);
 }

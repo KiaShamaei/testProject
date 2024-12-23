@@ -125,6 +125,7 @@ public class TestHelper {
                 "LR_CONDITION_TEMPLATE_PRODUCT",
                 "LR_CONDITION_TEMPLATE_SECTION",
                 "LR_CONDITION_SECTION",
+                "LR_CONDITION_TEMPLATE_GUARANTEE_JOURNEY",
                 "LR_CONDITION_TEMPLATE",
                 "LR_CONFIGURATION",
                 "LR_HINT_PROFILE_HINTS",
@@ -194,9 +195,9 @@ public class TestHelper {
         hints.forEach(hint -> hint.setId(null));
         //todo add hint repository and use it for inserting hints
         jdbcTemplate.batchUpdate("INSERT INTO LR_HINT (ID, MESSAGE, PLACEHOLDERS, TYPE, POSITION, ALERT_LEVEL, STATE, KEY, HAS_ICON," +
-                "                         MESSAGE_ALIGNMENT," +
-                "                         POSITION_NUMBER, PAGE, STATUS)" +
-                " VALUES (HINT_SEQUENCE.nextval,?,?,?,?,?,?,?,?,?,?,?,?)", new BatchPreparedStatementSetter() {
+                                 "                         MESSAGE_ALIGNMENT," +
+                                 "                         POSITION_NUMBER, PAGE, STATUS)" +
+                                 " VALUES (HINT_SEQUENCE.nextval,?,?,?,?,?,?,?,?,?,?,?,?)", new BatchPreparedStatementSetter() {
 
             public void setValues(PreparedStatement ps, int i) throws SQLException {
                 ps.setString(1, hints.get(i).getMessage());
@@ -242,7 +243,7 @@ public class TestHelper {
         HintProfile savedProfile = hintProfileRepository.saveAndFlush(hintProfile);
         List<Long> hintIds = hintList.stream().map(Hint::getId).toList();
         jdbcTemplate.batchUpdate("INSERT INTO LR_HINT_PROFILE_HINTS (HINT_PROFILE_ID, HINT_ID)" +
-                " VALUES (?,?)", new BatchPreparedStatementSetter() {
+                                 " VALUES (?,?)", new BatchPreparedStatementSetter() {
 
             public void setValues(PreparedStatement ps, int i) throws SQLException {
                 ps.setLong(1, savedProfile.getId());
@@ -363,7 +364,7 @@ public class TestHelper {
                     VALUES (LR_CONFIGURATION_SEQUENCE.nextval, 1, sysdate, 1, sysdate, '%s',
                             '%s',
                             'test description', 'GENERAL', 'GENERAL', null)
-
+                
                 """.formatted(bffConfigurationEnum, value));
     }
 
@@ -381,5 +382,35 @@ public class TestHelper {
         jdbcTemplate.update("insert into LR_CONDITION_TEMPLATE_PRODUCT (ID, PRODUCT_ID, CONDITION_TEMPLATE_ID) VALUES (1,?,?)", product.getId(), savedConditionTemplate.getId());
         product.setConditionTemplates(Set.of(conditionTemplate));
         conditionTemplateSectionRepository.saveAll(sectionsForWaitingForGuarantorApprove);
+    }
+
+    public void saveGuaranteeWaitingForApprove() {
+        ConditionTemplate conditionTemplate = new ConditionTemplate();
+        conditionTemplate.setCode(RandomStringUtils.randomAlphabetic(7));
+        conditionTemplate.setType(ConditionTemplate.Type.MAIN);
+        conditionTemplate.setTitle("test");
+        conditionTemplate.setState(ConditionTemplate.State.GUARANTEE_WAITING_FOR_APPROVE);
+        conditionTemplate.setDescription("test description");
+        ConditionTemplate savedConditionTemplate = conditionTemplateRepository.saveAndFlush(conditionTemplate);
+
+        List<ConditionTemplateSection> guaranteeWaitingForApproveSections = ConditionSectionMockHandler.getSectionsForGuaranteeWaitingForApprove();
+        saveConditionSectionsAndItsRelationWithTemplate(guaranteeWaitingForApproveSections, conditionTemplate);
+        jdbcTemplate.update("insert into LR_CONDITION_TEMPLATE_GUARANTEE_JOURNEY (ID, JOURNEY_ID, CONDITION_TEMPLATE_ID) VALUES (1,?,?)", null, savedConditionTemplate.getId());
+        conditionTemplateSectionRepository.saveAll(guaranteeWaitingForApproveSections);
+    }
+
+    public void saveGuaranteeWaitingForOtherApprove() {
+        ConditionTemplate conditionTemplate = new ConditionTemplate();
+        conditionTemplate.setCode(RandomStringUtils.randomAlphabetic(7));
+        conditionTemplate.setType(ConditionTemplate.Type.MAIN);
+        conditionTemplate.setTitle("test");
+        conditionTemplate.setState(ConditionTemplate.State.GUARANTEE_WAITING_FOR_OTHER_APPROVE);
+        conditionTemplate.setDescription("test description");
+        ConditionTemplate savedConditionTemplate = conditionTemplateRepository.saveAndFlush(conditionTemplate);
+
+        List<ConditionTemplateSection> guaranteeWaitingForOtherApproveSections = ConditionSectionMockHandler.getSectionsForGuaranteeWaitingForOtherApprove();
+        saveConditionSectionsAndItsRelationWithTemplate(guaranteeWaitingForOtherApproveSections, conditionTemplate);
+        jdbcTemplate.update("insert into LR_CONDITION_TEMPLATE_GUARANTEE_JOURNEY (ID, JOURNEY_ID, CONDITION_TEMPLATE_ID) VALUES (1,?,?)", null, savedConditionTemplate.getId());
+        conditionTemplateSectionRepository.saveAll(guaranteeWaitingForOtherApproveSections);
     }
 }

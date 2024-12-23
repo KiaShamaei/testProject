@@ -98,9 +98,8 @@ public class LoanOriginationFeignHandlerImpl implements LoanOriginationFeignHand
         return loanOriginationFeign.getLoanGuaranteeByGuaranteeId(guaranteeId);
     }
 
-    @Override
-    public List<LoanGuaranteeRequestDTO> getLoanGuaranteeRequestByCif(String cif) {
-        return loanOriginationFeign.getLoanGuaranteeRequestByCif(cif);
+    public List<LoanGuaranteeRequestDTO> getLoanGuaranteeRequests() {
+        return loanOriginationFeign.getLoanGuaranteeRequests();
     }
 
 }

@@ -5,6 +5,7 @@ import solutions.saman.bluebank.LoanConditionSection;
 import solutions.saman.bluebank.LoanConditionTemplateFooter;
 import solutions.saman.bluebank.LoanConditionTemplateHeader;
 import solutions.saman.bluebank.services.LoanGetConditionTemplateResponse;
+import solutions.saman.bluebank.services.LoanGetGuaranteeTemplateResponse;
 
 import java.util.List;
 
@@ -16,4 +17,7 @@ public interface ConditionTemplateAdapter {
 
     LoanGetConditionTemplateResponse adaptLoanGetConditionTemplateResponse(List<LoanConditionSection> loanConditionSections, LoanConditionTemplateFooter templateFooter,
                                                                            LoanConditionTemplateHeader templateHeader, ResponseContext context);
+
+    LoanGetGuaranteeTemplateResponse adaptGetGuaranteeTemplateResponse(List<LoanConditionSection> loanGuaranteeSections, LoanConditionTemplateFooter templateFooter,
+                                                                       LoanConditionTemplateHeader templateHeader, ResponseContext context);
 }

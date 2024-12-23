@@ -1,5 +1,6 @@
 package ir.rahgozin.loan.retail.controller.rpc.loanapplication;
 
+import ir.rahgozin.loan.retail.infrastructure.validatior.Validator;
 import ir.rahgozin.loan.retail.service.facade.SelfFacadeService;
 import ir.rahgozin.loan.retail.service.guarantor.GuarantorService;
 import ir.rahgozin.loan.retail.service.loanapplicationinquiry.LoanApplicationInquiryService;
@@ -52,12 +53,14 @@ public class LoanApplicationController {
     }
 
     @PostMapping("guarantor/add")
+    @Validator(name = "loanApplicationId", notEmpty = true, regex = Validator.ValidationType.DIGIT_AND_LETTER)
     public LoanApplicationAddGuarantorResponse addGuarantor(@RequestHeader("x-request-id") String requestId,
                                                              @RequestBody LoanApplicationAddGuarantorRequest request) {
         return guarantorService.addGuarantor(requestId, request);
     }
 
     @PostMapping("guarantor/register")
+    @Validator(name = "loanApplicationId", notEmpty = true, regex = Validator.ValidationType.DIGIT_AND_LETTER)
     public LoanApplicationRegisterGuarantorResponse registerGuarantor(@RequestHeader("x-request-id") String requestId,
                                                                       @RequestBody LoanApplicationRegisterGuarantorRequest request) {
         return guarantorService.register(requestId, request);

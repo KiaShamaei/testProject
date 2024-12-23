@@ -33,6 +33,7 @@ import ir.rahgozin.loan.retail.model.mapper.GuarantorMapperImpl;
 import ir.rahgozin.loan.retail.repository.calculator.ProductPlanRepository;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
 import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
+import ir.rahgozin.loan.retail.repository.hint.HintRepository;
 import ir.rahgozin.loan.retail.repository.hint.entity.Hint;
 import ir.rahgozin.loan.retail.service.app.impl.AppManagementServiceImpl;
 import ir.rahgozin.loan.retail.service.banner.BannerService;
@@ -175,6 +176,8 @@ class WhatIfServiceImplTest extends BaseUnitTest {
     ProductGrayListManagementService productGrayListManagementService;
     @MockBean
     ProductStatusService productStatusService;
+    @MockBean
+    HintRepository hintRepository;
 
     MockedStatic<SecurityUtils> securityUtilsMockedStatic;
 

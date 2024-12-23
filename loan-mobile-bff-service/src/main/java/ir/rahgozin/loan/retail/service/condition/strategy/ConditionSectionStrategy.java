@@ -11,6 +11,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Component;
 
+import java.util.HashMap;
 import java.util.Map;
 
 @Log4j2
@@ -30,20 +31,21 @@ public class ConditionSectionStrategy<T> implements LoanConditionSectionAdapter<
             CreditStateAdapterImpl creditStateAdapterImpl,
             FailureStateAdapter failureStateAdapter,
             GuarantorComponentAdapter guarantorComponentAdapter,
-            HintWrapperAdapter hintWrapperAdapter
+            HintWrapperAdapter hintWrapperAdapter,
+            LoanDetailAdapter loanDetailAdapter
     ) {
-        this.adapterMap = Map.of(
-                MarkdownDTO.class, markdownAdapter,
-                OverviewDTO.class, overviewAdapter,
-                BannerDTO.class, bannerAdapter,
-                ActionComponentDTO.class, actionComponentAdapter,
-                ApplicationProcessDTO.class, applicationProcessAdapter,
-                FooterActionButtonDTO.class, footerActionButtonAdapter,
-                CreditStateDTO.class, creditStateAdapterImpl,
-                FailureStateDTO.class, failureStateAdapter,
-                GuarantorComponentDTO.class, guarantorComponentAdapter,
-                HintWrapperDTO.class, hintWrapperAdapter
-        );
+        this.adapterMap = new HashMap<>();
+        this.adapterMap.put(MarkdownDTO.class, markdownAdapter);
+        this.adapterMap.put(OverviewDTO.class, overviewAdapter);
+        this.adapterMap.put(BannerDTO.class, bannerAdapter);
+        this.adapterMap.put(ActionComponentDTO.class, actionComponentAdapter);
+        this.adapterMap.put(ApplicationProcessDTO.class, applicationProcessAdapter);
+        this.adapterMap.put(FooterActionButtonDTO.class, footerActionButtonAdapter);
+        this.adapterMap.put(CreditStateDTO.class, creditStateAdapterImpl);
+        this.adapterMap.put(FailureStateDTO.class, failureStateAdapter);
+        this.adapterMap.put(GuarantorComponentDTO.class, guarantorComponentAdapter);
+        this.adapterMap.put(HintWrapperDTO.class, hintWrapperAdapter);
+        this.adapterMap.put(LoanDetailDTO.class, loanDetailAdapter);
     }
 
     @Override
