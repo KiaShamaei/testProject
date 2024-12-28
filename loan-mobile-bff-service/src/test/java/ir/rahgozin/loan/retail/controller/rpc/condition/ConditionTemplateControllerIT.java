@@ -7,6 +7,7 @@ import ir.rahgozin.loan.retail.base.BaseIntegrationTest;
 import ir.rahgozin.loan.retail.base.TestHelper;
 import ir.rahgozin.loan.retail.client.config.model.GetConfigDto;
 import ir.rahgozin.loan.retail.client.creditengine.model.CreditEngineResponseDto;
+import ir.rahgozin.loan.retail.client.login.LoginService;
 import ir.rahgozin.loan.retail.client.party.model.CustomerInfoDTO;
 import ir.rahgozin.loan.retail.config.FeignClientsConstant;
 import ir.rahgozin.loan.retail.controller.rpc.loanapplication.LoanApplicationController;
@@ -30,6 +31,7 @@ import lombok.experimental.FieldDefaults;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -43,6 +45,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.when;
 
 @FieldDefaults(level = AccessLevel.PRIVATE)
 class ConditionTemplateControllerIT extends BaseIntegrationTest {
@@ -64,15 +67,19 @@ class ConditionTemplateControllerIT extends BaseIntegrationTest {
     ProductRepository productRepository;
     @Autowired
     LoanApplicationController loanApplicationController;
+    @MockBean
+    LoginService loginService;
     Product product;
 
     @BeforeEach
-    void setUp() {
+    void setUp() throws JsonProcessingException {
         testHelper.initTPClient();
         testHelper.saveAllHintsAndTheirProfile();
         product = testHelper.saveSectionsAndProducts(true, false);
         testHelper.saveRequiredConfigs();
         testHelper.initCifClient(testHelper.getUSER_CIF());
+        when(loginService.getLoanToken())
+                .thenReturn("Bearer ".concat(TestHelper.getTOKEN()));
     }
 
     @Test

@@ -2,12 +2,12 @@ package ir.rahgozin.loan.retail.client.party.client;
 
 
 import ir.rahgozin.loan.retail.client.party.model.CustomerInfoDTO;
-import ir.rahgozin.loan.retail.infrastructure.config.SelFeignConfiguration;
+import ir.rahgozin.loan.retail.infrastructure.config.ServiceTypeFeignConfig;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
-@FeignClient(value = "partyClient", url = "${address.party}", configuration = SelFeignConfiguration.class)
+@FeignClient(value = "partyClient", url = "${address.party}", configuration = ServiceTypeFeignConfig.class)
 public interface PartyClient {
 
     @GetMapping("api/v1/clients/clientnumber/{cif}")
