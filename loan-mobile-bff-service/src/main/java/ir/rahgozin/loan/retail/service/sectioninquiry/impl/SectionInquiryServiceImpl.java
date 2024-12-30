@@ -126,7 +126,7 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
     }
 
     private void initializeGuaranteeSection(Section activeSection, solutions.saman.bluebank.Section.Builder sectionBuilder, List<solutions.saman.bluebank.Section> finalSections) {
-        List<LoanGuaranteeRequestDTO> guaranteeRequests = loanOriginationFeignHandler.getLoanGuaranteeRequestByCif(SecurityUtils.getCif());
+        List<LoanGuaranteeRequestDTO> guaranteeRequests = loanOriginationFeignHandler.getLoanGuaranteeRequests();
         log.info("{} guarantee requests fetched from loan", guaranteeRequests.size());
         if (!CollectionUtils.isEmpty(guaranteeRequests)) {
             initializeSectionProperties(sectionBuilder, activeSection.getType(), activeSection.getTitle(), activeSection.getId());

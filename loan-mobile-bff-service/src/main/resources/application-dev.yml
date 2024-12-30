@@ -26,17 +26,17 @@ spring:
     #########
 
 address:
-#  loanOrigination: http://localhost:8083
-  loanOrigination: http://localhost:8083
-  loanOnboarding: http://localhost:8083
-  loanProduct: http://localhost:8083
+#  loanOrigination: http://sit.sdb247.com:30080/loan
+  loanOrigination: http://sit.sdb247.com:30080/loan
+  loanOnboarding: http://sit.sdb247.com:30080/loan
+  loanProduct: http://sit.sdb247.com:30080/loan
   account: http://sit.sdb247.com:30080/account
-  loanConfig: http://localhost:8083
-  loanSummary: http://localhost:8083
-  loanSchedule: http://localhost:8083
+  loanConfig: http://sit.sdb247.com:30080/loan
+  loanSummary: http://sit.sdb247.com:30080/loan
+  loanSchedule: http://sit.sdb247.com:30080/loan
   iam: http://sit.sdb247.com:30080/iam/oauth2/token
   creditEngine: http://sit.sdb247.com:30080/credit-engine-api/blu
-  autoRepayment: http://localhost:8083
+  autoRepayment: http://sit.sdb247.com:30080/loan
   party: http://sit.sdb247.com:30080/blu-party
   accountInquiry: http://sit.sdb247.com:30080/cbs-account-inquiry
 

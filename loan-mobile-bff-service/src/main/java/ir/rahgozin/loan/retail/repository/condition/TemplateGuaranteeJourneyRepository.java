@@ -4,9 +4,10 @@ import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplateGuar
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import javax.annotation.Nullable;
 import java.util.List;
 
 @Repository
 public interface TemplateGuaranteeJourneyRepository extends JpaRepository<ConditionTemplateGuaranteeJourney, Long> {
-    List<ConditionTemplateGuaranteeJourney> findByJourneyId(Long journeyId);
+    List<ConditionTemplateGuaranteeJourney> findByJourneyId(@Nullable Long journeyId);
 }

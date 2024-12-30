@@ -20,6 +20,7 @@ import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
 import ir.rahgozin.loan.retail.model.mapper.ActionButtonMapperImpl;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
 import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
+import ir.rahgozin.loan.retail.repository.hint.HintRepository;
 import ir.rahgozin.loan.retail.repository.hint.entity.Hint;
 import ir.rahgozin.loan.retail.repository.product.entity.Product;
 import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
@@ -109,6 +110,9 @@ class CreditStateAdapterImplTest extends BaseUnitTest {
     ProductGrayListManagementService productGrayListManagementService;
     @MockBean
     GlobalAppInfo globalAppInfo;
+    @MockBean
+    HintRepository hintRepository;
+
     MockedStatic<SecurityUtils> securityUtilsMockedStatic;
 
     @BeforeEach

@@ -450,6 +450,21 @@ public class HintMockHandler {
         hint31.setState(Hint.State.WHITE_LIST);
         hint31.setHasIcon(false);
         hintList.add(hint31);
+
+        Hint hint32 = new Hint();
+        hint32.setId(6L);
+        hint32.setStatus(Hint.HintStatus.ACTIVE);
+        hint32.setKey(HintKey.GUARANTEE_WAITING_FOR_OTHER_APPROVE);
+        hint32.setType(HintTypeEnum.UNSPECIFIED);
+        hint32.setMessage("wait until other approve hint message");
+        hint32.setAlertLevel(AlertLevelEnum.INFO);
+        hint32.setMessageAlignment(Hint.MessageAlignment.LEADING);
+        hint32.setPosition(HintPositionEnum.UNSPECIFIED);
+        hint32.setPositionNumber(1);
+        hint32.setPage(Hint.Page.GUARANTEE_PAGE);
+        hint32.setState(Hint.State.GENERAL);
+        hint32.setHasIcon(true);
+        hintList.add(hint32);
         return hintList;
     }
 }

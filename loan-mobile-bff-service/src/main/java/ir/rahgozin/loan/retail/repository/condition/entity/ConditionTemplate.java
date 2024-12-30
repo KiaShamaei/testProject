@@ -77,7 +77,12 @@ public class ConditionTemplate extends BaseFullAuditable {
         // Guarantor Based State
         WAITING_FOR_ADD_GUARANTOR(1),
         NOT_APPROVED_AND_ROLLED_BACK_TO_WAITING_FOR_ADD_GUARANTOR(1),
-        WAITING_FOR_GUARANTOR_APPROVE(1);
+        WAITING_FOR_GUARANTOR_APPROVE(1),
+
+        //****Guarantee side states****
+        GUARANTEE_WAITING_FOR_APPROVE(2),
+        GUARANTEE_WAITING_FOR_OTHER_APPROVE(2),
+        GUARANTEE_WAITING_FOR_INQUIRY(2);
 
         final int value;
 

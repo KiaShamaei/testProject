@@ -35,9 +35,11 @@ import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
 import ir.rahgozin.loan.retail.model.mapper.ActionButtonMapperImpl;
 import ir.rahgozin.loan.retail.model.mapper.GuarantorMapperImpl;
 import ir.rahgozin.loan.retail.repository.condition.ConditionTemplateSectionRepository;
+import ir.rahgozin.loan.retail.repository.condition.TemplateGuaranteeJourneyRepository;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplateSection;
 import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
+import ir.rahgozin.loan.retail.repository.hint.HintRepository;
 import ir.rahgozin.loan.retail.repository.hint.entity.Hint;
 import ir.rahgozin.loan.retail.repository.product.entity.Product;
 import ir.rahgozin.loan.retail.service.banneralert.BannerAlertService;
@@ -145,6 +147,7 @@ import static org.mockito.Mockito.*;
         GuarantorComponentAdapter.class,
         HintWrapperAdapter.class,
         ConditionTemplateServiceImpl.class,
+        LoanDetailAdapter.class
 })
 class ConditionManagementServiceImplTest extends BaseUnitTest {
     @Autowired
@@ -197,6 +200,10 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
     ProductGrayListManagementService productGrayListManagementService;
     @MockBean
     PartyFeignHandler partyFeignHandler;
+    @MockBean
+    TemplateGuaranteeJourneyRepository templateGuaranteeJourneyRepository;
+    @MockBean
+    HintRepository HintRepository;
 
     MockedStatic<SecurityUtils> securityUtilsMockedStatic;
 

@@ -1,0 +1,133 @@
+package ir.rahgozin.loan.retail.controller.rpc.guarantee;
+
+import com.blubank.commons.types.util.NumberUtil;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import ir.rahgozin.loan.common.constants.SystemConstant;
+import ir.rahgozin.loan.retail.base.BaseIntegrationTest;
+import ir.rahgozin.loan.retail.client.account.model.Account;
+import ir.rahgozin.loan.retail.config.FeignClientsConstant;
+import ir.rahgozin.loan.retail.infrastructure.utils.MessageUtil;
+import ir.rahgozin.loan.retail.model.dto.GuarantorDTO;
+import ir.rahgozin.loan.retail.model.dto.LoanGuaranteeDTO;
+import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
+import ir.rahgozin.loan.retail.repository.condition.ConditionSectionRepository;
+import ir.rahgozin.loan.retail.repository.condition.ConditionTemplateRepository;
+import ir.rahgozin.loan.retail.repository.condition.ConditionTemplateSectionRepository;
+import ir.rahgozin.loan.retail.utils.WireMockFactory;
+import ir.rahgozin.loan.retail.utils.mockhandler.AccountMockHandler;
+import ir.rahgozin.loan.retail.utils.mockhandler.GuaranteeMockHandler;
+import ir.rahgozin.loan.retail.utils.mockhandler.ProductMockHandler;
+import lombok.AccessLevel;
+import lombok.experimental.FieldDefaults;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.support.TransactionTemplate;
+import solutions.saman.bluebank.LoanConditionStepStatus;
+import solutions.saman.bluebank.LoanGuaranteeTemplateQuery;
+import solutions.saman.bluebank.services.LoanGetGuaranteeTemplateRequest;
+import solutions.saman.bluebank.services.LoanGetGuaranteeTemplateResponse;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+@FieldDefaults(level = AccessLevel.PRIVATE)
+class GuaranteeTemplateControllerIT extends BaseIntegrationTest {
+    @Autowired
+    GuaranteeTemplateController guaranteeTemplateController;
+    @Autowired
+    ProductMockHandler productMockHandler;
+    @Autowired
+    ConditionTemplateRepository conditionTemplateRepository;
+    @Autowired
+    ConditionSectionRepository conditionSectionRepository;
+    @Autowired
+    ConditionTemplateSectionRepository conditionTemplateSectionRepository;
+    @Autowired
+    JdbcTemplate jdbcTemplate;
+    @Autowired
+    TransactionTemplate transactionTemplate;
+
+    @BeforeEach
+    void setUp() {
+        testHelper.initTPClient();
+        testHelper.saveAllHintsAndTheirProfile();
+        testHelper.saveRequiredConfigs();
+        testHelper.initCifClient(testHelper.getUSER_CIF());
+    }
+
+    @Test
+    void givenGetGuaranteeTemplateRequest_whenLoanGuaranteeIsWaitingForApprove_thenValidateResponse() throws JsonProcessingException {
+        testHelper.initTPClient();
+        testHelper.saveGuaranteeWaitingForApprove();
+        testHelper.initCifClient(testHelper.getUSER_CIF());
+
+        LoanGuaranteeDTO loanGuaranteeDTO = GuaranteeMockHandler.mockLoanGuaranteeDTO(List.of(GuarantorDTO.GuarantorStatus.WAITING_FOR_APPROVE,
+                GuarantorDTO.GuarantorStatus.WAITING_FOR_APPROVE));
+        loanGuaranteeDTO.getGuarantorDetail().getGuarantors().get(0).setCif(testHelper.getUSER_CIF());
+
+        WireMockFactory.stubForGetRequestMatching(FeignClientsConstant.LOAN_GET_LOAN_GUARANTEE,
+                loanGuaranteeDTO, HttpStatus.OK);
+
+        Account account = AccountMockHandler.mockAccount();
+        WireMockFactory.stubForPostRequest(FeignClientsConstant.ACCOUNT_POST_CUSTOMER_INQUIRY,
+                account, HttpStatus.OK);
+
+        String requestId = UUID.randomUUID().toString();
+        LoanGetGuaranteeTemplateRequest request = LoanGetGuaranteeTemplateRequest.newBuilder()
+                .setLoanGuaranteeTemplateQuery(LoanGuaranteeTemplateQuery
+                        .newBuilder().setGuaranteeId(loanGuaranteeDTO.getGuaranteeId()))
+                .build();
+        LoanGetGuaranteeTemplateResponse guaranteeTemplate = guaranteeTemplateController.getConditionTemplate(requestId, request);
+
+        assertEquals(2, guaranteeTemplate.getLoanGuaranteeTemplate().getFooter().getActionButtonsCount());
+        assertEquals(2, guaranteeTemplate.getLoanGuaranteeTemplate().getSectionsCount());
+        assertFalse(guaranteeTemplate.getLoanGuaranteeTemplate().getHeader().getTitle().isBlank());
+        assertEquals(6, guaranteeTemplate.getLoanGuaranteeTemplate().getSections(0).getLoanDetails().getDetailsRowsCount());
+        String expectedLoanAmount = NumberUtil.convert(loanGuaranteeDTO.getLoanApplicationInfo().getPrincipalAmount(), new Locale(SystemConstant.LOCALE_FA)).concat(MessageUtil.getMessage(MessageKey.IRAN_CURRENCY_WITH_SPACE));
+        assertEquals(expectedLoanAmount, guaranteeTemplate.getLoanGuaranteeTemplate().getSections(0).getLoanDetails().getDetailsRows(0).getValue());
+        assertEquals(account.getFirstName() + " " + account.getLastName(), guaranteeTemplate.getLoanGuaranteeTemplate().getSections(0).getLoanDetails().getDetailsRows(1).getValue());
+        String expectedRepaymentNumber = NumberUtil.convert(String.valueOf(loanGuaranteeDTO.getLoanApplicationInfo().getNumberOfRepayments()), new Locale(SystemConstant.LOCALE_FA));
+        assertTrue(guaranteeTemplate.getLoanGuaranteeTemplate().getSections(0).getLoanDetails().getDetailsRows(2).getValue().contains(expectedRepaymentNumber));
+        String expectedGuarantorCount = NumberUtil.convert(String.valueOf(loanGuaranteeDTO.getGuarantorDetail().getGuarantorsCount()), new Locale(SystemConstant.LOCALE_FA));
+        assertTrue(guaranteeTemplate.getLoanGuaranteeTemplate().getSections(0).getLoanDetails().getDetailsRows(5).getValue().contains(expectedGuarantorCount));
+        assertEquals(3, guaranteeTemplate.getLoanGuaranteeTemplate().getSections(1).getStateOverview().getStepsCount());
+        assertEquals(LoanConditionStepStatus.LOAN_CONDITION_STEP_STATUS_IN_PROGRESS, guaranteeTemplate.getLoanGuaranteeTemplate().getSections(1).getStateOverview().getSteps(0).getStatus());
+    }
+
+    @Test
+    void givenGetGuaranteeTemplateRequest_whenLoanGuaranteeIsWaitingForOtherApprove_thenValidateResponse() throws JsonProcessingException {
+        testHelper.initTPClient();
+        testHelper.saveGuaranteeWaitingForOtherApprove();
+        testHelper.initCifClient(testHelper.getUSER_CIF());
+
+        LoanGuaranteeDTO loanGuaranteeDTO = GuaranteeMockHandler.mockLoanGuaranteeDTO(List.of(GuarantorDTO.GuarantorStatus.APPROVED,
+                GuarantorDTO.GuarantorStatus.WAITING_FOR_APPROVE));
+        loanGuaranteeDTO.getGuarantorDetail().getGuarantors().get(0).setCif(testHelper.getUSER_CIF());
+
+        WireMockFactory.stubForGetRequestMatching(FeignClientsConstant.LOAN_GET_LOAN_GUARANTEE,
+                loanGuaranteeDTO, HttpStatus.OK);
+
+        Account account = AccountMockHandler.mockAccount();
+        WireMockFactory.stubForPostRequest(FeignClientsConstant.ACCOUNT_POST_CUSTOMER_INQUIRY,
+                account, HttpStatus.OK);
+
+        String requestId = UUID.randomUUID().toString();
+        LoanGetGuaranteeTemplateRequest request = LoanGetGuaranteeTemplateRequest.newBuilder()
+                .setLoanGuaranteeTemplateQuery(LoanGuaranteeTemplateQuery
+                        .newBuilder().setGuaranteeId(loanGuaranteeDTO.getGuaranteeId()))
+                .build();
+        LoanGetGuaranteeTemplateResponse guaranteeTemplate = guaranteeTemplateController.getConditionTemplate(requestId, request);
+
+        assertEquals(2, guaranteeTemplate.getLoanGuaranteeTemplate().getFooter().getActionButtonsCount());
+        assertEquals(3, guaranteeTemplate.getLoanGuaranteeTemplate().getSectionsCount());
+        assertEquals(3, guaranteeTemplate.getLoanGuaranteeTemplate().getSections(2).getStateOverview().getStepsCount());
+        assertEquals(LoanConditionStepStatus.LOAN_CONDITION_STEP_STATUS_DONE, guaranteeTemplate.getLoanGuaranteeTemplate().getSections(2).getStateOverview().getSteps(0).getStatus());
+        assertEquals(LoanConditionStepStatus.LOAN_CONDITION_STEP_STATUS_IN_PROGRESS, guaranteeTemplate.getLoanGuaranteeTemplate().getSections(2).getStateOverview().getSteps(1).getStatus());
+    }
+}

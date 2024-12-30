@@ -14,6 +14,7 @@ import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
 import ir.rahgozin.loan.retail.repository.hint.entity.Hint;
 import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.retail.service.condition.mapper.ConditionTemplateMapperImpl;
+import ir.rahgozin.loan.retail.service.hint.HintProfileService;
 import ir.rahgozin.loan.retail.service.hint.impl.HintManagementServiceImpl;
 import ir.rahgozin.loan.retail.service.hint.mapper.HintMapperImpl;
 import ir.rahgozin.loan.retail.service.product.ProductService;
@@ -67,6 +68,8 @@ class HintWrapperAdapterTest extends BaseUnitTest {
     GlobalAppInfo globalAppInfo;
     @MockBean
     ImageAssetFactory imageAssetFactory;
+    @MockBean
+    HintProfileService hintProfileService;
 
     MockedStatic<SecurityUtils> securityUtilsMockedStatic;
 

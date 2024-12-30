@@ -8,7 +8,9 @@ import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.retail.model.dto.GuarantorDTO;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.retail.model.enumuration.CreditEngineReason;
+import ir.rahgozin.loan.retail.repository.condition.TemplateGuaranteeJourneyRepository;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
+import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplateGuaranteeJourney;
 import ir.rahgozin.loan.retail.service.condition.ConditionTemplateService;
 import ir.rahgozin.loan.retail.service.condition.dto.CustomerProductDetailDTO;
 import ir.rahgozin.loan.retail.service.condition.mapper.ConditionTemplateMapper;
@@ -31,6 +33,7 @@ import static ir.rahgozin.loan.retail.repository.condition.entity.ConditionTempl
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ConditionTemplateServiceImpl implements ConditionTemplateService {
     ConditionTemplateMapper conditionTemplateMapper;
+    TemplateGuaranteeJourneyRepository templateGuaranteeJourneyRepository;
 
     @Override
     public ConditionTemplate.State getTemplateState(Optional<GetLoanApplicationDto> getLoanApplicationDto, ProductStatusDto productStatusDto,
@@ -65,6 +68,24 @@ public class ConditionTemplateServiceImpl implements ConditionTemplateService {
                     log.info("No suitable condition state was found for product {} and cif {}, credit state={}", productStatusDto.getCode(), cif, creditState);
                     throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_PRODUCT_EMPTY_STATE);
                 });
+    }
+
+    @Override
+    public List<ConditionTemplate> getTemplateByJourneyId(Long journeyId) {
+        return templateGuaranteeJourneyRepository.findByJourneyId(journeyId)
+                .stream().map(ConditionTemplateGuaranteeJourney::getTemplate)
+                .toList();
+    }
+
+    @Override
+    public ConditionTemplate.State getGuaranteeTemplateState(List<GuarantorDTO> guarantors, String cif) {
+        GuarantorDTO currentGuarantor = guarantors.stream().filter(guarantor -> cif.equals(guarantor.getCif())).findFirst().get();
+        boolean haveDifferentStatus = guarantors.stream().anyMatch(guarantor -> !currentGuarantor.getStatus().equals(guarantor.getStatus()));
+        if (GuarantorDTO.GuarantorStatus.APPROVED.equals(currentGuarantor.getStatus()) && haveDifferentStatus) {
+            return GUARANTEE_WAITING_FOR_OTHER_APPROVE;
+        }
+        ConditionTemplate.State state = conditionTemplateMapper.toTemplateState(currentGuarantor.getStatus());
+        return state;
     }
 
     private ConditionTemplate.State getTemplateStateBasedOnLoanApplication(GetLoanApplicationDto loanApplicationDto) {

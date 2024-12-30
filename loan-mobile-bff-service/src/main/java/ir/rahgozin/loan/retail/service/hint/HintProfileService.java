@@ -12,4 +12,6 @@ public interface HintProfileService {
     List<Hint> getHints(Long id);
 
     List<Hint> getHintsByPages(Long id, List<Hint.Page> pages);
+
+    List<Hint> getHintsByPages(List<Hint.Page> pages);
 }

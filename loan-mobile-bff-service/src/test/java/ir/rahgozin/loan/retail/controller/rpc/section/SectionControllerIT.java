@@ -67,7 +67,7 @@ class SectionControllerIT extends BaseIntegrationTest {
 
         WireMockFactory.stubForPostRequest(FeignClientsConstant.ACCOUNT_POST_CUSTOMER_INQUIRY,
                 AccountMockHandler.mockAccount(), HttpStatus.OK);
-        WireMockFactory.stubForGetRequestMatching(FeignClientsConstant.LOAN_GET_LOAN_GUARANTEE_REQUESTS,
+        WireMockFactory.stubForGetRequest(FeignClientsConstant.LOAN_GET_LOAN_GUARANTEE_REQUESTS,
                 Collections.emptyList(), HttpStatus.OK);
 
         GetSectionsResponse getSectionsResponse = sectionController.sectionInquiry(request);
@@ -101,7 +101,7 @@ class SectionControllerIT extends BaseIntegrationTest {
                 AccountMockHandler.mockAccount(), HttpStatus.OK);
 
         GuarantorDTO.GuarantorStatus guarantorStatus = GuarantorDTO.GuarantorStatus.WAITING_FOR_APPROVE;
-        WireMockFactory.stubForGetRequestMatching(FeignClientsConstant.LOAN_GET_LOAN_GUARANTEE_REQUESTS,
+        WireMockFactory.stubForGetRequest(FeignClientsConstant.LOAN_GET_LOAN_GUARANTEE_REQUESTS,
                 GuaranteeMockHandler.mockLoanGuaranteeRequestList(guarantorStatus), HttpStatus.OK);
 
         GetSectionsResponse getSectionsResponse = sectionController.sectionInquiry(request);

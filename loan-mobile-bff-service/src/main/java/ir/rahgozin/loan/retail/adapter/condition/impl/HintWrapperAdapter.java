@@ -16,6 +16,7 @@ import org.springframework.stereotype.Component;
 import solutions.saman.bluebank.LoanConditionSection;
 
 import java.util.List;
+import java.util.Objects;
 
 @Log4j2
 @RequiredArgsConstructor
@@ -30,7 +31,14 @@ public class HintWrapperAdapter implements LoanConditionSectionAdapter<LoanCondi
         HintWrapperDTO hintWrapperDTO = (HintWrapperDTO) dto.getObject();
         ProductStatusDto productStatusDto = (ProductStatusDto) dto.getBundle().get(ConditionSectionBundle.PRODUCT);
 
-        List<Hint> hints = hintManagementService.getHintsByProductStateCheckingAndKeysInAndPagesIn(productStatusDto, List.of(hintWrapperDTO.getHintKey()), List.of(Hint.Page.CONDITION_PAGE));
+        List<Hint> hints;
+        if (Objects.isNull(productStatusDto)) {
+            //when it calls by get guarantee template service
+            hints = hintManagementService.getHintsByKeysInAndPagesIn(List.of(hintWrapperDTO.getHintKey()), List.of(Hint.Page.GUARANTEE_PAGE));
+        } else {
+            //when it calls by get condition template service
+            hints = hintManagementService.getHintsByProductStateCheckingAndKeysInAndPagesIn(productStatusDto, List.of(hintWrapperDTO.getHintKey()), List.of(Hint.Page.CONDITION_PAGE));
+        }
         log.info("{} hints are fetched in hint wrapper adapter, hint key: {}", hints.size(), hintWrapperDTO.getHintKey());
 
         LoanConditionSection.Builder sectionBuilder = LoanConditionSection.newBuilder();

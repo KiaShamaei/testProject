@@ -50,5 +50,8 @@ public enum HintKey {
     // Hints that is shown as condition section in condition page
     WAITING_FOR_ADD_GUARANTOR,
     WAITING_FOR_GUARANTOR_APPROVE,
-    NOT_APPROVED_AND_ROLLED_BACK_TO_WAITING_FOR_ADD_GUARANTOR
+    NOT_APPROVED_AND_ROLLED_BACK_TO_WAITING_FOR_ADD_GUARANTOR,
+
+    // Hints that is shown as guarantee section in guarantee page
+    GUARANTEE_WAITING_FOR_OTHER_APPROVE
 }

@@ -14,6 +14,7 @@ import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
 import ir.rahgozin.loan.retail.repository.productgraylist.ProductGrayListRepository;
 import ir.rahgozin.loan.retail.service.hint.HintManagementService;
+import ir.rahgozin.loan.retail.service.hint.HintProfileService;
 import ir.rahgozin.loan.retail.service.hint.impl.HintManagementServiceImpl;
 import ir.rahgozin.loan.retail.service.hint.mapper.HintMapperImpl;
 import ir.rahgozin.loan.retail.service.preinitiate.PreInitiateService;
@@ -81,6 +82,8 @@ class PreInitiateServiceImplTest extends BaseUnitTest {
     ProductGrayListRepository productGrayListRepository;
     @MockBean
     BffSystemConfig bffSystemConfig;
+    @MockBean
+    HintProfileService hintProfileService;
 
     MockedStatic<SecurityUtils> securityUtilsMockedStatic;
 

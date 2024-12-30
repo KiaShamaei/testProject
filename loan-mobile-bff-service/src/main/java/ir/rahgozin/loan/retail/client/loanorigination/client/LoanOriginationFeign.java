@@ -63,9 +63,9 @@ public interface LoanOriginationFeign {
     GetLoanApplicationDto registerGuarantor(@RequestHeader("x-request-id") String requestId,
                                             @PathVariable("loanApplicationReference") String loanApplicationReference);
 
-    @GetMapping("/api/v1/loan-applications/loan-guarantees/{guaranteeId}")
+    @GetMapping("/api/v1/guarantors/guarantees/{guaranteeId}")
     LoanGuaranteeDTO getLoanGuaranteeByGuaranteeId(@PathVariable("guaranteeId") String guaranteeId);
 
-    @GetMapping("/api/v1/loan-applications/loan-guarantee-requests")
-    List<LoanGuaranteeRequestDTO> getLoanGuaranteeRequestByCif(@RequestParam(value = "cif") String cif);
+    @GetMapping("/api/v1/guarantors/loan-applications")
+    List<LoanGuaranteeRequestDTO> getLoanGuaranteeRequests();
 }
