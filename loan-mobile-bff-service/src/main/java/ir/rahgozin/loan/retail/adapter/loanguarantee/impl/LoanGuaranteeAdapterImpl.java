@@ -1,11 +1,14 @@
 package ir.rahgozin.loan.retail.adapter.loanguarantee.impl;
 
+import ir.rahgozin.common.tokenmanager.SecurityUtils;
 import ir.rahgozin.loan.retail.adapter.loanguarantee.LoanGuaranteeAdapter;
 import ir.rahgozin.loan.retail.adapter.loanguarantee.template.LoanGuaranteeTemplate;
 import ir.rahgozin.loan.retail.infrastructure.utils.GlobalAppInfo;
 import ir.rahgozin.loan.retail.infrastructure.utils.ImageAssetFactory;
 import ir.rahgozin.loan.retail.infrastructure.utils.MessageUtil;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtil;
+import ir.rahgozin.loan.retail.model.dto.GuarantorDTO;
+import ir.rahgozin.loan.retail.model.dto.LoanGuaranteeDTO;
 import ir.rahgozin.loan.retail.model.dto.LoanGuaranteeRequestDTO;
 import ir.rahgozin.loan.retail.model.mapper.GuarantorMapper;
 import lombok.AccessLevel;
@@ -15,6 +18,9 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 import solutions.saman.bluebank.LoanGuarantee;
 import solutions.saman.bluebank.LocalizedLoanGuaranteeStatus;
+
+import java.util.Objects;
+import java.util.Optional;
 
 @Log4j2
 @RequiredArgsConstructor
@@ -39,6 +45,39 @@ public class LoanGuaranteeAdapterImpl implements LoanGuaranteeAdapter {
                 .setGuaranteeStatus(LocalizedLoanGuaranteeStatus.newBuilder()
                         .setRawValue(guarantorMapper.toLoanApplicationGuarantorStatus(loanGuaranteeRequestDTO.getGuarantorStatus()))
                         .setLocalizedDescription(localizedDescription))
+                .build();
+    }
+
+    @Override
+    public LoanGuarantee adaptLoanGuaranteeDTO(LoanGuaranteeDTO loanGuarantee) {
+        String cif = SecurityUtils.getCif();
+        LoanGuarantee.Builder loanGuaranteeBuilder = LoanGuarantee.newBuilder();
+
+        if (Objects.nonNull(loanGuarantee.getGuarantorDetail().getGuarantors())) {
+            log.info("adapting current guarantor info during loan guarantee adaption");
+            Optional<GuarantorDTO> optionalGuarantorDTO = loanGuarantee.getGuarantorDetail().getGuarantors()
+                    .stream()
+                    .filter(guarantor -> cif.equals(guarantor.getCif()))
+                    .findFirst();
+
+            optionalGuarantorDTO.ifPresent(guarantorDTO -> {
+                String localizedDescription = MessageUtil.getMessage(LoanGuaranteeTemplate.builder()
+                        .page(LoanGuaranteeTemplate.Page.HOMEPAGE)
+                        .status(guarantorDTO.getStatus())
+                        .build());
+
+                loanGuaranteeBuilder.setGuaranteeStatus(LocalizedLoanGuaranteeStatus.newBuilder()
+                        .setRawValue(guarantorMapper.toLoanApplicationGuarantorStatus(guarantorDTO.getStatus()))
+                        .setLocalizedDescription(localizedDescription));
+            });
+        }
+
+        return loanGuaranteeBuilder
+                .setLoanAmount(protoMapperUtil.mapAmount(loanGuarantee.getLoanApplicationInfo().getPrincipalAmount()))
+                .setGuaranteeAmount(protoMapperUtil.mapAmount(loanGuarantee.getLoanApplicationInfo().getTotalRepaymentAmount()))
+                .setGuaranteeId(loanGuarantee.getGuaranteeId())
+                .setTotalRepaymentAmount(protoMapperUtil.mapAmount(loanGuarantee.getLoanApplicationInfo().getTotalRepaymentAmount()))
+                .setIcon(imageAssetFactory.createImagePath(globalAppInfo.getGuaranteeImagePath(), globalAppInfo.getGuaranteeImagePath()))
                 .build();
     }
 }

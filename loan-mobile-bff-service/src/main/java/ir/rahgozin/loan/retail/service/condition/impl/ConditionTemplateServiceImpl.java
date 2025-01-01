@@ -84,6 +84,7 @@ public class ConditionTemplateServiceImpl implements ConditionTemplateService {
         if (GuarantorDTO.GuarantorStatus.APPROVED.equals(currentGuarantor.getStatus()) && haveDifferentStatus) {
             return GUARANTEE_WAITING_FOR_OTHER_APPROVE;
         }
+        //todo check and handle other states after the inquiry's flow grooming
         ConditionTemplate.State state = conditionTemplateMapper.toTemplateState(currentGuarantor.getStatus());
         return state;
     }
@@ -106,7 +107,10 @@ public class ConditionTemplateServiceImpl implements ConditionTemplateService {
             case WAITING_FOR_APPROVE_GUARANTOR -> {
                 return WAITING_FOR_GUARANTOR_APPROVE;
             }
-            // todo add other states
+            case WAITING_FOR_INQUIRY -> {
+                return WAITING_FOR_INQUIRY;
+            }
+            //todo check and handle other states after the inquiry's flow grooming
             default -> {
                 log.info("appropriate template state for guarantor based product not found, product code: {}, application status: {}", loanApplicationDto.getCreditProductCode(), loanApplicationDto.getLoanApplicationStatus());
                 throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_PRODUCT_EMPTY_STATE);
@@ -126,7 +130,7 @@ public class ConditionTemplateServiceImpl implements ConditionTemplateService {
 
     private ConditionTemplate.State getTemplateStateForCompleteStatus(CreditEngineReason creditEngineReason, CreditEngineResponseDto creditState) {
         ConditionTemplate.State state;
-        if (creditEngineReason.equals(creditEngineReason.VIP) || creditState.getAllocationCount() >= 1) {
+        if (creditEngineReason.equals(CreditEngineReason.VIP) || creditState.getAllocationCount() >= 1) {
             state = ConditionTemplate.State.WHITE_LIST_NEXT_STEP;
         } else {
             state = ConditionTemplate.State.WHITE_LIST_FIRST_STEP;
