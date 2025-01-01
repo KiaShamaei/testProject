@@ -54,7 +54,7 @@ public class GuaranteeServiceImpl implements GuaranteeService {
         log.info("get guarantee id {} from loan during accept", guaranteeId);
         LoanGuaranteeDTO loanGuarantee = loanOriginationFeignHandler.getLoanGuaranteeByGuaranteeId(guaranteeId);
 
-        validateCurrentGuarantorStatus(loanGuarantee, VALID_STATUSES_TO_ACCEPT);
+        validateCurrentGuarantor(loanGuarantee, VALID_STATUSES_TO_ACCEPT);
 
         LoanGuaranteeDTO acceptGuaranteeResponse = loanOriginationFeignHandler.acceptGuaranteeRequest(requestId, guaranteeId);
 
@@ -74,7 +74,7 @@ public class GuaranteeServiceImpl implements GuaranteeService {
         log.info("get guarantee id {} from loan during reject", guaranteeId);
         LoanGuaranteeDTO loanGuarantee = loanOriginationFeignHandler.getLoanGuaranteeByGuaranteeId(guaranteeId);
 
-        validateCurrentGuarantorStatus(loanGuarantee, VALID_STATUSES_TO_REJECT);
+        validateCurrentGuarantor(loanGuarantee, VALID_STATUSES_TO_REJECT);
 
         LoanGuaranteeDTO rejectGuaranteeResponse = loanOriginationFeignHandler.rejectGuaranteeRequest(requestId, guaranteeId);
 
@@ -84,18 +84,28 @@ public class GuaranteeServiceImpl implements GuaranteeService {
         return LoanApplicationRejectGuaranteeResponse.newBuilder().setLoanGuarantee(adaptedLoanGuarantee).setContext(protoMapperUtil.buildResponseContext(request.getContext().getRequestId())).build();
     }
 
-    private void validateCurrentGuarantorStatus(LoanGuaranteeDTO loanGuarantee, List<GuarantorDTO.GuarantorStatus> expectedStatuses) {
+    private void validateCurrentGuarantor(LoanGuaranteeDTO loanGuarantee, List<GuarantorDTO.GuarantorStatus> expectedStatuses) {
         String customerCif = SecurityUtils.getCif();
         log.info("validate guarantor status in expected statuses: {}", expectedStatuses);
 
-        Optional.ofNullable(loanGuarantee.getGuarantorDetail().getGuarantors()).flatMap(guarantors -> guarantors.stream()
-                .filter(guarantorDTO -> customerCif.equals(guarantorDTO.getCif()))
-                .findFirst()).ifPresent(customer -> {
-                    if (!expectedStatuses.contains(customer.getStatus())) {
-                        log.error("customer status is not in expected statuses for accept guarantee: {}", customer.getStatus());
-                        throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_USER_STATUS_IS_NOT_VALID_FOR_REQUESTED_OPERATION);
-                    }
-                });
+        Optional<GuarantorDTO> currentGuarantor = Optional.ofNullable(loanGuarantee.getGuarantorDetail().getGuarantors()).flatMap(guarantors -> {
+            for (GuarantorDTO guarantorDTO : guarantors) {
+                if (customerCif.equals(guarantorDTO.getCif())) {
+                    return Optional.of(guarantorDTO);
+                }
+            }
+            return Optional.empty();
+        });
+
+        if (currentGuarantor.isPresent()) {
+            if (!expectedStatuses.contains(currentGuarantor.get().getStatus())) {
+                log.error("customer status is not in expected statuses for accept guarantee: {}", currentGuarantor.get().getStatus());
+                throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_USER_STATUS_IS_NOT_VALID_FOR_REQUESTED_OPERATION);
+            }
+        } else {
+            log.info("user tries to accept/reject another guarantee: {}", loanGuarantee);
+            throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_USER_STATUS_IS_NOT_VALID_FOR_REQUESTED_OPERATION);
+        }
     }
 
 }
