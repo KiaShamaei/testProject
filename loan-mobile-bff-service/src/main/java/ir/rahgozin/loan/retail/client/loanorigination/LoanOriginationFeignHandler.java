@@ -47,4 +47,8 @@ public interface LoanOriginationFeignHandler {
     LoanGuaranteeDTO getLoanGuaranteeByGuaranteeId(String guaranteeId);
 
     List<LoanGuaranteeRequestDTO> getLoanGuaranteeRequests();
+
+    LoanGuaranteeDTO acceptGuaranteeRequest(String requestId, String guaranteeId);
+
+    LoanGuaranteeDTO rejectGuaranteeRequest(String requestId, String guaranteeId);
 }

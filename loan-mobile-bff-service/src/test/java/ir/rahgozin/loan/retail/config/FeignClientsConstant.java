@@ -17,6 +17,8 @@ public class FeignClientsConstant {
     public static final String LOAN_GET_LOAN_SUMMARIES = "/api/v1/loan-summaries.*";
     public static final String LOAN_GET_LOAN_GUARANTEE_REQUESTS = "/api/v1/guarantors/loan-applications";
     public static final String LOAN_GET_LOAN_GUARANTEE = "/api/v1/guarantors/guarantees.*";
+    public static final String LOAN_POST_ACCEPT_LOAN_GUARANTEE = "/api/v1/guarantors/guarantees/{guaranteeId}/accept";
+    public static final String LOAN_POST_REJECT_LOAN_GUARANTEE = "/api/v1/guarantors/guarantees/{guaranteeId}/reject";
 
     //    ACCOUNT
     public static final String ACCOUNT_POST_CUSTOMER_INQUIRY = "/account/api/v3/customers/inquiry";
