@@ -5,6 +5,8 @@ import ir.rahgozin.common.tokenmanager.Principal;
 import ir.rahgozin.common.tokenmanager.TokenType;
 import ir.rahgozin.loan.cache.config.MasterCacheConfiguration;
 import ir.rahgozin.loan.retail.model.enumuration.*;
+import ir.rahgozin.loan.retail.repository.bffconfiguration.banner.BannerRepository;
+import ir.rahgozin.loan.retail.repository.bffconfiguration.banner.entity.Banner;
 import ir.rahgozin.loan.retail.repository.condition.ConditionSectionRepository;
 import ir.rahgozin.loan.retail.repository.condition.ConditionTemplateRepository;
 import ir.rahgozin.loan.retail.repository.condition.ConditionTemplateSectionRepository;
@@ -20,10 +22,7 @@ import ir.rahgozin.loan.retail.repository.section.SectionItemRepository;
 import ir.rahgozin.loan.retail.repository.section.SectionRepository;
 import ir.rahgozin.loan.retail.repository.section.entity.Section;
 import ir.rahgozin.loan.retail.repository.section.entity.SectionItem;
-import ir.rahgozin.loan.retail.utils.mockhandler.ConditionSectionMockHandler;
-import ir.rahgozin.loan.retail.utils.mockhandler.HintMockHandler;
-import ir.rahgozin.loan.retail.utils.mockhandler.ProductMockHandler;
-import ir.rahgozin.loan.retail.utils.mockhandler.SectionMockHandler;
+import ir.rahgozin.loan.retail.utils.mockhandler.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.experimental.FieldDefaults;
@@ -82,6 +81,8 @@ public class TestHelper {
     ConditionSectionRepository conditionSectionRepository;
     @Autowired
     ConditionTemplateSectionRepository conditionTemplateSectionRepository;
+    @Autowired
+    BannerRepository bannerRepository;
 
     public static void initCifClient() {
         initCifClient("SYSTEM");
@@ -163,18 +164,25 @@ public class TestHelper {
             if (section.getType().equals(SectionType.PRIMARY)) {
                 primarySectionItem.set(sectionItem);
             }
-            Product product = productMockHandler.mockProduct(savedSection.getType());
-            product.setProperties(null);
-            product.setCode(String.valueOf(productCode.get()));
-            product.setCreditEngineInquiryRequired(inquiryRequired);
-            product.setHasPreInitiate(hasPreInitiate);
-            product.setHintProfileId(hintProfiles.get(0).getId());
-            product.setSectionItem(sectionItem);
-            product.setVisibleBanner(true);
-            product.setVisibleInLoanList(true);
-            product.setCancelable(true);
-            productRepository.saveAndFlush(product);
-            productCode.addAndGet(10);
+
+            if (section.getType().equals(SectionType.GUARANTEE)) {
+                Banner updateBanner = BannerMockHandler.mockUpdateBanners();
+                updateBanner.setSectionItem(sectionItem);
+                bannerRepository.save(updateBanner);
+            } else {
+                Product product = productMockHandler.mockProduct(savedSection.getType());
+                product.setProperties(null);
+                product.setCode(String.valueOf(productCode.get()));
+                product.setCreditEngineInquiryRequired(inquiryRequired);
+                product.setHasPreInitiate(hasPreInitiate);
+                product.setHintProfileId(hintProfiles.get(0).getId());
+                product.setSectionItem(sectionItem);
+                product.setVisibleBanner(true);
+                product.setVisibleInLoanList(true);
+                product.setCancelable(true);
+                productRepository.saveAndFlush(product);
+                productCode.addAndGet(10);
+            }
         });
         Product defaultProdut = productMockHandler.mockProduct(SectionType.PRIMARY);
         defaultProdut.setProperties(null);

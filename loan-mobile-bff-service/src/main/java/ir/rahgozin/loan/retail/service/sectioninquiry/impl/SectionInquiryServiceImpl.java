@@ -119,23 +119,52 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
                     }
                 }
                 case LOAN_SUMMARY -> initializeLoanSummarySection(activeSection.getId(), section, finalSections);
-                case GUARANTEE -> initializeGuaranteeSection(activeSection, section, finalSections);
+                case GUARANTEE -> initializeGuaranteeSection(activeSection, section, appVersion, activeVisibleProducts, finalSections);
             }
         });
         return getSectionsResponse.addAllSections(finalSections).build();
     }
 
-    private void initializeGuaranteeSection(Section activeSection, solutions.saman.bluebank.Section.Builder sectionBuilder, List<solutions.saman.bluebank.Section> finalSections) {
+    private void initializeGuaranteeSection(Section activeSection, solutions.saman.bluebank.Section.Builder sectionBuilder, String appVersion, List<Product> activeVisibleProducts, List<solutions.saman.bluebank.Section> finalSections) {
         List<LoanGuaranteeRequestDTO> guaranteeRequests = loanOriginationFeignHandler.getLoanGuaranteeRequests();
         log.info("{} guarantee requests fetched from loan", guaranteeRequests.size());
         if (!CollectionUtils.isEmpty(guaranteeRequests)) {
-            initializeSectionProperties(sectionBuilder, activeSection.getType(), activeSection.getTitle(), activeSection.getId());
-            guaranteeRequests.forEach(loanGuaranteeRequestDTO -> {
-                LoanGuarantee loanGuarantee = loanGuaranteeAdapter.adaptLoanGuaranteeRequest(loanGuaranteeRequestDTO);
-                sectionBuilder.addItems(SectionItem.newBuilder().setGuarantee(loanGuarantee));
-            });
+
+            boolean updateBannerRequired = isUpdateBannerInGuaranteeSectionRequired(appVersion, activeVisibleProducts, guaranteeRequests);
+
+            if (updateBannerRequired) {
+                initializeSectionProperties(sectionBuilder, SectionType.BANNER, activeSection.getTitle(), activeSection.getId());
+                setUpdateRequiredBanner(activeSection, sectionBuilder);
+            } else {
+                initializeSectionProperties(sectionBuilder, activeSection.getType(), activeSection.getTitle(), activeSection.getId());
+
+                guaranteeRequests.forEach(loanGuaranteeRequestDTO -> {
+                    LoanGuarantee loanGuarantee = loanGuaranteeAdapter.adaptLoanGuaranteeRequest(loanGuaranteeRequestDTO);
+                    sectionBuilder.addItems(SectionItem.newBuilder().setGuarantee(loanGuarantee));
+                });
+            }
             finalSections.add(sectionBuilder.build());
         }
+    }
+
+    private void setUpdateRequiredBanner(Section activeSection, solutions.saman.bluebank.Section.Builder sectionBuilder) {
+        List<Banner> bannerList = bannerService.getVisibleBannersBySectionId(activeSection.getId());
+        if (!CollectionUtils.isEmpty(bannerList)) {
+            List<LoanBanner> loanBannerList = loanBannerAdapter.adaptLoanBanners(bannerList);
+            List<SectionItem> sectionItemList = new ArrayList<>();
+            loanBannerList.forEach(loanBanner -> sectionItemList.add(SectionItem.newBuilder()
+                    .setLoanBanner(loanBanner).build()));
+            sectionBuilder.addAllItems(sectionItemList);
+        }
+    }
+
+    private boolean isUpdateBannerInGuaranteeSectionRequired(String appVersion, List<Product> activeVisibleProducts, List<LoanGuaranteeRequestDTO> guaranteeRequests) {
+        return guaranteeRequests.stream()
+                .anyMatch(guaranteeRequest ->
+                        activeVisibleProducts.stream().anyMatch(product ->
+                                product.getCode().equals(guaranteeRequest.getProductCode()) &&
+                                isUpdateNeeded(appVersion, product.getMinSupportedVersion()))
+                );
     }
 
     private void initializeBannerSection(String sectionTitle, Long sectionId, solutions.saman.bluebank.Section.Builder sectionBuilder,
@@ -168,6 +197,9 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
             case BANNER -> {
                 sectionBuilder.setSectionType(solutions.saman.bluebank.SectionType.SECTION_TYPE_BANNER);
                 sectionBuilder.setId(sectionId.toString());
+                if (sectionTitle != null) {
+                    sectionBuilder.setTitle(sectionTitle);
+                }
             }
             case PRIMARY -> {
                 sectionBuilder.setSectionType(solutions.saman.bluebank.SectionType.SECTION_TYPE_PRIMARY);
