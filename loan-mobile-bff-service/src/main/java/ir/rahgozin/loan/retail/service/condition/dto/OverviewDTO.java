@@ -15,6 +15,8 @@ public class OverviewDTO {
 
     List<LoanConditionStep> loanConditionSteps;
 
+    Boolean isHorizontal;
+
     @Getter
     @Setter
     @FieldDefaults(level = AccessLevel.PRIVATE)
