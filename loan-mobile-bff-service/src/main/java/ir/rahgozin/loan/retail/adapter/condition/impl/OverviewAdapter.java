@@ -31,9 +31,14 @@ public class OverviewAdapter implements LoanConditionSectionAdapter<LoanConditio
         }
         updateSectionStepsStatus(overviewDTO.getLoanConditionSteps(), (ConditionTemplate.State) dto.getBundle().get(ConditionSectionBundle.TEMPLATE_STATE));
         LoanConditionSection.Builder loanConditionSectionBuilder = LoanConditionSection.newBuilder();
+        if (overviewDTO.getIsHorizontal() != null && overviewDTO.getIsHorizontal()) {
+            loanConditionSectionBuilder.setHorizontalStateOverview(conditionTemplateMapper.toLoanConditionStatusOverview(overviewDTO)).build();
+        } else {
+            loanConditionSectionBuilder.setStateOverview(conditionTemplateMapper.toLoanConditionStatusOverview(overviewDTO)).build();
+        }
         return loanConditionSectionBuilder.setId(dto.getSectionId())
                 .setConditionSectionChildId(dto.getSectionChileId())
-                .setStateOverview(conditionTemplateMapper.toLoanConditionStatusOverview(overviewDTO)).build();
+                .build();
     }
 
     private void updateSectionStepsStatus(List<OverviewDTO.LoanConditionStep> loanConditionSteps, ConditionTemplate.State templateState) {

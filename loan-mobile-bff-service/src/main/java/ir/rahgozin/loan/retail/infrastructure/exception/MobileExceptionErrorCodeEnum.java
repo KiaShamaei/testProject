@@ -27,7 +27,8 @@ public enum MobileExceptionErrorCodeEnum implements ErrorCodeEnumInterface {
     GUARANTOR_IS_ALREADY_ADDED(HttpStatus.BAD_REQUEST, "error.msg.the.guarantor.is.already.added", "010-00025"),
     ERROR_CONDITION_TEMPLATE_STATE_IS_NOT_SUPPORTED(HttpStatus.INTERNAL_SERVER_ERROR, "error.msg.condition.template.state.is.not.supported", "010-00026"),
     ERROR_USER_STATUS_IS_NOT_VALID_FOR_REQUESTED_OPERATION(HttpStatus.BAD_REQUEST, "error.msg.user.status.is.not.valid.for.requested.operation", "010-00027"),
-    ;
+    IBAN_DOES_NOT_BELONG_TO_BLU(HttpStatus.BAD_REQUEST, "error.msg.iban.does.not.belong.to.blu", "010-00028"),
+    PAN_DOES_NOT_BELONG_TO_BLU(HttpStatus.BAD_REQUEST, "error.msg.pan.does.not.belong.to.blu", "010-00029");
 
     private HttpStatus httpStatus;
     private String errorName;

@@ -8,6 +8,7 @@ import ir.rahgozin.loan.retail.client.account.model.AccountInquiryDTO;
 import ir.rahgozin.loan.retail.client.account.model.InquiryKeyType;
 import ir.rahgozin.loan.retail.client.loanorigination.LoanOriginationFeignHandler;
 import ir.rahgozin.loan.retail.client.loanorigination.model.AddCustomerGuarantorCommand;
+import ir.rahgozin.loan.retail.infrastructure.constants.GlobalSystemConstant;
 import ir.rahgozin.loan.retail.infrastructure.exception.MobileExceptionErrorCodeEnum;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtil;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
@@ -46,9 +47,15 @@ public class GuarantorServiceImpl implements GuarantorService {
         if (request.getLoanApplicationGuarantorCandidate().getAccountIdentifier().hasIban()) {
             inquiryKeyType = InquiryKeyType.IBAN;
             value = request.getLoanApplicationGuarantorCandidate().getAccountIdentifier().getIban().getRawValue();
+            if (!GlobalSystemConstant.BLU_IBAN.matcher(value).matches()) {
+                throw new LoanGeneralException(MobileExceptionErrorCodeEnum.IBAN_DOES_NOT_BELONG_TO_BLU);
+            }
         } else if (request.getLoanApplicationGuarantorCandidate().getAccountIdentifier().hasPan()) {
             inquiryKeyType = InquiryKeyType.PAN;
             value = request.getLoanApplicationGuarantorCandidate().getAccountIdentifier().getPan().getRawValue();
+            if (!GlobalSystemConstant.BLU_PAN.matcher(value).matches()) {
+                throw new LoanGeneralException(MobileExceptionErrorCodeEnum.PAN_DOES_NOT_BELONG_TO_BLU);
+            }
         } else {
             log.info("account identifier does not support, application id: {}", loanApplicationId);
             throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_BAD_REQUEST_INPUT);

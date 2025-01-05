@@ -34,6 +34,7 @@ public class ProductMockHandler {
         product.setProperties(mockProductProperty());
         product.setSectionItem(sectionItem);
         product.setActionUri("www.test.com");
+        product.setMinSupportedVersion("3.2.0");
         return product;
     }
 

@@ -83,7 +83,7 @@ class GuarantorServiceImplTest extends BaseUnitTest {
     @Test
     void givenPan_whenCanBeIntroducedAsGuarantor_thenValidateResponse() {
         String requestId = UUID.randomUUID().toString();
-        var panNumber = "611812341234122322";
+        var panNumber = "6219861908603185";
         when(accountFeignHandler.inquiryAccount(InquiryKeyType.PAN, panNumber))
                 .thenReturn(AccountMockHandler.mockAccountInquiryDTO(InquiryKeyType.PAN, panNumber, "10003334"));
         when(loanOriginationFeignHandler.getLoanApplicationByReference(anyString()))
