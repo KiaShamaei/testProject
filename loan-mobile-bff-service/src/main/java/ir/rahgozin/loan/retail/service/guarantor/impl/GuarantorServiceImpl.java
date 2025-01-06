@@ -3,6 +3,7 @@ package ir.rahgozin.loan.retail.service.guarantor.impl;
 import ir.rahgozin.common.tokenmanager.SecurityUtils;
 import ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
+import ir.rahgozin.loan.retail.adapter.loanapplication.LoanApplicationAdapter;
 import ir.rahgozin.loan.retail.client.account.AccountFeignHandler;
 import ir.rahgozin.loan.retail.client.account.model.AccountInquiryDTO;
 import ir.rahgozin.loan.retail.client.account.model.InquiryKeyType;
@@ -37,6 +38,7 @@ public class GuarantorServiceImpl implements GuarantorService {
     final AccountFeignHandler accountFeignHandler;
     final ProtoMapperUtil protoMapperUtil;
     final LoanOriginationFeignHandler loanOriginationFeignHandler;
+    final LoanApplicationAdapter loanApplicationAdapter;
 
     @Override
     public LoanApplicationAddGuarantorResponse addGuarantor(String requestId, LoanApplicationAddGuarantorRequest request) {
@@ -106,9 +108,10 @@ public class GuarantorServiceImpl implements GuarantorService {
             throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_REQUIRED_GUARANTORS_NOT_INTRODUCED);
         }
 
-        loanOriginationFeignHandler.registerGuarantor(requestId, request.getLoanApplicationId());
+        GetLoanApplicationDto loanApplicationDto = loanOriginationFeignHandler.registerGuarantor(requestId, request.getLoanApplicationId());
 
         return LoanApplicationRegisterGuarantorResponse.newBuilder()
+                .setLoanApplication(loanApplicationAdapter.adaptLoanApplication(loanApplicationDto, null))
                 .setContext(protoMapperUtil.buildResponseContext(request.getContext().getRequestId()))
                 .build();
     }

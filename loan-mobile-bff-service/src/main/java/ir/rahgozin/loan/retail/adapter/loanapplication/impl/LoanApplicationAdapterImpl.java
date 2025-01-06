@@ -492,6 +492,8 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
                         .setGuarantorStatus(LoanApplicationGuarantorStatus.LOAN_APPLICATION_GUARANTOR_STATUS_UNSPECIFIED));
             }
         }
+
+        guarantorStepbuilder.setMessage(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_WAITING_FOR_GUARANTOR_APPROVE));
         return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto), globalAppInfo.getWhiteListProductImagePath()).toBuilder()
                 .setCurrentStep(LoanApplicationStep.newBuilder()
                         .setGuarantorApproveWaiting(guarantorStepbuilder)

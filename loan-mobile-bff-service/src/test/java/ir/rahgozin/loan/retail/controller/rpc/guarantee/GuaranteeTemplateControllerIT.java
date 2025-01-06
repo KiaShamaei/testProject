@@ -83,7 +83,7 @@ class GuaranteeTemplateControllerIT extends BaseIntegrationTest {
                 .setLoanGuaranteeTemplateQuery(LoanGuaranteeTemplateQuery
                         .newBuilder().setGuaranteeId(loanGuaranteeDTO.getGuaranteeId()))
                 .build();
-        LoanGetGuaranteeTemplateResponse guaranteeTemplate = guaranteeTemplateController.getConditionTemplate(requestId, request);
+        LoanGetGuaranteeTemplateResponse guaranteeTemplate = guaranteeTemplateController.getGuaranteeTemplate(requestId, request);
 
         assertEquals(2, guaranteeTemplate.getLoanGuaranteeTemplate().getFooter().getActionButtonsCount());
         assertEquals(2, guaranteeTemplate.getLoanGuaranteeTemplate().getSectionsCount());
@@ -122,7 +122,7 @@ class GuaranteeTemplateControllerIT extends BaseIntegrationTest {
                 .setLoanGuaranteeTemplateQuery(LoanGuaranteeTemplateQuery
                         .newBuilder().setGuaranteeId(loanGuaranteeDTO.getGuaranteeId()))
                 .build();
-        LoanGetGuaranteeTemplateResponse guaranteeTemplate = guaranteeTemplateController.getConditionTemplate(requestId, request);
+        LoanGetGuaranteeTemplateResponse guaranteeTemplate = guaranteeTemplateController.getGuaranteeTemplate(requestId, request);
 
         assertEquals(2, guaranteeTemplate.getLoanGuaranteeTemplate().getFooter().getActionButtonsCount());
         assertEquals(3, guaranteeTemplate.getLoanGuaranteeTemplate().getSectionsCount());

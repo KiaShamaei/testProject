@@ -432,7 +432,7 @@ public class ProductMockHandler {
         return productStatusDtoList;
     }
 
-    public Product mockProductForInstallmentType() {
+    public static Product mockProductForInstallmentType() {
         Product product = new Product();
         product.setInstallmentLayoutType(LoanLayoutType.REGULAR);
         return product;
