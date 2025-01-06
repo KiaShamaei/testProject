@@ -18,7 +18,7 @@ public class GuaranteeTemplateController {
     final GuaranteeManagementService guaranteeManagementService;
 
     @PostMapping("get")
-    public LoanGetGuaranteeTemplateResponse getConditionTemplate(@RequestHeader("x-request-id") String requestId,
+    public LoanGetGuaranteeTemplateResponse getGuaranteeTemplate(@RequestHeader("x-request-id") String requestId,
                                                                  @RequestBody LoanGetGuaranteeTemplateRequest request) {
         log.info("Get guarantee template by guarantee id: {}, section id: {}",
                 request.getLoanGuaranteeTemplateQuery().getGuaranteeId(),

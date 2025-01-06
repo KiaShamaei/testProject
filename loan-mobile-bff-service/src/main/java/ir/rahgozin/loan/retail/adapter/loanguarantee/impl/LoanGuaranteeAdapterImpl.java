@@ -10,6 +10,7 @@ import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtil;
 import ir.rahgozin.loan.retail.model.dto.GuarantorDTO;
 import ir.rahgozin.loan.retail.model.dto.LoanGuaranteeDTO;
 import ir.rahgozin.loan.retail.model.dto.LoanGuaranteeRequestDTO;
+import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
 import ir.rahgozin.loan.retail.model.mapper.GuarantorMapper;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -45,6 +46,7 @@ public class LoanGuaranteeAdapterImpl implements LoanGuaranteeAdapter {
                 .setGuaranteeStatus(LocalizedLoanGuaranteeStatus.newBuilder()
                         .setRawValue(guarantorMapper.toLoanApplicationGuarantorStatus(loanGuaranteeRequestDTO.getGuarantorStatus()))
                         .setLocalizedDescription(localizedDescription))
+                .setDescription(MessageUtil.getMessage(MessageKey.LOAN_GUARANTEE_DESCRIPTION))
                 .build();
     }
 

@@ -2,17 +2,30 @@ package ir.rahgozin.loan.retail.service.guarantor.impl;
 
 import ir.rahgozin.common.tokenmanager.SecurityUtils;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
+import ir.rahgozin.loan.retail.adapter.loanapplication.impl.LoanApplicationAdapterImpl;
+import ir.rahgozin.loan.retail.adapter.loanapplication.mapper.LoanApplicationMapperImpl;
+import ir.rahgozin.loan.retail.adapter.loanguarantee.impl.LoanGuaranteeAdapterImpl;
 import ir.rahgozin.loan.retail.base.BaseUnitTest;
 import ir.rahgozin.loan.retail.client.account.AccountFeignHandler;
 import ir.rahgozin.loan.retail.client.account.model.InquiryKeyType;
+import ir.rahgozin.loan.retail.client.config.ConfigFeignHandler;
+import ir.rahgozin.loan.retail.client.loanestablishment.LoanEstablishmentFeignHandler;
 import ir.rahgozin.loan.retail.client.loanorigination.LoanOriginationFeignHandler;
+import ir.rahgozin.loan.retail.infrastructure.utils.GlobalAppInfo;
+import ir.rahgozin.loan.retail.infrastructure.utils.ImageAssetFactory;
 import ir.rahgozin.loan.retail.infrastructure.utils.ProtoMathUtil;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtilImpl;
+import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtilImpl;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.retail.model.mapper.GuarantorMapperImpl;
+import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.retail.service.guarantor.GuarantorService;
+import ir.rahgozin.loan.retail.service.hint.mapper.HintMapperImpl;
+import ir.rahgozin.loan.retail.service.product.ProductService;
 import ir.rahgozin.loan.retail.utils.mockhandler.AccountMockHandler;
+import ir.rahgozin.loan.retail.utils.mockhandler.ImageAssetFactoryMockHandler;
 import ir.rahgozin.loan.retail.utils.mockhandler.LoanApplicationMockHandler;
+import ir.rahgozin.loan.retail.utils.mockhandler.ProductMockHandler;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import org.junit.jupiter.api.AfterEach;
@@ -42,7 +55,13 @@ import static org.mockito.Mockito.when;
         LoanApplicationMockHandler.class,
         GuarantorServiceImpl.class,
         ProtoMapperUtilImpl.class,
+        LoanGuaranteeAdapterImpl.class,
         ProtoMathUtil.class,
+        ProtoMapperUtilImpl.class,
+        LoanApplicationAdapterImpl.class,
+        LoanApplicationMapperImpl.class,
+        StringMapperUtilImpl.class,
+        HintMapperImpl.class,
         GuarantorMapperImpl.class
 })
 class GuarantorServiceImplTest extends BaseUnitTest {
@@ -52,6 +71,18 @@ class GuarantorServiceImplTest extends BaseUnitTest {
     LoanOriginationFeignHandler loanOriginationFeignHandler;
     @MockBean
     AccountFeignHandler accountFeignHandler;
+    @MockBean
+    LoanEstablishmentFeignHandler loanEstablishmentFeignHandler;
+    @MockBean
+    ConfigFeignHandler configFeignHandler;
+    @MockBean
+    BFFConfigurationService configurationService;
+    @MockBean
+    ImageAssetFactory imageAssetFactory;
+    @MockBean
+    ProductService productService;
+    @MockBean
+    GlobalAppInfo globalAppInfo;
 
     MockedStatic<SecurityUtils> securityUtilsMockedStatic;
 
@@ -60,6 +91,18 @@ class GuarantorServiceImplTest extends BaseUnitTest {
         securityUtilsMockedStatic = Mockito.mockStatic(SecurityUtils.class);
         when(SecurityUtils.getCif())
                 .thenReturn("10003333");
+        when(imageAssetFactory.createIconPath(anyString()))
+                .thenReturn(ImageAssetFactoryMockHandler.mockImageAsset());
+        when(imageAssetFactory.createImagePath(anyString(), anyString()))
+                .thenReturn(ImageAssetFactoryMockHandler.mockImageAsset());
+        when(productService.getByCode(anyString()))
+                .thenReturn(ProductMockHandler.mockProductForInstallmentType());
+        when(globalAppInfo.getWhiteListProductImagePath())
+                .thenReturn("white-list");
+        when(globalAppInfo.getGrayListProductImagePath())
+                .thenReturn("white-list");
+        when(globalAppInfo.getGuaranteeImagePath())
+                .thenReturn("guarantee-image");
     }
 
     @Test
