@@ -80,7 +80,7 @@ public class LoanApplicationController {
 
     @PostMapping("guarantee/reject")
     @Validator(name = "guaranteeId", notEmpty = true, regex = Validator.ValidationType.DIGIT_AND_LETTER)
-    public LoanApplicationRejectGuaranteeResponse acceptGuarantee(@RequestHeader("x-request-id") String requestId,
+    public LoanApplicationRejectGuaranteeResponse rejectGuarantee(@RequestHeader("x-request-id") String requestId,
                                                                   @RequestBody LoanApplicationRejectGuaranteeRequest request) {
         return guaranteeService.rejectGuarantee(requestId, request);
     }
