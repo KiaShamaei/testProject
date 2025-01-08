@@ -446,7 +446,10 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
         Map<Integer, GuarantorDTO> guarantorMap = Optional.ofNullable(loanApplicationDto.getGuarantors())
                 .orElse(Collections.emptyList()).stream().collect(Collectors.toMap(GuarantorDTO::getIndex, Function.identity()));
 
-        for (int i = 0; i < loanApplicationDto.getGuarantorsCount(); i++) {
+        int guarantorCount = Optional.ofNullable(loanApplicationDto.getGuarantorsCount())
+                .orElse(0);
+
+        for (int i = 0; i < guarantorCount; i++) {
             if (guarantorMap.containsKey(i)) {
                 GuarantorDTO guarantorDTO = guarantorMap.get(i);
                 LoanApplicationGuarantorInfo guarantorInfo = guarantorMapper.toLoanApplicationGuarantorInfo(guarantorDTO);
@@ -478,7 +481,10 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
         Map<Integer, GuarantorDTO> guarantorMap = Optional.ofNullable(loanApplicationDto.getGuarantors())
                 .orElse(Collections.emptyList()).stream().collect(Collectors.toMap(GuarantorDTO::getIndex, Function.identity()));
 
-        for (int i = 0; i < loanApplicationDto.getGuarantorsCount(); i++) {
+        int guarantorCount = Optional.ofNullable(loanApplicationDto.getGuarantorsCount())
+                .orElse(0);
+
+        for (int i = 0; i < guarantorCount; i++) {
             if (guarantorMap.containsKey(i)) {
                 GuarantorDTO guarantorDTO = guarantorMap.get(i);
                 LoanApplicationGuarantorInfo guarantorInfo = guarantorMapper.toLoanApplicationGuarantorInfo(guarantorDTO);
