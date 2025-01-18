@@ -126,7 +126,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
             log.info("filter child section ids {}", conditionSections.stream().map(ConditionSection::getId).toList());
         }
 
-        log.info("Start deserializing adn adapting sections");
+        log.info("Start deserializing and adapting sections");
         List<AdaptedResult<?>> adaptedResults = conditionSections.stream()
             .map(conditionSection -> {
                 Map<ConditionSectionBundle, Object> bundle = generateConditionSectionBundle(productStatusDto, template, getLoanApplicationDto, creditState, conditionSection, customerProductDetailDTO);
