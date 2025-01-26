@@ -122,6 +122,11 @@ public enum MessageKey {
     GUARANTOR_WAITING_FOR_APPROVE_STATUS("guarantor.status.waiting.for.approve"),
     GUARANTOR_NOT_APPROVED_STATUS("guarantor.status.not.approved"),
     GUARANTOR_APPROVED_STATUS("guarantor.status.approved"),
+    //Guarantor Inquiry Statuses
+    GUARANTOR_WAITING_FOR_INQUIRY_STATUS("guarantor.waiting.for.inquiry.status"),
+    GUARANTOR_INQUIRY_ACCEPTED_STATUS("guarantor.inquiry.accepted.status"),
+    GUARANTOR_INQUIRY_REJECTED_STATUS("guarantor.inquiry.rejected.status"),
+    GUARANTOR_INQUIRY_EXPIRED_STATUS("guarantor.inquiry.expired.status"),
 
     // section
     LOAN_GUARANTEE_DESCRIPTION("loan.guarantor.description");

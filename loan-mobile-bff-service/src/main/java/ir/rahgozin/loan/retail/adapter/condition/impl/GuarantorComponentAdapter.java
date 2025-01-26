@@ -25,6 +25,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
+import org.apache.commons.lang.NotImplementedException;
 import org.springframework.stereotype.Component;
 import solutions.saman.base.Person;
 import solutions.saman.bluebank.*;
@@ -32,6 +33,8 @@ import solutions.saman.bluebank.*;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+
+import static solutions.saman.bluebank.LoanApplicationBorrowerStatus.*;
 
 @Log4j2
 @RequiredArgsConstructor
@@ -52,17 +55,20 @@ public class GuarantorComponentAdapter implements LoanConditionSectionAdapter<Lo
         ProductStatusDto productStatusDto = (ProductStatusDto) dto.getBundle().get(ConditionSectionBundle.PRODUCT);
         ConditionTemplate.State templateState = (ConditionTemplate.State) dto.getBundle().get(ConditionSectionBundle.TEMPLATE_STATE);
         if (customerProductDetailDTO.isGrayList()) {
-            log.info("User by gray list status doesn't has access to guarantor component, section id: {}, template state: {}, product code: {}", dto.getSectionId(), templateState, productStatusDto.getCode());
+            log.info("User by gray list status doesn't has access to guarantor component, section id: {}, template state: {}, product code: {}",
+                dto.getSectionId(), templateState, productStatusDto.getCode());
             throw new IllegalStateException("User by gray-list status doesn't have access to guarantor component");
         }
 
         if (Objects.isNull(loanApplicationDto)) {
-            log.info("Guarantor component requires LoanApplicationDto object to be present, section id: {}, product: {}", dto.getSectionId(), productStatusDto.getCode());
+            log.info("Guarantor component requires LoanApplicationDto object to be present, section id: {}, product: {}",
+                dto.getSectionId(), productStatusDto.getCode());
             throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_APPLICATION_NOT_FOUND);
         }
 
         LoanConditionGuarantorSection loanConditionGuarantor = conditionTemplateMapper.toLoanConditionGuarantorSection(guarantorComponentDTO);
         LoanConditionGuarantorSection.Builder guarantorSectionBuilder = loanConditionGuarantor.toBuilder();
+        LoanApplicationBorrower.Builder borrowerBuilder = LoanApplicationBorrower.newBuilder();
 
         Optional.ofNullable(guarantorComponentDTO.getActionButtons()).ifPresent(actionButtons -> {
             //ignore or disable button
@@ -72,81 +78,100 @@ public class GuarantorComponentAdapter implements LoanConditionSectionAdapter<Lo
         });
 
         setGuarantors(customerProductDetailDTO, loanApplicationDto, guarantorSectionBuilder);
+        setCustomerInfo(loanApplicationDto, guarantorSectionBuilder, borrowerBuilder, customerProductDetailDTO);
 
         return LoanConditionSection.newBuilder()
-                .setId(dto.getSectionId())
-                .setGuarantorSection(guarantorSectionBuilder)
-                .build();
+            .setId(dto.getSectionId())
+            .setGuarantorSection(guarantorSectionBuilder)
+            .build();
     }
 
-    private void setGuarantors(CustomerProductDetailDTO customerProductDetailDTO, GetLoanApplicationDto loanApplicationDto, LoanConditionGuarantorSection.Builder guarantorSectionBuilder) {
+    private void setCustomerInfo(GetLoanApplicationDto loanApplicationDto, LoanConditionGuarantorSection.Builder guarantorSectionBuilder, LoanApplicationBorrower.Builder borrowerBuilder, CustomerProductDetailDTO customerProductDetailDTO) {
+        if (GetLoanApplicationDto.getValidStatusOfCustomerSection().contains(loanApplicationDto.getLoanApplicationStatus())) {
+            var hasRejectedCustomer = Optional.ofNullable(loanApplicationDto.getInquiriesResult())
+                .map(Map::values)
+                .map(values -> values.stream().anyMatch(value -> !value))
+                .orElse(false);
+
+            guarantorSectionBuilder.setBorrower(borrowerBuilder.setPerson(conditionTemplateMapper.toPerson(customerProductDetailDTO.getBorrowerInfo()))
+                .setBorrowerStatus(hasRejectedCustomer ? LOAN_APPLICATION_BORROWER_STATUS_INQUIRY_REJECTED :
+                    (loanApplicationDto.getLoanApplicationStatus() == GetLoanApplicationDto.Status.INQUIRY_EXPIRED ?
+                        LOAN_APPLICATION_BORROWER_STATUS_INQUIRY_EXPIRED : LOAN_APPLICATION_BORROWER_STATUS_INQUIRY_ACCEPTED))
+                .setDescription(""));
+        }
+    }
+
+    private void setGuarantors(CustomerProductDetailDTO customerProductDetailDTO, GetLoanApplicationDto loanApplicationDto,
+                               LoanConditionGuarantorSection.Builder guarantorSectionBuilder) {
         Map<String, CustomerInfoDTO> guarantorsInfoMap = customerProductDetailDTO.getGuarantorsInfo();
-        Map<Integer, GuarantorDTO> cguarantorMap = Optional.ofNullable(loanApplicationDto.getGuarantors())
-                .orElse(Collections.emptyList()).stream().collect(Collectors.toMap(GuarantorDTO::getIndex, Function.identity()));
+        Map<Integer, GuarantorDTO> guarantorMap = Optional.ofNullable(loanApplicationDto.getGuarantors())
+            .orElse(Collections.emptyList()).stream().collect(Collectors.toMap(GuarantorDTO::getIndex, Function.identity()));
 
         for (int i = 0; i < loanApplicationDto.getGuarantorsCount(); i++) {
-            if (cguarantorMap.containsKey(i)) {
-                GuarantorDTO guarantor = cguarantorMap.get(i);
+            if (guarantorMap.containsKey(i)) {
+                GuarantorDTO guarantor = guarantorMap.get(i);
                 CustomerInfoDTO customerInfoDTO = guarantorsInfoMap.get(guarantor.getCif());
                 Person person = conditionTemplateMapper.toPerson(customerInfoDTO);
                 guarantorSectionBuilder.addGuarantors(LoanApplicationGuarantor.newBuilder().setPerson(person)
-                        .setApplicationGuarantorInfo(guarantorMapper.toLoanApplicationGuarantorInfo(guarantor))
-                        .setDescription(getGuarantorDescription(guarantor.getStatus(), i)));
+                    .setApplicationGuarantorInfo(guarantorMapper.toLoanApplicationGuarantorInfo(guarantor))
+                    .setDescription(getGuarantorDescription(guarantor.getStatus(), i)));
             } else {
                 guarantorSectionBuilder.addGuarantors(LoanApplicationGuarantor.newBuilder()
-                        .setDescription(getGuarantorDescription(null, i))
-                        .setApplicationGuarantorInfo(LoanApplicationGuarantorInfo.newBuilder().setGuarantorIndex(i)
-                                .setGuarantorStatus(LoanApplicationGuarantorStatus.LOAN_APPLICATION_GUARANTOR_STATUS_UNSPECIFIED)));
+                    .setDescription(getGuarantorDescription(null, i))
+                    .setApplicationGuarantorInfo(LoanApplicationGuarantorInfo.newBuilder().setGuarantorIndex(i)
+                        .setGuarantorStatus(LoanApplicationGuarantorStatus.LOAN_APPLICATION_GUARANTOR_STATUS_UNSPECIFIED)));
             }
         }
     }
 
     private String getGuarantorDescription(GuarantorDTO.GuarantorStatus guarantorStatus, int index) {
-        if (Objects.isNull(guarantorStatus)) {
-            return MessageUtil.getMessage(MessageKey.GUARANTOR_WORD).concat(" ")
-                    .concat(MessageUtil.getMessage(GuarantorTemplate.builder().index(index).build()));
-        } else {
-            switch (guarantorStatus) {
-                case INIT -> {
-                    return MessageUtil.getMessage(MessageKey.GUARANTOR_WORD).concat(" ")
-                            .concat(MessageUtil.getMessage(GuarantorTemplate.builder().index(index).build()));
-                }
-                case WAITING_FOR_APPROVE -> {
-                    return MessageUtil.getMessage(MessageKey.GUARANTOR_WORD).concat(" ")
-                            .concat(MessageUtil.getMessage(GuarantorTemplate.builder().index(index).build()))
-                            .concat(": ")
-                            .concat(MessageUtil.getMessage(MessageKey.GUARANTOR_WAITING_FOR_APPROVE_STATUS));
-                }
-                case NOT_APPROVED -> {
-                    return MessageUtil.getMessage(MessageKey.GUARANTOR_WORD).concat(" ")
-                            .concat(MessageUtil.getMessage(GuarantorTemplate.builder().index(index).build()))
-                            .concat(": ")
-                            .concat(MessageUtil.getMessage(MessageKey.GUARANTOR_NOT_APPROVED_STATUS));
-                }
-                case APPROVED -> {
-                    return MessageUtil.getMessage(MessageKey.GUARANTOR_WORD).concat(" ")
-                            .concat(MessageUtil.getMessage(GuarantorTemplate.builder().index(index).build()))
-                            .concat(": ")
-                            .concat(MessageUtil.getMessage(MessageKey.GUARANTOR_APPROVED_STATUS));
-                }
-                //todo add other statuses
-                default -> {
-                    log.info("any match not found for status: {}", guarantorStatus);
-                    return "";
-                }
-            }
-        }
+
+        var description = MessageUtil.getMessage(MessageKey.GUARANTOR_WORD).concat(" ")
+            .concat(MessageUtil.getMessage(GuarantorTemplate.builder().index(index).build()));
+
+        return Optional.ofNullable(guarantorStatus)
+            .map(status -> switch (status) {
+                case INIT -> description;
+                case WAITING_FOR_APPROVE -> description + ": " +
+                    MessageUtil.getMessage(MessageKey.GUARANTOR_WAITING_FOR_APPROVE_STATUS);
+                case NOT_APPROVED -> description + ": " +
+                    MessageUtil.getMessage(MessageKey.GUARANTOR_NOT_APPROVED_STATUS);
+                case APPROVED -> description + ": " +
+                    MessageUtil.getMessage(MessageKey.GUARANTOR_APPROVED_STATUS);
+                case WAITING_FOR_INQUIRY -> description + ": " +
+                    MessageUtil.getMessage(MessageKey.GUARANTOR_WAITING_FOR_INQUIRY_STATUS);
+                case INQUIRY_REJECTED -> description + ": " +
+                    MessageUtil.getMessage(MessageKey.GUARANTOR_INQUIRY_REJECTED_STATUS);
+                case INQUIRY_EXPIRED -> description + ": " +
+                    MessageUtil.getMessage(MessageKey.GUARANTOR_INQUIRY_EXPIRED_STATUS);
+                case INQUIRY_ACCEPTED -> description + ": " +
+                    MessageUtil.getMessage(MessageKey.GUARANTOR_INQUIRY_ACCEPTED_STATUS);
+                case WAITING_FOR_CUSTOMER_SIGN -> throw new NotImplementedException("Not Implemented WAITING_FOR_CUSTOMER_SIGN");
+                case WAITING_FOR_SIGN -> throw new NotImplementedException("Not Implemented WAITING_FOR_SIGN");
+                case SIGNED -> throw new NotImplementedException("Not Implemented SIGNED");
+                case GUARANTEED -> throw new NotImplementedException("Not Implemented GUARANTEED");
+                case CANCELED -> throw new NotImplementedException("Not Implemented CANCELED");
+                case DE_LINKED -> throw new NotImplementedException("Not Implemented DE_LINKED");
+            })
+            .orElseGet(() -> {
+                log.info("Any match not found for status");
+                return description;
+            });
     }
 
     private void setButtonDisable(GetLoanApplicationDto getLoanApplicationDto, ConditionTemplate.State templateState, List<ActionButton> actionButtons) {
         switch (templateState) {
             case WAITING_FOR_ADD_GUARANTOR -> {
-                boolean disabled = getLoanApplicationDto.getGuarantorsCount() != 0 && (Objects.isNull(getLoanApplicationDto.getGuarantors()) || getLoanApplicationDto.getGuarantors().size() != getLoanApplicationDto.getGuarantorsCount());
+                boolean disabled = getLoanApplicationDto.getGuarantorsCount() != 0 &&
+                    (Objects.isNull(getLoanApplicationDto.getGuarantors()) || getLoanApplicationDto.getGuarantors().size() != getLoanApplicationDto.getGuarantorsCount());
                 if (disabled) {
                     String toastUrl = configurationService.get(BFFConfigurationEnum.DISABLED_REGISTER_GUARANTOR_BUTTON_TOAST).getStringValue();
                     actionButtons.get(0).setDisabled(true);
                     actionButtons.get(0).setAbsoluteAddress(toastUrl);
                 }
+            }
+            case INQUIRY_EXPIRED -> {
+                actionButtons.get(0).setDisabled(false);
             }
             //todo add other states
             default -> log.info("setting button disabled is ignored for state: {}", templateState);

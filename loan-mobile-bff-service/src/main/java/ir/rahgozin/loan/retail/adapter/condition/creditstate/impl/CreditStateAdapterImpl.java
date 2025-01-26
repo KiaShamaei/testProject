@@ -38,11 +38,11 @@ public class CreditStateAdapterImpl implements LoanConditionSectionAdapter<LoanC
         LoanConditionSection.Builder loanConditionSectionBuilder = LoanConditionSection.newBuilder();
         if (!Objects.isNull(creditState) && customerProductDetailDTO.isCreditEngineInquiryRequired()) {
             LoanProductCreditStateAchievement creditStateAchievement = creditStateAdapterFactory.getAdapterByCreditState(creditState.getState())
-                    .adapt(dto);
+                .adapt(dto);
             loanConditionSectionBuilder.setCreditState(creditStateAchievement);
         } else if (!customerProductDetailDTO.isCreditEngineInquiryRequired()) {
             LoanProductCreditStateAchievement creditStateAchievement = creditStateAdapterFactory.getAdapterBasedOnProductStatus(customerProductDetailDTO.isWhiteList())
-                    .adapt(dto);
+                .adapt(dto);
             loanConditionSectionBuilder.setCreditState(creditStateAchievement);
         } else {
             ProductStatusDto productStatusDto = (ProductStatusDto) dto.getBundle().get(ConditionSectionBundle.PRODUCT);
@@ -50,7 +50,7 @@ public class CreditStateAdapterImpl implements LoanConditionSectionAdapter<LoanC
         }
 
         return loanConditionSectionBuilder.setId(dto.getSectionId())
-                .setConditionSectionChildId(dto.getSectionChileId())
-                .build();
+            .setConditionSectionChildId(dto.getSectionChileId())
+            .build();
     }
 }

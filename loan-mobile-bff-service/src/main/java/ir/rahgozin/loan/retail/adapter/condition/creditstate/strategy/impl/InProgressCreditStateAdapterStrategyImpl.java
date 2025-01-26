@@ -64,9 +64,9 @@ public class InProgressCreditStateAdapterStrategyImpl implements CreditStateAdap
 
         log.info("Setting badge status in InProgressCreditStateAdapter for product {}", productStatusDto.getCode());
         creditStateBuilder.setBadgeStatus(LoanBadgeStatus.newBuilder()
-                .setText(MessageUtil.getMessage(MessageKey.CONDITION_CREDIT_STATE_BADGE_INACTIVE))
-                .setScoreStatus(productCreditStateMapper.mapLoanProductCreditStateBadgeStatus(creditState.getState(), customerProductDetailDTO.isWhiteList()))
-                .build());
+            .setText(MessageUtil.getMessage(MessageKey.CONDITION_CREDIT_STATE_BADGE_INACTIVE))
+            .setScoreStatus(productCreditStateMapper.mapLoanProductCreditStateBadgeStatus(creditState.getState(), customerProductDetailDTO.isWhiteList()))
+            .build());
 
         log.info("Setting credit steps in InProgressCreditStateAdapter for product {}", productStatusDto.getCode());
         if (!templateState.equals(ConditionTemplate.State.GRAY_LIST_NEXT_STEP)) {
@@ -87,10 +87,10 @@ public class InProgressCreditStateAdapterStrategyImpl implements CreditStateAdap
 
         log.info("Setting available amount in InProgressCreditStateAdapter for product {}", productStatusDto.getCode());
         Optional.ofNullable(creditState.getAvailableAmount())
-                .ifPresent(availableAmount -> creditStateBuilder.setAvailableAmount(protoMapperUtil.mapAmount(availableAmount)));
+            .ifPresent(availableAmount -> creditStateBuilder.setAvailableAmount(protoMapperUtil.mapAmount(availableAmount)));
 
         ImageAsset imageAsset = imageAssetFactory.createImagePath(globalAppInfo
-                .getGrayListProductImagePath().concat(productStatusDto.getCode()), productStatusDto.getCode());
+            .getGrayListProductImagePath().concat(productStatusDto.getCode()), productStatusDto.getCode());
         creditStateBuilder.setIcon(imageAsset);
 
         return creditStateBuilder.build();

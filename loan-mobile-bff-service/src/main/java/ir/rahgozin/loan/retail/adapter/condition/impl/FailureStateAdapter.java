@@ -24,8 +24,8 @@ public class FailureStateAdapter implements LoanConditionSectionAdapter<LoanCond
         log.info("adapting failure state, sectionId: {}", dto.getSectionId());
         LoanConditionFailureState conditionFailureState = conditionTemplateMapper.toLoanConditionFailureState((FailureStateDTO) dto.getObject());
         return LoanConditionSection.newBuilder()
-                .setFailureState(conditionFailureState)
-                .setId(dto.getSectionId())
-                .build();
+            .setFailureState(conditionFailureState)
+            .setId(dto.getSectionId())
+            .build();
     }
 }

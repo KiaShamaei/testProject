@@ -52,7 +52,7 @@ public class BlockCreditStateAdapterStrategyImpl implements CreditStateAdapterSt
     final HintManagementService hintManagementService;
     final GlobalAppInfo globalAppInfo;
     final Set<CreditEngineReason> eligibleReasonsForBadgeSetting = Set.of(CreditEngineReason.WHITELIST_LOAN, CreditEngineReason.IN_PROGRESS_LOAN,
-            CreditEngineReason.OPEN_LOAN);
+        CreditEngineReason.OPEN_LOAN);
     final Set<CreditEngineReason> notEligibleReasonsForTitleSetting = Set.of(CreditEngineReason.BAD_USER, CreditEngineReason.BLACK_LIST);
 
     @Override
@@ -77,7 +77,7 @@ public class BlockCreditStateAdapterStrategyImpl implements CreditStateAdapterSt
         setActionButtons(creditStateDTO, creditState, creditStateBuilder);
 
         ImageAsset imageAsset = imageAssetFactory.createImagePath(globalAppInfo
-                .getGrayListProductImagePath().concat(productStatusDto.getCode()), productStatusDto.getCode());
+            .getGrayListProductImagePath().concat(productStatusDto.getCode()), productStatusDto.getCode());
         creditStateBuilder.setIcon(imageAsset);
 
         return creditStateBuilder.build();
@@ -92,7 +92,7 @@ public class BlockCreditStateAdapterStrategyImpl implements CreditStateAdapterSt
     private void setBadgeStatus(CreditStateScoreDto state, LoanProductCreditStateAchievement.Builder creditStateBuilder, CustomerProductDetailDTO customerProductDetailDTO) {
         CreditEngineReason creditEngineReason = CreditEngineReason.of(state.getReason());
         LoanBadgeStatus.Builder badgeBuilder = LoanBadgeStatus.newBuilder()
-                .setScoreStatus(productCreditStateMapper.mapLoanProductCreditStateBadgeStatus(state, customerProductDetailDTO.isWhiteList()));
+            .setScoreStatus(productCreditStateMapper.mapLoanProductCreditStateBadgeStatus(state, customerProductDetailDTO.isWhiteList()));
         if (eligibleReasonsForBadgeSetting.contains(creditEngineReason)) {
             String text = MessageUtil.getMessage(MessageKey.CONDITION_CREDIT_STATE_BADGE_INACTIVE);
             badgeBuilder.setText(text);

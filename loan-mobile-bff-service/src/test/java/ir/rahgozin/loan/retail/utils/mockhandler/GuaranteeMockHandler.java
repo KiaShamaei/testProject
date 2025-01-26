@@ -32,12 +32,12 @@ public class GuaranteeMockHandler {
         LoanGuaranteeDTO loanGuaranteeDTO = new LoanGuaranteeDTO();
         loanGuaranteeDTO.setGuaranteeId("1234567890");
         loanGuaranteeDTO.setProductCode("1");
-        loanGuaranteeDTO.setBorrowerCif("500001313");
         LoanGuaranteeDTO.GuarantorDetailDto guaranteeDto = new LoanGuaranteeDTO.GuarantorDetailDto();
         ArrayList<GuarantorDTO> guarantors = mockGuarantorDTOS(guarantorStatuses);
         guaranteeDto.setGuarantorsCount(guarantors.size());
         guaranteeDto.setGuarantors(guarantors);
         loanGuaranteeDTO.setGuarantorDetail(guaranteeDto);
+        loanGuaranteeDTO.setBorrower(null);
 
         LoanGuaranteeDTO.GuaranteeLoanApplication guaranteeLoanApplication = new LoanGuaranteeDTO.GuaranteeLoanApplication();
         guaranteeLoanApplication.setLoanApplicationReference("LN_12345678");

@@ -37,8 +37,8 @@ public class OverviewAdapter implements LoanConditionSectionAdapter<LoanConditio
             loanConditionSectionBuilder.setStateOverview(conditionTemplateMapper.toLoanConditionStatusOverview(overviewDTO)).build();
         }
         return loanConditionSectionBuilder.setId(dto.getSectionId())
-                .setConditionSectionChildId(dto.getSectionChileId())
-                .build();
+            .setConditionSectionChildId(dto.getSectionChileId())
+            .build();
     }
 
     private void updateSectionStepsStatus(List<OverviewDTO.LoanConditionStep> loanConditionSteps, ConditionTemplate.State templateState) {

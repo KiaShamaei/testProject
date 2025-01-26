@@ -56,7 +56,7 @@ public class CompletedCreditStateAdapterStrategyImpl implements CreditStateAdapt
     final HintProfileService hintProfileService;
     final HintManagementService hintManagementService;
     static final List<HintKey> keys = List.of(HintKey.COMPLETED_SETTLEMENT_LOAN_BY_GOOD_CUSTOMER,
-            HintKey.COMPLETED_STEP_PASS, HintKey.COMPLETED_VIP, HintKey.COMPLETED_PENDING_WHITE_LIST, HintKey.CREDIT_STATE_VIP_TITLE);
+        HintKey.COMPLETED_STEP_PASS, HintKey.COMPLETED_VIP, HintKey.COMPLETED_PENDING_WHITE_LIST, HintKey.CREDIT_STATE_VIP_TITLE);
     final GlobalAppInfo globalAppInfo;
     final Set<CreditEngineReason> eligibleReasonsForAchievementSetting = Set.of(CreditEngineReason.PENDING_WHITELIST, CreditEngineReason.STEP_PASS);
     final Set<CreditEngineReason> waitingForActivationBadgeReasons = Set.of(CreditEngineReason.PENDING_WHITELIST);
@@ -79,7 +79,7 @@ public class CompletedCreditStateAdapterStrategyImpl implements CreditStateAdapt
             productCreditStateMapper.toLoanProductCreditStateAchievement(creditStateBuilder, creditState);
         }
         List<Hint> hints = hintManagementService.getHintsByProductStateCheckingAndKeysInAndPagesIn(productStatusDto, keys,
-                List.of(Hint.Page.CONDITION_PAGE));
+            List.of(Hint.Page.CONDITION_PAGE));
         log.info("Setting title in CompleteCreditStateAdapter for product {}", productStatusDto.getCode());
         setTitle(creditStateDTO, creditStateBuilder, creditState, hints);
 
@@ -110,10 +110,10 @@ public class CompletedCreditStateAdapterStrategyImpl implements CreditStateAdapt
         ImageAsset imageAsset;
         if (customerProductDetailDTO.isGrayList()) {
             imageAsset = imageAssetFactory.createImagePath(globalAppInfo
-                    .getGrayListProductImagePath().concat(productCode), productCode);
+                .getGrayListProductImagePath().concat(productCode), productCode);
         } else {
             imageAsset = imageAssetFactory.createImagePath(globalAppInfo
-                    .getWhiteListProductImagePath().concat(productCode), productCode);
+                .getWhiteListProductImagePath().concat(productCode), productCode);
         }
         creditStateBuilder.setIcon(imageAsset);
     }
@@ -123,7 +123,7 @@ public class CompletedCreditStateAdapterStrategyImpl implements CreditStateAdapt
         // this case already doesn't run, but may gray-list and white-list checking order change
         if (creditEngineReason.equals(CreditEngineReason.VIP)) {
             hints.stream().filter(hint -> hint.getKey().equals(HintKey.CREDIT_STATE_VIP_TITLE)).findFirst()
-                    .ifPresent(hint -> creditStateBuilder.setTitle(hint.getMessage()));
+                .ifPresent(hint -> creditStateBuilder.setTitle(hint.getMessage()));
         } else {
             creditStateBuilder.setTitle(creditStateDTO.getTitle().formatted(NumberUtil.convertNumberToText(creditState.getMaxLevelAmount(), LocaleContextHolder.getLocale()).concat(MessageUtil.getMessage(MessageKey.IRAN_CURRENCY_WITH_SPACE))));
         }
@@ -133,14 +133,14 @@ public class CompletedCreditStateAdapterStrategyImpl implements CreditStateAdapt
         CreditEngineReason creditEngineReason = CreditEngineReason.of(state.getReason());
         if (activeBadgeReasons.contains(creditEngineReason) || customerProductDetailDTO.isWhiteList()) {
             creditStateBuilder.setBadgeStatus(LoanBadgeStatus.newBuilder()
-                    .setText(MessageUtil.getMessage(MessageKey.CONDITION_CREDIT_STATE_BADGE_ACTIVE))
-                    .setScoreStatus(productCreditStateMapper.mapLoanProductCreditStateBadgeStatus(state, customerProductDetailDTO.isWhiteList()))
-                    .build());
+                .setText(MessageUtil.getMessage(MessageKey.CONDITION_CREDIT_STATE_BADGE_ACTIVE))
+                .setScoreStatus(productCreditStateMapper.mapLoanProductCreditStateBadgeStatus(state, customerProductDetailDTO.isWhiteList()))
+                .build());
         } else if (waitingForActivationBadgeReasons.contains(creditEngineReason)) {
             creditStateBuilder.setBadgeStatus(LoanBadgeStatus.newBuilder()
-                    .setText(MessageUtil.getMessage(MessageKey.CONDITION_CREDIT_STATE_BADGE_WAITING_FOR_ACTIVATION))
-                    .setScoreStatus(productCreditStateMapper.mapLoanProductCreditStateBadgeStatus(state, customerProductDetailDTO.isWhiteList()))
-                    .build());
+                .setText(MessageUtil.getMessage(MessageKey.CONDITION_CREDIT_STATE_BADGE_WAITING_FOR_ACTIVATION))
+                .setScoreStatus(productCreditStateMapper.mapLoanProductCreditStateBadgeStatus(state, customerProductDetailDTO.isWhiteList()))
+                .build());
         } else {
             log.info("setting badge is ignored, product code: {}, status: {}, reason: {}", productCode, state.getStatus(), state.getReason());
         }
@@ -153,15 +153,15 @@ public class CompletedCreditStateAdapterStrategyImpl implements CreditStateAdapt
         }
         // In here we know that we have two ActionButtons, and we must disable them in some cases
         if ((templateState.equals(ConditionTemplate.State.WHITE_LIST_FIRST_STEP)
-                || templateState.equals(ConditionTemplate.State.WHITE_LIST_NEXT_STEP))
-                && (creditStateDTO.getActionButtons().size() > 1)) {
+            || templateState.equals(ConditionTemplate.State.WHITE_LIST_NEXT_STEP))
+            && (creditStateDTO.getActionButtons().size() > 1)) {
             if (!CreditEngineReason.PENDING_WHITELIST.getReason().equals(creditState.getState().getReason()) || customerProductDetailDTO.isWhiteList()) {
                 ActionButton requestButton = creditStateDTO.getActionButtons().get(0);
                 creditStateBuilder.addActionButtons(actionButtonMapper.toActionButton(requestButton));
             }
 
             if (productStatusDto.getMaxAmount().equals(creditState.getAvailableAmount()) && creditState.getAllocationCount() >= 1 &&
-                    !CreditEngineReason.VIP.getReason().equals(creditState.getState().getReason())) {
+                !CreditEngineReason.VIP.getReason().equals(creditState.getState().getReason())) {
                 log.info("higher amount action button setting is ignored for product {}", productStatusDto.getCode());
             } else {
                 ActionButton moreAmountGuideButton = creditStateDTO.getActionButtons().get(1);

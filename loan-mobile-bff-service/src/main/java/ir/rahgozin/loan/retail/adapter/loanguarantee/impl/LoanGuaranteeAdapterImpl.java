@@ -36,18 +36,21 @@ public class LoanGuaranteeAdapterImpl implements LoanGuaranteeAdapter {
     @Override
     public LoanGuarantee adaptLoanGuaranteeRequest(LoanGuaranteeRequestDTO loanGuaranteeRequestDTO) {
         String localizedDescription = MessageUtil.getMessage(LoanGuaranteeTemplate.builder()
-                .page(LoanGuaranteeTemplate.Page.HOMEPAGE)
-                .status(loanGuaranteeRequestDTO.getGuarantorStatus())
-                .build());
+            .page(LoanGuaranteeTemplate.Page.HOMEPAGE)
+            .status(loanGuaranteeRequestDTO.getGuarantorStatus())
+            .build());
         log.info("localizedDescription: {} set for guarantee status: {}", localizedDescription, loanGuaranteeRequestDTO.getGuarantorStatus());
         return LoanGuarantee.newBuilder().setGuaranteeId(loanGuaranteeRequestDTO.getGuaranteeId())
-                .setLoanAmount(protoMapperUtil.mapAmount(loanGuaranteeRequestDTO.getLoanAmount()))
-                .setIcon(imageAssetFactory.createImagePath(globalAppInfo.getGuaranteeImagePath(), globalAppInfo.getGuaranteeImagePath()))
-                .setGuaranteeStatus(LocalizedLoanGuaranteeStatus.newBuilder()
-                        .setRawValue(guarantorMapper.toLoanApplicationGuarantorStatus(loanGuaranteeRequestDTO.getGuarantorStatus()))
-                        .setLocalizedDescription(localizedDescription))
-                .setDescription(MessageUtil.getMessage(MessageKey.LOAN_GUARANTEE_DESCRIPTION))
-                .build();
+            .setLoanAmount(protoMapperUtil.mapAmount(loanGuaranteeRequestDTO.getLoanAmount()))
+            .setIcon(imageAssetFactory.createImagePath(globalAppInfo.getGuaranteeImagePath(), globalAppInfo.getGuaranteeImagePath()))
+            .setGuaranteeStatus(LocalizedLoanGuaranteeStatus.newBuilder()
+                //todo if the loan app status is inquiry, instead of guarantee status that is guarantor state must be replaced by the app state,
+                // it is a too horrible way to meet the requirement,
+                // But I have to because the approach was unfortunately selected before
+                .setRawValue(guarantorMapper.toLoanApplicationGuarantorStatus(loanGuaranteeRequestDTO.getGuarantorStatus()))
+                .setLocalizedDescription(localizedDescription))
+            .setDescription(MessageUtil.getMessage(MessageKey.LOAN_GUARANTEE_DESCRIPTION))
+            .build();
     }
 
     @Override
@@ -58,28 +61,28 @@ public class LoanGuaranteeAdapterImpl implements LoanGuaranteeAdapter {
         if (Objects.nonNull(loanGuarantee.getGuarantorDetail().getGuarantors())) {
             log.info("adapting current guarantor info during loan guarantee adaption");
             Optional<GuarantorDTO> optionalGuarantorDTO = loanGuarantee.getGuarantorDetail().getGuarantors()
-                    .stream()
-                    .filter(guarantor -> cif.equals(guarantor.getCif()))
-                    .findFirst();
+                .stream()
+                .filter(guarantor -> cif.equals(guarantor.getCif()))
+                .findFirst();
 
             optionalGuarantorDTO.ifPresent(guarantorDTO -> {
                 String localizedDescription = MessageUtil.getMessage(LoanGuaranteeTemplate.builder()
-                        .page(LoanGuaranteeTemplate.Page.HOMEPAGE)
-                        .status(guarantorDTO.getStatus())
-                        .build());
+                    .page(LoanGuaranteeTemplate.Page.HOMEPAGE)
+                    .status(guarantorDTO.getStatus())
+                    .build());
 
                 loanGuaranteeBuilder.setGuaranteeStatus(LocalizedLoanGuaranteeStatus.newBuilder()
-                        .setRawValue(guarantorMapper.toLoanApplicationGuarantorStatus(guarantorDTO.getStatus()))
-                        .setLocalizedDescription(localizedDescription));
+                    .setRawValue(guarantorMapper.toLoanApplicationGuarantorStatus(guarantorDTO.getStatus()))
+                    .setLocalizedDescription(localizedDescription));
             });
         }
 
         return loanGuaranteeBuilder
-                .setLoanAmount(protoMapperUtil.mapAmount(loanGuarantee.getLoanApplicationInfo().getPrincipalAmount()))
-                .setGuaranteeAmount(protoMapperUtil.mapAmount(loanGuarantee.getLoanApplicationInfo().getTotalRepaymentAmount()))
-                .setGuaranteeId(loanGuarantee.getGuaranteeId())
-                .setTotalRepaymentAmount(protoMapperUtil.mapAmount(loanGuarantee.getLoanApplicationInfo().getTotalRepaymentAmount()))
-                .setIcon(imageAssetFactory.createImagePath(globalAppInfo.getGuaranteeImagePath(), globalAppInfo.getGuaranteeImagePath()))
-                .build();
+            .setLoanAmount(protoMapperUtil.mapAmount(loanGuarantee.getLoanApplicationInfo().getPrincipalAmount()))
+            .setGuaranteeAmount(protoMapperUtil.mapAmount(loanGuarantee.getLoanApplicationInfo().getTotalRepaymentAmount()))
+            .setGuaranteeId(loanGuarantee.getGuaranteeId())
+            .setTotalRepaymentAmount(protoMapperUtil.mapAmount(loanGuarantee.getLoanApplicationInfo().getTotalRepaymentAmount()))
+            .setIcon(imageAssetFactory.createImagePath(globalAppInfo.getGuaranteeImagePath(), globalAppInfo.getGuaranteeImagePath()))
+            .build();
     }
 }

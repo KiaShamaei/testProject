@@ -9,6 +9,9 @@ import lombok.experimental.FieldDefaults;
 import java.math.BigDecimal;
 import java.time.ZonedDateTime;
 import java.util.List;
+import java.util.Map;
+
+import static ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto.Status.*;
 
 @Setter
 @Getter
@@ -30,6 +33,7 @@ public class GetLoanApplicationDto {
     BigDecimal interestRate;
     BigDecimal commissionRate;
     Long inquiryCoolDownDuration;
+    Map<String, Boolean> inquiriesResult;
     List<String> loanApplicationStatusDescList;
     String descriptionLink;
     Integer guarantorsCount;
@@ -47,7 +51,10 @@ public class GetLoanApplicationDto {
         WAITING_FOR_APPROVE,
         WAITING_FOR_COLLATERAL,
         WAITING_FOR_ADD_GUARANTOR,
-        WAITING_FOR_GUARANTOR_APPROVE
-        ;
+        WAITING_FOR_GUARANTOR_APPROVE;
+    }
+
+    public static List<Status> getValidStatusOfCustomerSection() {
+        return List.of(WAITING_FOR_INQUIRY, INQUIRY_REJECTED, INQUIRY_EXPIRED);
     }
 }
