@@ -222,7 +222,7 @@ class ConditionTemplateControllerIT extends BaseIntegrationTest {
         WireMockFactory.stubForGetRequestMatching(FeignClientsConstant.PARTY_GET_CLIENT_INFO,
                 customerInfoDTO, HttpStatus.OK);
 
-        GetLoanApplicationDto getLoanApplicationDto = LoanApplicationMockHandler.mockGetLoanApplicationDtoWithGuarantor(GetLoanApplicationDto.Status.WAITING_FOR_APPROVE_GUARANTOR, 2, 2);
+        GetLoanApplicationDto getLoanApplicationDto = LoanApplicationMockHandler.mockGetLoanApplicationDtoWithGuarantor(GetLoanApplicationDto.Status.WAITING_FOR_GUARANTOR_APPROVE, 2, 2);
         getLoanApplicationDto.setCif(TestHelper.getUSER_CIF());
         getLoanApplicationDto.setCreditProductCode(product.getCode());
         WireMockFactory.stubForGetRequestMatching(FeignClientsConstant.LOAN_GET_LOAN_APPLICATION.replace("{loanApplicationReference}", request.getLoanConditionTemplateQuery().getLoanApplicationId()),

@@ -47,7 +47,7 @@ public class GetLoanApplicationDto {
         WAITING_FOR_APPROVE,
         WAITING_FOR_COLLATERAL,
         WAITING_FOR_ADD_GUARANTOR,
-        WAITING_FOR_APPROVE_GUARANTOR
+        WAITING_FOR_GUARANTOR_APPROVE
         ;
     }
 }
