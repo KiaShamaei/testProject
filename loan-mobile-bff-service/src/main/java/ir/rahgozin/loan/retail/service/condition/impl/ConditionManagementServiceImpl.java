@@ -245,7 +245,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         }
         Optional<GetLoanApplicationDto> loanApplication = Optional.ofNullable(Optional.of(request.getLoanApplicationReference())
             .map(loanOriginationFeignHandler::getLoanApplicationByReference)
-//            .filter(getLoanApplicationDto -> Boolean.TRUE == ConditionTemplate.isValidStateByName(getLoanApplicationDto.getLoanApplicationStatus().name()))
+            .filter(getLoanApplicationDto -> Boolean.TRUE == ConditionTemplate.isValidStateByName(getLoanApplicationDto.getLoanApplicationStatus().name()))
             .orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_APPLICATION_NOT_FOUND)
             ));
         loanApplication.ifPresent(getLoanApplicationDto -> {

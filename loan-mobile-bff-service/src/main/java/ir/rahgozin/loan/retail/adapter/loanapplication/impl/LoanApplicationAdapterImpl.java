@@ -62,7 +62,7 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
         switch (loanApplicationDto.getLoanApplicationStatus()) {
             case WAITING_FOR_ADD_GUARANTOR:
                 return buildWaitingForAddGuarantorLoanApplication(loanApplicationDto);
-            case WAITING_FOR_APPROVE_GUARANTOR:
+            case WAITING_FOR_GUARANTOR_APPROVE:
                 return buildWaitingForGuarantorApproveLoanApplication(loanApplicationDto);
             case WAITING_FOR_INQUIRY:
                 return buildWaitingForInquiryLoanApplication(loanApplicationDto, sectionType);

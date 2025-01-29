@@ -444,7 +444,7 @@ class LoanApplicationAdapterImplTest extends BaseUnitTest {
         when(accountFeignHandler.getAccountInfo(anyString())).thenReturn(accountMockHandler.mockGetAccountInfoDto());
         when(protoMapperUtil.mapAccountNumber(anyString())).thenReturn(protoMockHandler.mockAccountNumber("1234567890"));
         when(protoMapperUtil.mapPercent(any())).thenReturn(protoMockHandler.mockPercent(BigDecimal.ONE));
-        var loanApplicationDto = loanApplicationMockHandler.mockGetLoanApplicationDtoWithGuarantor(GetLoanApplicationDto.Status.WAITING_FOR_APPROVE_GUARANTOR, 2, 2);
+        var loanApplicationDto = loanApplicationMockHandler.mockGetLoanApplicationDtoWithGuarantor(GetLoanApplicationDto.Status.WAITING_FOR_GUARANTOR_APPROVE, 2, 2);
         var adaptedLoanApplication = loanApplicationAdapter.adaptLoanApplication(loanApplicationDto, SectionType.PRIMARY);
         assertTrue(adaptedLoanApplication.getCurrentStep().hasGuarantorApproveWaiting());
         assertEquals(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_STATUS_WAITING_FOR_GUARANTOR_APPROVE), adaptedLoanApplication.getStatus().getLocalizedDescription());

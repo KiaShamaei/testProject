@@ -72,7 +72,7 @@ public class LoanApplicationMockHandler {
 
     public static ArrayList<GuarantorDTO> mockGuarantorDTOS(GetLoanApplicationDto.Status status, int presentNo) {
         GuarantorDTO.GuarantorStatus guarantorStatus;
-        if (Objects.requireNonNull(status) == GetLoanApplicationDto.Status.WAITING_FOR_APPROVE_GUARANTOR) {
+        if (Objects.requireNonNull(status) == GetLoanApplicationDto.Status.WAITING_FOR_GUARANTOR_APPROVE) {
             guarantorStatus = GuarantorDTO.GuarantorStatus.WAITING_FOR_APPROVE;
         } else {
             guarantorStatus = GuarantorDTO.GuarantorStatus.INIT;

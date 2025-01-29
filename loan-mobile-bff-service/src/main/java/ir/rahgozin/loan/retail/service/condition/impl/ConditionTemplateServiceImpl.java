@@ -104,7 +104,7 @@ public class ConditionTemplateServiceImpl implements ConditionTemplateService {
                 }
                 return WAITING_FOR_ADD_GUARANTOR;
             }
-            case WAITING_FOR_APPROVE_GUARANTOR -> {
+            case WAITING_FOR_GUARANTOR_APPROVE -> {
                 return WAITING_FOR_GUARANTOR_APPROVE;
             }
             case WAITING_FOR_INQUIRY -> {
