@@ -21,8 +21,8 @@ public class GuaranteeTemplateController {
     public LoanGetGuaranteeTemplateResponse getGuaranteeTemplate(@RequestHeader("x-request-id") String requestId,
                                                                  @RequestBody LoanGetGuaranteeTemplateRequest request) {
         log.info("Get guarantee template by guarantee id: {}, section id: {}",
-                request.getLoanGuaranteeTemplateQuery().getGuaranteeId(),
-                request.getLoanGuaranteeTemplateQuery().getGuaranteeSectionId());
+            request.getLoanGuaranteeTemplateQuery().getGuaranteeId(),
+            request.getLoanGuaranteeTemplateQuery().getGuaranteeSectionId());
         return guaranteeManagementService.getGuaranteeTemplate(requestId, request);
     }
 }

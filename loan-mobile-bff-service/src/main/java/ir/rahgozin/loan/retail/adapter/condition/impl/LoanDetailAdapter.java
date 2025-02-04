@@ -63,46 +63,46 @@ public class LoanDetailAdapter implements LoanConditionSectionAdapter<LoanCondit
         });
 
         return LoanConditionSection.newBuilder()
-                .setId(dto.getSectionId())
-                .setConditionSectionChildId(dto.getSectionChileId())
-                .setLoanDetails(loanDetailBuilder)
-                .build();
+            .setId(dto.getSectionId())
+            .setConditionSectionChildId(dto.getSectionChileId())
+            .setLoanDetails(loanDetailBuilder)
+            .build();
     }
 
     private String convertValue(String value, List<LoanDetailDTO.Placeholder> placeholders) {
         List<String> adaptedPlaceholders = new LinkedList<>();
         Optional.ofNullable(placeholders).ifPresent(placeholders1 ->
-                placeholders1.forEach(placeholder -> {
-                    switch (placeholder.getType()) {
-                        case CIF -> {
-                            log.info("getting name using cif {} from account", placeholder.getValue());
-                            GetAccountInfoDto accountInfo = accountFeignHandler.getAccountInfo(placeholder.getValue());
-                            adaptedPlaceholders.add(accountInfo.getFullName());
-                        }
-                        case AMOUNT -> {
-                            String amount = NumberUtil.convert(new BigDecimal(placeholder.getValue()), LocaleContextHolder.getLocale())
-                                    .concat(MessageUtil.getMessage(MessageKey.IRAN_CURRENCY_WITH_SPACE));
-                            adaptedPlaceholders.add(amount);
-                        }
-                        case NUMBER -> {
-                            String number = NumberUtil.convert(placeholder.getValue(), LocaleContextHolder.getLocale());
-                            adaptedPlaceholders.add(number);
-                        }
-                        case LOCAL_DATE -> {
-                            try {
-                                Date date = DateTimeUtils.commonDateStringToDate(placeholder.getValue(), "yyyy-MM-dd");
-                                String persianDate = PersianDateUtils.getPersianDateByPattern(date, "yyyy/MM/dd", PersianDateUtils.PERSIAN_LOCALE);
-                                adaptedPlaceholders.add(persianDate);
-                            } catch (ParseException e) {
-                                log.info("catch exception during parsing date {}", placeholder.getValue());
-                                String errorPattern = LogUtils.getErrorPattern(e);
-                                log.error(errorPattern);
-                                adaptedPlaceholders.add(" ");
-                            }
-                        }
-                        default -> adaptedPlaceholders.add(placeholder.getValue());
+            placeholders1.forEach(placeholder -> {
+                switch (placeholder.getType()) {
+                    case CIF -> {
+                        log.info("getting name using cif {} from account", placeholder.getValue());
+                        GetAccountInfoDto accountInfo = accountFeignHandler.getAccountInfo(placeholder.getValue());
+                        adaptedPlaceholders.add(accountInfo.getFullName());
                     }
-                }));
+                    case AMOUNT -> {
+                        String amount = NumberUtil.convert(new BigDecimal(placeholder.getValue()), LocaleContextHolder.getLocale())
+                            .concat(MessageUtil.getMessage(MessageKey.IRAN_CURRENCY_WITH_SPACE));
+                        adaptedPlaceholders.add(amount);
+                    }
+                    case NUMBER -> {
+                        String number = NumberUtil.convert(placeholder.getValue(), LocaleContextHolder.getLocale());
+                        adaptedPlaceholders.add(number);
+                    }
+                    case LOCAL_DATE -> {
+                        try {
+                            Date date = DateTimeUtils.commonDateStringToDate(placeholder.getValue(), "yyyy-MM-dd");
+                            String persianDate = PersianDateUtils.getPersianDateByPattern(date, "yyyy/MM/dd", PersianDateUtils.PERSIAN_LOCALE);
+                            adaptedPlaceholders.add(persianDate);
+                        } catch (ParseException e) {
+                            log.info("catch exception during parsing date {}", placeholder.getValue());
+                            String errorPattern = LogUtils.getErrorPattern(e);
+                            log.error(errorPattern);
+                            adaptedPlaceholders.add(" ");
+                        }
+                    }
+                    default -> adaptedPlaceholders.add(placeholder.getValue());
+                }
+            }));
 
         log.info("value: {}, adapted placeholders: {}", value, adaptedPlaceholders);
         return value.formatted(adaptedPlaceholders.toArray());

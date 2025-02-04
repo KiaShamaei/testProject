@@ -26,6 +26,8 @@ import ir.rahgozin.loan.retail.client.loanestablishment.LoanEstablishmentFeignHa
 import ir.rahgozin.loan.retail.client.loanonboarding.ProductOnboardingFeignHandler;
 import ir.rahgozin.loan.retail.client.loanorigination.LoanOriginationFeignHandler;
 import ir.rahgozin.loan.retail.client.party.PartyFeignHandler;
+import ir.rahgozin.loan.retail.client.party.client.PartyClient;
+import ir.rahgozin.loan.retail.client.party.model.CustomerInfoDTO;
 import ir.rahgozin.loan.retail.infrastructure.utils.*;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtilImpl;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtilImpl;
@@ -90,64 +92,64 @@ import static org.mockito.Mockito.*;
 
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @SpringJUnitConfig({
-        LoanSummaryServiceImpl.class,
-        ConditionManagementServiceImpl.class,
-        LoanApplicationInquiryServiceImpl.class,
-        ProductMockHandler.class,
-        LoanApplicationAdapterImpl.class,
-        AccountMockHandler.class,
-        BFFConfigurationMockHandler.class,
-        ImageAssetFactoryMockHandler.class,
-        ProductCreditStateMapperImpl.class,
-        ConditionTemplateMapperImpl.class,
-        LoanApplicationMockHandler.class,
-        ProductCreditStateAdapterImpl.class,
-        LoanApplicationMapperImpl.class,
-        ConditionTemplateAdapterImpl.class,
-        LoanBannerMapperImpl.class,
-        LoanAdapterImpl.class,
-        ConditionSectionMockHandler.class,
-        LoanMapperImpl.class,
-        ConditionTemplateSectionServiceImpl.class,
-        ProtoMapperUtilImpl.class,
-        ImageAssetFactoryMockHandler.class,
-        GetConfigDtoMockHandler.class,
-        ProductCreditStateManagementServiceImpl.class,
-        ProtoMathUtil.class,
-        ProductStatusServiceImpl.class,
-        LoanSummaryServiceMapperImpl.class,
-        HintMapperImpl.class,
-        ActionButtonMapperImpl.class,
-        ConditionSectionStrategy.class,
-        CreditEngineMockHandler.class,
-        StringMapperUtilImpl.class,
-        ActionComponentAdapter.class,
-        MarkdownAdapter.class,
-        HintProfileServiceImpl.class,
-        PlaceHolderUtil.class,
-        ProductCreditStateMapperImpl.class,
-        OverviewAdapter.class,
-        BannerAdapter.class,
-        FooterActionButtonAdapter.class,
-        ApplicationProcessAdapter.class,
-        CreditStateAdapterImpl.class,
-        LoanBannerAdapterImpl.class,
-        ProductGrayListMockHandler.class,
-        ConditionSectionTypeFactory.class,
-        HintMockHandler.class,
-        ProductGrayListManagementServiceImpl.class,
-        CreditStateAdapterFactory.class,
-        BlockCreditStateAdapterStrategyImpl.class,
-        WaitingCreditStateAdapterStrategyImpl.class,
-        InProgressCreditStateAdapterStrategyImpl.class,
-        CompletedCreditStateAdapterStrategyImpl.class,
-        HintManagementServiceImpl.class,
-        FailureStateAdapter.class,
-        GuarantorMapperImpl.class,
-        GuarantorComponentAdapter.class,
-        HintWrapperAdapter.class,
-        ConditionTemplateServiceImpl.class,
-        LoanDetailAdapter.class
+    LoanSummaryServiceImpl.class,
+    ConditionManagementServiceImpl.class,
+    LoanApplicationInquiryServiceImpl.class,
+    ProductMockHandler.class,
+    LoanApplicationAdapterImpl.class,
+    AccountMockHandler.class,
+    BFFConfigurationMockHandler.class,
+    ImageAssetFactoryMockHandler.class,
+    ProductCreditStateMapperImpl.class,
+    ConditionTemplateMapperImpl.class,
+    LoanApplicationMockHandler.class,
+    ProductCreditStateAdapterImpl.class,
+    LoanApplicationMapperImpl.class,
+    ConditionTemplateAdapterImpl.class,
+    LoanBannerMapperImpl.class,
+    LoanAdapterImpl.class,
+    ConditionSectionMockHandler.class,
+    LoanMapperImpl.class,
+    ConditionTemplateSectionServiceImpl.class,
+    ProtoMapperUtilImpl.class,
+    ImageAssetFactoryMockHandler.class,
+    GetConfigDtoMockHandler.class,
+    ProductCreditStateManagementServiceImpl.class,
+    ProtoMathUtil.class,
+    ProductStatusServiceImpl.class,
+    LoanSummaryServiceMapperImpl.class,
+    HintMapperImpl.class,
+    ActionButtonMapperImpl.class,
+    ConditionSectionStrategy.class,
+    CreditEngineMockHandler.class,
+    StringMapperUtilImpl.class,
+    ActionComponentAdapter.class,
+    MarkdownAdapter.class,
+    HintProfileServiceImpl.class,
+    PlaceHolderUtil.class,
+    ProductCreditStateMapperImpl.class,
+    OverviewAdapter.class,
+    BannerAdapter.class,
+    FooterActionButtonAdapter.class,
+    ApplicationProcessAdapter.class,
+    CreditStateAdapterImpl.class,
+    LoanBannerAdapterImpl.class,
+    ProductGrayListMockHandler.class,
+    ConditionSectionTypeFactory.class,
+    HintMockHandler.class,
+    ProductGrayListManagementServiceImpl.class,
+    CreditStateAdapterFactory.class,
+    BlockCreditStateAdapterStrategyImpl.class,
+    WaitingCreditStateAdapterStrategyImpl.class,
+    InProgressCreditStateAdapterStrategyImpl.class,
+    CompletedCreditStateAdapterStrategyImpl.class,
+    HintManagementServiceImpl.class,
+    FailureStateAdapter.class,
+    GuarantorMapperImpl.class,
+    GuarantorComponentAdapter.class,
+    HintWrapperAdapter.class,
+    ConditionTemplateServiceImpl.class,
+    LoanDetailAdapter.class
 })
 class ConditionManagementServiceImplTest extends BaseUnitTest {
     @Autowired
@@ -204,6 +206,8 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
     TemplateGuaranteeJourneyRepository templateGuaranteeJourneyRepository;
     @MockBean
     HintRepository HintRepository;
+    @MockBean
+    PartyClient partyClient;
 
     MockedStatic<SecurityUtils> securityUtilsMockedStatic;
 
@@ -211,44 +215,66 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
     void setUp() {
         securityUtilsMockedStatic = mockStatic(SecurityUtils.class);
         when(SecurityUtils.getCif())
-                .thenReturn("10003333");
+            .thenReturn("10003333");
         when(configFeignHandler.isDigitalSignatureRequired(anyString()))
-                .thenReturn(new GetConfigDto<>("DIGITAL_SIGN_REQUIRED", true));
+            .thenReturn(new GetConfigDto<>("DIGITAL_SIGN_REQUIRED", true));
         when(globalAppInfo.getWhiteListProductImagePath())
-                .thenReturn("white-list-image-path");
+            .thenReturn("white-list-image-path");
         when(globalAppInfo.getLoanApplicationProcessesImagePath())
-                .thenReturn("loan-application-process-image-path");
+            .thenReturn("loan-application-process-image-path");
         when(loanOriginationFeignHandler.getLoanApplicationByReference(anyString()))
-                .thenReturn(loanApplicationMockHandler.mockGetLoanApplicationDto().get(0));
+            .thenReturn(loanApplicationMockHandler.mockGetLoanApplicationDto().get(0));
         when(productService.getByCode(any()))
-                .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.WAITING_FOR_SIGN, false));
+            .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.WAITING_FOR_SIGN, false));
         List<String> grayList = new ArrayList<>();
         grayList.add("100");
         grayList.add("123");
         when(productGrayListService.findAllByCif(anyString()))
-                .thenReturn(productGrayListMockHandler.mockProductGrayList(grayList));
+            .thenReturn(productGrayListMockHandler.mockProductGrayList(grayList));
         when(productOnboardingFeignHandler.getEligibleProductStatus(anyString(), any(List.class)))
-                .thenReturn(productMockHandler.mockProductStatusDtoListForWhiteList());
+            .thenReturn(productMockHandler.mockProductStatusDtoListForWhiteList());
         when(productOnboardingFeignHandler.getProductStatus(anyString(), any(List.class)))
-                .thenReturn(productMockHandler.mockProductStatusDtoListForGrayList());
+            .thenReturn(productMockHandler.mockProductStatusDtoListForGrayList());
         when(conditionTemplateSectionRepository.findByConditionTemplate(any(ConditionTemplate.class)))
-                .thenReturn(conditionSectionMockHandler.getSectionsForWaitingForSign());
+            .thenReturn(conditionSectionMockHandler.getSectionsForWaitingForSign());
         when(imageAssetFactory.createImagePath(any(String.class), any(String.class)))
-                .thenReturn(imageAssetFactoryMockHandler.mockImageAsset());
+            .thenReturn(imageAssetFactoryMockHandler.mockImageAsset());
         when(imageAssetFactory.createIconPath(anyString()))
-                .thenReturn(imageAssetFactoryMockHandler.mockImageAsset());
+            .thenReturn(imageAssetFactoryMockHandler.mockImageAsset());
         when(configFeignHandler.getInquiryCoolDownCuration())
-                .thenReturn(new GetConfigDto("COOL_DOWN_DURATION", 14L));
+            .thenReturn(new GetConfigDto("COOL_DOWN_DURATION", 14L));
         when(productService.getProductHints(anyString()))
-                .thenReturn(hintMockHandler.mockHintList());
+            .thenReturn(hintMockHandler.mockHintList());
         when(productService.getProductHintsByPages(anyString(), anyList()))
-                .thenReturn(hintMockHandler.mockHintList());
+            .thenReturn(hintMockHandler.mockHintList());
         when(productService.getProductHintsByHintProfileIdAndPages(anyLong(), anyList()))
-                .thenReturn(hintMockHandler.mockHintList());
+            .thenReturn(hintMockHandler.mockHintList());
         when(globalAppInfo.getWhiteListProductImagePath())
-                .thenReturn("white-list-path");
+            .thenReturn("white-list-path");
         when(globalAppInfo.getGrayListProductImagePath())
-                .thenReturn("gray-list-path");
+            .thenReturn("gray-list-path");
+    }
+
+    public CustomerInfoDTO mockCustomer(String cif) {
+        CustomerInfoDTO customerInfoDTO = new CustomerInfoDTO();
+        customerInfoDTO.setFirstname("firstname");
+        CustomerInfoDTO.Type gender = new CustomerInfoDTO.Type();
+        gender.setName("man");
+        gender.setActive(true);
+        gender.setId("33");
+        gender.setMandatory(false);
+        customerInfoDTO.setGender(gender);
+        customerInfoDTO.setStaff(false);
+        customerInfoDTO.setDisplayName("firstname lastname");
+        customerInfoDTO.setExternalId("");
+        customerInfoDTO.setActive(false);
+        customerInfoDTO.setMobileNo("09120000000");
+        customerInfoDTO.setLegalForm(new CustomerInfoDTO.LegalForm());
+        customerInfoDTO.setSubStatus(new CustomerInfoDTO.ClientClassification());
+        customerInfoDTO.setLastname("lastname");
+        customerInfoDTO.setMinor(false);
+        customerInfoDTO.setAccountNo(cif);
+        return customerInfoDTO;
     }
 
     public static Stream<Arguments> mockUserBlockCreditStatesMethodSource() {
@@ -262,11 +288,11 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
     @Test
     void givenGetConditionTemplateCommand_whenLoanApplicationStateIsRejected_thenFooterHasTwoActionButtons() {
         when(conditionTemplateSectionRepository.findByConditionTemplate(any(ConditionTemplate.class)))
-                .thenReturn(conditionSectionMockHandler.getSectionsForRejectedState());
+            .thenReturn(conditionSectionMockHandler.getSectionsForRejectedState());
         Product product = productMockHandler.mockProductForCondition(ConditionTemplate.State.WAITING_FOR_SIGN, false);
         product.setCancelable(false);
         when(productService.getByCode(any()))
-                .thenReturn(product);
+            .thenReturn(product);
         GetConditionTemplateCommand request = new GetConditionTemplateCommand();
         request.setRequestId(UUID.randomUUID().toString());
         request.setProductCode("123");
@@ -286,7 +312,7 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
     @Test
     void givenGetConditionTemplateCommand_whenLoanApplicationStateIsWaitingForSign_thenResponseHasTwoSections() {
         when(conditionTemplateSectionRepository.findByConditionTemplate(any(ConditionTemplate.class)))
-                .thenReturn(conditionSectionMockHandler.getSectionsForWaitingForSign());
+            .thenReturn(conditionSectionMockHandler.getSectionsForWaitingForSign());
         GetConditionTemplateCommand request = new GetConditionTemplateCommand();
         request.setRequestId(UUID.randomUUID().toString());
         request.setProductCode("123");
@@ -314,7 +340,7 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
     @Test
     void givenGetConditionTemplateCommand_whenLoanApplicationStateIsWaitingForInquiry_thenResponseHasTwoSections() {
         when(conditionTemplateSectionRepository.findByConditionTemplate(any(ConditionTemplate.class)))
-                .thenReturn(conditionSectionMockHandler.getSectionsForWaitingForInquiry());
+            .thenReturn(conditionSectionMockHandler.getSectionsForWaitingForInquiry());
         GetConditionTemplateCommand request = new GetConditionTemplateCommand();
         request.setRequestId(UUID.randomUUID().toString());
         request.setProductCode("123");
@@ -341,7 +367,7 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
     @Test
     void givenGetConditionTemplateCommand_whenLoanApplicationStateIsWaitingForEstablished_thenResponseHasTwoSections() {
         when(conditionTemplateSectionRepository.findByConditionTemplate(any(ConditionTemplate.class)))
-                .thenReturn(conditionSectionMockHandler.getSectionsForWaitingForEstablished());
+            .thenReturn(conditionSectionMockHandler.getSectionsForWaitingForEstablished());
         GetConditionTemplateCommand request = new GetConditionTemplateCommand();
         request.setRequestId(UUID.randomUUID().toString());
         request.setProductCode("123");
@@ -358,7 +384,7 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
     @Test
     void givenGetConditionTemplateCommand_whenLoanApplicationStateIsGrayListAndTypeIsButtonSheet_thenResponseHasTwoSections() {
         when(conditionTemplateSectionRepository.findByConditionTemplate(any(ConditionTemplate.class)))
-                .thenReturn(conditionSectionMockHandler.getSectionsForGrayListButtonSheet());
+            .thenReturn(conditionSectionMockHandler.getSectionsForGrayListButtonSheet());
         GetConditionTemplateCommand request = new GetConditionTemplateCommand();
         request.setRequestId(UUID.randomUUID().toString());
         request.setProductCode("123");
@@ -375,7 +401,7 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
     @Test
     void givenGetConditionTemplateCommand_whenLoanApplicationStateIsGrayListAndTypeIsMain_thenVerifyResponse() {
         when(conditionTemplateSectionRepository.findByConditionTemplate(any(ConditionTemplate.class)))
-                .thenReturn(conditionSectionMockHandler.getSectionsForGrayListMain());
+            .thenReturn(conditionSectionMockHandler.getSectionsForGrayListMain());
         GetConditionTemplateCommand request = new GetConditionTemplateCommand();
         request.setRequestId(UUID.randomUUID().toString());
         request.setProductCode("123");
@@ -392,7 +418,7 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
     @Test
     void givenGetConditionTemplateCommand_whenLoanApplicationStateIsWhiteList_thenVerifyResponse() {
         when(conditionTemplateSectionRepository.findByConditionTemplate(any(ConditionTemplate.class)))
-                .thenReturn(conditionSectionMockHandler.getSectionsForWhiteList());
+            .thenReturn(conditionSectionMockHandler.getSectionsForWhiteList());
         GetConditionTemplateCommand request = new GetConditionTemplateCommand();
         request.setRequestId(UUID.randomUUID().toString());
         request.setProductCode("123");
@@ -422,7 +448,7 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
     @Test
     void givenGetConditionTemplateCommand_whenLoanApplicationStateIsInquiryExpired_thenVerifyResponse() {
         when(conditionTemplateSectionRepository.findByConditionTemplate(any(ConditionTemplate.class)))
-                .thenReturn(conditionSectionMockHandler.getSectionsForInquiryExpired());
+            .thenReturn(conditionSectionMockHandler.getSectionsForInquiryExpired());
         GetConditionTemplateCommand request = new GetConditionTemplateCommand();
         request.setRequestId(UUID.randomUUID().toString());
         request.setProductCode("123");
@@ -442,17 +468,17 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
     @Test
     void givenGetConditionTemplateCommand_whenLoanApplicationStateIsWhiteListFirstStep_thenVerifyResponse() {
         when(productGrayListManagementService.isGrayList(any(Product.class), any(ProductStatusDto.class), anyString()))
-                .thenReturn(false);
+            .thenReturn(false);
         when(conditionTemplateSectionRepository.findByConditionTemplate(any(ConditionTemplate.class)))
-                .thenReturn(conditionSectionMockHandler.getSectionsForWhiteListFirstStep());
+            .thenReturn(conditionSectionMockHandler.getSectionsForWhiteListFirstStep());
         CreditEngineResponseDto creditEngineResponseDto = creditEngineMockHandler.mockCompletedCreditStates(0).get(0);
         when(creditEngineFeignHandler.getConditionCreditState(anyString(), anyString()))
-                .thenReturn(creditEngineResponseDto);
+            .thenReturn(creditEngineResponseDto);
         when(productService.getByCode(any()))
-                .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.WHITE_LIST_FIRST_STEP, false));
+            .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.WHITE_LIST_FIRST_STEP, false));
         List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoListForWhiteList();
         when(productOnboardingFeignHandler.getEligibleProductStatus(anyString(), any(List.class)))
-                .thenReturn(productStatusDtos);
+            .thenReturn(productStatusDtos);
         GetConditionTemplateCommand request = new GetConditionTemplateCommand();
         request.setRequestId(UUID.randomUUID().toString());
         request.setProductCode("123");
@@ -476,17 +502,17 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
     @Test
     void givenGetConditionTemplateCommand_whenLoanApplicationStateIsWhiteListNextStep_thenVerifyResponse() {
         when(productGrayListManagementService.isGrayList(any(Product.class), any(ProductStatusDto.class), anyString()))
-                .thenReturn(false);
+            .thenReturn(false);
         when(conditionTemplateSectionRepository.findByConditionTemplate(any(ConditionTemplate.class)))
-                .thenReturn(conditionSectionMockHandler.getSectionsForWhiteListNextStep());
+            .thenReturn(conditionSectionMockHandler.getSectionsForWhiteListNextStep());
         CreditEngineResponseDto creditEngineResponseDto = creditEngineMockHandler.mockCompletedCreditStates(1).get(0);
         when(creditEngineFeignHandler.getConditionCreditState(anyString(), anyString()))
-                .thenReturn(creditEngineResponseDto);
+            .thenReturn(creditEngineResponseDto);
         when(productService.getByCode(any()))
-                .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.WHITE_LIST_NEXT_STEP, false));
+            .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.WHITE_LIST_NEXT_STEP, false));
         List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoListForWhiteList();
         when(productOnboardingFeignHandler.getEligibleProductStatus(anyString(), any(List.class)))
-                .thenReturn(productStatusDtos);
+            .thenReturn(productStatusDtos);
         GetConditionTemplateCommand request = new GetConditionTemplateCommand();
         request.setRequestId(UUID.randomUUID().toString());
         request.setProductCode("123");
@@ -510,19 +536,19 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
     @Test
     void givenGetConditionTemplateCommand_whenLoanApplicationStateIsGrayListFirstStep_thenVerifyResponse() {
         when(productGrayListManagementService.isGrayList(any(Product.class), any(ProductStatusDto.class), anyString()))
-                .thenReturn(true);
+            .thenReturn(true);
         when(conditionTemplateSectionRepository.findByConditionTemplate(any(ConditionTemplate.class)))
-                .thenReturn(conditionSectionMockHandler.getSectionsForGrayListFirstStep());
+            .thenReturn(conditionSectionMockHandler.getSectionsForGrayListFirstStep());
         CreditEngineResponseDto creditEngineResponseDto = creditEngineMockHandler.mockInProgressCreditStates().get(0);
         when(creditEngineFeignHandler.getConditionCreditState(anyString(), anyString()))
-                .thenReturn(creditEngineResponseDto);
+            .thenReturn(creditEngineResponseDto);
         when(productService.getProductHints(anyString()))
-                .thenReturn(hintMockHandler.mockHintList());
+            .thenReturn(hintMockHandler.mockHintList());
         when(productService.getByCode(any()))
-                .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.GRAY_LIST_FIRST_STEP, false));
+            .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.GRAY_LIST_FIRST_STEP, false));
         List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoListForGrayList();
         when(productOnboardingFeignHandler.getEligibleProductStatus(anyString(), any(List.class)))
-                .thenReturn(productStatusDtos);
+            .thenReturn(productStatusDtos);
         GetConditionTemplateCommand request = new GetConditionTemplateCommand();
         request.setRequestId(UUID.randomUUID().toString());
         request.setProductCode("123");
@@ -546,18 +572,18 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
     @MethodSource("mockUserBlockCreditStatesMethodSource")
     void givenGetConditionTemplateCommand_whenConditionStateIsBlockUser_thenVerifyResponse(CreditEngineResponseDto creditEngineResponseDto) {
         when(productGrayListManagementService.isGrayList(any(Product.class), any(ProductStatusDto.class), anyString()))
-                .thenReturn(false);
+            .thenReturn(false);
         when(conditionTemplateSectionRepository.findByConditionTemplate(any(ConditionTemplate.class)))
-                .thenReturn(conditionSectionMockHandler.getSectionsForBlock());
+            .thenReturn(conditionSectionMockHandler.getSectionsForBlock());
         when(creditEngineFeignHandler.getConditionCreditState(anyString(), anyString()))
-                .thenReturn(creditEngineResponseDto);
+            .thenReturn(creditEngineResponseDto);
         when(productService.getProductHints(anyString()))
-                .thenReturn(hintMockHandler.mockHintList());
+            .thenReturn(hintMockHandler.mockHintList());
         when(productService.getByCode(any()))
-                .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.BLOCK_USER , false));
+            .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.BLOCK_USER, false));
         List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoListForGrayList();
         when(productOnboardingFeignHandler.getEligibleProductStatus(anyString(), any(List.class)))
-                .thenReturn(productStatusDtos);
+            .thenReturn(productStatusDtos);
         GetConditionTemplateCommand request = new GetConditionTemplateCommand();
         request.setRequestId(UUID.randomUUID().toString());
         request.setProductCode("123");
@@ -582,18 +608,18 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
     @MethodSource("mockLoanBlockCreditStatesMethodSource")
     void givenGetConditionTemplateCommand_whenConditionStateIsLoanUser_thenVerifyResponse(CreditEngineResponseDto creditEngineResponseDto) {
         when(productGrayListManagementService.isGrayList(any(Product.class), any(ProductStatusDto.class), anyString()))
-                .thenReturn(false);
+            .thenReturn(false);
         when(conditionTemplateSectionRepository.findByConditionTemplate(any(ConditionTemplate.class)))
-                .thenReturn(conditionSectionMockHandler.getSectionsForBlock());
+            .thenReturn(conditionSectionMockHandler.getSectionsForBlock());
         when(creditEngineFeignHandler.getConditionCreditState(anyString(), anyString()))
-                .thenReturn(creditEngineResponseDto);
+            .thenReturn(creditEngineResponseDto);
         when(productService.getProductHints(anyString()))
-                .thenReturn(hintMockHandler.mockHintList());
+            .thenReturn(hintMockHandler.mockHintList());
         when(productService.getByCode(any()))
-                .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.BLOCK_LOAN, false));
+            .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.BLOCK_LOAN, false));
         List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoListForGrayList();
         when(productOnboardingFeignHandler.getEligibleProductStatus(anyString(), any(List.class)))
-                .thenReturn(productStatusDtos);
+            .thenReturn(productStatusDtos);
         GetConditionTemplateCommand request = new GetConditionTemplateCommand();
         request.setRequestId(UUID.randomUUID().toString());
         request.setProductCode("123");
@@ -617,19 +643,19 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
     @Test
     void givenGetConditionTemplateCommand_whenLoanApplicationStateIsVip_thenVerifyResponse() {
         when(productGrayListManagementService.isGrayList(any(Product.class), any(ProductStatusDto.class), anyString()))
-                .thenReturn(false);
+            .thenReturn(false);
         when(conditionTemplateSectionRepository.findByConditionTemplate(any(ConditionTemplate.class)))
-                .thenReturn(conditionSectionMockHandler.getSectionsForWhiteListNextStep());
+            .thenReturn(conditionSectionMockHandler.getSectionsForWhiteListNextStep());
         CreditEngineResponseDto creditEngineResponseDto = creditEngineMockHandler.mockVipCreditStates();
         when(creditEngineFeignHandler.getConditionCreditState(anyString(), anyString()))
-                .thenReturn(creditEngineResponseDto);
+            .thenReturn(creditEngineResponseDto);
         when(productService.getProductHints(anyString()))
-                .thenReturn(hintMockHandler.mockHintList());
+            .thenReturn(hintMockHandler.mockHintList());
         when(productService.getByCode(any()))
-                .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.WHITE_LIST_NEXT_STEP, false));
+            .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.WHITE_LIST_NEXT_STEP, false));
         List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoListForWhiteList();
         when(productOnboardingFeignHandler.getEligibleProductStatus(anyString(), any(List.class)))
-                .thenReturn(productStatusDtos);
+            .thenReturn(productStatusDtos);
         GetConditionTemplateCommand request = new GetConditionTemplateCommand();
         request.setRequestId(UUID.randomUUID().toString());
         request.setProductCode("123");
@@ -654,16 +680,16 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
     void givenGetConditionTemplateCommand_whenCreditEngineInquiryFailed_thenReturnConditionTemplateInExternalInquiryFailedState() {
         List<ConditionTemplateSection> conditionTemplateSections = conditionSectionMockHandler.mockExternalInquiryFailedTemplateSection();
         when(conditionTemplateSectionRepository.findByConditionTemplate(any(ConditionTemplate.class)))
-                .thenReturn(conditionTemplateSections);
+            .thenReturn(conditionTemplateSections);
         when(creditEngineFeignHandler.getConditionCreditState(anyString(), anyString()))
-                .thenThrow(new RuntimeException("credit engine is down"));
+            .thenThrow(new RuntimeException("credit engine is down"));
         when(productService.getProductHints(anyString()))
-                .thenReturn(hintMockHandler.mockHintList());
+            .thenReturn(hintMockHandler.mockHintList());
         when(productService.getByCode(any()))
-                .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.EXTERNAL_INQUIRY_FAILED, true));
+            .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.EXTERNAL_INQUIRY_FAILED, true));
         List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoListForGrayList();
         when(productOnboardingFeignHandler.getEligibleProductStatus(anyString(), any(List.class)))
-                .thenReturn(productStatusDtos);
+            .thenReturn(productStatusDtos);
 
         GetConditionTemplateCommand request = new GetConditionTemplateCommand();
         request.setRequestId(UUID.randomUUID().toString());

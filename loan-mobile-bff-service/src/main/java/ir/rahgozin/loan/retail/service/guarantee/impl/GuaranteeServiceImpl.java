@@ -34,15 +34,15 @@ public class GuaranteeServiceImpl implements GuaranteeService {
     final LoanGuaranteeAdapter loanGuaranteeAdapter;
 
     static final List<GuarantorDTO.GuarantorStatus> VALID_STATUSES_TO_ACCEPT = List.of(GuarantorDTO.GuarantorStatus.NOT_APPROVED,
-            GuarantorDTO.GuarantorStatus.WAITING_FOR_APPROVE);
+        GuarantorDTO.GuarantorStatus.WAITING_FOR_APPROVE);
 
     static final List<GuarantorDTO.GuarantorStatus> VALID_STATUSES_TO_REJECT = List.of(GuarantorDTO.GuarantorStatus.NOT_APPROVED,
-            GuarantorDTO.GuarantorStatus.APPROVED,
-            GuarantorDTO.GuarantorStatus.WAITING_FOR_APPROVE,
-            GuarantorDTO.GuarantorStatus.INQUIRY_ACCEPTED,
-            GuarantorDTO.GuarantorStatus.INQUIRY_REJECTED,
-            GuarantorDTO.GuarantorStatus.WAITING_FOR_SIGN,
-            GuarantorDTO.GuarantorStatus.WAITING_FOR_CUSTOMER_SIGN);
+        GuarantorDTO.GuarantorStatus.APPROVED,
+        GuarantorDTO.GuarantorStatus.WAITING_FOR_APPROVE,
+        GuarantorDTO.GuarantorStatus.INQUIRY_ACCEPTED,
+        GuarantorDTO.GuarantorStatus.INQUIRY_REJECTED,
+        GuarantorDTO.GuarantorStatus.WAITING_FOR_SIGN,
+        GuarantorDTO.GuarantorStatus.WAITING_FOR_CUSTOMER_SIGN);
 
     @Override
     public LoanApplicationAcceptGuaranteeResponse acceptGuarantee(String requestId, LoanApplicationAcceptGuaranteeRequest request) {

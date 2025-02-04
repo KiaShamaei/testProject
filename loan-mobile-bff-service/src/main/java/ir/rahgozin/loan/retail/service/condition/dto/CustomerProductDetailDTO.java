@@ -19,6 +19,6 @@ public class CustomerProductDetailDTO {
     boolean isCreditEngineInquiryRequired;
     boolean cancelLoanDisabled;
     boolean isExternalInquiryFailed;
-
+    CustomerInfoDTO borrowerInfo;
     Map<String, CustomerInfoDTO> guarantorsInfo = new HashMap<>(); //cif is key
 }

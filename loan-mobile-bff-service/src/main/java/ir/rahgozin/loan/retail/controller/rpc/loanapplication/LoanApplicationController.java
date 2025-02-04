@@ -60,7 +60,7 @@ public class LoanApplicationController {
     @PostMapping("guarantor/add")
     @Validator(name = "loanApplicationId", notEmpty = true, regex = Validator.ValidationType.DIGIT_AND_LETTER)
     public LoanApplicationAddGuarantorResponse addGuarantor(@RequestHeader("x-request-id") String requestId,
-                                                             @RequestBody LoanApplicationAddGuarantorRequest request) {
+                                                            @RequestBody LoanApplicationAddGuarantorRequest request) {
         return guarantorService.addGuarantor(requestId, request);
     }
 

@@ -49,14 +49,14 @@ public class WhiteListCreditStateAdapterStrategyImpl implements CreditStateAdapt
 
         log.info("Setting title in WhiteListCreditStateAdapter for product {}", productStatusDto.getCode());
         creditStateBuilder.setTitle(creditStateDTO.getTitle()
-                .formatted(NumberUtil.convertNumberToText(productStatusDto.getMaxAmount(), LocaleContextHolder.getLocale()).concat(MessageUtil.getMessage(MessageKey.IRAN_CURRENCY_WITH_SPACE))));
+            .formatted(NumberUtil.convertNumberToText(productStatusDto.getMaxAmount(), LocaleContextHolder.getLocale()).concat(MessageUtil.getMessage(MessageKey.IRAN_CURRENCY_WITH_SPACE))));
 
         log.info("Setting action buttons in WhiteListCreditStateAdapter for product {}", productStatusDto.getCode());
         Optional.ofNullable(creditStateDTO.getActionButtons())
-                .ifPresent(actionButtons -> {
-                    log.info("Setting action buttons in WhiteListCreditStateAdapter for product {}", productStatusDto.getCode());
-                    actionButtons.forEach(actionButton -> creditStateBuilder.addActionButtons(actionButtonMapper.toActionButton(actionButton)));
-                });
+            .ifPresent(actionButtons -> {
+                log.info("Setting action buttons in WhiteListCreditStateAdapter for product {}", productStatusDto.getCode());
+                actionButtons.forEach(actionButton -> creditStateBuilder.addActionButtons(actionButtonMapper.toActionButton(actionButton)));
+            });
 
         log.info("Setting icon in WhiteListCreditStateAdapter for product {}", productStatusDto.getCode());
         setIcon(productStatusDto.getCode(), customerProductDetailDTO, creditStateBuilder);
@@ -71,10 +71,10 @@ public class WhiteListCreditStateAdapterStrategyImpl implements CreditStateAdapt
         ImageAsset imageAsset;
         if (customerProductDetailDTO.isGrayList()) {
             imageAsset = imageAssetFactory.createImagePath(globalAppInfo
-                    .getGrayListProductImagePath().concat(productCode), productCode);
+                .getGrayListProductImagePath().concat(productCode), productCode);
         } else {
             imageAsset = imageAssetFactory.createImagePath(globalAppInfo
-                    .getWhiteListProductImagePath().concat(productCode), productCode);
+                .getWhiteListProductImagePath().concat(productCode), productCode);
         }
         creditStateBuilder.setIcon(imageAsset);
     }
@@ -82,14 +82,14 @@ public class WhiteListCreditStateAdapterStrategyImpl implements CreditStateAdapt
     private void setBadgeStatus(CustomerProductDetailDTO customerProductDetailDTO, LoanProductCreditStateAchievement.Builder creditStateBuilder) {
         if (customerProductDetailDTO.isWhiteList()) {
             creditStateBuilder.setBadgeStatus(LoanBadgeStatus.newBuilder()
-                    .setText(MessageUtil.getMessage(MessageKey.CONDITION_CREDIT_STATE_BADGE_ACTIVE))
-                    .setScoreStatus(LoanProductCreditStateBadgeStatus.LOAN_PRODUCT_CREDIT_STATE_BADGE_STATUS_COMPLETED)
-                    .build());
+                .setText(MessageUtil.getMessage(MessageKey.CONDITION_CREDIT_STATE_BADGE_ACTIVE))
+                .setScoreStatus(LoanProductCreditStateBadgeStatus.LOAN_PRODUCT_CREDIT_STATE_BADGE_STATUS_COMPLETED)
+                .build());
         } else {
             creditStateBuilder.setBadgeStatus(LoanBadgeStatus.newBuilder()
-                    .setText(MessageUtil.getMessage(MessageKey.CONDITION_CREDIT_STATE_BADGE_INACTIVE))
-                    .setScoreStatus(LoanProductCreditStateBadgeStatus.LOAN_PRODUCT_CREDIT_STATE_BADGE_STATUS_INACTIVE)
-                    .build());
+                .setText(MessageUtil.getMessage(MessageKey.CONDITION_CREDIT_STATE_BADGE_INACTIVE))
+                .setScoreStatus(LoanProductCreditStateBadgeStatus.LOAN_PRODUCT_CREDIT_STATE_BADGE_STATUS_INACTIVE)
+                .build());
         }
     }
 }

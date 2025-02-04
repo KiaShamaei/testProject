@@ -3,6 +3,7 @@ package ir.rahgozin.loan.retail.service.guarantee.impl;
 import ir.rahgozin.common.tokenmanager.SecurityUtils;
 import ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
+import ir.rahgozin.loan.common.utils.AssertUtils;
 import ir.rahgozin.loan.retail.adapter.condition.ConditionTemplateAdapter;
 import ir.rahgozin.loan.retail.adapter.condition.model.LoanConditionSectionAdapterDTO;
 import ir.rahgozin.loan.retail.client.loanorigination.LoanOriginationFeignHandler;
@@ -52,14 +53,18 @@ public class GuaranteeManagementServiceImpl implements GuaranteeManagementServic
         String cif = SecurityUtils.getCif();
         String guaranteeId = request.getLoanGuaranteeTemplateQuery().getGuaranteeId();
         Long sectionChildId = request.getLoanGuaranteeTemplateQuery().getGuaranteeSectionId().isBlank() ? null :
-                Long.valueOf(request.getLoanGuaranteeTemplateQuery().getGuaranteeSectionId());
+            Long.valueOf(request.getLoanGuaranteeTemplateQuery().getGuaranteeSectionId());
 
         log.info("Get guarantee template by guarantee id: {}", guaranteeId);
-        LoanGuaranteeDTO loanGuaranteeDTO = loanOriginationFeignHandler.getLoanGuaranteeByGuaranteeId(guaranteeId);
+        LoanGuaranteeDTO loanGuaranteeDTO = Optional.ofNullable(loanOriginationFeignHandler.getLoanGuaranteeByGuaranteeId(guaranteeId))
+            .orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));
 
         List<ConditionTemplate> guaranteeTemplates = conditionTemplateService.getTemplateByJourneyId(null);
         log.info("getting template state of guarantee id: {} and guarantors: {}", loanGuaranteeDTO.getGuaranteeId(), loanGuaranteeDTO.getGuarantorDetail());
-        ConditionTemplate.State templateState = conditionTemplateService.getGuaranteeTemplateState(loanGuaranteeDTO.getGuarantorDetail().getGuarantors(), cif);
+
+        AssertUtils.notNull(loanGuaranteeDTO.getLoanApplicationInfo(), "The.Application.Info.must.be.received");
+        ConditionTemplate.State templateState = conditionTemplateService.getGuaranteeTemplateState(loanGuaranteeDTO.getGuarantorDetail().getGuarantors(),
+            cif, loanGuaranteeDTO);
         log.info("template state recognized as state: {}", templateState);
 
         ConditionTemplate guaranteeTemplate = getGuaranteeTemplate(guaranteeTemplates, templateState, sectionChildId, loanGuaranteeDTO);
@@ -79,14 +84,14 @@ public class GuaranteeManagementServiceImpl implements GuaranteeManagementServic
 
         log.info("Start deserializing and adapting guarantee sections");
         List<AdaptedResult<Object>> adaptedResults = guaranteeSections.stream()
-                .map(guaranteeSection -> {
-                    Map<ConditionSectionBundle, Object> bundle = generateConditionSectionBundle(loanGuaranteeDTO, guaranteeTemplate, guaranteeSection);
-                    Object dto = conditionSectionTypeFactory.createDTO(guaranteeSection, bundle);
-                    LoanConditionSectionAdapterDTO loanGuaranteeSectionAdapterDTO = buildAdapterDto(guaranteeSection, dto, bundle);
-                    return new AdaptedResult<>(conditionSectionStrategy.adapt(loanGuaranteeSectionAdapterDTO));
-                })
-                .filter(adaptedResult -> adaptedResult.getResult() != null)
-                .toList();
+            .map(guaranteeSection -> {
+                Map<ConditionSectionBundle, Object> bundle = generateConditionSectionBundle(loanGuaranteeDTO, guaranteeTemplate, guaranteeSection);
+                Object dto = conditionSectionTypeFactory.createDTO(guaranteeSection, bundle);
+                LoanConditionSectionAdapterDTO loanGuaranteeSectionAdapterDTO = buildAdapterDto(guaranteeSection, dto, bundle);
+                return new AdaptedResult<>(conditionSectionStrategy.adapt(loanGuaranteeSectionAdapterDTO));
+            })
+            .filter(adaptedResult -> adaptedResult.getResult() != null)
+            .toList();
         log.info("Deserializing and adapting guarantee sections finished");
 
         List<LoanConditionSection> loanConditionSections = new ArrayList<>();
@@ -97,19 +102,19 @@ public class GuaranteeManagementServiceImpl implements GuaranteeManagementServic
         log.info("The header of guarantee template has been set...");
 
         return conditionTemplateAdapter.adaptGetGuaranteeTemplateResponse(loanConditionSections, conditionTemplateFooter.get(),
-                loanConditionTemplateHeader, protoMapperUtil.buildResponseContext(ByteStringUtil.map((requestId))));
+            loanConditionTemplateHeader, protoMapperUtil.buildResponseContext(ByteStringUtil.map((requestId))));
     }
 
 
     private LoanConditionSectionAdapterDTO buildAdapterDto(ConditionSection conditionSection, Object dto, Map<ConditionSectionBundle, Object> bundle) {
         return LoanConditionSectionAdapterDTO.builder()
-                .sectionChileId(Optional.ofNullable(conditionSection.getConditionSectionChild())
-                        .map(child -> String.valueOf(child.getId()))
-                        .orElse(""))
-                .sectionId(String.valueOf(conditionSection.getId()))
-                .object(dto)
-                .bundle(bundle)
-                .build();
+            .sectionChileId(Optional.ofNullable(conditionSection.getConditionSectionChild())
+                .map(child -> String.valueOf(child.getId()))
+                .orElse(""))
+            .sectionId(String.valueOf(conditionSection.getId()))
+            .object(dto)
+            .bundle(bundle)
+            .build();
     }
 
     private Map<ConditionSectionBundle, Object> generateConditionSectionBundle(LoanGuaranteeDTO loanGuaranteeDTO, ConditionTemplate guaranteeTemplate, ConditionSection guaranteeSection) {
@@ -124,10 +129,10 @@ public class GuaranteeManagementServiceImpl implements GuaranteeManagementServic
     private ConditionTemplate getGuaranteeTemplate(List<ConditionTemplate> templates, ConditionTemplate.State templateState, Long sectionChildId,
                                                    LoanGuaranteeDTO loanGuaranteeDTO) {
         List<ConditionTemplate> filteredTemplate = templates.stream()
-                .filter(template -> template.getState().equals(templateState))
-                .filter(conditionTemplate -> sectionChildId == null ? conditionTemplate.getType().equals(ConditionTemplate.Type.MAIN) :
-                        conditionTemplate.getType().equals(ConditionTemplate.Type.BOTTOM_SHEET))
-                .toList();
+            .filter(template -> template.getState().equals(templateState))
+            .filter(conditionTemplate -> sectionChildId == null ? conditionTemplate.getType().equals(ConditionTemplate.Type.MAIN) :
+                conditionTemplate.getType().equals(ConditionTemplate.Type.BOTTOM_SHEET))
+            .toList();
 
         if (filteredTemplate.size() != 1) {
             log.info("Either no template was found or more than one of the found for the guarantee id {}", loanGuaranteeDTO.getGuaranteeId());
@@ -147,7 +152,7 @@ public class GuaranteeManagementServiceImpl implements GuaranteeManagementServic
         List<ConditionTemplateSection> conditionTemplateSections = conditionTemplateSectionService.getTemplateSections(template);
         conditionTemplateSections.sort(Comparator.comparing(ConditionTemplateSection::getPriority));
         return conditionTemplateSections.stream().filter(section -> section.getVisible() == Boolean.TRUE)
-                .map(ConditionTemplateSection::getConditionSection).toList();
+            .map(ConditionTemplateSection::getConditionSection).toList();
     }
 
     private void setSectionAndFooter(List<AdaptedResult<Object>> adaptedResults, List<LoanConditionSection> loanConditionSections, AtomicReference<LoanConditionTemplateFooter> loanConditionTemplateFooter) {

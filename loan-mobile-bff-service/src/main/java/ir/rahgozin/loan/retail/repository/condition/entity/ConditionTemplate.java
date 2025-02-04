@@ -9,6 +9,7 @@ import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 
 import javax.persistence.*;
+import java.io.Serial;
 import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
@@ -22,7 +23,8 @@ import static ir.rahgozin.loan.retail.infrastructure.constants.TableConstant.LR_
 @Table(name = TableConstant.LR_CONDITION_TEMPLATE)
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class ConditionTemplate extends BaseFullAuditable {
-    static final long serialVersionUID = 1418273228798736535L;
+    @Serial
+    private static final long serialVersionUID = 1418273228798736535L;
 
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "id_Sequence")
     @SequenceGenerator(name = "id_Sequence", sequenceName = "LR_CONDITION_TEMPLATE_SEQUENCE", allocationSize = 1)
@@ -53,42 +55,57 @@ public class ConditionTemplate extends BaseFullAuditable {
         joinColumns = {@JoinColumn(name = "CONDITION_TEMPLATE_ID")},
         inverseJoinColumns = @JoinColumn(name = "PRODUCT_ID")
     )
-    Set<Product> products;
+    private Set<Product> products;
 
     public enum Type {
         MAIN,
         BOTTOM_SHEET
     }
+
     public enum State {
         // Product State
-        GRAY_LIST_FIRST_STEP(1),
-        GRAY_LIST_NEXT_STEP(1),
-        WHITE_LIST_FIRST_STEP(1),
-        WHITE_LIST_NEXT_STEP(1),
-        BLOCK_USER(1),
-        BLOCK_LOAN(1),
+        GRAY_LIST_FIRST_STEP,
+        GRAY_LIST_NEXT_STEP,
+        WHITE_LIST_FIRST_STEP,
+        WHITE_LIST_NEXT_STEP,
+        BLOCK_USER,
+        BLOCK_LOAN,
         /*Loan Application State*/
-        WAITING_FOR_INQUIRY(1),
-        WAITING_FOR_SIGN(1),
-        INQUIRY_EXPIRED(1),
-        INQUIRY_REJECTED(1),
-        WAITING_FOR_ESTABLISH(1),
-        EXTERNAL_INQUIRY_FAILED(1),
+        WAITING_FOR_INQUIRY,
+        WAITING_FOR_SIGN,
+        INQUIRY_EXPIRED,
+        INQUIRY_REJECTED,
+        WAITING_FOR_ESTABLISH,
+        EXTERNAL_INQUIRY_FAILED,
         // Guarantor Based State
-        WAITING_FOR_ADD_GUARANTOR(1),
-        NOT_APPROVED_AND_ROLLED_BACK_TO_WAITING_FOR_ADD_GUARANTOR(1),
-        WAITING_FOR_GUARANTOR_APPROVE(1),
+        WAITING_FOR_ADD_GUARANTOR,
+        NOT_APPROVED_AND_ROLLED_BACK_TO_WAITING_FOR_ADD_GUARANTOR,
+        WAITING_FOR_GUARANTOR_APPROVE,
+
+        INQUIRY_EXPIRED_CUSTOMER_OR_GUARANTORS,
+
+        INQUIRY_REJECTED_CUSTOMER,
+        INQUIRY_REJECTED_CUSTOMER_AND_GUARANTORS,
+        INQUIRY_REJECTED_GUARANTORS,
 
         //****Guarantee side states****
-        GUARANTEE_WAITING_FOR_APPROVE(2),
-        GUARANTEE_WAITING_FOR_OTHER_APPROVE(2),
-        GUARANTEE_WAITING_FOR_INQUIRY(2);
+        GUARANTEE_WAITING_FOR_APPROVE,
+        GUARANTEE_WAITING_FOR_OTHER_APPROVE,
 
-        final int value;
+        GUARANTEE_WAITING_FOR_INQUIRY,
 
-        State(int i) {
-            this.value = i;
-        }
+        GUARANTEE_INQUIRY_REJECTED_GUARANTOR,
+        GUARANTEE_INQUIRY_REJECTED_GUARANTOR_BLACK_LIST,
+
+        GUARANTEE_INQUIRY_REJECTED_CUSTOMER,
+        GUARANTEE_INQUIRY_REJECTED_OTHER_GUARANTOR,
+        GUARANTEE_INQUIRY_REJECTED_OTHER_GUARANTOR_AND_CUSTOMER,
+
+        GUARANTEE_INQUIRY_REJECTED_GUARANTOR_AND_CUSTOMER,
+        GUARANTEE_INQUIRY_REJECTED_GUARANTOR_BLACK_LIST_AND_CUSTOMER,
+
+        GUARANTEE_INQUIRY_EXPIRED,
+        ;
     }
 
     private static final EnumSet<State> ALL_STATES = EnumSet.allOf(State.class);
@@ -104,10 +121,40 @@ public class ConditionTemplate extends BaseFullAuditable {
     }
 
     public List<State> getSupportedStatesInGuaranteePage() {
-        return Arrays.stream(State.values()).filter(state1 -> state1.value == 2).toList();
+        return List.of(State.GRAY_LIST_FIRST_STEP,
+            State.GUARANTEE_WAITING_FOR_APPROVE,
+            State.GUARANTEE_WAITING_FOR_OTHER_APPROVE,
+            State.GUARANTEE_WAITING_FOR_INQUIRY,
+            State.GUARANTEE_INQUIRY_REJECTED_GUARANTOR,
+            State.GUARANTEE_INQUIRY_REJECTED_GUARANTOR_BLACK_LIST,
+            State.GUARANTEE_INQUIRY_REJECTED_CUSTOMER,
+            State.GUARANTEE_INQUIRY_REJECTED_OTHER_GUARANTOR,
+            State.GUARANTEE_INQUIRY_REJECTED_OTHER_GUARANTOR_AND_CUSTOMER,
+            State.GUARANTEE_INQUIRY_REJECTED_GUARANTOR_AND_CUSTOMER,
+            State.GUARANTEE_INQUIRY_REJECTED_GUARANTOR_BLACK_LIST_AND_CUSTOMER,
+            State.GUARANTEE_INQUIRY_EXPIRED);
     }
 
     public List<State> getSupportedStatesInConditionPage() {
-        return Arrays.stream(State.values()).filter(state1 -> state1.value == 1).toList();
+        return List.of(State.GRAY_LIST_FIRST_STEP,
+            State.GRAY_LIST_NEXT_STEP,
+            State.WHITE_LIST_FIRST_STEP,
+            State.WHITE_LIST_NEXT_STEP,
+            State.BLOCK_USER,
+            State.BLOCK_LOAN,
+            State.WAITING_FOR_INQUIRY,
+            State.WAITING_FOR_SIGN,
+            State.INQUIRY_EXPIRED,
+            State.INQUIRY_REJECTED,
+            State.WAITING_FOR_ESTABLISH,
+            State.EXTERNAL_INQUIRY_FAILED,
+            State.WAITING_FOR_ADD_GUARANTOR,
+            State.NOT_APPROVED_AND_ROLLED_BACK_TO_WAITING_FOR_ADD_GUARANTOR,
+            State.WAITING_FOR_GUARANTOR_APPROVE,
+            State.INQUIRY_EXPIRED_CUSTOMER_OR_GUARANTORS,
+            State.INQUIRY_REJECTED_CUSTOMER,
+            State.INQUIRY_REJECTED_CUSTOMER_AND_GUARANTORS,
+            State.INQUIRY_REJECTED_GUARANTORS
+        );
     }
 }
