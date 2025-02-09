@@ -17,4 +17,5 @@ public class TableConstant {
     public static final String LR_CONDITION_TEMPLATE = "LR_CONDITION_TEMPLATE";
     public static final String LR_PRODUCT_GRAY_LIST = "LR_PRODUCT_GRAY_LIST";
     public static final String LR_CONDITION_TEMPLATE_GUARANTEE_JOURNEY = "LR_CONDITION_TEMPLATE_GUARANTEE_JOURNEY";
+    public static final String LR_PRODUCT_TERM = "LR_PRODUCT_TERM";
 }
