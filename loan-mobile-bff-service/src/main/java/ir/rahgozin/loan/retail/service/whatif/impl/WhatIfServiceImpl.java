@@ -134,6 +134,7 @@ public class WhatIfServiceImpl implements WhatIfService {
                 hintMapper.toHintPages(List.of(HintPage.CALCULATOR_PAGE,HintPage.LOAN_APPLICATION_REGISTER)));
 
         LoanApplicationStepCustomizeProduct.Builder customizeProductBuilder = LoanApplicationStepCustomizeProduct.newBuilder();
+        setTerms(product, customizeProductBuilder);
         setProductDescription(productStatusDto.getCode(), hints, customizeProductBuilder, cif, isWhiteList, isGrayList);
         setHintList(customizeProductBuilder, hints, productStatusDto.getCode(), cif, isWhiteList, isGrayList);
         List<LoanHint> discountHints = getLoanHintsByKeys(hints, productStatusDto.getCode(), cif,
@@ -164,6 +165,19 @@ public class WhatIfServiceImpl implements WhatIfService {
                 .setContext(protoMapperUtil.buildResponseContext(request.getContext().getRequestId()))
                 .setLoanApplication(loanApplication)
                 .build();
+    }
+
+    private void setTerms(Product product, LoanApplicationStepCustomizeProduct.Builder customizeProductBuilder) {
+        var terms = productService.getByProduct(product);
+        LoanProductTermsAndCondition.Builder termsBuilder = LoanProductTermsAndCondition.newBuilder();
+
+        if (terms.isPresent()) {
+            termsBuilder.setTitle(terms.get().getTitle());
+            termsBuilder.setLinkTitle(terms.get().getLinkTitle());
+            termsBuilder.setErrorMessage(terms.get().getErrorMessage());
+            termsBuilder.setTermConditionLink(terms.get().getLinkAddress());
+            customizeProductBuilder.setLoanProductTermsCondition(termsBuilder);
+        }
     }
 
     @RequiredArgsConstructor
