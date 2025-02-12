@@ -2,6 +2,8 @@ package ir.rahgozin.loan.retail.client.loanorigination.client;
 
 import ir.rahgozin.loan.retail.client.loanorigination.model.AddCustomerGuarantorCommand;
 import ir.rahgozin.loan.retail.client.loanorigination.model.AddCustomerGuarantorDTO;
+import ir.rahgozin.loan.retail.client.loanorigination.model.EditCustomerGuarantorCommand;
+import ir.rahgozin.loan.retail.client.loanorigination.model.EditCustomerGuarantorDTO;
 import ir.rahgozin.loan.retail.infrastructure.config.SelFeignConfiguration;
 import ir.rahgozin.loan.retail.model.command.CreateContractDownloadLinkCommand;
 import ir.rahgozin.loan.retail.model.command.CreateContractDraftCommand;
@@ -58,6 +60,11 @@ public interface LoanOriginationFeign {
     AddCustomerGuarantorDTO addCustomerGuarantor(@RequestHeader("x-request-id") String requestId,
                                                  @PathVariable("loanApplicationReference") String loanApplicationReference,
                                                  @RequestBody AddCustomerGuarantorCommand addCustomerGuarantorCommand);
+
+    @PostMapping("/api/v1/loan-applications/{loanApplicationReference}/guarantors/edit")
+    EditCustomerGuarantorDTO editCustomerGuarantor(@RequestHeader("x-request-id") String requestId,
+                                                   @PathVariable("loanApplicationReference") String loanApplicationReference,
+                                                   @RequestBody EditCustomerGuarantorCommand editCustomerGuarantorCommand);
 
     @PostMapping("/api/v1/loan-applications/{loanApplicationReference}/guarantors/register")
     GetLoanApplicationDto registerGuarantor(@RequestHeader("x-request-id") String requestId,
