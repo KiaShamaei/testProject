@@ -9,6 +9,7 @@ import ir.rahgozin.loan.retail.client.account.model.AccountInquiryDTO;
 import ir.rahgozin.loan.retail.client.account.model.InquiryKeyType;
 import ir.rahgozin.loan.retail.client.loanorigination.LoanOriginationFeignHandler;
 import ir.rahgozin.loan.retail.client.loanorigination.model.AddCustomerGuarantorCommand;
+import ir.rahgozin.loan.retail.client.loanorigination.model.EditCustomerGuarantorCommand;
 import ir.rahgozin.loan.retail.infrastructure.constants.GlobalSystemConstant;
 import ir.rahgozin.loan.retail.infrastructure.exception.MobileExceptionErrorCodeEnum;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtil;
@@ -80,12 +81,7 @@ public class GuarantorServiceImpl implements GuarantorService {
                     throw new LoanGeneralException(MobileExceptionErrorCodeEnum.GUARANTOR_IS_ALREADY_ADDED);
                 }
             });
-
-        AddCustomerGuarantorCommand addCustomerGuarantorCommand = AddCustomerGuarantorCommand.builder()
-            .cif(accountInquiryDTO.getParty().getCif()).build();
-
-        loanOriginationFeignHandler.addCustomerGuarantor(requestId, loanApplicationId, addCustomerGuarantorCommand);
-
+        addOrUpdateGuarantor(requestId, request, loanApplication, accountInquiryDTO, loanApplicationId);
         return LoanApplicationAddGuarantorResponse.newBuilder()
             .setContext(protoMapperUtil.buildResponseContext(request.getContext().getRequestId()))
             .build();
@@ -115,7 +111,6 @@ public class GuarantorServiceImpl implements GuarantorService {
             .setContext(protoMapperUtil.buildResponseContext(request.getContext().getRequestId()))
             .build();
     }
-
 
     private void validateGuarantor(AccountInquiryDTO accountInquiryDTO, InquiryKeyType inquiryKeyType, String inquiredValue) {
         AccountInquiryDTO.Party party = Optional.ofNullable(accountInquiryDTO.getParty())
@@ -152,5 +147,35 @@ public class GuarantorServiceImpl implements GuarantorService {
                 throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_ACCOUNT_IS_NOT_AVAILABLE);
             }
         }
+    }
+
+    private void addOrUpdateGuarantor(String requestId, LoanApplicationAddGuarantorRequest request,
+                                      GetLoanApplicationDto loanApplication, AccountInquiryDTO accountInquiryDTO, String loanApplicationId) {
+        var guarantorIndex = request.getLoanApplicationGuarantorCandidate().getGuarantorIndex();
+        var guarantorsInfo = loanApplication.getGuarantors();
+        var selectedGuarantor = guarantorsInfo.stream()
+            .filter(guarantorDTO -> guarantorDTO.getIndex().equals(guarantorIndex))
+            .findFirst();
+
+        if (selectedGuarantor.isEmpty()) {
+            addGuarantor(requestId, loanApplicationId, accountInquiryDTO);
+        } else {
+            updateGuarantor(requestId, loanApplicationId, accountInquiryDTO, selectedGuarantor.get());
+        }
+    }
+
+    private void addGuarantor(String requestId, String loanApplicationId, AccountInquiryDTO accountInquiryDTO) {
+        AddCustomerGuarantorCommand addCustomerGuarantorCommand = AddCustomerGuarantorCommand.builder()
+            .cif(accountInquiryDTO.getParty().getCif())
+            .build();
+        loanOriginationFeignHandler.addCustomerGuarantor(requestId, loanApplicationId, addCustomerGuarantorCommand);
+    }
+
+    private void updateGuarantor(String requestId, String loanApplicationId, AccountInquiryDTO accountInquiryDTO, GuarantorDTO selectedGuarantor) {
+        EditCustomerGuarantorCommand editCustomerGuarantorCommand = EditCustomerGuarantorCommand.builder()
+            .newCif(accountInquiryDTO.getParty().getCif())
+            .currentCif(selectedGuarantor.getCif())
+            .build();
+        loanOriginationFeignHandler.editCustomerGuarantor(requestId, loanApplicationId, editCustomerGuarantorCommand);
     }
 }
