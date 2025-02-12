@@ -6,7 +6,9 @@ import ir.rahgozin.loan.retail.infrastructure.config.cacheconfig.ProductCacheCon
 import ir.rahgozin.loan.retail.model.enumuration.SectionType;
 import ir.rahgozin.loan.retail.repository.hint.entity.Hint;
 import ir.rahgozin.loan.retail.repository.product.ProductRepository;
+import ir.rahgozin.loan.retail.repository.product.ProductTermRepository;
 import ir.rahgozin.loan.retail.repository.product.entity.Product;
+import ir.rahgozin.loan.retail.repository.product.entity.ProductTerm;
 import ir.rahgozin.loan.retail.service.hint.HintProfileService;
 import ir.rahgozin.loan.retail.service.product.ProductService;
 import lombok.AccessLevel;
@@ -17,6 +19,7 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @Log4j2
@@ -27,6 +30,7 @@ public class ProductServiceImpl implements ProductService {
 
     final ProductRepository repository;
     final HintProfileService hintProfileService;
+    final ProductTermRepository productTermRepository;
 
     @Deprecated
     @Override
@@ -75,5 +79,10 @@ public class ProductServiceImpl implements ProductService {
         Product product = repository.findByCode(code).orElseThrow(() ->
             new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));
         return product.getMinSupportedVersion();
+    }
+
+    @Override
+    public Optional<ProductTerm> getByProduct(Product product) {
+        return productTermRepository.findByProduct(product);
     }
 }
