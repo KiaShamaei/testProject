@@ -1,7 +1,9 @@
 package ir.rahgozin.loan.retail.service.whatif.impl;
 
 import com.google.protobuf.ByteString;
+import io.minio.MinioClient;
 import ir.rahgozin.common.tokenmanager.SecurityUtils;
+import ir.rahgozin.loan.common.config.SystemConfig;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
 import ir.rahgozin.loan.retail.adapter.condition.impl.BannerAdapter;
 import ir.rahgozin.loan.retail.adapter.loanapplication.impl.LoanApplicationAdapterImpl;
@@ -80,7 +82,6 @@ import java.util.stream.Collectors;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.when;
-
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @SpringJUnitConfig({
         SectionInquiryServiceImpl.class,
@@ -119,8 +120,8 @@ import static org.mockito.Mockito.when;
         LoanSummaryServiceMapperImpl.class,
         HintMapperImpl.class,
         GuarantorMapperImpl.class,
-        LoanGuaranteeAdapterImpl.class
-})
+        LoanGuaranteeAdapterImpl.class,
+        MinioClient.class})
 class WhatIfServiceImplTest extends BaseUnitTest {
     @Autowired
     WhatIfService whatIfService;
@@ -178,6 +179,10 @@ class WhatIfServiceImplTest extends BaseUnitTest {
     ProductStatusService productStatusService;
     @MockBean
     HintRepository hintRepository;
+    @Autowired
+    MinioClient minioClient;
+    @MockBean
+    SystemConfig systemConfig;
 
     MockedStatic<SecurityUtils> securityUtilsMockedStatic;
 
