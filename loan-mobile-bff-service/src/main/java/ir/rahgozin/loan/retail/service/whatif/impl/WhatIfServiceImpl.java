@@ -5,12 +5,17 @@ import com.blubank.commons.types.util.NumberUtil;
 import com.google.protobuf.ByteString;
 import com.google.protobuf.Duration;
 import com.ibm.icu.number.NumberFormatter;
+import io.minio.GetPresignedObjectUrlArgs;
+import io.minio.MinioClient;
+import io.minio.http.Method;
 import ir.rahgozin.common.dateutils.CurrentDateUtils;
 import ir.rahgozin.common.tokenmanager.SecurityUtils;
+import ir.rahgozin.loan.common.config.SystemConfig;
 import ir.rahgozin.loan.common.dto.TenorCode;
 import ir.rahgozin.loan.common.dto.TenorDto;
 import ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
+import ir.rahgozin.loan.common.exception.LogUtils;
 import ir.rahgozin.loan.common.utils.BigDecimalUtils;
 import ir.rahgozin.loan.retail.client.exception.ExternalServiceErrorCodeEnums;
 import ir.rahgozin.loan.retail.client.loanonboarding.ProductOnboardingFeignHandler;
@@ -53,6 +58,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 import solutions.saman.base.AmountRange;
@@ -61,6 +67,7 @@ import solutions.saman.bluebank.services.LoanInitiateApplicationRequest;
 import solutions.saman.bluebank.services.LoanInitiateApplicationResponse;
 
 import java.math.BigDecimal;
+import java.net.URL;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
@@ -86,6 +93,12 @@ public class WhatIfServiceImpl implements WhatIfService {
     final WhatIfServiceMapper mapper;
     final HintMapper hintMapper;
     final GlobalAppInfo globalAppInfo;
+    final MinioClient minioClient;
+    final SystemConfig systemConfig;
+
+
+    public static final String TERMS_CONDITION_TEMPLATE_BUCKET_NAME = "loan-terms-condition";
+
 
     public LoanInitiateApplicationResponse whatIf(LoanInitiateApplicationRequest request) {
         String productCode;
@@ -170,10 +183,27 @@ public class WhatIfServiceImpl implements WhatIfService {
     private void setTerms(Product product, LoanApplicationStepCustomizeProduct.Builder customizeProductBuilder) {
         var terms = productService.getByProduct(product);
         LoanProductTermsAndCondition.Builder termsBuilder = LoanProductTermsAndCondition.newBuilder();
+        HashMap<String, String> header = new HashMap<>();
+        header.put("response-content-type", MediaType.TEXT_HTML_VALUE);
+        URL minioURL;
+        try {
+            minioURL = new URL(minioClient.getPresignedObjectUrl(GetPresignedObjectUrlArgs.builder()
+                .bucket(TERMS_CONDITION_TEMPLATE_BUCKET_NAME)
+                .object("product".concat("_").concat(product.getCode()))
+                .method(Method.GET)
+                .extraQueryParams(header)
+                .expiry(systemConfig.getMinioConfig().getDownloadExpiration())
+                .build()));
+        } catch (Exception e) {
+            log.error(LogUtils.getErrorPattern(e));
+            throw new RuntimeException(e);
+        }
+        var link = systemConfig.getMinioConfig().getDownloadAddress() + minioURL.getPath() + "?" + minioURL.getQuery();
 
         if (terms.isPresent()) {
             termsBuilder.setTitle(terms.get().getTitle());
             termsBuilder.setLinkTitle(terms.get().getLinkTitle());
+            termsBuilder.setTermConditionLink(link);
             termsBuilder.setErrorMessage(terms.get().getErrorMessage());
             termsBuilder.setTermConditionLink(terms.get().getLinkAddress());
             customizeProductBuilder.setLoanProductTermsCondition(termsBuilder);
