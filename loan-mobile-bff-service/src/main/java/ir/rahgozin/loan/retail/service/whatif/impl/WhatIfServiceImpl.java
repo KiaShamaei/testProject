@@ -205,7 +205,6 @@ public class WhatIfServiceImpl implements WhatIfService {
             termsBuilder.setLinkTitle(terms.get().getLinkTitle());
             termsBuilder.setTermConditionLink(link);
             termsBuilder.setErrorMessage(terms.get().getErrorMessage());
-            termsBuilder.setTermConditionLink(terms.get().getLinkAddress());
             customizeProductBuilder.setLoanProductTermsCondition(termsBuilder);
         }
     }
