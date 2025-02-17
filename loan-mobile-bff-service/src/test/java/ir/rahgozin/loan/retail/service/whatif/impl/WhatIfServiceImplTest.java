@@ -2,6 +2,7 @@ package ir.rahgozin.loan.retail.service.whatif.impl;
 
 import com.google.protobuf.ByteString;
 import io.minio.MinioClient;
+import io.minio.errors.*;
 import ir.rahgozin.common.tokenmanager.SecurityUtils;
 import ir.rahgozin.loan.common.config.SystemConfig;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
@@ -64,8 +65,7 @@ import lombok.experimental.FieldDefaults;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.mockito.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
@@ -75,12 +75,16 @@ import solutions.saman.base.RequestContext;
 import solutions.saman.bluebank.LoanApplicationInitiateQuery;
 import solutions.saman.bluebank.services.LoanInitiateApplicationRequest;
 
+import java.io.IOException;
 import java.math.BigDecimal;
+import java.security.InvalidKeyException;
+import java.security.NoSuchAlgorithmException;
 import java.util.*;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @SpringJUnitConfig({
@@ -120,8 +124,7 @@ import static org.mockito.Mockito.when;
         LoanSummaryServiceMapperImpl.class,
         HintMapperImpl.class,
         GuarantorMapperImpl.class,
-        LoanGuaranteeAdapterImpl.class,
-        MinioClient.class})
+        LoanGuaranteeAdapterImpl.class})
 class WhatIfServiceImplTest extends BaseUnitTest {
     @Autowired
     WhatIfService whatIfService;
@@ -179,7 +182,7 @@ class WhatIfServiceImplTest extends BaseUnitTest {
     ProductStatusService productStatusService;
     @MockBean
     HintRepository hintRepository;
-    @Autowired
+    @MockBean
     MinioClient minioClient;
     @MockBean
     SystemConfig systemConfig;
@@ -187,7 +190,8 @@ class WhatIfServiceImplTest extends BaseUnitTest {
     MockedStatic<SecurityUtils> securityUtilsMockedStatic;
 
     @BeforeEach
-    void setUp() {
+    void setUp() throws ServerException, InsufficientDataException, ErrorResponseException, IOException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException {
+        MockitoAnnotations.openMocks(this);
         securityUtilsMockedStatic = Mockito.mockStatic(SecurityUtils.class);
         when(SecurityUtils.getCif())
                 .thenReturn("10003333");
@@ -211,6 +215,13 @@ class WhatIfServiceImplTest extends BaseUnitTest {
                 .thenReturn(true);
         when(productStatusService.isWhiteList(any(ProductStatusDto.class)))
                 .thenReturn(false);
+        SystemConfig.MinIOConfig minioConfig = mock(SystemConfig.MinIOConfig.class);
+        when(minioConfig.getDownloadExpiration()).thenReturn(36000);
+        when(systemConfig.getMinioConfig()).thenReturn(minioConfig);
+        when(minioClient.getPresignedObjectUrl(any()))
+                .thenReturn("http://localhost:9000/TERMS_CONDITION_TEMPLATE_BUCKET_NAME/product_12345?token=exampleToken");
+
+
     }
 
     @Test

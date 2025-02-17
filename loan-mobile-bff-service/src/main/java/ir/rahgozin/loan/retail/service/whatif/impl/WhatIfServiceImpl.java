@@ -187,13 +187,19 @@ public class WhatIfServiceImpl implements WhatIfService {
         header.put("response-content-type", MediaType.TEXT_HTML_VALUE);
         URL minioURL;
         try {
-            minioURL = new URL(minioClient.getPresignedObjectUrl(GetPresignedObjectUrlArgs.builder()
-                .bucket(TERMS_CONDITION_TEMPLATE_BUCKET_NAME)
-                .object("product".concat("_").concat(product.getCode()))
-                .method(Method.GET)
-                .extraQueryParams(header)
-                .expiry(systemConfig.getMinioConfig().getDownloadExpiration())
-                .build()));
+            var args = GetPresignedObjectUrlArgs.builder()
+                    .bucket(TERMS_CONDITION_TEMPLATE_BUCKET_NAME)
+                    .object("product".concat("_").concat(product.getCode()).concat(".html"))
+                    .method(Method.GET)
+                    .extraQueryParams(header)
+                    .expiry(systemConfig.getMinioConfig().getDownloadExpiration())
+                    .build();
+            var minioObject = minioClient.getPresignedObjectUrl(args) ;
+            if (minioObject == null) {
+                log.error("Failed to generatePresigned URL: minioObject is null");
+                throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_BAD_REQUEST_INPUT);
+            }
+            minioURL = new URL(minioObject);
         } catch (Exception e) {
             log.error(LogUtils.getErrorPattern(e));
             throw new RuntimeException(e);
