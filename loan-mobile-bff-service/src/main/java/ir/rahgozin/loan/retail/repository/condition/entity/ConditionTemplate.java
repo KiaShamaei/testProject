@@ -88,6 +88,7 @@ public class ConditionTemplate extends BaseFullAuditable {
         INQUIRY_REJECTED_CUSTOMER_AND_GUARANTORS,
         INQUIRY_REJECTED_GUARANTORS,
 
+        WAITING_FOR_SIGN_GUARANTORS,
         //****Guarantee side states****
         GUARANTEE_WAITING_FOR_APPROVE,
         GUARANTEE_WAITING_FOR_OTHER_APPROVE,

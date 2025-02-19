@@ -196,6 +196,7 @@ public class ConditionTemplateServiceImpl implements ConditionTemplateService {
                 ? NOT_APPROVED_AND_ROLLED_BACK_TO_WAITING_FOR_ADD_GUARANTOR
                 : WAITING_FOR_ADD_GUARANTOR;
             case WAITING_FOR_GUARANTOR_APPROVE -> WAITING_FOR_GUARANTOR_APPROVE;
+            case WAITING_FOR_SIGN -> WAITING_FOR_SIGN;
             case WAITING_FOR_INQUIRY -> WAITING_FOR_INQUIRY;
             case INQUIRY_EXPIRED -> INQUIRY_EXPIRED_CUSTOMER_OR_GUARANTORS;
             case INQUIRY_REJECTED -> {
