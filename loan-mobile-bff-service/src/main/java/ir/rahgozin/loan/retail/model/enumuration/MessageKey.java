@@ -117,7 +117,10 @@ public enum MessageKey {
 
     LOAN_PRODUCT_PREFIX("loan.product.prefix"),
 
-    //guarantor
+    BORROWER_WORD("borrower.word"),
+    BORROWER_STATUS_WAITING_FOR_SIGN("borrower.waiting.for.sign"),
+    BORROWER_STATUS_SIGNED("borrower.signed"),
+    //guarantor,
     GUARANTOR_WORD("guarantor.word"),
     GUARANTOR_WAITING_FOR_APPROVE_STATUS("guarantor.status.waiting.for.approve"),
     GUARANTOR_NOT_APPROVED_STATUS("guarantor.status.not.approved"),
@@ -127,6 +130,8 @@ public enum MessageKey {
     GUARANTOR_INQUIRY_ACCEPTED_STATUS("guarantor.inquiry.accepted.status"),
     GUARANTOR_INQUIRY_REJECTED_STATUS("guarantor.inquiry.rejected.status"),
     GUARANTOR_INQUIRY_EXPIRED_STATUS("guarantor.inquiry.expired.status"),
+    GUARANTOR_STATUS_WAITING_FOR_SIGN("guarantor.waiting.for.sign"),
+    GUARANTOR_SIGNED("guarantor.signed"),
 
     // section
     LOAN_GUARANTEE_DESCRIPTION("loan.guarantor.description");

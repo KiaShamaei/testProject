@@ -97,7 +97,16 @@ public class GuarantorComponentAdapter implements LoanConditionSectionAdapter<Lo
                 .setBorrowerStatus(hasRejectedCustomer ? LOAN_APPLICATION_BORROWER_STATUS_INQUIRY_REJECTED :
                     (loanApplicationDto.getLoanApplicationStatus() == GetLoanApplicationDto.Status.INQUIRY_EXPIRED ?
                         LOAN_APPLICATION_BORROWER_STATUS_INQUIRY_EXPIRED : LOAN_APPLICATION_BORROWER_STATUS_INQUIRY_ACCEPTED))
-                .setDescription(""));
+                .setDescription(""));//            وام‌گیرنده: استعلام یا ریجکت یا منقضی
+        }
+        if (loanApplicationDto.getLoanApplicationStatus().equals(GetLoanApplicationDto.Status.WAITING_FOR_SIGN)) {
+            guarantorSectionBuilder.setBorrower(borrowerBuilder.setPerson(conditionTemplateMapper.toPerson(customerProductDetailDTO.getBorrowerInfo()))
+                .setBorrowerStatus(loanApplicationDto.isBorrowerSigned() ? LOAN_APPLICATION_BORROWER_STATUS_SIGNED :
+                    LOAN_APPLICATION_BORROWER_STATUS_WAITING_FOR_SIGN)
+                .setDescription(MessageUtil.getMessage(MessageKey.BORROWER_WORD)
+                    .concat(": ")
+                    .concat(loanApplicationDto.isBorrowerSigned() ? MessageUtil.getMessage(MessageKey.BORROWER_STATUS_SIGNED) :
+                        MessageUtil.getMessage(MessageKey.BORROWER_STATUS_SIGNED))));
         }
     }
 
@@ -146,12 +155,15 @@ public class GuarantorComponentAdapter implements LoanConditionSectionAdapter<Lo
                     MessageUtil.getMessage(MessageKey.GUARANTOR_INQUIRY_EXPIRED_STATUS);
                 case INQUIRY_ACCEPTED -> description + ": " +
                     MessageUtil.getMessage(MessageKey.GUARANTOR_INQUIRY_ACCEPTED_STATUS);
-                case WAITING_FOR_CUSTOMER_SIGN -> throw new NotImplementedException("Not Implemented WAITING_FOR_CUSTOMER_SIGN");
-                case WAITING_FOR_SIGN -> throw new NotImplementedException("Not Implemented WAITING_FOR_SIGN");
-                case SIGNED -> throw new NotImplementedException("Not Implemented SIGNED");
+                case WAITING_FOR_SIGN -> description + ": " +
+                    MessageUtil.getMessage(MessageKey.GUARANTOR_STATUS_WAITING_FOR_SIGN);
+                case SIGNED -> description + ": " +
+                    MessageUtil.getMessage(MessageKey.GUARANTOR_SIGNED);
                 case GUARANTEED -> throw new NotImplementedException("Not Implemented GUARANTEED");
+                case WAITING_FOR_CUSTOMER_SIGN -> throw new NotImplementedException("Not Implemented WAITING_FOR_CUSTOMER_SIGN");
                 case CANCELED -> throw new NotImplementedException("Not Implemented CANCELED");
                 case DE_LINKED -> throw new NotImplementedException("Not Implemented DE_LINKED");
+                default -> throw new IllegalStateException("Unexpected value: " + status);
             })
             .orElseGet(() -> {
                 log.info("Any match not found for status");

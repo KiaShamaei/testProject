@@ -37,6 +37,7 @@ public class GetLoanApplicationDto {
     List<String> loanApplicationStatusDescList;
     String descriptionLink;
     Integer guarantorsCount;
+    boolean borrowerSigned;
     List<GuarantorDTO> guarantors;
 
     public enum Status {
