@@ -114,6 +114,7 @@ public abstract class ConditionTemplateMapper {
     @ValueMapping(target = "WAITING_FOR_INQUIRY", source = "INQUIRY_EXPIRED")
     @ValueMapping(target = "WAITING_FOR_INQUIRY", source = "INQUIRY_REJECTED")
     @ValueMapping(target = "WAITING_FOR_SIGN", source = "WAITING_FOR_SIGN")
+    @ValueMapping(target = "WAITING_FOR_SIGN", source = "WAITING_FOR_SIGN_GUARANTORS")
     @ValueMapping(target = "WAITING_FOR_ESTABLISH", source = "WAITING_FOR_ESTABLISH")
     @ValueMapping(target = "WAITING_FOR_ADD_GUARANTOR", source = "WAITING_FOR_ADD_GUARANTOR")
     @ValueMapping(target = "WAITING_FOR_GUARANTOR_APPROVE", source = "WAITING_FOR_GUARANTOR_APPROVE")
