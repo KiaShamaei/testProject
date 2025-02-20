@@ -155,7 +155,8 @@ public class ConditionTemplate extends BaseFullAuditable {
             State.INQUIRY_EXPIRED_CUSTOMER_OR_GUARANTORS,
             State.INQUIRY_REJECTED_CUSTOMER,
             State.INQUIRY_REJECTED_CUSTOMER_AND_GUARANTORS,
-            State.INQUIRY_REJECTED_GUARANTORS
+            State.INQUIRY_REJECTED_GUARANTORS,
+            State.WAITING_FOR_SIGN_GUARANTORS
         );
     }
 }

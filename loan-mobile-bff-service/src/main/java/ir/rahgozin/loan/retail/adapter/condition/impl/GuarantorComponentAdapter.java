@@ -78,6 +78,7 @@ public class GuarantorComponentAdapter implements LoanConditionSectionAdapter<Lo
         });
 
         setGuarantors(customerProductDetailDTO, loanApplicationDto, guarantorSectionBuilder);
+        // todo must be redevelop
         setCustomerInfo(loanApplicationDto, guarantorSectionBuilder, borrowerBuilder, customerProductDetailDTO);
 
         return LoanConditionSection.newBuilder()
@@ -106,7 +107,7 @@ public class GuarantorComponentAdapter implements LoanConditionSectionAdapter<Lo
                 .setDescription(MessageUtil.getMessage(MessageKey.BORROWER_WORD)
                     .concat(": ")
                     .concat(loanApplicationDto.isBorrowerSigned() ? MessageUtil.getMessage(MessageKey.BORROWER_STATUS_SIGNED) :
-                        MessageUtil.getMessage(MessageKey.BORROWER_STATUS_SIGNED))));
+                        MessageUtil.getMessage(MessageKey.BORROWER_STATUS_WAITING_FOR_SIGN))));
         }
     }
 

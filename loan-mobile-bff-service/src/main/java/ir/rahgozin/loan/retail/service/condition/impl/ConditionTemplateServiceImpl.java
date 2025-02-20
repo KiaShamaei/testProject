@@ -191,12 +191,15 @@ public class ConditionTemplateServiceImpl implements ConditionTemplateService {
             .orElse(false);
         log.info("Inquiry Statuses of Customer {} and Guarantors {} to having rejected", hasRejectedCustomer, hasRejectedGuarantor);
 
+        var borrowerSigned = loanApplicationDto.isBorrowerSigned();
         return switch (loanApplicationDto.getLoanApplicationStatus()) {
             case WAITING_FOR_ADD_GUARANTOR -> hasNotApprovedGuarantor
                 ? NOT_APPROVED_AND_ROLLED_BACK_TO_WAITING_FOR_ADD_GUARANTOR
                 : WAITING_FOR_ADD_GUARANTOR;
             case WAITING_FOR_GUARANTOR_APPROVE -> WAITING_FOR_GUARANTOR_APPROVE;
-            case WAITING_FOR_SIGN -> WAITING_FOR_SIGN;
+            case WAITING_FOR_SIGN -> borrowerSigned
+                ? WAITING_FOR_SIGN_GUARANTORS
+                : WAITING_FOR_SIGN;
             case WAITING_FOR_INQUIRY -> WAITING_FOR_INQUIRY;
             case INQUIRY_EXPIRED -> INQUIRY_EXPIRED_CUSTOMER_OR_GUARANTORS;
             case INQUIRY_REJECTED -> {
