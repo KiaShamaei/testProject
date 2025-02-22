@@ -105,8 +105,22 @@ public class ConditionTemplateServiceImpl implements ConditionTemplateService {
             log.info("Inquiry Rejected Template Selection");
             return getRejectionTemplateState(loanGuaranteeDTO, currentGuarantor, otherGuarantor);
         }
-
+        var guaranteeWaitingForSignGuarantor = determineSignStatus(loanGuaranteeDTO, currentGuarantor);
+        if (guaranteeWaitingForSignGuarantor != null) return guaranteeWaitingForSignGuarantor;
         return conditionTemplateMapper.toTemplateState(currentGuarantor.getStatus());
+    }
+
+    private static ConditionTemplate.State determineSignStatus(LoanGuaranteeDTO loanGuaranteeDTO, GuarantorDTO currentGuarantor) {
+        if (loanGuaranteeDTO.getLoanApplicationInfo().getStatus().equals(LoanGuaranteeDTO.LoanApplicationStatusEnum.WAITING_FOR_SIGN)) {
+            if (loanGuaranteeDTO.getBorrower().getSigned()) {
+                if (currentGuarantor.getStatus().equals(GuarantorDTO.GuarantorStatus.WAITING_FOR_SIGN)) {
+                    return GUARANTEE_WAITING_FOR_SIGN_GUARANTOR;
+                }
+            } else {
+                return GUARANTEE_WAITING_FOR_SIGN_GUARANTOR_AND_CUSTOMER;
+            }
+        }
+        return null;
     }
 
     private boolean isCurrentGuarantorApprovedWithDifferentStatus(List<GuarantorDTO> guarantors, GuarantorDTO currentGuarantor) {
