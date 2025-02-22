@@ -89,7 +89,14 @@ public class GuarantorComponentAdapter implements LoanConditionSectionAdapter<Lo
 
     private void setCustomerInfo(GetLoanApplicationDto loanApplicationDto, LoanConditionGuarantorSection.Builder guarantorSectionBuilder, LoanApplicationBorrower.Builder borrowerBuilder, CustomerProductDetailDTO customerProductDetailDTO) {
         if (GetLoanApplicationDto.getValidStatusOfCustomerSection().contains(loanApplicationDto.getLoanApplicationStatus())) {
-            var hasRejectedCustomer = Optional.ofNullable(loanApplicationDto.getInquiriesResult())
+            if (Objects.isNull(loanApplicationDto.getInquiriesResult())) {
+                guarantorSectionBuilder.setBorrower(borrowerBuilder.setPerson(conditionTemplateMapper.toPerson(customerProductDetailDTO.getBorrowerInfo()))
+                    .setBorrowerStatus(LOAN_APPLICATION_BORROWER_STATUS_WAITING_FOR_SIGN)
+                    .setDescription(MessageUtil.getMessage(MessageKey.BORROWER_WORD)
+                        .concat(": ").concat(MessageUtil.getMessage(MessageKey.BORROWER_STATUS_WAITING_FOR_INQUIRY))));
+                return;
+            }
+            var hasRejectedCustomer = Optional.of(loanApplicationDto.getInquiriesResult())
                 .map(Map::values)
                 .map(values -> values.stream().anyMatch(value -> !value))
                 .orElse(false);
@@ -98,7 +105,14 @@ public class GuarantorComponentAdapter implements LoanConditionSectionAdapter<Lo
                 .setBorrowerStatus(hasRejectedCustomer ? LOAN_APPLICATION_BORROWER_STATUS_INQUIRY_REJECTED :
                     (loanApplicationDto.getLoanApplicationStatus() == GetLoanApplicationDto.Status.INQUIRY_EXPIRED ?
                         LOAN_APPLICATION_BORROWER_STATUS_INQUIRY_EXPIRED : LOAN_APPLICATION_BORROWER_STATUS_INQUIRY_ACCEPTED))
-                .setDescription(""));//            وام‌گیرنده: استعلام یا ریجکت یا منقضی
+                .setDescription(hasRejectedCustomer ? MessageUtil.getMessage(MessageKey.BORROWER_WORD)
+                    .concat(": ").concat(MessageUtil.getMessage(MessageKey.BORROWER_STATUS_INQUIRY_REJECTED)) :
+                    (loanApplicationDto.getLoanApplicationStatus() == GetLoanApplicationDto.Status.INQUIRY_EXPIRED ?
+                        MessageUtil.getMessage(MessageKey.BORROWER_WORD)
+                            .concat(": ").concat(MessageUtil.getMessage(MessageKey.BORROWER_STATUS_INQUIRY_EXPIRED))
+                        : MessageUtil.getMessage(MessageKey.BORROWER_WORD)
+                        .concat(": ").concat(MessageUtil.getMessage(MessageKey.BORROWER_STATUS_INQUIRY_ACCEPTED))
+                    )));
         }
         if (loanApplicationDto.getLoanApplicationStatus().equals(GetLoanApplicationDto.Status.WAITING_FOR_SIGN)) {
             guarantorSectionBuilder.setBorrower(borrowerBuilder.setPerson(conditionTemplateMapper.toPerson(customerProductDetailDTO.getBorrowerInfo()))
