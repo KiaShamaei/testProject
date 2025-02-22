@@ -199,11 +199,11 @@ public class ConditionTemplateServiceImpl implements ConditionTemplateService {
         var hasRejectedGuarantor = guarantorDTOS.stream()
             .anyMatch(guarantor -> guarantor.getStatus() == GuarantorDTO.GuarantorStatus.INQUIRY_REJECTED);
 
-        var hasRejectedCustomer = Optional.ofNullable(loanApplicationDto.getInquiriesResult())
+        var hasPassedCustomerInquiry = Optional.ofNullable(loanApplicationDto.getInquiriesResult())
             .map(Map::values)
             .map(values -> values.stream().anyMatch(Boolean::booleanValue))
             .orElse(false);
-        log.info("Inquiry Statuses of Customer {} and Guarantors {} to having rejected", hasRejectedCustomer, hasRejectedGuarantor);
+        log.info("Inquiry Statuses of Customer {} and Guarantors {} to having rejected", hasPassedCustomerInquiry, hasRejectedGuarantor);
 
         var borrowerSigned = loanApplicationDto.isBorrowerSigned();
         return switch (loanApplicationDto.getLoanApplicationStatus()) {
@@ -217,9 +217,9 @@ public class ConditionTemplateServiceImpl implements ConditionTemplateService {
             case WAITING_FOR_INQUIRY -> WAITING_FOR_INQUIRY;
             case INQUIRY_EXPIRED -> INQUIRY_EXPIRED_CUSTOMER_OR_GUARANTORS;
             case INQUIRY_REJECTED -> {
-                if (hasRejectedCustomer && Boolean.FALSE == hasRejectedGuarantor) {
+                if (hasPassedCustomerInquiry == Boolean.FALSE && hasRejectedGuarantor == Boolean.FALSE) {
                     yield INQUIRY_REJECTED_CUSTOMER;
-                } else if (hasRejectedCustomer) {
+                } else if (hasPassedCustomerInquiry == Boolean.FALSE && hasRejectedGuarantor == Boolean.TRUE) {
                     yield INQUIRY_REJECTED_CUSTOMER_AND_GUARANTORS;
                 } else {
                     yield INQUIRY_REJECTED_GUARANTORS;
