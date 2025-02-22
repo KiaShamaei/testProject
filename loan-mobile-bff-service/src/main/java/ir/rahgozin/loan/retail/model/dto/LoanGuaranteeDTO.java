@@ -52,6 +52,7 @@ public class LoanGuaranteeDTO {
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class BorrowerDto {
         String cif;
+        Boolean signed;
         DetailedInquiryStatus inquiryDetail;
     }
 
