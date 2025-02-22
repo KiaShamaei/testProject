@@ -89,7 +89,7 @@ public class GuarantorComponentAdapter implements LoanConditionSectionAdapter<Lo
 
     private void setCustomerInfo(GetLoanApplicationDto loanApplicationDto, LoanConditionGuarantorSection.Builder guarantorSectionBuilder, LoanApplicationBorrower.Builder borrowerBuilder, CustomerProductDetailDTO customerProductDetailDTO) {
         if (GetLoanApplicationDto.getValidStatusOfCustomerSection().contains(loanApplicationDto.getLoanApplicationStatus())) {
-            if (Objects.isNull(loanApplicationDto.getInquiriesResult())) {
+            if (loanApplicationDto.getInquiriesResult().isEmpty()) {
                 guarantorSectionBuilder.setBorrower(borrowerBuilder.setPerson(conditionTemplateMapper.toPerson(customerProductDetailDTO.getBorrowerInfo()))
                     .setBorrowerStatus(LOAN_APPLICATION_BORROWER_STATUS_WAITING_FOR_SIGN)
                     .setDescription(MessageUtil.getMessage(MessageKey.BORROWER_WORD)

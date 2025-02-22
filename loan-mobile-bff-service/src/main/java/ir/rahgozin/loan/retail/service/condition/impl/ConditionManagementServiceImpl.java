@@ -145,7 +145,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
     }
 
     private CustomerProductDetailDTO setCustomerProductDetailDTO(ProductStatusDto productStatusDto, Product product, String cif, boolean isExternalInquiryFailed, Map<String, CustomerInfoDTO> guarantorsInfo) {
-        CustomerProductDetailDTO customerProductDetailDTO = CustomerProductDetailDTO.builder()
+        return CustomerProductDetailDTO.builder()
             .isWhiteList(productStatusService.isWhiteList(productStatusDto))
             .isGrayList(productGrayListManagementService.isGrayList(product, productStatusDto, cif))
             .isCreditEngineInquiryRequired(product.isCreditEngineInquiryRequired())
@@ -154,7 +154,6 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
             .borrowerInfo(CollectionUtils.isEmpty(guarantorsInfo) ? null : getBorrowerInfo(cif))
             .guarantorsInfo(guarantorsInfo)
             .build();
-        return customerProductDetailDTO;
     }
 
     private Map<String, CustomerInfoDTO> getGuarantorsInfo(Optional<GetLoanApplicationDto> getLoanApplicationDto) {
