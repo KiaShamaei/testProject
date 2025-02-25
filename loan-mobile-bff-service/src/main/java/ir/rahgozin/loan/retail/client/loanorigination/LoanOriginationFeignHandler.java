@@ -5,10 +5,7 @@ import ir.rahgozin.loan.retail.model.command.CreateContractDownloadLinkCommand;
 import ir.rahgozin.loan.retail.model.command.CreateContractDraftCommand;
 import ir.rahgozin.loan.retail.model.command.CreateLoanApplicationCommand;
 import ir.rahgozin.loan.retail.model.command.SignLoanApplicationCommand;
-import ir.rahgozin.loan.retail.model.dto.DraftContractDto;
-import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
-import ir.rahgozin.loan.retail.model.dto.LoanGuaranteeDTO;
-import ir.rahgozin.loan.retail.model.dto.LoanGuaranteeRequestDTO;
+import ir.rahgozin.loan.retail.model.dto.*;
 
 import java.util.List;
 
@@ -24,7 +21,11 @@ public interface LoanOriginationFeignHandler {
 
     List<GetLoanApplicationDto> getLoanApplicationsByCifAndProductCodes(String cif, List<String> creditProductCodes);
 
+    GuaranteeGuarantorDto getGuaranteeGuarantorByCif(String loanApplicationRef,String cif);
+
     GetLoanApplicationDto signLoanApplication(SignLoanApplicationCommand signLoanApplicationCommand);
+
+    LoanGuaranteeDTO signLoanApplicationByGuarantor(String requestId, String guaranteeId);
 
     GetLoanApplicationDto getLoanApplicationByReference(String loanApplicationReference);
 

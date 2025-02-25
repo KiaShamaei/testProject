@@ -6,10 +6,7 @@ import ir.rahgozin.loan.retail.model.command.CreateContractDownloadLinkCommand;
 import ir.rahgozin.loan.retail.model.command.CreateContractDraftCommand;
 import ir.rahgozin.loan.retail.model.command.CreateLoanApplicationCommand;
 import ir.rahgozin.loan.retail.model.command.SignLoanApplicationCommand;
-import ir.rahgozin.loan.retail.model.dto.DraftContractDto;
-import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
-import ir.rahgozin.loan.retail.model.dto.LoanGuaranteeDTO;
-import ir.rahgozin.loan.retail.model.dto.LoanGuaranteeRequestDTO;
+import ir.rahgozin.loan.retail.model.dto.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -36,6 +33,11 @@ public class LoanOriginationFeignHandlerImpl implements LoanOriginationFeignHand
     }
 
     @Override
+    public GuaranteeGuarantorDto getGuaranteeGuarantorByCif(String loanApplicationRef, String cif) {
+        return loanOriginationFeign.getGuaranteeGuarantorByCif(loanApplicationRef, cif);
+    }
+
+    @Override
     public List<GetLoanApplicationDto> getInProgressLoanApplicationsByCif(String cif) {
         return loanOriginationFeign.getInProgressLoanApplications(cif);
     }
@@ -48,6 +50,11 @@ public class LoanOriginationFeignHandlerImpl implements LoanOriginationFeignHand
     @Override
     public GetLoanApplicationDto signLoanApplication(SignLoanApplicationCommand signLoanApplicationCommand) {
         return loanOriginationFeign.signLoanApplication(signLoanApplicationCommand.getLoanApplicationReference(), signLoanApplicationCommand);
+    }
+
+    @Override
+    public LoanGuaranteeDTO signLoanApplicationByGuarantor(String requestId, String guaranteeId) {
+        return loanOriginationFeign.signLoanApplicationByGuarantor(requestId, guaranteeId);
     }
 
     @Override
