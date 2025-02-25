@@ -419,11 +419,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         if (request.hasChallenge()) {
             signCommand.setSignature(Base64.getEncoder().encodeToString(request.getChallenge().getSignature().toByteArray()));
         }
-        GetLoanApplicationDto loanApplicationDto = loanOriginationFeignHandler.signLoanApplication(signCommand);
-        return LoanSignContractResponse.newBuilder()
-            .setLoanApplication(buildLoanApplication(loanApplicationDto))
-            .setContext(protoMapperUtil.buildResponseContext(ByteStringUtil.map(requestId)))
-            .build();
+        return getLoanSignContractResponse(requestId, getLoanApplicationDto, signCommand);
     }
 
     @Override
@@ -737,7 +733,24 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 .build())
             .build();
     }
-
+    private LoanSignContractResponse getLoanSignContractResponse(String requestId, GetLoanApplicationDto getLoanApplicationDto, SignLoanApplicationCommand signCommand) {
+        if (getLoanApplicationDto.getGuarantorsCount() > 1 && !SecurityUtils.getCif().equals(getLoanApplicationDto.getCif())) {
+            var guarantee = loanOriginationFeignHandler.getGuaranteeGuarantorByCif(getLoanApplicationDto.getLoanApplicationReference()
+                , SecurityUtils.getCif());
+            var signGuarantorInfo = loanOriginationFeignHandler.signLoanApplicationByGuarantor(requestId, guarantee.getGuaranteeId());
+            log.info("signGuarantorInfo {}",signGuarantorInfo);
+            return LoanSignContractResponse.newBuilder()
+                .setLoanApplication(buildLoanApplication(getLoanApplicationDto))
+                .setContext(protoMapperUtil.buildResponseContext(ByteStringUtil.map(requestId)))
+                .build();
+        } else {
+            GetLoanApplicationDto loanApplicationDto = loanOriginationFeignHandler.signLoanApplication(signCommand);
+            return LoanSignContractResponse.newBuilder()
+                .setLoanApplication(buildLoanApplication(loanApplicationDto))
+                .setContext(protoMapperUtil.buildResponseContext(ByteStringUtil.map(requestId)))
+                .build();
+        }
+    }
     private LoanApplication buildExpiredLoanApplication(GetLoanApplicationDto loanApplicationDto) {
         return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto)).toBuilder()
             .setCurrentStep(LoanApplicationStep.newBuilder()
@@ -898,10 +911,10 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     private LoanApplication buildWaitingForAddGuarantorLoanApplication(GetLoanApplicationDto loanApplicationDto) {
         LoanApplicationStepIntroduceGuarantor.Builder guarantorStepbuilder = LoanApplicationStepIntroduceGuarantor.newBuilder();
         Map<Integer, GuarantorDTO> guarantorMap = Optional.ofNullable(loanApplicationDto.getGuarantors())
-                .orElse(Collections.emptyList()).stream().collect(Collectors.toMap(GuarantorDTO::getIndex, Function.identity()));
+            .orElse(Collections.emptyList()).stream().collect(Collectors.toMap(GuarantorDTO::getIndex, Function.identity()));
 
         int guarantorCount = Optional.ofNullable(loanApplicationDto.getGuarantorsCount())
-                .orElse(0);
+            .orElse(0);
 
         for (int i = 0; i < guarantorCount; i++) {
             if (guarantorMap.containsKey(i)) {
@@ -914,28 +927,28 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 guarantorStepbuilder.addGuarantors(guarantorInfoBuilder);
             } else {
                 guarantorStepbuilder.addGuarantors(LoanApplicationGuarantorInfo.newBuilder().setGuarantorIndex(i)
-                        .setGuarantorStatus(LoanApplicationGuarantorStatus.LOAN_APPLICATION_GUARANTOR_STATUS_UNSPECIFIED));
+                    .setGuarantorStatus(LoanApplicationGuarantorStatus.LOAN_APPLICATION_GUARANTOR_STATUS_UNSPECIFIED));
             }
         }
         return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto)).toBuilder()
-                .setCurrentStep(LoanApplicationStep.newBuilder()
-                        .setIntroduceGuarantor(guarantorStepbuilder)
-                        .build())
-                .setStatus(LocalizedLoanApplicationStatus.newBuilder()
-                        .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_SETUP_IN_PROCESS)
-                        .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_STATUS_WAITING_FOR_ADD_GUARANTOR)))
-                .setPrincipalAmount(protoMapperUtil.mapAmount(Optional.ofNullable(loanApplicationDto.getLoanPrincipalAmount())
-                        .orElse(BigDecimal.ZERO)))
-                .build();
+            .setCurrentStep(LoanApplicationStep.newBuilder()
+                .setIntroduceGuarantor(guarantorStepbuilder)
+                .build())
+            .setStatus(LocalizedLoanApplicationStatus.newBuilder()
+                .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_SETUP_IN_PROCESS)
+                .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_STATUS_WAITING_FOR_ADD_GUARANTOR)))
+            .setPrincipalAmount(protoMapperUtil.mapAmount(Optional.ofNullable(loanApplicationDto.getLoanPrincipalAmount())
+                .orElse(BigDecimal.ZERO)))
+            .build();
     }
 
     private LoanApplication buildWaitingForGuarantorApproveLoanApplication(GetLoanApplicationDto loanApplicationDto) {
         LoanApplicationStepGuarantorApproveWaiting.Builder guarantorStepbuilder = LoanApplicationStepGuarantorApproveWaiting.newBuilder();
         Map<Integer, GuarantorDTO> guarantorMap = Optional.ofNullable(loanApplicationDto.getGuarantors())
-                .orElse(Collections.emptyList()).stream().collect(Collectors.toMap(GuarantorDTO::getIndex, Function.identity()));
+            .orElse(Collections.emptyList()).stream().collect(Collectors.toMap(GuarantorDTO::getIndex, Function.identity()));
 
         int guarantorCount = Optional.ofNullable(loanApplicationDto.getGuarantorsCount())
-                .orElse(0);
+            .orElse(0);
 
         for (int i = 0; i < guarantorCount; i++) {
             if (guarantorMap.containsKey(i)) {
@@ -948,19 +961,19 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 guarantorStepbuilder.addGuarantors(guarantorInfoBuilder);
             } else {
                 guarantorStepbuilder.addGuarantors(LoanApplicationGuarantorInfo.newBuilder().setGuarantorIndex(i)
-                        .setGuarantorStatus(LoanApplicationGuarantorStatus.LOAN_APPLICATION_GUARANTOR_STATUS_UNSPECIFIED));
+                    .setGuarantorStatus(LoanApplicationGuarantorStatus.LOAN_APPLICATION_GUARANTOR_STATUS_UNSPECIFIED));
             }
         }
         return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto)).toBuilder()
-                .setCurrentStep(LoanApplicationStep.newBuilder()
-                        .setGuarantorApproveWaiting(guarantorStepbuilder)
-                        .build())
-                .setStatus(LocalizedLoanApplicationStatus.newBuilder()
-                        .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_SETUP_IN_PROCESS)
-                        .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_STATUS_WAITING_FOR_GUARANTOR_APPROVE)))
-                .setPrincipalAmount(protoMapperUtil.mapAmount(Optional.ofNullable(loanApplicationDto.getLoanPrincipalAmount())
-                        .orElse(BigDecimal.ZERO)))
-                .build();
+            .setCurrentStep(LoanApplicationStep.newBuilder()
+                .setGuarantorApproveWaiting(guarantorStepbuilder)
+                .build())
+            .setStatus(LocalizedLoanApplicationStatus.newBuilder()
+                .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_SETUP_IN_PROCESS)
+                .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_STATUS_WAITING_FOR_GUARANTOR_APPROVE)))
+            .setPrincipalAmount(protoMapperUtil.mapAmount(Optional.ofNullable(loanApplicationDto.getLoanPrincipalAmount())
+                .orElse(BigDecimal.ZERO)))
+            .build();
     }
 
     private LoanExtraAmount addAllExtraAmountsToLoan(LoanSummaryDto loanSummaryDto) {
@@ -1039,8 +1052,14 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     }
 
     private void validateAccess(GetLoanApplicationDto loanApplication) {
-        if (!loanApplication.getCif().equals(SecurityUtils.getCif())) {
-            throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
+        String cif = SecurityUtils.getCif();
+        if (!loanApplication.getCif().equals(cif) && (loanApplication.getGuarantorsCount() > 1)) {
+            boolean noneMatch = loanApplication.getGuarantors().stream()
+                .map(GuarantorDTO::getCif)
+                .noneMatch(cif::equals);
+            if (noneMatch) {
+                throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
+            }
         }
     }
 
@@ -1054,16 +1073,16 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
         if (visibleProductCodes.contains(productStatusDto.getCode())) {
             boolean isWhiteList = productStatusService.isWhiteList(productStatusDto);
             if (!isWhiteList) {
-                log.error("customer with cif :{} is not whiteList for productCode :{}", cif , productStatusDto.getCode() );
+                log.error("customer with cif :{} is not whiteList for productCode :{}", cif, productStatusDto.getCode());
                 Product product = productService.getByCode(productStatusDto.getCode());
                 boolean isGrayList = productGrayListManagementService.isGrayList(product, productStatusDto, cif);
                 if (!isGrayList) {
-                    log.error("customer with cif :{} is not grayList for productCode :{}", cif , productStatusDto.getCode() );
+                    log.error("customer with cif :{} is not grayList for productCode :{}", cif, productStatusDto.getCode());
                     throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
                 }
             }
         } else {
-            log.error("product with code :{} is not accessible for cif :{}", productStatusDto.getCode() , cif);
+            log.error("product with code :{} is not accessible for cif :{}", productStatusDto.getCode(), cif);
             throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
         }
     }
@@ -1173,11 +1192,11 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
         List<CreditEngineCustomerActionDto> customerActions = creditEngineFeignHandler.getCustomerActions(cif, productStatusDto.getCode(), productStatusDto.getMaxAmount());
         List<CreditEngineCustomerActionDto> selectedActions = customerActions.stream().filter(creditEngineCustomerActionDto -> actionIds.contains(creditEngineCustomerActionDto.getReferenceNumber()))
-                .toList();
+            .toList();
         BigDecimal sumOfSelectedActions = selectedActions.stream().map(CreditEngineCustomerActionDto::getAmount).reduce(BigDecimal.ZERO, BigDecimal::add);
         if (!BigDecimalUtils.areEqual(sumOfSelectedActions, principalAmount) || selectedActions.size() != actionIds.size()) {
             log.info("sum of entered action's amount is not equal to principal amount, cif: {}, product code: {}, actionIds: {}, sum of selected actions: {}, principal amount: {}, selected actions count: {}",
-                    cif, productStatusDto.getCode(), actionIds, sumOfSelectedActions, principalAmount, selectedActions.size());
+                cif, productStatusDto.getCode(), actionIds, sumOfSelectedActions, principalAmount, selectedActions.size());
             throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_REQUESTED_AMOUNT_IS_NOT_EQUAL_TO_SELECTED_ACTION_AMOUNTS);
         }
     }

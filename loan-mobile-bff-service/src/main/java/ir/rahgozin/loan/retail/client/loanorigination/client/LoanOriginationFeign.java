@@ -9,10 +9,7 @@ import ir.rahgozin.loan.retail.model.command.CreateContractDownloadLinkCommand;
 import ir.rahgozin.loan.retail.model.command.CreateContractDraftCommand;
 import ir.rahgozin.loan.retail.model.command.CreateLoanApplicationCommand;
 import ir.rahgozin.loan.retail.model.command.SignLoanApplicationCommand;
-import ir.rahgozin.loan.retail.model.dto.DraftContractDto;
-import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
-import ir.rahgozin.loan.retail.model.dto.LoanGuaranteeDTO;
-import ir.rahgozin.loan.retail.model.dto.LoanGuaranteeRequestDTO;
+import ir.rahgozin.loan.retail.model.dto.*;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
 
@@ -33,6 +30,14 @@ public interface LoanOriginationFeign {
     @PostMapping("/api/v1/loan-applications/{loanApplicationReference}/sign")
     GetLoanApplicationDto signLoanApplication(@RequestParam("loanApplicationReference") String loanApplicationReference,
                                               @RequestBody SignLoanApplicationCommand signLoanApplicationCommand);
+
+    @PostMapping("/api/v1/guarantors/loan-applications/{loanApplicationRef}/{cif}")
+    GuaranteeGuarantorDto getGuaranteeGuarantorByCif(@PathVariable("loanApplicationRef") String loanApplicationRef,
+                                                     @PathVariable("cif") String cif);
+
+    @PostMapping("/api/v1/loan-guarantors/guarantees/{guaranteeId}/sign")
+    LoanGuaranteeDTO signLoanApplicationByGuarantor(@RequestHeader("x-request-id") String requestId,
+                                                    @RequestParam("guaranteeId") String guaranteeId);
 
     @GetMapping("/api/v1/loan-applications/{loanApplicationReference}")
     GetLoanApplicationDto getLoanApplication(@RequestParam("loanApplicationReference") String loanApplicationReference);
