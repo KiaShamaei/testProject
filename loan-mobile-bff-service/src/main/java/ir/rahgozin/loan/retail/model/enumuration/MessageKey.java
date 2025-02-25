@@ -139,6 +139,8 @@ public enum MessageKey {
 
     // section
     LOAN_GUARANTEE_DESCRIPTION("loan.guarantor.description"),
+    LOAN_GUARANTEE_INQUIRY_EXPIRED("loan.guarantee.homepage.inquiry_expired"),
+    LOAN_GUARANTEE_INQUIRY_REJECTED("loan.guarantee.homepage.inquiry_rejected"),
     LOAN_GUARANTEE_WAITING_FOR_SIGN("loan.guarantee.homepage.waiting_for_sign"),
     LOAN_GUARANTEE_WAITING_FOR_CUSTOMER_SIGN("loan.guarantee.homepage.waiting_for_customer_sign"),
     LOAN_GUARANTEE_SIGNED("loan.guarantee.homepage.signed"),
