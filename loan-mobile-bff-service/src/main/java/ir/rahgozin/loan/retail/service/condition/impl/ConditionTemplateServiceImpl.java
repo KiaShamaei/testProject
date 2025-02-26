@@ -93,10 +93,10 @@ public class ConditionTemplateServiceImpl implements ConditionTemplateService {
         }
 
         var loanStatus = loanGuaranteeDTO.getLoanApplicationInfo().getStatus();
-        if (loanStatus.equals(WAITING_FOR_INQUIRY)) {
+        if (loanStatus == LoanGuaranteeDTO.LoanApplicationStatusEnum.WAITING_FOR_INQUIRY) {
             log.info("Waiting for Inquiry Template Selection");
             return GUARANTEE_WAITING_FOR_INQUIRY;
-        } else if (loanStatus.equals(INQUIRY_EXPIRED)) {
+        } else if (loanStatus == LoanGuaranteeDTO.LoanApplicationStatusEnum.INQUIRY_EXPIRED) {
             log.info("Inquiry expired Template Selection");
             return GUARANTEE_INQUIRY_EXPIRED;
         }
