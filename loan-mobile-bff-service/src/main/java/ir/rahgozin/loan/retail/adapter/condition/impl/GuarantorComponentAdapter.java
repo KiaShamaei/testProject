@@ -175,7 +175,8 @@ public class GuarantorComponentAdapter implements LoanConditionSectionAdapter<Lo
                 case SIGNED -> description + ": " +
                     MessageUtil.getMessage(MessageKey.GUARANTOR_SIGNED);
                 case GUARANTEED -> throw new NotImplementedException("Not Implemented GUARANTEED");
-                case WAITING_FOR_CUSTOMER_SIGN -> throw new NotImplementedException("Not Implemented WAITING_FOR_CUSTOMER_SIGN");
+                case WAITING_FOR_CUSTOMER_SIGN -> description + ": " +
+                    MessageUtil.getMessage(MessageKey.GUARANTOR_WAITING_FOR_CUSTOMER_SIGN);
                 case CANCELED -> throw new NotImplementedException("Not Implemented CANCELED");
                 case DE_LINKED -> throw new NotImplementedException("Not Implemented DE_LINKED");
                 default -> throw new IllegalStateException("Unexpected value: " + status);
