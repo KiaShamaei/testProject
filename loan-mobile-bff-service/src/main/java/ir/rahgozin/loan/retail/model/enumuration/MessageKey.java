@@ -56,6 +56,11 @@ public enum MessageKey {
     LOAN_APPLICATION_GUARANTOR_INQUIRY_REJECTED_TITLE("loan.application.guarantor.inquiry.rejected.title"),
     LOAN_APPLICATION_GUARANTOR_INQUIRY_REJECTED_AND_BORROWER_TITLE("loan.application.guarantor.and.borrower.inquiry.rejected.title"),
 
+    LOAN_APPLICATION_BORROWER_INQUIRY_REJECTED_SCORE("loan.application.borrower.inquiry.rejected.score"),
+    LOAN_APPLICATION_BORROWER_INQUIRY_REJECTED_SAMAT("loan.application.borrower.inquiry.rejected.samat"),
+    LOAN_APPLICATION_BORROWER_INQUIRY_REJECTED_BOUNCE_CHEQUE("loan.application.borrower.inquiry.rejected.bounce.cheque"),
+    LOAN_APPLICATION_BORROWER_INQUIRY_REJECTED_BLU_BLACK("loan.application.borrower.inquiry.rejected.blu.black"),
+
     // *** redesign
     PRIMARY_PRODUCT_REQUIRED_UPDATE("primary.product.required.update"),
     LOAN_SUMMARY_TITLE("loan.summary.title"),

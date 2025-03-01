@@ -1,6 +1,5 @@
 package ir.rahgozin.loan.retail.adapter.condition.impl;
 
-import com.ibm.icu.text.ListFormatter;
 import ir.rahgozin.common.tokenmanager.SecurityUtils;
 import ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
@@ -25,6 +24,7 @@ import solutions.saman.bluebank.LoanConditionMarkDown;
 import solutions.saman.bluebank.LoanConditionSection;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Log4j2
 @RequiredArgsConstructor
@@ -53,7 +53,17 @@ public class MarkdownAdapter implements LoanConditionSectionAdapter<LoanConditio
 
     private void setInquiryRejectedReasonCustomerBorrowerSide(GetLoanApplicationDto loanApplicationDto, MarkdownDTO markdown) {
         if (loanApplicationDto.getLoanApplicationStatus().equals(GetLoanApplicationDto.Status.INQUIRY_REJECTED)) {
-            setInquiryRejectedCustomerReason(loanApplicationDto, markdown);
+            Map<String, String> messages = Map.of(
+                "SAMAT", MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_BORROWER_INQUIRY_REJECTED_SAMAT),
+                "BOUNCED_CHEQUE", MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_BORROWER_INQUIRY_REJECTED_BOUNCE_CHEQUE),
+                "SCORE", MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_BORROWER_INQUIRY_REJECTED_SCORE),
+                "BLU_BLACKLIST", MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_BORROWER_INQUIRY_REJECTED_BLU_BLACK)
+            );
+            String reInquiryMessage = loanApplicationDto.getInquiriesResult().entrySet().stream()
+                .filter(entry -> !entry.getValue())
+                .map(entry -> messages.getOrDefault(entry.getKey(), markdown.getText()))
+                .collect(Collectors.joining(", "));
+            markdown.setText(markdown.getText().concat(reInquiryMessage));
         }
     }
 
@@ -69,7 +79,7 @@ public class MarkdownAdapter implements LoanConditionSectionAdapter<LoanConditio
             var currentGuarantorInquiryReason = currentGuarantor.getInquiryDetail();
             log.info("Inquiry Rejected of Guarantor {}", currentGuarantorInquiryReason);
 
-            markdown.setText(generateRejectionMessage(currentGuarantorInquiryReason));
+            markdown.setText(generateGuarantorRejectionMessage(currentGuarantorInquiryReason));
 
             var hasRejectedCustomer = isCustomerRejected(loanGuaranteeDTO);
             if (currentGuarantor.getStatus().equals(GuarantorDTO.GuarantorStatus.INQUIRY_REJECTED) && Boolean.TRUE.equals(hasRejectedCustomer)) {
@@ -77,14 +87,6 @@ public class MarkdownAdapter implements LoanConditionSectionAdapter<LoanConditio
             } else if (currentGuarantor.getStatus().equals(GuarantorDTO.GuarantorStatus.INQUIRY_REJECTED) && Boolean.FALSE.equals(hasRejectedCustomer)) {
                 markdown.setTitle(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_GUARANTOR_INQUIRY_REJECTED_TITLE));
             }
-        }
-    }
-
-    private static void setInquiryRejectedCustomerReason(GetLoanApplicationDto loanApplicationDto, MarkdownDTO markdown) {
-        String reInquiryMessage = String.format(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_WAITING),
-            ListFormatter.getInstance(new Locale("fa")).format(loanApplicationDto.getLoanApplicationStatusDescList()));
-        if (!reInquiryMessage.isBlank() || !reInquiryMessage.isEmpty()) {
-            markdown.setText(markdown.getText().concat(reInquiryMessage));
         }
     }
 
@@ -97,7 +99,7 @@ public class MarkdownAdapter implements LoanConditionSectionAdapter<LoanConditio
                 Objects.equals(inquiryDetail.getBouncedCheque(), ActionStatusEnum.FAILED));
     }
 
-    private String generateRejectionMessage(DetailedInquiryStatus inquiryStatus) {
+    private String generateGuarantorRejectionMessage(DetailedInquiryStatus inquiryStatus) {
         List<String> reasons = new ArrayList<>();
 
         if (inquiryStatus.getScore() == ActionStatusEnum.FAILED) {
