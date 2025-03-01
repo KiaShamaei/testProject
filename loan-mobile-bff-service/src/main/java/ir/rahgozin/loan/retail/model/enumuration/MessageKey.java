@@ -48,6 +48,14 @@ public enum MessageKey {
     LOAN_APPLICATION_STATUS_WAITING_FOR_GUARANTOR_APPROVE("loan.application.status.waiting.for.guarantor.approve"),
     LOAN_APPLICATION_WAITING_FOR_GUARANTOR_APPROVE("loan.application.waiting.for.guarantor.approve"),
 
+    LOAN_APPLICATION_GUARANTOR_INQUIRY_REJECTED_SCORE("loan.application.guarantor.inquiry.rejected.score"),
+    LOAN_APPLICATION_GUARANTOR_INQUIRY_REJECTED_SAMAT("loan.application.guarantor.inquiry.rejected.samat"),
+    LOAN_APPLICATION_GUARANTOR_INQUIRY_REJECTED_BOUNCE_CHEQUE("loan.application.guarantor.inquiry.rejected.bounce.cheque"),
+    LOAN_APPLICATION_GUARANTOR_INQUIRY_REJECTED_BOUNCE_CHEQUE_AND_SAMAT_PREFIX("loan.application.guarantor.inquiry.rejected.bounce.cheque.and.samat.prefix"),
+    LOAN_APPLICATION_GUARANTOR_INQUIRY_REJECTED_BOUNCE_CHEQUE_AND_SAMAT_POSTFIX("loan.application.guarantor.inquiry.rejected.bounce.cheque.and.samat.postfix"),
+    LOAN_APPLICATION_GUARANTOR_INQUIRY_REJECTED_TITLE("loan.application.guarantor.inquiry.rejected.title"),
+    LOAN_APPLICATION_GUARANTOR_INQUIRY_REJECTED_AND_BORROWER_TITLE("loan.application.guarantor.and.borrower.inquiry.rejected.title"),
+
     // *** redesign
     PRIMARY_PRODUCT_REQUIRED_UPDATE("primary.product.required.update"),
     LOAN_SUMMARY_TITLE("loan.summary.title"),
@@ -139,6 +147,8 @@ public enum MessageKey {
 
     // section
     LOAN_GUARANTEE_DESCRIPTION("loan.guarantor.description"),
+    LOAN_GUARANTEE_INQUIRY_EXPIRED("loan.guarantee.homepage.inquiry_expired"),
+    LOAN_GUARANTEE_INQUIRY_REJECTED("loan.guarantee.homepage.inquiry_rejected"),
     LOAN_GUARANTEE_WAITING_FOR_SIGN("loan.guarantee.homepage.waiting_for_sign"),
     LOAN_GUARANTEE_WAITING_FOR_CUSTOMER_SIGN("loan.guarantee.homepage.waiting_for_customer_sign"),
     LOAN_GUARANTEE_SIGNED("loan.guarantee.homepage.signed"),

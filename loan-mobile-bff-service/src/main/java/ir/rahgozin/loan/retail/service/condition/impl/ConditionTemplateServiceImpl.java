@@ -93,10 +93,10 @@ public class ConditionTemplateServiceImpl implements ConditionTemplateService {
         }
 
         var loanStatus = loanGuaranteeDTO.getLoanApplicationInfo().getStatus();
-        if (loanStatus.equals(WAITING_FOR_INQUIRY)) {
+        if (loanStatus == LoanGuaranteeDTO.LoanApplicationStatusEnum.WAITING_FOR_INQUIRY) {
             log.info("Waiting for Inquiry Template Selection");
             return GUARANTEE_WAITING_FOR_INQUIRY;
-        } else if (loanStatus.equals(INQUIRY_EXPIRED)) {
+        } else if (loanStatus == LoanGuaranteeDTO.LoanApplicationStatusEnum.INQUIRY_EXPIRED) {
             log.info("Inquiry expired Template Selection");
             return GUARANTEE_INQUIRY_EXPIRED;
         }
@@ -198,10 +198,10 @@ public class ConditionTemplateServiceImpl implements ConditionTemplateService {
 
         var hasRejectedGuarantor = guarantorDTOS.stream()
             .anyMatch(guarantor -> guarantor.getStatus() == GuarantorDTO.GuarantorStatus.INQUIRY_REJECTED);
-        var borrowerInquiryPassed = Optional.ofNullable(loanApplicationDto.getInquiriesResult()
+        var borrowerInquiryPassed = loanApplicationDto.getInquiriesResult()
             .values()
             .stream()
-            .allMatch(Boolean::booleanValue)).orElse(null);
+            .allMatch(Boolean::booleanValue);
         log.info("Inquiry Statuses of Customer {} and Guarantors {} to having rejected", borrowerInquiryPassed, hasRejectedGuarantor);
 
         var borrowerSigned = loanApplicationDto.isBorrowerSigned();
