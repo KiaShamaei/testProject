@@ -1,7 +1,19 @@
 package ir.rahgozin.loan.retail.adapter.condition.impl;
 
+import com.ibm.icu.text.ListFormatter;
+import ir.rahgozin.common.tokenmanager.SecurityUtils;
+import ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum;
+import ir.rahgozin.loan.common.exception.LoanGeneralException;
 import ir.rahgozin.loan.retail.adapter.condition.LoanConditionSectionAdapter;
 import ir.rahgozin.loan.retail.adapter.condition.model.LoanConditionSectionAdapterDTO;
+import ir.rahgozin.loan.retail.infrastructure.utils.MessageUtil;
+import ir.rahgozin.loan.retail.model.dto.DetailedInquiryStatus;
+import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
+import ir.rahgozin.loan.retail.model.dto.GuarantorDTO;
+import ir.rahgozin.loan.retail.model.dto.LoanGuaranteeDTO;
+import ir.rahgozin.loan.retail.model.enumuration.ActionStatusEnum;
+import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
+import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.retail.service.condition.dto.MarkdownDTO;
 import ir.rahgozin.loan.retail.service.condition.mapper.ConditionTemplateMapper;
 import lombok.AccessLevel;
@@ -12,6 +24,8 @@ import org.springframework.stereotype.Component;
 import solutions.saman.bluebank.LoanConditionMarkDown;
 import solutions.saman.bluebank.LoanConditionSection;
 
+import java.util.*;
+
 @Log4j2
 @RequiredArgsConstructor
 @Component
@@ -21,10 +35,69 @@ public class MarkdownAdapter implements LoanConditionSectionAdapter<LoanConditio
 
     @Override
     public LoanConditionSection adapt(LoanConditionSectionAdapterDTO dto) {
+        GetLoanApplicationDto loanApplicationDto = (GetLoanApplicationDto) dto.getBundle().get(ConditionSectionBundle.LOAN_APPLICATION);
+        LoanGuaranteeDTO loanGuaranteeDTO = (LoanGuaranteeDTO) dto.getBundle().get(ConditionSectionBundle.LOAN_GUARANTEE);
+
+        var markdown = (MarkdownDTO) dto.getObject();
+        setInquiryRejectedReasonBorrowerAndGuarantor(loanGuaranteeDTO, loanApplicationDto, markdown);
+
         LoanConditionSection.Builder loanConditionSectionBuilder = LoanConditionSection.newBuilder();
-        LoanConditionMarkDown loanConditionMarkDown = conditionTemplateMapper.toLoanConditionMarkDown((MarkdownDTO) dto.getObject());
+        LoanConditionMarkDown loanConditionMarkDown = conditionTemplateMapper.toLoanConditionMarkDown(markdown);
         return loanConditionSectionBuilder.setId(dto.getSectionId())
             .setConditionSectionChildId(dto.getSectionChileId())
             .setMarkDown(loanConditionMarkDown).build();
+    }
+
+    private void setInquiryRejectedReasonBorrowerAndGuarantor(LoanGuaranteeDTO loanGuaranteeDTO, GetLoanApplicationDto loanApplicationDto, MarkdownDTO markdown) {
+        if (Objects.nonNull(loanGuaranteeDTO) && Objects.nonNull(loanApplicationDto)
+            && (loanApplicationDto.getLoanApplicationStatus().equals(GetLoanApplicationDto.Status.INQUIRY_REJECTED))) {
+
+            setInquiryRejectedCustomerReason(loanApplicationDto, markdown);
+
+            var customerInquiryReason = loanGuaranteeDTO.getBorrower().getInquiryDetail();
+            log.info("Inquiry Rejected of customer {}", customerInquiryReason);
+
+            var guarantorCif = SecurityUtils.getCif();
+            var currentGuarantor = loanGuaranteeDTO.getGuarantorDetail().getGuarantors()
+                .stream().filter(guarantorDTO -> guarantorDTO.getCif().equals(guarantorCif)).findFirst()
+                .orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));
+            var currentGuarantorInquiryReason = currentGuarantor.getInquiryDetail();
+            log.info("Inquiry Rejected of Guarantor {}", currentGuarantorInquiryReason);
+
+            markdown.setText(generateRejectionMessage(currentGuarantorInquiryReason));
+            var hasRejectedCustomer = Optional.of(loanApplicationDto.getInquiriesResult())
+                .map(Map::values)
+                .map(values -> values.stream().anyMatch(value -> !value))
+                .orElse(Boolean.FALSE);
+
+            if (currentGuarantor.getStatus().equals(GuarantorDTO.GuarantorStatus.INQUIRY_REJECTED) && Boolean.TRUE.equals(hasRejectedCustomer)) {
+                markdown.setTitle(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_GUARANTOR_INQUIRY_REJECTED_AND_BORROWER_TITLE));
+            } else if (currentGuarantor.getStatus().equals(GuarantorDTO.GuarantorStatus.INQUIRY_REJECTED) && Boolean.FALSE.equals(hasRejectedCustomer)) {
+                markdown.setTitle(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_GUARANTOR_INQUIRY_REJECTED_TITLE));
+            }
+        }
+    }
+
+    private static void setInquiryRejectedCustomerReason(GetLoanApplicationDto loanApplicationDto, MarkdownDTO markdown) {
+        String reInquiryMessage = String.format(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_INQUIRY_WAITING),
+            ListFormatter.getInstance(new Locale("fa")).format(loanApplicationDto.getLoanApplicationStatusDescList()));
+        if (!reInquiryMessage.isBlank() || !reInquiryMessage.isEmpty()) {
+            markdown.setText(markdown.getText().concat(reInquiryMessage));
+        }
+    }
+
+    private String generateRejectionMessage(DetailedInquiryStatus inquiryStatus) {
+        List<String> reasons = new ArrayList<>();
+
+        if (inquiryStatus.getScore() == ActionStatusEnum.FAILED) {
+            return MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_GUARANTOR_INQUIRY_REJECTED_SCORE);
+        }
+        if (inquiryStatus.getSamat() == ActionStatusEnum.FAILED) {
+            reasons.add(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_GUARANTOR_INQUIRY_REJECTED_SAMAT));
+        }
+        if (inquiryStatus.getBouncedCheque() == ActionStatusEnum.FAILED) {
+            reasons.add(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_GUARANTOR_INQUIRY_REJECTED_BOUNCE_CHEQUE));
+        }
+        return String.join(" ", reasons);
     }
 }

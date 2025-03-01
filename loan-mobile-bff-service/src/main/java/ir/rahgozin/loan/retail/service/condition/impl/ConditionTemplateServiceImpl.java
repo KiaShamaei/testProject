@@ -198,10 +198,10 @@ public class ConditionTemplateServiceImpl implements ConditionTemplateService {
 
         var hasRejectedGuarantor = guarantorDTOS.stream()
             .anyMatch(guarantor -> guarantor.getStatus() == GuarantorDTO.GuarantorStatus.INQUIRY_REJECTED);
-        var borrowerInquiryPassed = Optional.ofNullable(loanApplicationDto.getInquiriesResult()
+        var borrowerInquiryPassed = loanApplicationDto.getInquiriesResult()
             .values()
             .stream()
-            .allMatch(Boolean::booleanValue)).orElse(null);
+            .allMatch(Boolean::booleanValue);
         log.info("Inquiry Statuses of Customer {} and Guarantors {} to having rejected", borrowerInquiryPassed, hasRejectedGuarantor);
 
         var borrowerSigned = loanApplicationDto.isBorrowerSigned();
