@@ -39,8 +39,11 @@ public class MarkdownAdapter implements LoanConditionSectionAdapter<LoanConditio
         LoanGuaranteeDTO loanGuaranteeDTO = (LoanGuaranteeDTO) dto.getBundle().get(ConditionSectionBundle.LOAN_GUARANTEE);
 
         var markdown = (MarkdownDTO) dto.getObject();
-        setInquiryRejectedReasonBorrowerAndGuarantor(loanGuaranteeDTO, loanApplicationDto, markdown);
-
+        if (Objects.nonNull(loanGuaranteeDTO)) {
+            setInquiryRejectedReasonGuarantorGuaranteeSide(loanGuaranteeDTO, markdown);
+        } else if (Objects.nonNull(loanApplicationDto)) {
+            setInquiryRejectedReasonCustomerBorrowerSide(loanApplicationDto, markdown);
+        }
         LoanConditionSection.Builder loanConditionSectionBuilder = LoanConditionSection.newBuilder();
         LoanConditionMarkDown loanConditionMarkDown = conditionTemplateMapper.toLoanConditionMarkDown(markdown);
         return loanConditionSectionBuilder.setId(dto.getSectionId())
@@ -48,12 +51,14 @@ public class MarkdownAdapter implements LoanConditionSectionAdapter<LoanConditio
             .setMarkDown(loanConditionMarkDown).build();
     }
 
-    private void setInquiryRejectedReasonBorrowerAndGuarantor(LoanGuaranteeDTO loanGuaranteeDTO, GetLoanApplicationDto loanApplicationDto, MarkdownDTO markdown) {
-        if (Objects.nonNull(loanGuaranteeDTO) && Objects.nonNull(loanApplicationDto)
-            && (loanApplicationDto.getLoanApplicationStatus().equals(GetLoanApplicationDto.Status.INQUIRY_REJECTED))) {
-
+    private void setInquiryRejectedReasonCustomerBorrowerSide(GetLoanApplicationDto loanApplicationDto, MarkdownDTO markdown) {
+        if (loanApplicationDto.getLoanApplicationStatus().equals(GetLoanApplicationDto.Status.INQUIRY_REJECTED)) {
             setInquiryRejectedCustomerReason(loanApplicationDto, markdown);
+        }
+    }
 
+    private void setInquiryRejectedReasonGuarantorGuaranteeSide(LoanGuaranteeDTO loanGuaranteeDTO, MarkdownDTO markdown) {
+        if (loanGuaranteeDTO.getLoanApplicationInfo().getStatus().equals(LoanGuaranteeDTO.LoanApplicationStatusEnum.INQUIRY_REJECTED)) {
             var customerInquiryReason = loanGuaranteeDTO.getBorrower().getInquiryDetail();
             log.info("Inquiry Rejected of customer {}", customerInquiryReason);
 
@@ -65,11 +70,8 @@ public class MarkdownAdapter implements LoanConditionSectionAdapter<LoanConditio
             log.info("Inquiry Rejected of Guarantor {}", currentGuarantorInquiryReason);
 
             markdown.setText(generateRejectionMessage(currentGuarantorInquiryReason));
-            var hasRejectedCustomer = Optional.of(loanApplicationDto.getInquiriesResult())
-                .map(Map::values)
-                .map(values -> values.stream().anyMatch(value -> !value))
-                .orElse(Boolean.FALSE);
 
+            var hasRejectedCustomer = isCustomerRejected(loanGuaranteeDTO);
             if (currentGuarantor.getStatus().equals(GuarantorDTO.GuarantorStatus.INQUIRY_REJECTED) && Boolean.TRUE.equals(hasRejectedCustomer)) {
                 markdown.setTitle(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_GUARANTOR_INQUIRY_REJECTED_AND_BORROWER_TITLE));
             } else if (currentGuarantor.getStatus().equals(GuarantorDTO.GuarantorStatus.INQUIRY_REJECTED) && Boolean.FALSE.equals(hasRejectedCustomer)) {
@@ -86,18 +88,29 @@ public class MarkdownAdapter implements LoanConditionSectionAdapter<LoanConditio
         }
     }
 
+    private boolean isCustomerRejected(LoanGuaranteeDTO loanGuaranteeDTO) {
+        var inquiryDetail = loanGuaranteeDTO.getBorrower().getInquiryDetail();
+        return inquiryDetail != null && (
+            Objects.equals(inquiryDetail.getSamat(), ActionStatusEnum.FAILED) ||
+                Objects.equals(inquiryDetail.getScore(), ActionStatusEnum.FAILED) ||
+                Objects.equals(inquiryDetail.getBlackList(), ActionStatusEnum.FAILED) ||
+                Objects.equals(inquiryDetail.getBouncedCheque(), ActionStatusEnum.FAILED));
+    }
+
     private String generateRejectionMessage(DetailedInquiryStatus inquiryStatus) {
         List<String> reasons = new ArrayList<>();
 
         if (inquiryStatus.getScore() == ActionStatusEnum.FAILED) {
             return MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_GUARANTOR_INQUIRY_REJECTED_SCORE);
         }
+        reasons.add(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_GUARANTOR_INQUIRY_REJECTED_BOUNCE_CHEQUE_AND_SAMAT_PREFIX));
         if (inquiryStatus.getSamat() == ActionStatusEnum.FAILED) {
             reasons.add(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_GUARANTOR_INQUIRY_REJECTED_SAMAT));
         }
         if (inquiryStatus.getBouncedCheque() == ActionStatusEnum.FAILED) {
             reasons.add(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_GUARANTOR_INQUIRY_REJECTED_BOUNCE_CHEQUE));
         }
+        reasons.add(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_GUARANTOR_INQUIRY_REJECTED_BOUNCE_CHEQUE_AND_SAMAT_POSTFIX));
         return String.join(" ", reasons);
     }
 }
