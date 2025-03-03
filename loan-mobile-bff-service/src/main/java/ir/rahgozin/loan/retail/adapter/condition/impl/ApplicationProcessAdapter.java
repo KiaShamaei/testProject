@@ -30,7 +30,6 @@ public class ApplicationProcessAdapter implements LoanConditionSectionAdapter<Lo
     final ConditionTemplateMapper conditionTemplateMapper;
     final ActionButtonMapper actionButtonMapper;
     final LoanApplicationAdapter loanApplicationAdapter;
-
     @Override
     public LoanConditionSection adapt(LoanConditionSectionAdapterDTO dto) {
         LoanConditionSection.Builder loanConditionSectionBuilder = LoanConditionSection.newBuilder();
