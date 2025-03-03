@@ -25,6 +25,7 @@ public class GetLoanApplicationDto {
     String repaymentFrequencyEnum;
     String customerAccount;
     String loanApplicationReference;
+    String contractNumber;
     Status loanApplicationStatus;
     String inquiryResult;
     ZonedDateTime lastInquiryDate;

@@ -36,6 +36,7 @@ public class LoanGuaranteeDTO {
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class GuaranteeLoanApplication {
         String loanApplicationReference;
+        String contractNumber;
         Integer numberOfRepayments;
 
         BigDecimal repaymentAmount;
