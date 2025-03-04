@@ -6,6 +6,7 @@ public enum HintPage {
     CONDITION_PAGE,
     HOME_PAGE,
     CONFIRM_PAGE,
+    GUARANTEE_PAGE,
     //deprecated
     CREDIT_STATE,
     LOAN_ESTABLISHED,

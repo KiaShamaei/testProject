@@ -44,6 +44,9 @@ public enum MessageKey {
     LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH_MESSAGE("loan.application.disbursement.waiting"),
     LOAN_APPLICATION_STATUS_WAITING_FOR_ESTABLISH("loan.application.status.waiting.for.established"),
     LOAN_APPLICATION_WHAT_IS_CREDIT_SCORE_ACTION_BUTTON_TITLE("loan.application.what.is.credit.score.action.button.title"),
+    LOAN_APPLICATION_STATUS_WAITING_FOR_ADD_GUARANTOR("loan.application.status.waiting.for.add.guarantor"),
+    LOAN_APPLICATION_STATUS_WAITING_FOR_GUARANTOR_APPROVE("loan.application.status.waiting.for.guarantor.approve"),
+    LOAN_APPLICATION_WAITING_FOR_GUARANTOR_APPROVE("loan.application.waiting.for.guarantor.approve"),
 
     // *** redesign
     PRIMARY_PRODUCT_REQUIRED_UPDATE("primary.product.required.update"),
@@ -112,7 +115,17 @@ public enum MessageKey {
     CONDITION_CREDIT_STATE_BADGE_INACTIVE("condition.credit.state.badge.inactive"),
     CONDITION_CREDIT_STATE_BADGE_WAITING_FOR_ACTIVATION("condition.credit.state.badge.waiting_for_activation"),
 
-    LOAN_PRODUCT_PREFIX("loan.product.prefix");
+    LOAN_PRODUCT_PREFIX("loan.product.prefix"),
+
+    //guarantor
+    GUARANTOR_WORD("guarantor.word"),
+    GUARANTOR_WAITING_FOR_APPROVE_STATUS("guarantor.status.waiting.for.approve"),
+    GUARANTOR_NOT_APPROVED_STATUS("guarantor.status.not.approved"),
+    GUARANTOR_APPROVED_STATUS("guarantor.status.approved"),
+
+    // section
+    LOAN_GUARANTEE_DESCRIPTION("loan.guarantor.description");
+
     final String key;
 
 }

@@ -1,0 +1,13 @@
+package ir.rahgozin.loan.retail.repository.hint;
+
+import ir.rahgozin.loan.retail.repository.hint.entity.Hint;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.Collection;
+import java.util.List;
+
+@Repository
+public interface HintRepository extends JpaRepository<Hint, Long> {
+    List<Hint> findByStatusAndPageIn(Hint.HintStatus status, Collection<Hint.Page> pages);
+}

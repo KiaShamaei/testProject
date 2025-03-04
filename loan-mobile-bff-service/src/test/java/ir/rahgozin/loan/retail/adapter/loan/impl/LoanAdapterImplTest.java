@@ -16,6 +16,7 @@ import ir.rahgozin.loan.retail.model.dto.LoanSummaryDto;
 import ir.rahgozin.loan.retail.model.enumuration.LoanLayoutType;
 import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
 import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
+import ir.rahgozin.loan.retail.repository.hint.HintRepository;
 import ir.rahgozin.loan.retail.service.banneralert.BannerAlertService;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.retail.service.hint.impl.HintProfileServiceImpl;
@@ -80,7 +81,8 @@ class LoanAdapterImplTest extends BaseUnitTest {
     BannerAlertService bannerAlertService;
     @MockBean
     HintProfileRepository hintProfileRepository;
-
+    @MockBean
+    HintRepository hintRepository;
 
     @BeforeEach
     void setUp() {

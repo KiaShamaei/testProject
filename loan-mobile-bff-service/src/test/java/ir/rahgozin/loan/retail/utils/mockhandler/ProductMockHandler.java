@@ -1,6 +1,7 @@
 package ir.rahgozin.loan.retail.utils.mockhandler;
 
 import ir.rahgozin.common.dateutils.CurrentDateUtils;
+import ir.rahgozin.loan.retail.client.party.model.CustomerInfoDTO;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.retail.model.enumuration.*;
 import ir.rahgozin.loan.retail.repository.calculator.entity.ProductPlan;
@@ -19,10 +20,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 @Service
 @Profile("test")
@@ -36,6 +34,7 @@ public class ProductMockHandler {
         product.setProperties(mockProductProperty());
         product.setSectionItem(sectionItem);
         product.setActionUri("www.test.com");
+        product.setMinSupportedVersion("3.2.0");
         return product;
     }
 
@@ -433,7 +432,7 @@ public class ProductMockHandler {
         return productStatusDtoList;
     }
 
-    public Product mockProductForInstallmentType() {
+    public static Product mockProductForInstallmentType() {
         Product product = new Product();
         product.setInstallmentLayoutType(LoanLayoutType.REGULAR);
         return product;
@@ -713,5 +712,16 @@ public class ProductMockHandler {
         product.setProperties(productPropertyList1);
 
         return product;
+    }
+
+    public static CustomerProductDetailDTO mockCustomerProductDetailDto(List<String> guarantors) {
+        CustomerProductDetailDTO customerProductDetailDTO = new CustomerProductDetailDTO();
+        customerProductDetailDTO.setWhiteList(true);
+        customerProductDetailDTO.setGrayList(false);
+        customerProductDetailDTO.setCreditEngineInquiryRequired(false);
+        HashMap<String, CustomerInfoDTO> guarantorsInfo = new HashMap<>();
+        guarantors.forEach(s -> guarantorsInfo.put(s, PartyMockHandler.mockCustomer(s)));
+        customerProductDetailDTO.setGuarantorsInfo(guarantorsInfo);
+        return customerProductDetailDTO;
     }
 }

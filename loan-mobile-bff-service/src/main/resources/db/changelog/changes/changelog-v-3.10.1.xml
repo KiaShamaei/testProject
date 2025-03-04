@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <property name="now" value="sysdate" dbms="oracle"/>
+    <property name="now" value="CURRENT_TIMESTAMP()" dbms="h2"/>
+
+
+    <changeSet id="create_LR_PRODUCT_TERM_SEQUENCE" author="h.yousefi">
+        <sql>
+            CREATE SEQUENCE LR_PRODUCT_TERM_SEQUENCE
+                INCREMENT BY 1
+                MAXVALUE 9999999999
+                MINVALUE 1 CACHE 20
+	            START WITH 1
+                ORDER;
+        </sql>
+    </changeSet>
+
+    <changeSet id="create_LR_PRODUCT_TERM" author="h.yousefi">
+        <sql>
+            CREATE TABLE LR_PRODUCT_TERM
+            (
+                ID            NUMBER(10) NOT NULL PRIMARY KEY,
+                PRODUCT_ID    NUMBER(10) NOT NULL,
+                LINK_TITLE    varchar2(100) NOT NULL,
+                TITLE         varchar2(100),
+                LINK_ADDRESS  varchar2(200) NOT NULL,
+                ERROR_MESSAGE varchar2(400) NOT NULL
+            );
+        </sql>
+    </changeSet>
+    <changeSet id="create_LR_PRODUCT_TERM_FOREIGN_KEY_LR_PRODUCT" author="h.yousefi">
+        <sql>
+            alter table LR_PRODUCT_TERM
+                add constraint FK_PRODUCT_ID_PRODUCT_TERM foreign key (PRODUCT_ID) REFERENCES LR_PRODUCT (ID)
+        </sql>
+    </changeSet>
+</databaseChangeLog>

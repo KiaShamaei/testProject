@@ -1,13 +1,17 @@
 package ir.rahgozin.loan.retail.service.whatif.impl;
 
 import com.google.protobuf.ByteString;
+import io.minio.MinioClient;
+import io.minio.errors.*;
 import ir.rahgozin.common.tokenmanager.SecurityUtils;
+import ir.rahgozin.loan.common.config.SystemConfig;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
 import ir.rahgozin.loan.retail.adapter.condition.impl.BannerAdapter;
 import ir.rahgozin.loan.retail.adapter.loanapplication.impl.LoanApplicationAdapterImpl;
 import ir.rahgozin.loan.retail.adapter.loanapplication.mapper.LoanApplicationMapperImpl;
 import ir.rahgozin.loan.retail.adapter.loanbanner.impl.LoanBannerAdapterImpl;
 import ir.rahgozin.loan.retail.adapter.loanbanner.mapper.LoanBannerMapperImpl;
+import ir.rahgozin.loan.retail.adapter.loanguarantee.impl.LoanGuaranteeAdapterImpl;
 import ir.rahgozin.loan.retail.adapter.loanproduct.impl.LoanProductAdapterImpl;
 import ir.rahgozin.loan.retail.adapter.loanproduct.mapper.LoanProductMapperImpl;
 import ir.rahgozin.loan.retail.adapter.loansummary.impl.LoanSummaryAdapterImpl;
@@ -28,9 +32,11 @@ import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.retail.model.enumuration.HintTypeEnum;
 import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
+import ir.rahgozin.loan.retail.model.mapper.GuarantorMapperImpl;
 import ir.rahgozin.loan.retail.repository.calculator.ProductPlanRepository;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
 import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
+import ir.rahgozin.loan.retail.repository.hint.HintRepository;
 import ir.rahgozin.loan.retail.repository.hint.entity.Hint;
 import ir.rahgozin.loan.retail.service.app.impl.AppManagementServiceImpl;
 import ir.rahgozin.loan.retail.service.banner.BannerService;
@@ -59,8 +65,7 @@ import lombok.experimental.FieldDefaults;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.mockito.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
@@ -70,14 +75,17 @@ import solutions.saman.base.RequestContext;
 import solutions.saman.bluebank.LoanApplicationInitiateQuery;
 import solutions.saman.bluebank.services.LoanInitiateApplicationRequest;
 
+import java.io.IOException;
 import java.math.BigDecimal;
+import java.security.InvalidKeyException;
+import java.security.NoSuchAlgorithmException;
 import java.util.*;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
-
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @SpringJUnitConfig({
         SectionInquiryServiceImpl.class,
@@ -115,7 +123,8 @@ import static org.mockito.Mockito.when;
         ProductPlanServiceMapperImpl.class,
         LoanSummaryServiceMapperImpl.class,
         HintMapperImpl.class,
-})
+        GuarantorMapperImpl.class,
+        LoanGuaranteeAdapterImpl.class})
 class WhatIfServiceImplTest extends BaseUnitTest {
     @Autowired
     WhatIfService whatIfService;
@@ -171,11 +180,18 @@ class WhatIfServiceImplTest extends BaseUnitTest {
     ProductGrayListManagementService productGrayListManagementService;
     @MockBean
     ProductStatusService productStatusService;
+    @MockBean
+    HintRepository hintRepository;
+    @MockBean
+    MinioClient minioClient;
+    @MockBean
+    SystemConfig systemConfig;
 
     MockedStatic<SecurityUtils> securityUtilsMockedStatic;
 
     @BeforeEach
-    void setUp() {
+    void setUp() throws ServerException, InsufficientDataException, ErrorResponseException, IOException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException {
+        MockitoAnnotations.openMocks(this);
         securityUtilsMockedStatic = Mockito.mockStatic(SecurityUtils.class);
         when(SecurityUtils.getCif())
                 .thenReturn("10003333");
@@ -199,6 +215,13 @@ class WhatIfServiceImplTest extends BaseUnitTest {
                 .thenReturn(true);
         when(productStatusService.isWhiteList(any(ProductStatusDto.class)))
                 .thenReturn(false);
+        SystemConfig.MinIOConfig minioConfig = mock(SystemConfig.MinIOConfig.class);
+        when(minioConfig.getDownloadExpiration()).thenReturn(36000);
+        when(systemConfig.getMinioConfig()).thenReturn(minioConfig);
+        when(minioClient.getPresignedObjectUrl(any()))
+                .thenReturn("http://localhost:9000/TERMS_CONDITION_TEMPLATE_BUCKET_NAME/product_12345?token=exampleToken");
+
+
     }
 
     @Test
@@ -420,6 +443,7 @@ class WhatIfServiceImplTest extends BaseUnitTest {
     void givenLoanInitiateApplicationRequestWithMinAndMax_whenProductStatusIsGrayListAndMinAndMaxMustBeAppliedOnSinglePlan_thenVerifyTheWhatIfResponsePrincipalAmountsAndTheirCases() {
         List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoListForGrayList();
         productStatusDtos.get(0).setMinInstallmentCount(1);
+        productStatusDtos.get(0).setGuarantorsCount(2);
         when(productOnboardingFeignHandler.getProductStatus(anyString(), anyList()))
                 .thenReturn(productStatusDtos);
         when(productPlanRepository.findAllByIdInAndEnabledOrderByFromAmount(anyList(), anyBoolean()))
@@ -491,6 +515,10 @@ class WhatIfServiceImplTest extends BaseUnitTest {
         BigDecimal feeAmount = new BigDecimal(whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getCases(0).getFeeAmount().getValue().getRawValue());
         BigDecimal totalRepaymentAmount = new BigDecimal(whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getCases(0).getTotalRepaymentAmount().getValue().getRawValue());
         BigDecimal discountAmount = new BigDecimal(whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getCases(0).getDiscountAmount().getValue().getRawValue());
+        assertEquals(totalRepaymentAmount.add(discountAmount), feeAmount.add(installmentAmount));
+        if (Objects.nonNull(productStatusDtos.get(0).getGuarantorsCount())) {
+            assertEquals(productStatusDtos.get(0).getGuarantorsCount(), whatIfResponse.getLoanApplication().getCurrentStep().getCustomizeProduct().getPrincipalCustomizations(0).getCases(0).getRequiredGuarantorsCount());
+        }
         assertEquals(totalRepaymentAmount.add(discountAmount), feeAmount.add(installmentAmount));
 
         //in single installment cases, we don't initialize outstandingAmount

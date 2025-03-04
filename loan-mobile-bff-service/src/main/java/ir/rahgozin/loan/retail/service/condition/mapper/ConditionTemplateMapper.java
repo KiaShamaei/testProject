@@ -1,15 +1,20 @@
 package ir.rahgozin.loan.retail.service.condition.mapper;
 
 import ir.rahgozin.loan.retail.adapter.loanapplication.model.ReInquiryAvailabilityDto;
+import ir.rahgozin.loan.retail.client.party.model.CustomerInfoDTO;
+import ir.rahgozin.loan.retail.infrastructure.utils.GlobalAppInfo;
+import ir.rahgozin.loan.retail.infrastructure.utils.ImageAssetFactory;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
+import ir.rahgozin.loan.retail.model.dto.GuarantorDTO;
 import ir.rahgozin.loan.retail.model.mapper.ActionButtonMapper;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
 import ir.rahgozin.loan.retail.service.condition.dto.*;
-import ir.rahgozin.loan.retail.infrastructure.utils.GlobalAppInfo;
-import ir.rahgozin.loan.retail.infrastructure.utils.ImageAssetFactory;
 import org.mapstruct.*;
 import org.mapstruct.factory.Mappers;
 import org.springframework.beans.factory.annotation.Autowired;
+import solutions.saman.base.Person;
+import solutions.saman.base.PersonGender;
+import solutions.saman.base.PersonName;
 import solutions.saman.bluebank.*;
 import solutions.saman.presentation.ImageAsset;
 
@@ -66,22 +71,25 @@ public abstract class ConditionTemplateMapper {
 
     @SuppressWarnings({"UnusedDeclaration"})
     public LoanConditionStatusOverview toLoanConditionStatusOverview(OverviewDTO overviewDTO) {
-        List<LoanConditionStep> loanConditionSteps = toLoanConditionStep(overviewDTO.getLoanConditionSteps());
         LoanConditionStatusOverview.Builder loanConditionStatusOverview = LoanConditionStatusOverview.newBuilder();
-        return loanConditionStatusOverview.addAllSteps(loanConditionSteps).build();
+        overviewDTO.getLoanConditionSteps().forEach(loanConditionStep ->
+                loanConditionStatusOverview.addSteps(toLoanConditionStep(loanConditionStep))
+        );
+        return loanConditionStatusOverview.build();
     }
 
     @SuppressWarnings({"UnusedDeclaration"})
-    @Mapping(source = "loanConditionStep.title", target = "title")
-    @Mapping(source = "loanConditionStep.description", target = "description")
+    @Mapping(source = "title", target = "title")
+    @Mapping(source = "description", target = "description", conditionExpression = "java(loanConditionStep.getDescription() != null)")
     @Mapping(expression = "java(toLoanConditionStepStatus(loanConditionStep.getStatus()))", target = "status")
-    public abstract List<LoanConditionStep> toLoanConditionStep(List<OverviewDTO.LoanConditionStep> loanConditionStep);
+    public abstract LoanConditionStep toLoanConditionStep(OverviewDTO.LoanConditionStep loanConditionStep);
 
     @SuppressWarnings({"UnusedDeclaration"})
     @ValueMapping(target = "LOAN_CONDITION_STEP_STATUS_UNSPECIFIED", source = "UNSPECIFIED")
     @ValueMapping(target = "LOAN_CONDITION_STEP_STATUS_IN_PROGRESS", source = "IN_PROGRESS")
     @ValueMapping(target = "LOAN_CONDITION_STEP_STATUS_DONE", source = "DONE")
     @ValueMapping(target = "LOAN_CONDITION_STEP_STATUS_NOT_INITIATED", source = "NOT_INITIATED")
+    @ValueMapping(target = "LOAN_CONDITION_STEP_STATUS_FAILED", source = "FAILED")
     public abstract LoanConditionStepStatus toLoanConditionStepStatus(OverviewDTO.StepStatus status);
 
     @SuppressWarnings({"UnusedDeclaration"})
@@ -107,12 +115,56 @@ public abstract class ConditionTemplateMapper {
     @ValueMapping(target = "WAITING_FOR_INQUIRY", source = "INQUIRY_REJECTED")
     @ValueMapping(target = "WAITING_FOR_SIGN", source = "WAITING_FOR_SIGN")
     @ValueMapping(target = "WAITING_FOR_ESTABLISH", source = "WAITING_FOR_ESTABLISH")
+    @ValueMapping(target = "WAITING_FOR_ADD_GUARANTOR", source = "WAITING_FOR_ADD_GUARANTOR")
+    @ValueMapping(target = "WAITING_FOR_GUARANTOR_APPROVE", source = "WAITING_FOR_GUARANTOR_APPROVE")
+    @ValueMapping(target = "WAITING_FOR_GUARANTOR_APPROVE", source = "NOT_APPROVED_AND_ROLLED_BACK_TO_WAITING_FOR_ADD_GUARANTOR")
+    @ValueMapping(target = "GUARANTEE_WAITING_FOR_APPROVE", source = "GUARANTEE_WAITING_FOR_APPROVE")
+    @ValueMapping(target = "GUARANTEE_WAITING_FOR_INQUIRY", source = "GUARANTEE_WAITING_FOR_OTHER_APPROVE")
+    @ValueMapping(target = "GUARANTEE_WAITING_FOR_INQUIRY", source = "GUARANTEE_WAITING_FOR_INQUIRY")
     @ValueMapping(target = MappingConstants.THROW_EXCEPTION, source = MappingConstants.ANY_UNMAPPED)
     public abstract OverviewDTO.StepState mapOverviewStepState(ConditionTemplate.State conditionTemplateState);
 
     @Mapping(target = "title", source = "title")
     @Mapping(target = "description", source = "description")
     @Mapping(target = "illustrationImage", expression = "java(imageAssetFactory.createImagePath(failureStateDTO.getIllustrationImage(), failureStateDTO.getIllustrationImage()))")
-    @Mapping(target = "action", source = "action", conditionExpression = "java(failureStateDTO.getAction() != null)" )
+    @Mapping(target = "action", source = "action", conditionExpression = "java(failureStateDTO.getAction() != null)")
     public abstract LoanConditionFailureState toLoanConditionFailureState(FailureStateDTO failureStateDTO);
+
+    @Mapping(target = "title", source = "title")
+    public abstract LoanConditionGuarantorSection toLoanConditionGuarantorSection(GuarantorComponentDTO guarantorComponentDTO);
+
+    public Person toPerson(CustomerInfoDTO customerInfoDTO) {
+        return Person.newBuilder()
+                .setName(toPersonName(customerInfoDTO))
+                .setGender(toPersonGender(customerInfoDTO.getGender().getName()))
+                .build();
+    }
+
+    @Named("toPersonGender")
+    @ValueMapping(target = "PERSON_GENDER_FEMALE", source = "woman")
+    @ValueMapping(target = "PERSON_GENDER_MALE", source = "man")
+    @ValueMapping(target = "PERSON_GENDER_UNSPECIFIED", source = MappingConstants.ANY_UNMAPPED)
+    public abstract PersonGender toPersonGender(String genderName);
+
+    @Named("toPersonName")
+    @Mapping(target = "firstName", source = "firstname")
+    @Mapping(target = "lastName", source = "lastname")
+    @Mapping(target = "localizedDescription", expression = "java(toNameLocalizedDescription(customerInfoDTO))")
+    @Mapping(target = "id", ignore = true)
+    public abstract PersonName toPersonName(CustomerInfoDTO customerInfoDTO);
+
+    @Named("toNameLocalizedDescription")
+    public String toNameLocalizedDescription(CustomerInfoDTO customerInfoDTO) {
+        return customerInfoDTO.getFirstname().concat(" ").concat(customerInfoDTO.getLastname());
+    }
+
+    @ValueMapping(target = "GUARANTEE_WAITING_FOR_APPROVE", source = "WAITING_FOR_APPROVE")
+    @ValueMapping(target = "GUARANTEE_WAITING_FOR_INQUIRY", source = "WAITING_FOR_INQUIRY")
+    @ValueMapping(target = "GUARANTEE_WAITING_FOR_INQUIRY", source = "APPROVED")
+    @ValueMapping(target = MappingConstants.THROW_EXCEPTION, source = MappingConstants.ANY_UNMAPPED)
+    public abstract ConditionTemplate.State toTemplateState(GuarantorDTO.GuarantorStatus status);
+
+    @ValueMapping(target = "LOAN_CONDITION_DETAILS_ROW_STYLE_BOLD", source = "BOLD")
+    @ValueMapping(target = "LOAN_CONDITION_DETAILS_ROW_STYLE_UNSPECIFIED", source = MappingConstants.ANY_UNMAPPED)
+    public abstract LoanConditionDetailsRowStyle toLoanConditionDetailsRowStyle(LoanDetailDTO.Style style);
 }

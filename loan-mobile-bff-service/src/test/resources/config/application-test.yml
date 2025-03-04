@@ -40,9 +40,9 @@ application:
     client-id: mZiy7_VdHjHWLF14VJnCYWwSlS8a
     client-secret: ORChMU3bPtrEWXrluiLgskLpQ9Ma
     minioConfig:
-      address: http://172.17.5.20:9000
-      username: user
-      password: 12345678
+      address: http://172.17.5.44:9000
+      username: minioadmin
+      password: tF5UHkr5bLNzmF
       downloadAddress: https://dl-sit.sdb247.com
       downloadPort: 443
       downloadExpiration: 36000
@@ -52,6 +52,7 @@ application:
       grayListProduct: products/gray-list/
       creditState: credit-states/
       loanApplicationProcesses: loan-application-processes/
+      guarantee-image: Guarantee/
     redis:
       cluster:
         enable: false
@@ -68,6 +69,8 @@ address:
   iam: http://localhost:9561/iam/oauth2/token
   creditEngine: http://localhost:9561/credit-engine-api/blu
   autoRepayment: http://localhost:9561
+  party: http://localhost:9561/party
+  accountInquiry: http://localhost:9561/cbs-account-inquiry
 
 blu:
   lock:

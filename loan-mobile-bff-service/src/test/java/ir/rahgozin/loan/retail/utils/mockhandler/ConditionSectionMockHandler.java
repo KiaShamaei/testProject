@@ -1,21 +1,17 @@
 package ir.rahgozin.loan.retail.utils.mockhandler;
-import ir.rahgozin.loan.retail.repository.condition.entity.ConditionSection.Code;
-
-import ir.rahgozin.loan.retail.repository.condition.entity.Type;
-import ir.rahgozin.loan.retail.service.condition.dto.OverviewDTO.StepState;
-import ir.rahgozin.loan.retail.service.condition.dto.OverviewDTO.StepStatus;
-
-import ir.rahgozin.loan.retail.service.condition.dto.*;
-import ir.rahgozin.loan.retail.service.condition.dto.MarkdownDTO.MarkDownStyle;
-
-import ir.rahgozin.loan.retail.model.dto.ActionButton.LoanActionButtonSize;
-import ir.rahgozin.loan.retail.model.dto.ActionButton.LoanActionButtonStyle;
 
 import ir.rahgozin.loan.retail.model.dto.ActionButton;
-
+import ir.rahgozin.loan.retail.model.dto.ActionButton.LoanActionButtonSize;
+import ir.rahgozin.loan.retail.model.dto.ActionButton.LoanActionButtonStyle;
+import ir.rahgozin.loan.retail.model.enumuration.HintKey;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionSection;
-
+import ir.rahgozin.loan.retail.repository.condition.entity.ConditionSection.Code;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplateSection;
+import ir.rahgozin.loan.retail.repository.condition.entity.Type;
+import ir.rahgozin.loan.retail.service.condition.dto.*;
+import ir.rahgozin.loan.retail.service.condition.dto.MarkdownDTO.MarkDownStyle;
+import ir.rahgozin.loan.retail.service.condition.dto.OverviewDTO.StepState;
+import ir.rahgozin.loan.retail.service.condition.dto.OverviewDTO.StepStatus;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.context.annotation.Profile;
 
@@ -89,8 +85,7 @@ public class ConditionSectionMockHandler {
         ConditionSection conditionSection2 = new ConditionSection();
         conditionSection2.setCode(Code.GENERAL);
         conditionSection2.setId(61L);
-        conditionSection2.setContent("{\"actionButtons\" : [{\"title\":\"Test Title\", \"size\":\"MEDIUM\",\"style\":\"PRIMARY\",\"absoluteAddress\":\"Test Absolute Address\",\"disabled\":\"false\"}, {\"title\":\"Test Title\", \"size\":\"MEDIUM\",\"style\":\"DESTRUCTIVE\",\"absoluteAddress\":\"Test Absolute Address\",\"disabled\":\"{{customerProductDetails.cancelLoanDisabled}}\"}]\n" +
-                "}");
+        conditionSection2.setContent("{\"actionButtons\" : [{\"title\":\"Test Title\", \"size\":\"MEDIUM\",\"style\":\"PRIMARY\",\"absoluteAddress\":\"Test Absolute Address\",\"disabled\":\"false\"}, {\"title\":\"Test Title\", \"size\":\"MEDIUM\",\"style\":\"DESTRUCTIVE\",\"absoluteAddress\":\"Test Absolute Address\",\"disabled\":\"{{customerProductDetails.cancelLoanDisabled}}\"}]\n" + "}");
         conditionSection2.setType(Type.FOOTER_ACTION_BUTTON);
         conditionSection2.setConditionSectionChild(null);
         conditionSection2.setHasPlaceHolder(true);
@@ -160,8 +155,7 @@ public class ConditionSectionMockHandler {
         ConditionSection conditionSection1 = new ConditionSection();
         conditionSection1.setCode(Code.GENERAL);
         conditionSection1.setId(5L);
-        conditionSection1.setContent("{\"actionButtons\" : [{\"title\":\"Test Title\", \"size\":\"MEDIUM\",\"style\":\"PRIMARY\",\"absoluteAddress\":\"Test Absolute Address\",\"disabled\":\"false\"}]\n" +
-                "}");
+        conditionSection1.setContent("{\"actionButtons\" : [{\"title\":\"Test Title\", \"size\":\"MEDIUM\",\"style\":\"PRIMARY\",\"absoluteAddress\":\"Test Absolute Address\",\"disabled\":\"false\"}]\n" + "}");
         conditionSection1.setType(Type.FOOTER_ACTION_BUTTON);
         conditionSection1.setConditionSectionChild(null);
         conditionSection1.setHasPlaceHolder(true);
@@ -1157,6 +1151,484 @@ public class ConditionSectionMockHandler {
         section.setPriority(1L);
         section.setVisible(true);
         sections.add(section);
+        return sections;
+    }
+
+    public GuarantorComponentDTO mockGuarantorComponentDTO() {
+        var guarantorComponentDTO = new GuarantorComponentDTO();
+        guarantorComponentDTO.setTitle("guarantors");
+        ArrayList<ActionButton> actionButtons = new ArrayList<>();
+        ActionButton actionButton = new ActionButton();
+        actionButton.setTitle("register guarantors");
+        actionButton.setSize(LoanActionButtonSize.MEDIUM);
+        actionButton.setStyle(LoanActionButtonStyle.PRIMARY);
+        actionButton.setAbsoluteAddress("action://loan/application/guarantor/register?application_id={{loanApplication.loanApplicationReference}}");
+        actionButton.setDisabled(false);
+        actionButton.setDisabledByExternalDecision(false);
+
+        actionButtons.add(actionButton);
+        guarantorComponentDTO.setActionButtons(actionButtons);
+
+        return guarantorComponentDTO;
+    }
+
+    public static List<ConditionTemplateSection> mockWaitingForAddGuarantorSections() {
+        List<ConditionTemplateSection> sections = new ArrayList<>();
+        ConditionTemplateSection conditionTemplateSection1 = new ConditionTemplateSection();
+        conditionTemplateSection1.setId(1L);
+        ConditionSection conditionSection1 = mockHintWrapperSection(HintKey.WAITING_FOR_ADD_GUARANTOR);
+        conditionTemplateSection1.setVisible(true);
+        conditionTemplateSection1.setConditionSection(conditionSection1);
+        conditionTemplateSection1.setPriority(1L);
+        sections.add(conditionTemplateSection1);
+
+        ConditionTemplateSection conditionTemplateSection2 = new ConditionTemplateSection();
+        conditionTemplateSection2.setId(1L);
+        ConditionSection conditionSection2 = new ConditionSection();
+        conditionSection2.setCode(Code.GENERAL);
+        conditionSection2.setType(Type.GUARANTOR_COMPONENT);
+        conditionSection2.setId(1L);
+        conditionSection2.setContent("""
+                {
+                  "title": "guarantors",
+                  "actionButtons": [
+                    {
+                      "title": "register guarantors",
+                      "size": "MEDIUM",
+                      "style": "PRIMARY",
+                      "absoluteAddress": "action://loan/application/guarantor/register?application_id={{loanApplication.loanApplicationReference}}",
+                      "disabled": false,
+                      "disabledByExternalDecision": false
+                    }
+                  ]
+                }
+                """);
+        conditionTemplateSection2.setConditionSection(conditionSection2);
+        conditionTemplateSection2.setPriority(2L);
+        conditionTemplateSection2.setVisible(true);
+        sections.add(conditionTemplateSection2);
+
+        ConditionTemplateSection conditionTemplateSection3 = new ConditionTemplateSection();
+        conditionTemplateSection3.setId(1L);
+        ConditionSection conditionSection3 = mockGuarantorSupportOverview();
+        conditionTemplateSection3.setConditionSection(conditionSection3);
+        conditionTemplateSection3.setPriority(3L);
+        conditionTemplateSection3.setVisible(true);
+        sections.add(conditionTemplateSection3);
+        return sections;
+    }
+
+    private static ConditionSection mockHintWrapperSection(HintKey hintKey) {
+        ConditionSection conditionSection = new ConditionSection();
+        conditionSection.setId(0L);
+        conditionSection.setContent(String.format("""
+                {
+                  "hintKey": "%s"
+                }
+                """, hintKey));
+        conditionSection.setType(Type.HINT_WRAPPER);
+        conditionSection.setCode(Code.GENERAL);
+        conditionSection.setHasPlaceHolder(false);
+        return conditionSection;
+    }
+
+    private static ConditionSection mockGuarantorSupportOverview() {
+        ConditionSection conditionSection = new ConditionSection();
+        conditionSection.setCode(Code.GENERAL);
+        conditionSection.setType(Type.OVERVIEW);
+        conditionSection.setId(1L);
+        conditionSection.setContent("""
+                {
+                  "loanConditionSteps": [
+                    {
+                      "title": "فعال شدن وام",
+                      "description": "بلو براساس رفتار مالی شما، سقف مبلغ وام را تعیین می‌کند.",
+                      "status": "DONE",
+                      "name": "GRAY_LIST"
+                    },
+                    {
+                      "title": "درخواست وام",
+                      "description": "پس از فعال شدن وام، می‌توانید مبلغ و تعداد اقساط را تعیین کنید.",
+                      "status": "IN_PROGRESS",
+                      "name": "WHITE_LIST"
+                    },
+                    {
+                      "title": "معرفی ضامن",
+                      "description": "به ضامنی با حساب بلو نیاز دارید. بلو رفتار مالی و سابقه بانکی ضامن را بررسی می‌کند.",
+                      "status": "NOT_INITIATED",
+                      "name": "WAITING_FOR_ADD_GUARANTOR"
+                    },
+                    {
+                      "title": "تایید ضامن",
+                      "description": "ضامن باید درخواست شما را تایید کند. همچنین رفتار مالی ضامن باید مورد تایید بلو باشد.",
+                      "status": "NOT_INITIATED",
+                      "name": "WAITING_FOR_GUARANTOR_APPROVE"
+                    },
+                    {
+                      "title": "استعلام سوابق بانکی وام‌گیرنده و ضامن",
+                      "description": "وضعیت چک برگشتی، اقساط معوق و امتیاز اعتباری شما و ضامن، از بانک مرکزی استعلام می‌شود.",
+                      "status": "NOT_INITIATED",
+                      "name": "WAITING_FOR_INQUIRY"
+                    },
+                    {
+                      "title": "امضای قرارداد وام‌گیرنده و ضامن‌ها",
+                      "description": "پس از تایید سامانه‌های بانک مرکزی، ۲۴ ساعت برای امضای قرارداد فرصت هست. پس از امضای قرارداد توسط شما، ضامن هم باید قرارداد را امضا کند.",
+                      "status": "NOT_INITIATED",
+                      "name": "WAITING_FOR_SIGN"
+                    },
+                    {
+                      "title": "واریز وام",
+                      "description": "وام درخواستی اعطا می‌شود.",
+                      "status": "NOT_INITIATED",
+                      "name": "WAITING_FOR_ESTABLISH"
+                    }
+                  ]
+                }
+                """);
+        return conditionSection;
+    }
+
+    private static ConditionSection mockGuaranteeSupportOverview() {
+        ConditionSection conditionSection = new ConditionSection();
+        conditionSection.setCode(Code.GENERAL);
+        conditionSection.setType(Type.OVERVIEW);
+        conditionSection.setId(1L);
+        conditionSection.setContent("""
+                {
+                  "loanConditionSteps": [
+                    {
+                      "title": "تایید درخواست",
+                      "status": "IN_PROGRESS",
+                      "name": "GUARANTEE_WAITING_FOR_APPROVE"
+                    },
+                    {
+                      "title": "در انتظار استعلام",
+                      "status": "NOT_INITIATED",
+                      "name": "GUARANTEE_WAITING_FOR_INQUIRY"
+                    },
+                    {
+                      "title": "تایید قرارداد",
+                      "status": "NOT_INITIATED",
+                      "name": "GUARANTEE_WAITING_FOR_SIGN"
+                    }
+                  ]
+                }
+                """);
+        return conditionSection;
+    }
+
+    public static HintWrapperDTO mockHintWrapper(HintKey hintKey) {
+        HintWrapperDTO hintWrapperDTO = new HintWrapperDTO();
+        hintWrapperDTO.setHintKey(hintKey);
+        return hintWrapperDTO;
+    }
+
+    public CreditStateDTO mockGrayListCreditState() {
+        CreditStateDTO creditStateDTO = new CreditStateDTO();
+        creditStateDTO.setTitle("وام نقدی تا سقف %s");
+        return creditStateDTO;
+    }
+
+    public CreditStateDTO mockWhiteListCreditState() {
+        CreditStateDTO creditStateDTO = new CreditStateDTO();
+        creditStateDTO.setTitle("وام نقدی تا سقف %s");
+
+        ArrayList<ActionButton> actionButtons = new ArrayList<>();
+        ActionButton actionButton1 = new ActionButton();
+        actionButton1.setTitle("درخواست");
+        actionButton1.setSize(LoanActionButtonSize.MEDIUM);
+        actionButton1.setStyle(LoanActionButtonStyle.PRIMARY);
+        actionButton1.setAbsoluteAddress("Test Absolute Address 1");
+        actionButton1.setDisabled(false);
+        actionButtons.add(actionButton1);
+
+        creditStateDTO.setActionButtons(actionButtons);
+        return creditStateDTO;
+    }
+
+    public static List<ConditionTemplateSection> mockWaitingGuarantorApproveSections() {
+        List<ConditionTemplateSection> sections = new ArrayList<>();
+        ConditionTemplateSection conditionTemplateSection1 = new ConditionTemplateSection();
+        conditionTemplateSection1.setId(1L);
+        ConditionSection conditionSection1 = mockHintWrapperSection(HintKey.WAITING_FOR_GUARANTOR_APPROVE);
+        conditionTemplateSection1.setVisible(true);
+        conditionTemplateSection1.setConditionSection(conditionSection1);
+        conditionTemplateSection1.setPriority(1L);
+        sections.add(conditionTemplateSection1);
+
+        ConditionTemplateSection conditionTemplateSection2 = new ConditionTemplateSection();
+        conditionTemplateSection2.setId(1L);
+        ConditionSection conditionSection2 = new ConditionSection();
+        conditionSection2.setCode(Code.GENERAL);
+        conditionSection2.setType(Type.GUARANTOR_COMPONENT);
+        conditionSection2.setId(1L);
+        conditionSection2.setContent("""
+                {
+                  "title": "guarantors"
+                }
+                """);
+        conditionTemplateSection2.setConditionSection(conditionSection2);
+        conditionTemplateSection2.setPriority(2L);
+        conditionTemplateSection2.setVisible(true);
+        sections.add(conditionTemplateSection2);
+
+        ConditionTemplateSection conditionTemplateSection3 = new ConditionTemplateSection();
+        conditionTemplateSection3.setId(1L);
+        ConditionSection conditionSection3 = mockGuarantorSupportOverview();
+        conditionTemplateSection3.setConditionSection(conditionSection3);
+        conditionTemplateSection3.setPriority(3L);
+        conditionTemplateSection3.setVisible(true);
+        sections.add(conditionTemplateSection3);
+        return sections;
+    }
+
+    public static List<ConditionTemplateSection> mockNotApprovedWaitingForAddGuarantorSections() {
+        List<ConditionTemplateSection> sections = new ArrayList<>();
+        ConditionTemplateSection conditionTemplateSection1 = new ConditionTemplateSection();
+        conditionTemplateSection1.setId(1L);
+        ConditionSection conditionSection1 = mockHintWrapperSection(HintKey.NOT_APPROVED_AND_ROLLED_BACK_TO_WAITING_FOR_ADD_GUARANTOR);
+        conditionTemplateSection1.setVisible(true);
+        conditionTemplateSection1.setConditionSection(conditionSection1);
+        conditionTemplateSection1.setPriority(1L);
+        sections.add(conditionTemplateSection1);
+
+        ConditionTemplateSection conditionTemplateSection2 = new ConditionTemplateSection();
+        conditionTemplateSection2.setId(1L);
+        ConditionSection conditionSection2 = new ConditionSection();
+        conditionSection2.setCode(Code.GENERAL);
+        conditionSection2.setType(Type.GUARANTOR_COMPONENT);
+        conditionSection2.setId(1L);
+        conditionSection2.setContent("""
+                {
+                  "title": "guarantors title",
+                  "actionButtons": [
+                    {
+                      "title": "register guarantor",
+                      "size": "MEDIUM",
+                      "style": "PRIMARY",
+                      "absoluteAddress": "action://toast/display?message=add guarantor",
+                      "disabled": true,
+                      "disabledByExternalDecision": true
+                    }
+                  ]
+                }""");
+        conditionTemplateSection2.setConditionSection(conditionSection2);
+        conditionTemplateSection2.setPriority(2L);
+        conditionTemplateSection2.setVisible(true);
+        sections.add(conditionTemplateSection2);
+
+        ConditionTemplateSection conditionTemplateSection3 = new ConditionTemplateSection();
+        conditionTemplateSection3.setId(1L);
+        ConditionSection conditionSection3 = mockGuarantorSupportOverview();
+        conditionTemplateSection3.setConditionSection(conditionSection3);
+        conditionTemplateSection3.setPriority(3L);
+        conditionTemplateSection3.setVisible(true);
+        sections.add(conditionTemplateSection3);
+        return sections;
+    }
+
+    public static List<ConditionTemplateSection> getSectionsForGuaranteeWaitingForApprove() {
+        List<ConditionTemplateSection> sections = new ArrayList<>();
+        ConditionTemplateSection conditionTemplateSection1 = new ConditionTemplateSection();
+        conditionTemplateSection1.setId(1L);
+        ConditionSection conditionSection1 = new ConditionSection();
+        conditionSection1.setId(1L);
+        conditionSection1.setContent("""
+                {
+                  "rows": [
+                    {
+                      "title": "loan amount",
+                      "value": "%s",
+                      "placeholders": [
+                        {
+                          "value": "{{loanGuarantee.loanApplicationInfo.principalAmount}}",
+                          "type": "AMOUNT"
+                        }
+                      ],
+                      "style": "BOLD"
+                    },
+                    {
+                      "title": "borrower",
+                      "value": "%s",
+                      "placeholders": [
+                        {
+                          "value": "{{loanGuarantee.borrowerCif}}",
+                          "type": "CIF"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "loan terms",
+                      "value": "%s month",
+                      "placeholders": [
+                        {
+                          "value": "{{loanGuarantee.loanApplicationInfo.numberOfRepayments}}",
+                          "type": "NUMBER"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "repayment amount",
+                      "value": "%s",
+                      "placeholders": [
+                        {
+                          "value": "{{loanGuarantee.loanApplicationInfo.repaymentAmount}}",
+                          "type": "AMOUNT"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "total repayment amount",
+                      "value": "%s",
+                      "placeholders": [
+                        {
+                          "value": "{{loanGuarantee.loanApplicationInfo.totalRepaymentAmount}}",
+                          "type": "AMOUNT"
+                        }
+                      ]
+                    },
+                    {
+                      "title": "guarantor count",
+                      "value": "%s guarantors",
+                      "placeholders": [
+                        {
+                          "value": "{{loanGuarantee.guarantorDetail.guarantorsCount}}",
+                          "type": "NUMBER"
+                        }
+                      ]
+                    }
+                  ],
+                  "actionButtons": [
+                    {
+                      "title": "show terms",
+                      "size": "UNSPECIFIED",
+                      "style": "UNSPECIFIED",
+                      "absoluteAddress": "absoluteAddress_0d30a5e014d5",
+                      "disabled": false,
+                      "disabledByExternalDecision": false
+                    }
+                  ]
+                }
+                """);
+        conditionSection1.setType(Type.LOAN_DETAIL);
+        conditionSection1.setCode(Code.GENERAL);
+        conditionSection1.setHasPlaceHolder(true);
+
+        conditionTemplateSection1.setVisible(true);
+        conditionTemplateSection1.setConditionSection(conditionSection1);
+        conditionTemplateSection1.setPriority(1L);
+        sections.add(conditionTemplateSection1);
+
+        ConditionTemplateSection conditionTemplateSection2 = new ConditionTemplateSection();
+        conditionTemplateSection2.setId(1L);
+        conditionTemplateSection2.setConditionSection(mockGuaranteeSupportOverview());
+        conditionTemplateSection2.setPriority(2L);
+        conditionTemplateSection2.setVisible(true);
+        sections.add(conditionTemplateSection2);
+
+        ConditionTemplateSection conditionTemplateSection3 = new ConditionTemplateSection();
+        conditionTemplateSection3.setId(1L);
+        ConditionSection conditionSection3 = new ConditionSection();
+        conditionSection3.setId(0L);
+        conditionSection3.setContent("""
+                {
+                  "actionButtons": [
+                    {
+                      "title": "Test Title 1",
+                      "size": "MEDIUM",
+                      "style": "PRIMARY",
+                      "absoluteAddress": "Test Absolute Address 1",
+                      "disabled": "false"
+                    },
+                    {
+                      "title": "Test Title 2",
+                      "size": "MEDIUM",
+                      "style": "DESTRUCTIVE",
+                      "absoluteAddress": "Test Absolute Address 2",
+                      "disabled": "false"
+                    }
+                  ]
+                }
+                """);
+        conditionSection3.setType(Type.FOOTER_ACTION_BUTTON);
+        conditionSection3.setCode(Code.GENERAL);
+        conditionSection3.setHasPlaceHolder(false);
+
+        conditionTemplateSection3.setConditionSection(conditionSection3);
+        conditionTemplateSection3.setPriority(3L);
+        conditionTemplateSection3.setVisible(true);
+        sections.add(conditionTemplateSection3);
+        return sections;
+    }
+
+    public static List<ConditionTemplateSection> getSectionsForGuaranteeWaitingForOtherApprove() {
+        List<ConditionTemplateSection> sections = new ArrayList<>();
+        ConditionTemplateSection conditionTemplateSection1 = new ConditionTemplateSection();
+        conditionTemplateSection1.setId(1L);
+        ConditionSection conditionSection1 = new ConditionSection();
+        conditionSection1.setId(1L);
+        conditionSection1.setContent("""
+                {
+                  "text": "وضعیت چک برگشتی، اقساط معوق و امتیاز اعتباری شما و وام‌گیرنده، از بانک مرکزی استعلام می‌شود",
+                  "style": "UNSPECIFIED",
+                  "imagePath": "Investigating_User_Waiting_Big",
+                  "title": "در انتظار استعلام سوابق بانکی"
+                }
+                """);
+        conditionSection1.setType(Type.MARKDOWN); conditionSection1.setCode(Code.GENERAL);
+        conditionSection1.setHasPlaceHolder(true);
+
+        conditionTemplateSection1.setVisible(true);
+        conditionTemplateSection1.setConditionSection(conditionSection1);
+        conditionTemplateSection1.setPriority(1L);
+        sections.add(conditionTemplateSection1);
+
+        ConditionTemplateSection conditionTemplateSection2 = new ConditionTemplateSection();
+        conditionTemplateSection2.setId(1L);
+        conditionTemplateSection2.setConditionSection(mockHintWrapperSection(HintKey.GUARANTEE_WAITING_FOR_OTHER_APPROVE));
+        conditionTemplateSection2.setPriority(2L);
+        conditionTemplateSection2.setVisible(true);
+        sections.add(conditionTemplateSection2);
+
+        ConditionTemplateSection conditionTemplateSection3 = new ConditionTemplateSection();
+        conditionTemplateSection3.setId(1L);
+        conditionTemplateSection3.setConditionSection(mockGuaranteeSupportOverview());
+        conditionTemplateSection3.setPriority(2L);
+        conditionTemplateSection3.setVisible(true);
+        sections.add(conditionTemplateSection3);
+
+        ConditionTemplateSection conditionTemplateSection4 = new ConditionTemplateSection();
+        conditionTemplateSection4.setId(1L);
+        ConditionSection conditionSection4 = new ConditionSection();
+        conditionSection4.setId(0L);
+        conditionSection4.setContent("""
+                {
+                 "actionButtons": [
+                   {
+                     "title": "بازگشت به صفحه وام",
+                     "size": "MEDIUM",
+                     "style": "PRIMARY",
+                     "absoluteAddress": "blubank://app/navigate?page=loan/main",
+                     "disabled": "false"
+                   },
+                   {
+                     "title": "رد درخواست",
+                     "size": "MEDIUM",
+                     "style": "DESTRUCTIVE",
+                     "absoluteAddress": "action://loan/application/guarantee/reject",
+                     "disabled": "false"
+                   }
+                 ]
+               }
+    """);
+        conditionSection4.setType(Type.FOOTER_ACTION_BUTTON);
+        conditionSection4.setCode(Code.GENERAL);
+        conditionSection4.setHasPlaceHolder(false);
+
+        conditionTemplateSection4.setConditionSection(conditionSection4);
+        conditionTemplateSection4.setPriority(3L);
+        conditionTemplateSection4.setVisible(true);
+        sections.add(conditionTemplateSection4);
         return sections;
     }
 }

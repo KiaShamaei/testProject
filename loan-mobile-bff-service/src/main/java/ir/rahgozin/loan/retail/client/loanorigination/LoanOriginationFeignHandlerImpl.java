@@ -1,6 +1,8 @@
 package ir.rahgozin.loan.retail.client.loanorigination;
 
 import ir.rahgozin.loan.retail.client.loanorigination.client.LoanOriginationFeign;
+import ir.rahgozin.loan.retail.client.loanorigination.model.AddCustomerGuarantorCommand;
+import ir.rahgozin.loan.retail.client.loanorigination.model.AddCustomerGuarantorDTO;
 import ir.rahgozin.loan.retail.client.loanorigination.model.UpdateLoanApplicationCommand;
 import ir.rahgozin.loan.retail.model.command.CreateContractDownloadLinkCommand;
 import ir.rahgozin.loan.retail.model.command.CreateContractDraftCommand;
@@ -8,6 +10,8 @@ import ir.rahgozin.loan.retail.model.command.CreateLoanApplicationCommand;
 import ir.rahgozin.loan.retail.model.command.SignLoanApplicationCommand;
 import ir.rahgozin.loan.retail.model.dto.DraftContractDto;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
+import ir.rahgozin.loan.retail.model.dto.LoanGuaranteeDTO;
+import ir.rahgozin.loan.retail.model.dto.LoanGuaranteeRequestDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -77,6 +81,35 @@ public class LoanOriginationFeignHandlerImpl implements LoanOriginationFeignHand
     @Override
     public String createCustomerContractDownloadLink(CreateContractDownloadLinkCommand createContractDownloadLinkCommand) {
         return loanOriginationFeign.createOrGetCustomerContract(createContractDownloadLinkCommand.getLoanApplicationRef(), createContractDownloadLinkCommand);
+    }
+
+    @Override
+    public AddCustomerGuarantorDTO addCustomerGuarantor(String requestId, String loanApplicationReference, AddCustomerGuarantorCommand addCustomerGuarantorCommand) {
+        return loanOriginationFeign.addCustomerGuarantor(requestId,loanApplicationReference, addCustomerGuarantorCommand);
+    }
+
+    @Override
+    public GetLoanApplicationDto registerGuarantor(String requestId, String loanApplicationReference) {
+        return loanOriginationFeign.registerGuarantor(requestId, loanApplicationReference);
+    }
+
+    @Override
+    public LoanGuaranteeDTO getLoanGuaranteeByGuaranteeId(String guaranteeId) {
+        return loanOriginationFeign.getLoanGuaranteeByGuaranteeId(guaranteeId);
+    }
+
+    public List<LoanGuaranteeRequestDTO> getLoanGuaranteeRequests() {
+        return loanOriginationFeign.getLoanGuaranteeRequests();
+    }
+
+    @Override
+    public LoanGuaranteeDTO acceptGuaranteeRequest(String requestId, String guaranteeId) {
+        return loanOriginationFeign.acceptGuaranteeRequest(requestId, guaranteeId);
+    }
+
+    @Override
+    public LoanGuaranteeDTO rejectGuaranteeRequest(String requestId, String guaranteeId) {
+        return loanOriginationFeign.rejectGuaranteeRequest(requestId, guaranteeId);
     }
 
 }

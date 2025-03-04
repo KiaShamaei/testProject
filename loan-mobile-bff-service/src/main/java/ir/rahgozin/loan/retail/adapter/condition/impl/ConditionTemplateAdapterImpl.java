@@ -7,11 +7,9 @@ import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Component;
 import solutions.saman.base.ResponseContext;
-import solutions.saman.bluebank.LoanConditionSection;
-import solutions.saman.bluebank.LoanConditionTemplate;
-import solutions.saman.bluebank.LoanConditionTemplateFooter;
-import solutions.saman.bluebank.LoanConditionTemplateHeader;
+import solutions.saman.bluebank.*;
 import solutions.saman.bluebank.services.LoanGetConditionTemplateResponse;
+import solutions.saman.bluebank.services.LoanGetGuaranteeTemplateResponse;
 
 import java.util.List;
 import java.util.Optional;
@@ -42,6 +40,18 @@ public class ConditionTemplateAdapterImpl implements ConditionTemplateAdapter {
                 LoanConditionTemplate.newBuilder()
                     .setHeader(templateHeader)
                     .addAllSections(loanConditionSections)
+                    .setFooter(templateFooter)
+                    .build())
+            .setContext(context).build();
+    }
+
+    @Override
+    public LoanGetGuaranteeTemplateResponse adaptGetGuaranteeTemplateResponse(List<LoanConditionSection> loanGuaranteeSections, LoanConditionTemplateFooter templateFooter,
+                                                                              LoanConditionTemplateHeader templateHeader, ResponseContext context) {
+        return LoanGetGuaranteeTemplateResponse.newBuilder().setLoanGuaranteeTemplate(
+                LoanGuaranteeTemplate.newBuilder()
+                    .setHeader(templateHeader)
+                    .addAllSections(loanGuaranteeSections)
                     .setFooter(templateFooter)
                     .build())
             .setContext(context).build();

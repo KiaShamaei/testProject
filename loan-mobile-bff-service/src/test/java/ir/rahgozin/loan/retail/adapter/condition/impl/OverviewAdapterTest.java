@@ -19,8 +19,10 @@ import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtilImpl
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.retail.model.mapper.ActionButtonMapperImpl;
+import ir.rahgozin.loan.retail.model.mapper.GuarantorMapperImpl;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
 import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
+import ir.rahgozin.loan.retail.repository.hint.HintRepository;
 import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.retail.service.condition.mapper.ConditionTemplateMapperImpl;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
@@ -66,7 +68,8 @@ import static org.mockito.Mockito.when;
         HintProfileServiceImpl.class,
         ProtoMathUtil.class,
         BannerMockHandler.class,
-        ActionButtonMapperImpl.class
+        ActionButtonMapperImpl.class,
+        GuarantorMapperImpl.class
 })
 class OverviewAdapterTest extends BaseUnitTest {
     @Autowired
@@ -95,6 +98,8 @@ class OverviewAdapterTest extends BaseUnitTest {
     BFFConfigurationService bffConfigurationService;
     @MockBean
     HintProfileRepository hintProfileRepository;
+    @MockBean
+    HintRepository hintRepository;
 
     @BeforeEach
     void setUp() {

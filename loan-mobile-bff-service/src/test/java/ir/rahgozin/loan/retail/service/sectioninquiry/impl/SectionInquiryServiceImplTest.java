@@ -6,6 +6,7 @@ import ir.rahgozin.loan.retail.adapter.loanapplication.impl.LoanApplicationAdapt
 import ir.rahgozin.loan.retail.adapter.loanapplication.mapper.LoanApplicationMapper;
 import ir.rahgozin.loan.retail.adapter.loanapplication.mapper.LoanApplicationMapperImpl;
 import ir.rahgozin.loan.retail.adapter.loanbanner.LoanBannerAdapter;
+import ir.rahgozin.loan.retail.adapter.loanguarantee.impl.LoanGuaranteeAdapterImpl;
 import ir.rahgozin.loan.retail.adapter.loanproduct.LoanProductAdapter;
 import ir.rahgozin.loan.retail.adapter.loanproduct.impl.LoanProductAdapterImpl;
 import ir.rahgozin.loan.retail.adapter.loanproduct.mapper.LoanProductMapper;
@@ -28,7 +29,9 @@ import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtil;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtilImpl;
 import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
 import ir.rahgozin.loan.retail.model.enumuration.SectionType;
+import ir.rahgozin.loan.retail.model.mapper.GuarantorMapperImpl;
 import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
+import ir.rahgozin.loan.retail.repository.hint.HintRepository;
 import ir.rahgozin.loan.retail.service.app.AppManagementService;
 import ir.rahgozin.loan.retail.service.banner.BannerService;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
@@ -83,7 +86,9 @@ import static org.mockito.ArgumentMatchers.any;
         LoanProductMapperImpl.class,
         BFFConfigurationMockHandler.class,
         LoanOnboardingFeignHandlerImpl.class,
-        HintMockHandler.class
+        HintMockHandler.class,
+        GuarantorMapperImpl.class,
+        LoanGuaranteeAdapterImpl.class
 })
 public class SectionInquiryServiceImplTest extends BaseUnitTest {
     @MockBean
@@ -159,6 +164,8 @@ public class SectionInquiryServiceImplTest extends BaseUnitTest {
     private HintMockHandler hintMockHandler;
     @MockBean
     HintProfileRepository hintProfileRepository;
+    @MockBean
+    HintRepository hintRepository;
 
     MockedStatic<SecurityUtils> securityUtilsMockedStatic;
 

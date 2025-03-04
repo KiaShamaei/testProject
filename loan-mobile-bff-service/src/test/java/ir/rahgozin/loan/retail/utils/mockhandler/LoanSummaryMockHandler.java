@@ -57,7 +57,7 @@ public class LoanSummaryMockHandler {
         List<LoanSummaryDto> loanSummaries = new ArrayList<>();
         LoanSummaryDto loanSummaryDto = new LoanSummaryDto();
         loanSummaryDto.setLoanAccountNumber("611812341234122322");
-        loanSummaryDto.setLoanIban("611812341234122322");
+        loanSummaryDto.setLoanIban("IR140561611821525000145121");
         loanSummaryDto.setLoanApplicationReference("10");
         loanSummaryDto.setStatus(LoanSummaryDto.Status.ESTABLISHED);
         loanSummaryDto.setHasPartialPaid(false);

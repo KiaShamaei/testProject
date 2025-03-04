@@ -4,6 +4,7 @@ import ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
 import ir.rahgozin.loan.retail.model.enumuration.HintPlaceHoldersEnum;
 import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
+import ir.rahgozin.loan.retail.repository.hint.HintRepository;
 import ir.rahgozin.loan.retail.repository.hint.entity.Hint;
 import ir.rahgozin.loan.retail.repository.hint.entity.HintProfile;
 import ir.rahgozin.loan.retail.service.hint.HintProfileService;
@@ -21,6 +22,7 @@ import java.util.stream.Collectors;
 public class HintProfileServiceImpl implements HintProfileService {
 
     final HintProfileRepository repository;
+    final HintRepository hintRepository;
 
     @Override
     public List<HintPlaceHoldersEnum> getHintParameters(Hint hint) {
@@ -42,5 +44,10 @@ public class HintProfileServiceImpl implements HintProfileService {
                 .filter(hint -> Hint.HintStatus.ACTIVE.equals(hint.getStatus()))
                 .collect(Collectors.toList());
         return hints;
+    }
+
+    @Override
+    public List<Hint> getHintsByPages(List<Hint.Page> pages) {
+        return hintRepository.findByStatusAndPageIn(Hint.HintStatus.ACTIVE, pages);
     }
 }

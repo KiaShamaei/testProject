@@ -15,6 +15,8 @@ public class OverviewDTO {
 
     List<LoanConditionStep> loanConditionSteps;
 
+    Boolean isHorizontal;
+
     @Getter
     @Setter
     @FieldDefaults(level = AccessLevel.PRIVATE)
@@ -31,6 +33,7 @@ public class OverviewDTO {
         UNSPECIFIED,
         IN_PROGRESS,
         DONE,
+        FAILED,
         NOT_INITIATED
     }
 
@@ -43,5 +46,11 @@ public class OverviewDTO {
         WAITING_FOR_ESTABLISH,
         BLOCK_LOAN,
         BLOCK_USER,
+        WAITING_FOR_ADD_GUARANTOR,
+        WAITING_FOR_GUARANTOR_APPROVE,
+        //Guarantee side step states
+        GUARANTEE_WAITING_FOR_APPROVE,
+        GUARANTEE_WAITING_FOR_INQUIRY,
+        GUARANTEE_WAITING_FOR_SIGN,
     }
 }

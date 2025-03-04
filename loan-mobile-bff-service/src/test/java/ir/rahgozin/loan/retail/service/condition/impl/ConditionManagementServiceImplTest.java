@@ -25,6 +25,7 @@ import ir.rahgozin.loan.retail.client.creditengine.model.CreditEngineResponseDto
 import ir.rahgozin.loan.retail.client.loanestablishment.LoanEstablishmentFeignHandler;
 import ir.rahgozin.loan.retail.client.loanonboarding.ProductOnboardingFeignHandler;
 import ir.rahgozin.loan.retail.client.loanorigination.LoanOriginationFeignHandler;
+import ir.rahgozin.loan.retail.client.party.PartyFeignHandler;
 import ir.rahgozin.loan.retail.infrastructure.utils.*;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtilImpl;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtilImpl;
@@ -32,10 +33,13 @@ import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.retail.model.enumuration.HintKey;
 import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
 import ir.rahgozin.loan.retail.model.mapper.ActionButtonMapperImpl;
+import ir.rahgozin.loan.retail.model.mapper.GuarantorMapperImpl;
 import ir.rahgozin.loan.retail.repository.condition.ConditionTemplateSectionRepository;
+import ir.rahgozin.loan.retail.repository.condition.TemplateGuaranteeJourneyRepository;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplateSection;
 import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
+import ir.rahgozin.loan.retail.repository.hint.HintRepository;
 import ir.rahgozin.loan.retail.repository.hint.entity.Hint;
 import ir.rahgozin.loan.retail.repository.product.entity.Product;
 import ir.rahgozin.loan.retail.service.banneralert.BannerAlertService;
@@ -138,7 +142,12 @@ import static org.mockito.Mockito.*;
         InProgressCreditStateAdapterStrategyImpl.class,
         CompletedCreditStateAdapterStrategyImpl.class,
         HintManagementServiceImpl.class,
-        FailureStateAdapter.class
+        FailureStateAdapter.class,
+        GuarantorMapperImpl.class,
+        GuarantorComponentAdapter.class,
+        HintWrapperAdapter.class,
+        ConditionTemplateServiceImpl.class,
+        LoanDetailAdapter.class
 })
 class ConditionManagementServiceImplTest extends BaseUnitTest {
     @Autowired
@@ -189,6 +198,12 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
     HintProfileRepository hintProfileRepository;
     @MockBean
     ProductGrayListManagementService productGrayListManagementService;
+    @MockBean
+    PartyFeignHandler partyFeignHandler;
+    @MockBean
+    TemplateGuaranteeJourneyRepository templateGuaranteeJourneyRepository;
+    @MockBean
+    HintRepository HintRepository;
 
     MockedStatic<SecurityUtils> securityUtilsMockedStatic;
 

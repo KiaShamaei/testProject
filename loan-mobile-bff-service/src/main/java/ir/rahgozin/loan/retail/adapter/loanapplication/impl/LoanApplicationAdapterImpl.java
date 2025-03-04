@@ -13,9 +13,11 @@ import ir.rahgozin.loan.retail.client.account.AccountFeignHandler;
 import ir.rahgozin.loan.retail.client.config.ConfigFeignHandler;
 import ir.rahgozin.loan.retail.client.loanestablishment.LoanEstablishmentFeignHandler;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
+import ir.rahgozin.loan.retail.model.dto.GuarantorDTO;
 import ir.rahgozin.loan.retail.model.dto.LoanSummaryDto;
 import ir.rahgozin.loan.retail.model.enumuration.*;
 import ir.rahgozin.loan.retail.model.enumuration.SectionType;
+import ir.rahgozin.loan.retail.model.mapper.GuarantorMapper;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.retail.service.hint.mapper.HintMapper;
 import ir.rahgozin.loan.retail.service.product.ProductService;
@@ -35,6 +37,8 @@ import solutions.saman.bluebank.*;
 
 import java.math.BigDecimal;
 import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Log4j2
 @RequiredArgsConstructor
@@ -51,10 +55,15 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
     final LoanApplicationMapper mapper;
     final HintMapper hintMapper;
     final GlobalAppInfo globalAppInfo;
+    final GuarantorMapper guarantorMapper;
 
     public LoanApplication adaptLoanApplication(GetLoanApplicationDto loanApplicationDto, SectionType sectionType) {
         Optional<LoanSummaryDto> loanSummaryDto;
         switch (loanApplicationDto.getLoanApplicationStatus()) {
+            case WAITING_FOR_ADD_GUARANTOR:
+                return buildWaitingForAddGuarantorLoanApplication(loanApplicationDto);
+            case WAITING_FOR_APPROVE_GUARANTOR:
+                return buildWaitingForGuarantorApproveLoanApplication(loanApplicationDto);
             case WAITING_FOR_INQUIRY:
                 return buildWaitingForInquiryLoanApplication(loanApplicationDto, sectionType);
             case WAITING_FOR_SIGN:
@@ -430,6 +439,77 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
             .build();
 
         return loanBuilder.build();
+    }
+
+    private LoanApplication buildWaitingForAddGuarantorLoanApplication(GetLoanApplicationDto loanApplicationDto) {
+        LoanApplicationStepIntroduceGuarantor.Builder guarantorStepbuilder = LoanApplicationStepIntroduceGuarantor.newBuilder();
+        Map<Integer, GuarantorDTO> guarantorMap = Optional.ofNullable(loanApplicationDto.getGuarantors())
+                .orElse(Collections.emptyList()).stream().collect(Collectors.toMap(GuarantorDTO::getIndex, Function.identity()));
+
+        int guarantorCount = Optional.ofNullable(loanApplicationDto.getGuarantorsCount())
+                .orElse(0);
+
+        for (int i = 0; i < guarantorCount; i++) {
+            if (guarantorMap.containsKey(i)) {
+                GuarantorDTO guarantorDTO = guarantorMap.get(i);
+                LoanApplicationGuarantorInfo guarantorInfo = guarantorMapper.toLoanApplicationGuarantorInfo(guarantorDTO);
+                LoanApplicationGuarantorInfo.Builder guarantorInfoBuilder = guarantorInfo.toBuilder();
+                if (Objects.isNull(guarantorDTO.getIndex())) {
+                    guarantorInfoBuilder.setGuarantorIndex(i);
+                }
+                guarantorStepbuilder.addGuarantors(guarantorInfoBuilder);
+            } else {
+                guarantorStepbuilder.addGuarantors(LoanApplicationGuarantorInfo.newBuilder().setGuarantorIndex(i)
+                        .setGuarantorStatus(LoanApplicationGuarantorStatus.LOAN_APPLICATION_GUARANTOR_STATUS_UNSPECIFIED));
+            }
+        }
+        return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto), globalAppInfo.getWhiteListProductImagePath()).toBuilder()
+                .setCurrentStep(LoanApplicationStep.newBuilder()
+                        .setIntroduceGuarantor(guarantorStepbuilder)
+                        .build())
+                .setStatus(LocalizedLoanApplicationStatus.newBuilder()
+                        .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_SETUP_IN_PROCESS)
+                        .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_STATUS_WAITING_FOR_ADD_GUARANTOR)))
+                .setPrincipalAmount(protoMapperUtil.mapAmount(Optional.ofNullable(loanApplicationDto.getLoanPrincipalAmount())
+                        .orElse(BigDecimal.ZERO)))
+                .build();
+    }
+
+
+    private LoanApplication buildWaitingForGuarantorApproveLoanApplication(GetLoanApplicationDto loanApplicationDto) {
+        LoanApplicationStepGuarantorApproveWaiting.Builder guarantorStepbuilder = LoanApplicationStepGuarantorApproveWaiting.newBuilder();
+        Map<Integer, GuarantorDTO> guarantorMap = Optional.ofNullable(loanApplicationDto.getGuarantors())
+                .orElse(Collections.emptyList()).stream().collect(Collectors.toMap(GuarantorDTO::getIndex, Function.identity()));
+
+        int guarantorCount = Optional.ofNullable(loanApplicationDto.getGuarantorsCount())
+                .orElse(0);
+
+        for (int i = 0; i < guarantorCount; i++) {
+            if (guarantorMap.containsKey(i)) {
+                GuarantorDTO guarantorDTO = guarantorMap.get(i);
+                LoanApplicationGuarantorInfo guarantorInfo = guarantorMapper.toLoanApplicationGuarantorInfo(guarantorDTO);
+                LoanApplicationGuarantorInfo.Builder guarantorInfoBuilder = guarantorInfo.toBuilder();
+                if (Objects.isNull(guarantorDTO.getIndex())) {
+                    guarantorInfoBuilder.setGuarantorIndex(i);
+                }
+                guarantorStepbuilder.addGuarantors(guarantorInfoBuilder);
+            } else {
+                guarantorStepbuilder.addGuarantors(LoanApplicationGuarantorInfo.newBuilder().setGuarantorIndex(i)
+                        .setGuarantorStatus(LoanApplicationGuarantorStatus.LOAN_APPLICATION_GUARANTOR_STATUS_UNSPECIFIED));
+            }
+        }
+
+        guarantorStepbuilder.setMessage(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_WAITING_FOR_GUARANTOR_APPROVE));
+        return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto), globalAppInfo.getWhiteListProductImagePath()).toBuilder()
+                .setCurrentStep(LoanApplicationStep.newBuilder()
+                        .setGuarantorApproveWaiting(guarantorStepbuilder)
+                        .build())
+                .setStatus(LocalizedLoanApplicationStatus.newBuilder()
+                        .setRawValue(LoanApplicationStatus.LOAN_APPLICATION_STATUS_SETUP_IN_PROCESS)
+                        .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_STATUS_WAITING_FOR_GUARANTOR_APPROVE)))
+                .setPrincipalAmount(protoMapperUtil.mapAmount(Optional.ofNullable(loanApplicationDto.getLoanPrincipalAmount())
+                        .orElse(BigDecimal.ZERO)))
+                .build();
     }
 
     private LoanDisbursementInfo buildDisburseInfo(LoanSummaryDto loanSummaryDto) {

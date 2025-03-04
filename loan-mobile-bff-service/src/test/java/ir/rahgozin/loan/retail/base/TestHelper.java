@@ -5,6 +5,8 @@ import ir.rahgozin.common.tokenmanager.Principal;
 import ir.rahgozin.common.tokenmanager.TokenType;
 import ir.rahgozin.loan.cache.config.MasterCacheConfiguration;
 import ir.rahgozin.loan.retail.model.enumuration.*;
+import ir.rahgozin.loan.retail.repository.bffconfiguration.banner.BannerRepository;
+import ir.rahgozin.loan.retail.repository.bffconfiguration.banner.entity.Banner;
 import ir.rahgozin.loan.retail.repository.condition.ConditionSectionRepository;
 import ir.rahgozin.loan.retail.repository.condition.ConditionTemplateRepository;
 import ir.rahgozin.loan.retail.repository.condition.ConditionTemplateSectionRepository;
@@ -20,9 +22,7 @@ import ir.rahgozin.loan.retail.repository.section.SectionItemRepository;
 import ir.rahgozin.loan.retail.repository.section.SectionRepository;
 import ir.rahgozin.loan.retail.repository.section.entity.Section;
 import ir.rahgozin.loan.retail.repository.section.entity.SectionItem;
-import ir.rahgozin.loan.retail.utils.mockhandler.ConditionSectionMockHandler;
-import ir.rahgozin.loan.retail.utils.mockhandler.HintMockHandler;
-import ir.rahgozin.loan.retail.utils.mockhandler.ProductMockHandler;
+import ir.rahgozin.loan.retail.utils.mockhandler.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.experimental.FieldDefaults;
@@ -46,6 +46,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static ir.rahgozin.common.tokenmanager.SecurityUtils.JWT_USER;
 import static ir.rahgozin.common.tokenmanager.SecurityUtils.SYSTEM_APP_USER;
@@ -56,9 +58,9 @@ import static ir.rahgozin.common.tokenmanager.SecurityUtils.SYSTEM_APP_USER;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class TestHelper {
     @Getter
-    final static String TOKEN = "eyJ4NXQiOiJNV0l3TWpWa1pHWmhNR1l6WlRZMVl6YzJNR016WW1ZeVpUQTVNakkzWVRobFkyVmxaamhsWWciLCJraWQiOiJNV0l3TWpWa1pHWmhNR1l6WlRZMVl6YzJNR016WW1ZeVpUQTVNakkzWVRobFkyVmxaamhsWWciLCJhbGciOiJSUzI1NiJ9.eyJtaWJQcml2aWxlZ2VzIjoiRk9SQ0VEX09UUCIsInN1YiI6ImguaXphZHBhbmFoQGNhcmJvbi5zdXBlciIsImt5Y1N0YXR1cyI6IntcIld5aWdQQ1dSMmdEMW94ZUp5Mm81c1lcIjpcImNcIn0iLCJpc3MiOiJodHRwczpcL1wvbG9jYWxob3N0OjE0MjU3XC9vYXV0aDJcL3Rva2VuIiwibW9iaWxlIjoiMDkxMjgzMjE2NzIiLCJhdWQiOiJyaUMzTFJaX0tqRE5vaE56OXVscV93QzBfeklhIiwiVXNlck9UUFN0YXR1cyI6IkZJTkFMIiwiUGFydHlJZCI6IjUwMDAxMzI3IiwiYXpwIjoicmlDM0xSWl9LakROb2hOejl1bHFfd0MwX3pJYSIsInNjb3BlIjoib3BlbmlkIiwiRm9yY2VDaGFuZ2UiOiJGYWxzZSIsImV4cCI6MTcyNTk1NTY2OCwiaWF0IjoxNzI1OTUyMDY4LCJqdGkiOiIwZDRhZWI1OS05MmUzLTRjMDAtOTBhMy1mZGMyMDhjZDJlNzEifQ.a15OhgyOZOkjlvx4oRPPN13u1Empk6yh0iQvYOmy6n2pyu8Um7KvXlCH6h7kaLl0O5hE9Q3yC_Enz4ZKuAaRcNlp_kn5EFnmtkZAQIkHE5OE5qN2zFdNPRZCuTyeOonoKgudrPXmfWbcZwWZw7FJmVKJAMjAc10qf6n8pqLuZNOpBnTBXRlaR7rvrjFO6yB1Xe1thY9hPVgCLZSwiEtfUGXlclTitYU1uY84abcnt6cP7DZcbm5MB6SoWEFaC-awCfyIU4Hk5I9WnAFoQl8nkeloXDfANeQfeZINwRBOhxk-a8HUyFHyRpQ9xs-N_wgfL-jKFl3rrVQIjcR9SK08NA";
+    static final String TOKEN = "eyJ4NXQiOiJNV0l3TWpWa1pHWmhNR1l6WlRZMVl6YzJNR016WW1ZeVpUQTVNakkzWVRobFkyVmxaamhsWWciLCJraWQiOiJNV0l3TWpWa1pHWmhNR1l6WlRZMVl6YzJNR016WW1ZeVpUQTVNakkzWVRobFkyVmxaamhsWWciLCJhbGciOiJSUzI1NiJ9.eyJtaWJQcml2aWxlZ2VzIjoiRk9SQ0VEX09UUCIsInN1YiI6ImguaXphZHBhbmFoQGNhcmJvbi5zdXBlciIsImt5Y1N0YXR1cyI6IntcIld5aWdQQ1dSMmdEMW94ZUp5Mm81c1lcIjpcImNcIn0iLCJpc3MiOiJodHRwczpcL1wvbG9jYWxob3N0OjE0MjU3XC9vYXV0aDJcL3Rva2VuIiwibW9iaWxlIjoiMDkxMjgzMjE2NzIiLCJhdWQiOiJyaUMzTFJaX0tqRE5vaE56OXVscV93QzBfeklhIiwiVXNlck9UUFN0YXR1cyI6IkZJTkFMIiwiUGFydHlJZCI6IjUwMDAxMzI3IiwiYXpwIjoicmlDM0xSWl9LakROb2hOejl1bHFfd0MwX3pJYSIsInNjb3BlIjoib3BlbmlkIiwiRm9yY2VDaGFuZ2UiOiJGYWxzZSIsImV4cCI6MTcyNTk1NTY2OCwiaWF0IjoxNzI1OTUyMDY4LCJqdGkiOiIwZDRhZWI1OS05MmUzLTRjMDAtOTBhMy1mZGMyMDhjZDJlNzEifQ.a15OhgyOZOkjlvx4oRPPN13u1Empk6yh0iQvYOmy6n2pyu8Um7KvXlCH6h7kaLl0O5hE9Q3yC_Enz4ZKuAaRcNlp_kn5EFnmtkZAQIkHE5OE5qN2zFdNPRZCuTyeOonoKgudrPXmfWbcZwWZw7FJmVKJAMjAc10qf6n8pqLuZNOpBnTBXRlaR7rvrjFO6yB1Xe1thY9hPVgCLZSwiEtfUGXlclTitYU1uY84abcnt6cP7DZcbm5MB6SoWEFaC-awCfyIU4Hk5I9WnAFoQl8nkeloXDfANeQfeZINwRBOhxk-a8HUyFHyRpQ9xs-N_wgfL-jKFl3rrVQIjcR9SK08NA";
     @Getter
-    final static String USER_CIF = "500001327";
+    static final String USER_CIF = "500001327";
     @Autowired
     CacheManager cacheManager;
     @Autowired
@@ -79,6 +81,8 @@ public class TestHelper {
     ConditionSectionRepository conditionSectionRepository;
     @Autowired
     ConditionTemplateSectionRepository conditionTemplateSectionRepository;
+    @Autowired
+    BannerRepository bannerRepository;
 
     public static void initCifClient() {
         initCifClient("SYSTEM");
@@ -122,12 +126,18 @@ public class TestHelper {
                 "LR_CONDITION_TEMPLATE_PRODUCT",
                 "LR_CONDITION_TEMPLATE_SECTION",
                 "LR_CONDITION_SECTION",
+                "LR_CONDITION_TEMPLATE_GUARANTEE_JOURNEY",
                 "LR_CONDITION_TEMPLATE",
                 "LR_CONFIGURATION",
                 "LR_HINT_PROFILE_HINTS",
                 "LR_PRODUCT_PLAN",
+                "LR_PRODUCT_PROPERTY",
+                "LR_PROPERTY",
                 "LR_PRODUCT",
                 "LR_HINT",
+                "LR_BANNER",
+                "LR_SECTION_ITEM",
+                "LR_SECTION",
                 "LR_HINT_PROFILE"
         );
     }
@@ -140,14 +150,62 @@ public class TestHelper {
         }
     }
 
-    public Product saveAllHintsAndProduct(boolean inquiryRequired, boolean hasPreInitiate) {
+    public Product saveSectionsAndProducts(boolean inquiryRequired, boolean hasPreInitiate) {
+        AtomicReference<SectionItem> primarySectionItem = new AtomicReference<>();
+        List<HintProfile> hintProfiles = hintProfileRepository.findAll().stream().filter(profile -> profile.getName().equals("GENERAL")).toList();
+        AtomicInteger productCode = new AtomicInteger(20);
+        SectionMockHandler.mockActiveSectionList().forEach(section -> {
+            Section savedSection = sectionRepository.saveAndFlush(section);
+            SectionItem sectionItem = new SectionItem();
+            sectionItem.setPriority(1);
+            sectionItem.setVisible(true);
+            sectionItem.setSection(savedSection);
+            sectionItem = sectionItemRepository.saveAndFlush(sectionItem);
+            if (section.getType().equals(SectionType.PRIMARY)) {
+                primarySectionItem.set(sectionItem);
+            }
+
+            if (section.getType().equals(SectionType.GUARANTEE)) {
+                Banner updateBanner = BannerMockHandler.mockUpdateBanners();
+                updateBanner.setSectionItem(sectionItem);
+                bannerRepository.save(updateBanner);
+            } else {
+                Product product = productMockHandler.mockProduct(savedSection.getType());
+                product.setProperties(null);
+                product.setCode(String.valueOf(productCode.get()));
+                product.setCreditEngineInquiryRequired(inquiryRequired);
+                product.setHasPreInitiate(hasPreInitiate);
+                product.setHintProfileId(hintProfiles.get(0).getId());
+                product.setSectionItem(sectionItem);
+                product.setVisibleBanner(true);
+                product.setVisibleInLoanList(true);
+                product.setCancelable(true);
+                productRepository.saveAndFlush(product);
+                productCode.addAndGet(10);
+            }
+        });
+        Product defaultProdut = productMockHandler.mockProduct(SectionType.PRIMARY);
+        defaultProdut.setProperties(null);
+        defaultProdut.setCode("10");
+        defaultProdut.setCreditEngineInquiryRequired(inquiryRequired);
+        defaultProdut.setHasPreInitiate(hasPreInitiate);
+        defaultProdut.setHintProfileId(hintProfiles.get(0).getId());
+        defaultProdut.setSectionItem(primarySectionItem.get());
+        defaultProdut.setVisibleBanner(true);
+        defaultProdut.setVisibleInLoanList(true);
+        defaultProdut.setCancelable(true);
+        defaultProdut = productRepository.saveAndFlush(defaultProdut);
+        return defaultProdut;
+    }
+
+    public void saveAllHintsAndTheirProfile() {
         List<Hint> hints = HintMockHandler.mockHintList();
         hints.forEach(hint -> hint.setId(null));
         //todo add hint repository and use it for inserting hints
         jdbcTemplate.batchUpdate("INSERT INTO LR_HINT (ID, MESSAGE, PLACEHOLDERS, TYPE, POSITION, ALERT_LEVEL, STATE, KEY, HAS_ICON," +
-                "                         MESSAGE_ALIGNMENT," +
-                "                         POSITION_NUMBER, PAGE, STATUS)" +
-                " VALUES (HINT_SEQUENCE.nextval,?,?,?,?,?,?,?,?,?,?,?,?)", new BatchPreparedStatementSetter() {
+                                 "                         MESSAGE_ALIGNMENT," +
+                                 "                         POSITION_NUMBER, PAGE, STATUS)" +
+                                 " VALUES (HINT_SEQUENCE.nextval,?,?,?,?,?,?,?,?,?,?,?,?)", new BatchPreparedStatementSetter() {
 
             public void setValues(PreparedStatement ps, int i) throws SQLException {
                 ps.setString(1, hints.get(i).getMessage());
@@ -193,7 +251,7 @@ public class TestHelper {
         HintProfile savedProfile = hintProfileRepository.saveAndFlush(hintProfile);
         List<Long> hintIds = hintList.stream().map(Hint::getId).toList();
         jdbcTemplate.batchUpdate("INSERT INTO LR_HINT_PROFILE_HINTS (HINT_PROFILE_ID, HINT_ID)" +
-                " VALUES (?,?)", new BatchPreparedStatementSetter() {
+                                 " VALUES (?,?)", new BatchPreparedStatementSetter() {
 
             public void setValues(PreparedStatement ps, int i) throws SQLException {
                 ps.setLong(1, savedProfile.getId());
@@ -204,31 +262,6 @@ public class TestHelper {
                 return hintIds.size();
             }
         });
-
-        Section section = new Section();
-        section.setPriority(1);
-        section.setTitle("test");
-        section.setStatus(SectionStatus.ACTIVE);
-        section.setType(SectionType.PRIMARY);
-        section = sectionRepository.saveAndFlush(section);
-        SectionItem sectionItem = new SectionItem();
-        sectionItem.setPriority(1);
-        sectionItem.setVisible(true);
-        sectionItem.setSection(section);
-        sectionItem = sectionItemRepository.saveAndFlush(sectionItem);
-        List<HintProfile> hintProfiles = hintProfileRepository.findAll().stream().filter(profile -> profile.getName().equals("GENERAL")).toList();
-        Product product = productMockHandler.mockProduct(SectionType.PRIMARY);
-        product.setProperties(null);
-        product.setCode("10");
-        product.setCreditEngineInquiryRequired(inquiryRequired);
-        product.setHasPreInitiate(hasPreInitiate);
-        product.setHintProfileId(hintProfiles.get(0).getId());
-        product.setSectionItem(sectionItem);
-        product.setVisibleBanner(true);
-        product.setVisibleInLoanList(true);
-        product.setCancelable(true);
-        product = productRepository.saveAndFlush(product);
-        return product;
     }
 
     public void saveGrayListFirstStepTemplateForProduct(Product product) {
@@ -279,6 +312,22 @@ public class TestHelper {
         conditionTemplateSectionRepository.saveAll(sectionsForWaitingForInquiry);
     }
 
+    public void saveWaitingForAddGuarantorStateTemplateForProduct(Product product) {
+        ConditionTemplate conditionTemplate = new ConditionTemplate();
+        conditionTemplate.setCode(RandomStringUtils.randomAlphabetic(7));
+        conditionTemplate.setType(ConditionTemplate.Type.MAIN);
+        conditionTemplate.setTitle("test");
+        conditionTemplate.setState(ConditionTemplate.State.WAITING_FOR_ADD_GUARANTOR);
+        conditionTemplate.setDescription("test description");
+        ConditionTemplate savedConditionTemplate = conditionTemplateRepository.saveAndFlush(conditionTemplate);
+
+        List<ConditionTemplateSection> sectionsForWaitingForAddGuarantor = ConditionSectionMockHandler.mockWaitingForAddGuarantorSections();
+        saveConditionSectionsAndItsRelationWithTemplate(sectionsForWaitingForAddGuarantor, conditionTemplate);
+        jdbcTemplate.update("insert into LR_CONDITION_TEMPLATE_PRODUCT (ID, PRODUCT_ID, CONDITION_TEMPLATE_ID) VALUES (1,?,?)", product.getId(), savedConditionTemplate.getId());
+        product.setConditionTemplates(Set.of(conditionTemplate));
+        conditionTemplateSectionRepository.saveAll(sectionsForWaitingForAddGuarantor);
+    }
+
     public void saveConditionSectionsAndItsRelationWithTemplate(List<ConditionTemplateSection> sections, ConditionTemplate conditionTemplate) {
         sections.forEach(conditionTemplateSection -> {
             conditionTemplateSection.setId(null);
@@ -294,5 +343,82 @@ public class TestHelper {
             conditionTemplateSection.setConditionSection(savedSection);
             conditionTemplateSection.setConditionTemplate(conditionTemplate);
         });
+    }
+
+    public void saveRequiredConfigs() {
+        jdbcTemplate.update("insert into LR_CONFIGURATION (ID, CREATED_BY, CREATED_DATE, LAST_MODIFIED_BY, LAST_MODIFIED_DATE, KEY, VALUE, DESCRIPTION, VALUE_TYPE, GROUP_TYPE, GROUP_KEY) VALUES (LR_CONFIGURATION_SEQUENCE.nextval, 1, sysdate, 1, sysdate, 'LOAN_APPLICATION_INQUIRY_REJECTED_DISABLED_MESSAGE','action://toast/display?message=%s days to reinquiry&event.action=reinquiry-disabled','toast error message for re-inquiry unavailable state', 'GENERAL', 'GENERAL', null)");
+    }
+
+    public void saveWaitingForGuarantorApproveStateTemplateForProduct(Product product) {
+        ConditionTemplate conditionTemplate = new ConditionTemplate();
+        conditionTemplate.setCode(RandomStringUtils.randomAlphabetic(7));
+        conditionTemplate.setType(ConditionTemplate.Type.MAIN);
+        conditionTemplate.setTitle("test");
+        conditionTemplate.setState(ConditionTemplate.State.WAITING_FOR_GUARANTOR_APPROVE);
+        conditionTemplate.setDescription("test description");
+        ConditionTemplate savedConditionTemplate = conditionTemplateRepository.saveAndFlush(conditionTemplate);
+
+        List<ConditionTemplateSection> sectionsForWaitingForGuarantorApprove = ConditionSectionMockHandler.mockWaitingGuarantorApproveSections();
+        saveConditionSectionsAndItsRelationWithTemplate(sectionsForWaitingForGuarantorApprove, conditionTemplate);
+        jdbcTemplate.update("insert into LR_CONDITION_TEMPLATE_PRODUCT (ID, PRODUCT_ID, CONDITION_TEMPLATE_ID) VALUES (1,?,?)", product.getId(), savedConditionTemplate.getId());
+        product.setConditionTemplates(Set.of(conditionTemplate));
+        conditionTemplateSectionRepository.saveAll(sectionsForWaitingForGuarantorApprove);
+    }
+
+    public void saveConfiguration(BFFConfigurationEnum bffConfigurationEnum, String value) {
+        jdbcTemplate.execute("""
+                insert into LR_CONFIGURATION (ID, CREATED_BY, CREATED_DATE, LAST_MODIFIED_BY, LAST_MODIFIED_DATE, KEY, VALUE,
+                                                  DESCRIPTION, VALUE_TYPE, GROUP_TYPE, GROUP_KEY)
+                    VALUES (LR_CONFIGURATION_SEQUENCE.nextval, 1, sysdate, 1, sysdate, '%s',
+                            '%s',
+                            'test description', 'GENERAL', 'GENERAL', null)
+                
+                """.formatted(bffConfigurationEnum, value));
+    }
+
+    public void saveNotApprovedAndRolledBackToWaitingForAddGuarantorStateTemplateForProduct(Product product) {
+        ConditionTemplate conditionTemplate = new ConditionTemplate();
+        conditionTemplate.setCode(RandomStringUtils.randomAlphabetic(7));
+        conditionTemplate.setType(ConditionTemplate.Type.MAIN);
+        conditionTemplate.setTitle("test");
+        conditionTemplate.setState(ConditionTemplate.State.NOT_APPROVED_AND_ROLLED_BACK_TO_WAITING_FOR_ADD_GUARANTOR);
+        conditionTemplate.setDescription("test description");
+        ConditionTemplate savedConditionTemplate = conditionTemplateRepository.saveAndFlush(conditionTemplate);
+
+        List<ConditionTemplateSection> sectionsForWaitingForGuarantorApprove = ConditionSectionMockHandler.mockNotApprovedWaitingForAddGuarantorSections();
+        saveConditionSectionsAndItsRelationWithTemplate(sectionsForWaitingForGuarantorApprove, conditionTemplate);
+        jdbcTemplate.update("insert into LR_CONDITION_TEMPLATE_PRODUCT (ID, PRODUCT_ID, CONDITION_TEMPLATE_ID) VALUES (1,?,?)", product.getId(), savedConditionTemplate.getId());
+        product.setConditionTemplates(Set.of(conditionTemplate));
+        conditionTemplateSectionRepository.saveAll(sectionsForWaitingForGuarantorApprove);
+    }
+
+    public void saveGuaranteeWaitingForApprove() {
+        ConditionTemplate conditionTemplate = new ConditionTemplate();
+        conditionTemplate.setCode(RandomStringUtils.randomAlphabetic(7));
+        conditionTemplate.setType(ConditionTemplate.Type.MAIN);
+        conditionTemplate.setTitle("test");
+        conditionTemplate.setState(ConditionTemplate.State.GUARANTEE_WAITING_FOR_APPROVE);
+        conditionTemplate.setDescription("test description");
+        ConditionTemplate savedConditionTemplate = conditionTemplateRepository.saveAndFlush(conditionTemplate);
+
+        List<ConditionTemplateSection> guaranteeWaitingForApproveSections = ConditionSectionMockHandler.getSectionsForGuaranteeWaitingForApprove();
+        saveConditionSectionsAndItsRelationWithTemplate(guaranteeWaitingForApproveSections, conditionTemplate);
+        jdbcTemplate.update("insert into LR_CONDITION_TEMPLATE_GUARANTEE_JOURNEY (ID, JOURNEY_ID, CONDITION_TEMPLATE_ID) VALUES (1,?,?)", null, savedConditionTemplate.getId());
+        conditionTemplateSectionRepository.saveAll(guaranteeWaitingForApproveSections);
+    }
+
+    public void saveGuaranteeWaitingForOtherApprove() {
+        ConditionTemplate conditionTemplate = new ConditionTemplate();
+        conditionTemplate.setCode(RandomStringUtils.randomAlphabetic(7));
+        conditionTemplate.setType(ConditionTemplate.Type.MAIN);
+        conditionTemplate.setTitle("test");
+        conditionTemplate.setState(ConditionTemplate.State.GUARANTEE_WAITING_FOR_OTHER_APPROVE);
+        conditionTemplate.setDescription("test description");
+        ConditionTemplate savedConditionTemplate = conditionTemplateRepository.saveAndFlush(conditionTemplate);
+
+        List<ConditionTemplateSection> guaranteeWaitingForOtherApproveSections = ConditionSectionMockHandler.getSectionsForGuaranteeWaitingForOtherApprove();
+        saveConditionSectionsAndItsRelationWithTemplate(guaranteeWaitingForOtherApproveSections, conditionTemplate);
+        jdbcTemplate.update("insert into LR_CONDITION_TEMPLATE_GUARANTEE_JOURNEY (ID, JOURNEY_ID, CONDITION_TEMPLATE_ID) VALUES (1,?,?)", null, savedConditionTemplate.getId());
+        conditionTemplateSectionRepository.saveAll(guaranteeWaitingForOtherApproveSections);
     }
 }

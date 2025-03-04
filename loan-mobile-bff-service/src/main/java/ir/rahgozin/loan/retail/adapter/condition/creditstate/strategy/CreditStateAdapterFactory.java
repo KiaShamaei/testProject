@@ -39,4 +39,11 @@ public class CreditStateAdapterFactory {
         log.info("return credit state adapter strategy by credit state status: {}, strategy name: {}", creditStateStatus, strategyName);
         return creditStateAdapters.get(strategyName);
     }
+
+    public CreditStateAdapterStrategy getAdapterBasedOnProductStatus(boolean isWhiteList) {
+        log.info("get credit state adapter strategy by product status, is white-list: {}", isWhiteList);
+        CreditStateStrategyName strategyName = isWhiteList ? CreditStateStrategyName.WHITE_LIST : CreditStateStrategyName.GRAY_LIST;
+        log.info("return credit state adapter strategy by product status, is white-list: {}, strategy name: {}", isWhiteList, strategyName);
+        return creditStateAdapters.get(strategyName);
+    }
 }

@@ -5,12 +5,17 @@ import com.blubank.commons.types.util.NumberUtil;
 import com.google.protobuf.ByteString;
 import com.google.protobuf.Duration;
 import com.ibm.icu.number.NumberFormatter;
+import io.minio.GetPresignedObjectUrlArgs;
+import io.minio.MinioClient;
+import io.minio.http.Method;
 import ir.rahgozin.common.dateutils.CurrentDateUtils;
 import ir.rahgozin.common.tokenmanager.SecurityUtils;
+import ir.rahgozin.loan.common.config.SystemConfig;
 import ir.rahgozin.loan.common.dto.TenorCode;
 import ir.rahgozin.loan.common.dto.TenorDto;
 import ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
+import ir.rahgozin.loan.common.exception.LogUtils;
 import ir.rahgozin.loan.common.utils.BigDecimalUtils;
 import ir.rahgozin.loan.retail.client.exception.ExternalServiceErrorCodeEnums;
 import ir.rahgozin.loan.retail.client.loanonboarding.ProductOnboardingFeignHandler;
@@ -53,6 +58,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 import solutions.saman.base.AmountRange;
@@ -61,6 +67,7 @@ import solutions.saman.bluebank.services.LoanInitiateApplicationRequest;
 import solutions.saman.bluebank.services.LoanInitiateApplicationResponse;
 
 import java.math.BigDecimal;
+import java.net.URL;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
@@ -86,6 +93,12 @@ public class WhatIfServiceImpl implements WhatIfService {
     final WhatIfServiceMapper mapper;
     final HintMapper hintMapper;
     final GlobalAppInfo globalAppInfo;
+    final MinioClient minioClient;
+    final SystemConfig systemConfig;
+
+
+    public static final String TERMS_CONDITION_TEMPLATE_BUCKET_NAME = "loan-terms-condition";
+
 
     public LoanInitiateApplicationResponse whatIf(LoanInitiateApplicationRequest request) {
         String productCode;
@@ -134,6 +147,7 @@ public class WhatIfServiceImpl implements WhatIfService {
                 hintMapper.toHintPages(List.of(HintPage.CALCULATOR_PAGE,HintPage.LOAN_APPLICATION_REGISTER)));
 
         LoanApplicationStepCustomizeProduct.Builder customizeProductBuilder = LoanApplicationStepCustomizeProduct.newBuilder();
+        setTerms(product, customizeProductBuilder);
         setProductDescription(productStatusDto.getCode(), hints, customizeProductBuilder, cif, isWhiteList, isGrayList);
         setHintList(customizeProductBuilder, hints, productStatusDto.getCode(), cif, isWhiteList, isGrayList);
         List<LoanHint> discountHints = getLoanHintsByKeys(hints, productStatusDto.getCode(), cif,
@@ -145,10 +159,10 @@ public class WhatIfServiceImpl implements WhatIfService {
                         .setCustomizeProduct(customizeProductBuilder.addAllHints(buildAllHints(productStatusDto, hints))
                                 .addAllPrincipalCustomizations(whatIfDto.getLoanSchedules().stream()
                                         .map(whatifItem -> {
-                                            var customizationPrincipal = mapper.toLoanApplicationCustomizationPrincipal(whatifItem, whatIfDto.getSettlementFullyGrantMonth());
-                                            customizationPrincipal = fillDiscountAmountsAndHints(discountHints,
+                                            var customizationPrincipal = mapper.toLoanApplicationCustomizationPrincipal(whatifItem, productStatusDto.getGuarantorsCount());
+                                            customizationPrincipal = fillDiscountAmountsAndHintsAndGuarantorsCount(discountHints,
                                                     whatifItem, whatIfDto.getSettlementFullyGrantMonth(),
-                                                    customizationPrincipal.toBuilder());
+                                                    customizationPrincipal.toBuilder(), productStatusDto.getGuarantorsCount());
                                             return customizationPrincipal;
                                         }).collect(Collectors.toList()))
                                 .build()))
@@ -164,6 +178,41 @@ public class WhatIfServiceImpl implements WhatIfService {
                 .setContext(protoMapperUtil.buildResponseContext(request.getContext().getRequestId()))
                 .setLoanApplication(loanApplication)
                 .build();
+    }
+
+    private void setTerms(Product product, LoanApplicationStepCustomizeProduct.Builder customizeProductBuilder) {
+        var terms = productService.getByProduct(product);
+        LoanProductTermsAndCondition.Builder termsBuilder = LoanProductTermsAndCondition.newBuilder();
+        HashMap<String, String> header = new HashMap<>();
+        header.put("response-content-type", MediaType.TEXT_HTML_VALUE);
+        URL minioURL;
+        try {
+            var args = GetPresignedObjectUrlArgs.builder()
+                    .bucket(TERMS_CONDITION_TEMPLATE_BUCKET_NAME)
+                    .object("product".concat("_").concat(product.getCode()).concat(".html"))
+                    .method(Method.GET)
+                    .extraQueryParams(header)
+                    .expiry(systemConfig.getMinioConfig().getDownloadExpiration())
+                    .build();
+            var minioObject = minioClient.getPresignedObjectUrl(args) ;
+            if (minioObject == null) {
+                log.error("Failed to generatePresigned URL: minioObject is null");
+                throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_BAD_REQUEST_INPUT);
+            }
+            minioURL = new URL(minioObject);
+        } catch (Exception e) {
+            log.error(LogUtils.getErrorPattern(e));
+            throw new RuntimeException(e);
+        }
+        var link = systemConfig.getMinioConfig().getDownloadAddress() + minioURL.getPath() + "?" + minioURL.getQuery();
+
+        if (terms.isPresent()) {
+            termsBuilder.setTitle(terms.get().getTitle());
+            termsBuilder.setLinkTitle(terms.get().getLinkTitle());
+            termsBuilder.setTermConditionLink(link);
+            termsBuilder.setErrorMessage(terms.get().getErrorMessage());
+            customizeProductBuilder.setLoanProductTermsCondition(termsBuilder);
+        }
     }
 
     @RequiredArgsConstructor
@@ -385,8 +434,8 @@ public class WhatIfServiceImpl implements WhatIfService {
         return loanHints;
     }
 
-    private LoanApplicationCustomizationPrincipal fillDiscountAmountsAndHints(List<LoanHint> discountHints, GetWhatifDto.WhatifItem whatifItem, Integer settlementFullyGrantMonth,
-                                                                              LoanApplicationCustomizationPrincipal.Builder builder) {
+    private LoanApplicationCustomizationPrincipal fillDiscountAmountsAndHintsAndGuarantorsCount(List<LoanHint> discountHints, GetWhatifDto.WhatifItem whatifItem, Integer settlementFullyGrantMonth,
+                                                                                                LoanApplicationCustomizationPrincipal.Builder builder, Integer guarantorsCount) {
         IntStream.range(0, builder.getCasesList().size()).forEach(i -> {
             LoanApplicationCustomizationCase.Builder caseBuilder = builder.getCases(i).toBuilder();
             GetWhatifDto.WhatifRepaymentOptions option = whatifItem.getRepaymentOptions().get(i);
@@ -418,6 +467,7 @@ public class WhatIfServiceImpl implements WhatIfService {
                     caseBuilder.addAllHints(discountNotAppliedNotes);
                 }
             }
+            Optional.ofNullable(guarantorsCount).ifPresent(caseBuilder::setRequiredGuarantorsCount);
             builder.setCases(i, caseBuilder.build());
         });
         return builder.build();

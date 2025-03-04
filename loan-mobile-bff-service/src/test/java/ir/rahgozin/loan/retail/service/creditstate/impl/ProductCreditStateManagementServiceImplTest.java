@@ -23,7 +23,9 @@ import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtilImpl;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtilImpl;
 import ir.rahgozin.loan.retail.model.dto.PrimaryLoanSummaryDto;
 import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
+import ir.rahgozin.loan.retail.model.mapper.GuarantorMapperImpl;
 import ir.rahgozin.loan.retail.repository.hint.HintProfileRepository;
+import ir.rahgozin.loan.retail.repository.hint.HintRepository;
 import ir.rahgozin.loan.retail.service.banneralert.BannerAlertService;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.retail.service.creditstate.ProductCreditStateManagementService;
@@ -83,7 +85,8 @@ import static org.mockito.Mockito.when;
         HintMapperImpl.class,
         HintProfileServiceImpl.class,
         HintMockHandler.class,
-        LoanSummaryServiceMapperImpl.class
+        LoanSummaryServiceMapperImpl.class,
+        GuarantorMapperImpl.class
 })
 class ProductCreditStateManagementServiceImplTest extends BaseUnitTest {
     @Autowired
@@ -130,6 +133,8 @@ class ProductCreditStateManagementServiceImplTest extends BaseUnitTest {
     CreditEngineMockHandler creditEngineMockHandler;
     @MockBean
     HintProfileRepository hintProfileRepository;
+    @MockBean
+    HintRepository hintRepository;
 
     MockedStatic<SecurityUtils> securityUtilsMockedStatic;
 

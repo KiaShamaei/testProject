@@ -39,7 +39,8 @@ public class ProductGrayListManagementServiceImpl implements ProductGrayListMana
         }
 
         if (visibleProduct.getSectionItem().getSection().getType() == SectionType.PRIMARY
-            && availableVisibleProduct.getProductStatus() == ProductAvailabilityStatus.AVAILABLE) {
+            && availableVisibleProduct.getProductStatus() == ProductAvailabilityStatus.AVAILABLE
+            && BigDecimalUtils.isGreaterThan(availableVisibleProduct.getMaxAmount(), BigDecimal.ZERO)) {
             return false;
         }
 

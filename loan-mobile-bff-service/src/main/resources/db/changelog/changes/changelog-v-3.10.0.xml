@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <property name="now" value="sysdate" dbms="oracle"/>
+    <property name="now" value="CURRENT_TIMESTAMP()" dbms="h2"/>
+
+
+    <changeSet id="create_LR_CONDITION_TEMPLATE_GUARANTEE_JOURNEY_SEQUENCE" author="rasoul">
+        <sql>
+            CREATE SEQUENCE LR_CONDITION_TEMPLATE_GUARANTEE_JOURNEY_SEQUENCE
+                INCREMENT BY 1
+                MAXVALUE 9999999999
+                MINVALUE 1 CACHE 20
+	            START WITH 1
+                ORDER;
+        </sql>
+    </changeSet>
+
+    <changeSet id="create_LR_CONDITION_TEMPLATE_GUARANTEE_JOURNEY" author="rasoul">
+        <sql>
+            CREATE TABLE LR_CONDITION_TEMPLATE_GUARANTEE_JOURNEY
+            (
+                ID                    NUMBER(10) NOT NULL,
+                CONDITION_TEMPLATE_ID NUMBER(10) NOT NULL,
+                JOURNEY_ID            NUMBER(10),
+                CONSTRAINT PK_LR_CONDITION_TEMPLATE_GUARANTEE_JOURNEY PRIMARY KEY (ID)
+            );
+        </sql>
+    </changeSet>
+
+    <changeSet id="add_constraint_FK_LR_CONDITION_TEMPLATE_ID_LR_CONDITION_TEMPLATE_GUARANTEE_JOURNEY" author="rasoul">
+        <sql>
+            ALTER TABLE LR_CONDITION_TEMPLATE_GUARANTEE_JOURNEY
+                ADD CONSTRAINT FK_LR_CONDITION_TEMPLATE_ID FOREIGN KEY (CONDITION_TEMPLATE_ID) REFERENCES LR_CONDITION_TEMPLATE (ID);
+        </sql>
+    </changeSet>
+</databaseChangeLog>

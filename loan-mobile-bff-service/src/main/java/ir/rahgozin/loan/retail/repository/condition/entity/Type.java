@@ -65,6 +65,27 @@ public enum Type {
         public Object createDTO(String content) {
             return mapToDto(content, FailureStateDTO.class);
         }
+    },
+    /*Guarantor Component*/
+    GUARANTOR_COMPONENT {
+        @Override
+        public Object createDTO(String content) {
+            return mapToDto(content, GuarantorComponentDTO.class);
+        }
+    },
+    /*Hint Wrapper*/
+    HINT_WRAPPER {
+        @Override
+        public Object createDTO(String content) {
+            return mapToDto(content, HintWrapperDTO.class);
+        }
+    },
+    /*Loan Detail*/
+    LOAN_DETAIL {
+        @Override
+        public Object createDTO(String content) {
+            return mapToDto(content, LoanDetailDTO.class);
+        }
     };
 
     public abstract Object createDTO(String content);
