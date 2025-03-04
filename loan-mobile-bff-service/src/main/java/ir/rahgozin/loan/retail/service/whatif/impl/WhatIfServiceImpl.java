@@ -181,32 +181,33 @@ public class WhatIfServiceImpl implements WhatIfService {
     }
 
     private void setTerms(Product product, LoanApplicationStepCustomizeProduct.Builder customizeProductBuilder) {
+        log.info("Product on showing terms and conditions {}", product);
         var terms = productService.getByProduct(product);
-        LoanProductTermsAndCondition.Builder termsBuilder = LoanProductTermsAndCondition.newBuilder();
-        HashMap<String, String> header = new HashMap<>();
-        header.put("response-content-type", MediaType.TEXT_HTML_VALUE);
-        URL minioURL;
-        try {
-            var args = GetPresignedObjectUrlArgs.builder()
+        log.info("Terms of Product {} is {} or null", product, terms);
+        if (terms.isPresent()) {
+            LoanProductTermsAndCondition.Builder termsBuilder = LoanProductTermsAndCondition.newBuilder();
+            HashMap<String, String> header = new HashMap<>();
+            header.put("response-content-type", MediaType.TEXT_HTML_VALUE);
+            URL minioURL = null;
+            try {
+                var args = GetPresignedObjectUrlArgs.builder()
                     .bucket(TERMS_CONDITION_TEMPLATE_BUCKET_NAME)
                     .object("product".concat("_").concat(product.getCode()).concat(".html"))
                     .method(Method.GET)
                     .extraQueryParams(header)
                     .expiry(systemConfig.getMinioConfig().getDownloadExpiration())
                     .build();
-            var minioObject = minioClient.getPresignedObjectUrl(args) ;
-            if (minioObject == null) {
-                log.error("Failed to generatePresigned URL: minioObject is null");
-                throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_BAD_REQUEST_INPUT);
+                log.info("Args on terms and condition methods {}", args);
+                var minioObject = minioClient.getPresignedObjectUrl(args);
+                if (minioObject == null) {
+                    log.error("Failed to generate Pre signed URL: minioObject is null");
+                    throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_BAD_REQUEST_INPUT);
+                }
+                minioURL = new URL(minioObject);
+            } catch (Exception e) {
+                log.error(LogUtils.getErrorPattern(e));
             }
-            minioURL = new URL(minioObject);
-        } catch (Exception e) {
-            log.error(LogUtils.getErrorPattern(e));
-            throw new RuntimeException(e);
-        }
-        var link = systemConfig.getMinioConfig().getDownloadAddress() + minioURL.getPath() + "?" + minioURL.getQuery();
-
-        if (terms.isPresent()) {
+            var link = systemConfig.getMinioConfig().getDownloadAddress() + minioURL.getPath() + "?" + minioURL.getQuery();
             termsBuilder.setTitle(terms.get().getTitle());
             termsBuilder.setLinkTitle(terms.get().getLinkTitle());
             termsBuilder.setTermConditionLink(link);
