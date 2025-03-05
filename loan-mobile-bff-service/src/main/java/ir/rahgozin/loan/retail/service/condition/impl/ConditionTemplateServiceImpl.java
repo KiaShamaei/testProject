@@ -90,11 +90,11 @@ public class ConditionTemplateServiceImpl implements ConditionTemplateService {
     }
 
     private ConditionTemplate.State getTemplateStateBasedOnLoanApplication(GetLoanApplicationDto loanApplicationDto) {
-        if (Objects.isNull(loanApplicationDto.getGuarantorsCount())) {
+        //if (Objects.isNull(loanApplicationDto.getGuarantorsCount())) {
             return conditionTemplateMapper.toTemplateState(loanApplicationDto.getLoanApplicationStatus());
-        }
+        //}
 
-        List<GuarantorDTO> guarantorDTOS = Optional.ofNullable(loanApplicationDto.getGuarantors())
+      /*  List<GuarantorDTO> guarantorDTOS = Optional.ofNullable(loanApplicationDto.getGuarantors())
                 .orElse(new ArrayList<>());
         boolean hasNotApprovedGuarantor = guarantorDTOS.stream().anyMatch(guarantorDTO -> guarantorDTO.getStatus().equals(GuarantorDTO.GuarantorStatus.NOT_APPROVED));
         switch (loanApplicationDto.getLoanApplicationStatus()) {
@@ -115,7 +115,7 @@ public class ConditionTemplateServiceImpl implements ConditionTemplateService {
                 log.info("appropriate template state for guarantor based product not found, product code: {}, application status: {}", loanApplicationDto.getCreditProductCode(), loanApplicationDto.getLoanApplicationStatus());
                 throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_PRODUCT_EMPTY_STATE);
             }
-        }
+        }*/
     }
 
     private ConditionTemplate.State getTemplateStateWithoutCreditState(CustomerProductDetailDTO customerProductDetailDTO) {
