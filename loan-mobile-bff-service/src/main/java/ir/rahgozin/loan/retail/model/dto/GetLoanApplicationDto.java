@@ -35,6 +35,10 @@ public class GetLoanApplicationDto {
     Integer guarantorsCount;
     List<GuarantorDTO> guarantors;
 
+    public List<GuarantorDTO> getGuarantors() {
+        return null;
+    }
+
     public enum Status {
         WAITING_FOR_INQUIRY,
         WAITING_FOR_SIGN,
