@@ -20,9 +20,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 
 import static ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate.State.*;
@@ -91,7 +89,7 @@ public class ConditionTemplateServiceImpl implements ConditionTemplateService {
 
     private ConditionTemplate.State getTemplateStateBasedOnLoanApplication(GetLoanApplicationDto loanApplicationDto) {
         //if (Objects.isNull(loanApplicationDto.getGuarantorsCount())) {
-            return conditionTemplateMapper.toTemplateState(loanApplicationDto.getLoanApplicationStatus());
+        return conditionTemplateMapper.toTemplateState(loanApplicationDto.getLoanApplicationStatus());
         //}
 
       /*  List<GuarantorDTO> guarantorDTOS = Optional.ofNullable(loanApplicationDto.getGuarantors())

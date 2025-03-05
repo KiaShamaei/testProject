@@ -114,9 +114,6 @@ public enum MessageKey {
     CONDITION_CREDIT_STATE_BADGE_ACTIVE("condition.credit.state.badge.active"),
     CONDITION_CREDIT_STATE_BADGE_INACTIVE("condition.credit.state.badge.inactive"),
     CONDITION_CREDIT_STATE_BADGE_WAITING_FOR_ACTIVATION("condition.credit.state.badge.waiting_for_activation"),
-
-    LOAN_PRODUCT_PREFIX("loan.product.prefix"),
-
     //guarantor
     GUARANTOR_WORD("guarantor.word"),
     GUARANTOR_WAITING_FOR_APPROVE_STATUS("guarantor.status.waiting.for.approve"),
