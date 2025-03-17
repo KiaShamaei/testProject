@@ -121,7 +121,7 @@ class PreInitiateServiceImplTest extends BaseUnitTest {
 
         LoanApplicationPreInitiateResponse loanApplicationPreInitiateResponse = preInitiateService.preInitiate(request);
 
-        assertEquals(MessageUtil.getMessage(MessageKey.LOAN_PRODUCT_PREFIX).concat(productStatusDto.getName()), loanApplicationPreInitiateResponse.getLoanApplicationPreInitiate().getTitle());
+        assertEquals(productStatusDto.getName(), loanApplicationPreInitiateResponse.getLoanApplicationPreInitiate().getTitle());
         assertEquals(productStatusDto.getMaxAmount().toString(), loanApplicationPreInitiateResponse.getLoanApplicationPreInitiate().getAvailableAmount().getValue().getRawValue());
         assertEquals(userActionDtos.get(0).getDescription(), loanApplicationPreInitiateResponse.getLoanApplicationPreInitiate().getActions(0).getTitle());
         assertEquals(userActionDtos.get(0).getReferenceNumber(), loanApplicationPreInitiateResponse.getLoanApplicationPreInitiate().getActions(0).getId());

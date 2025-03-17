@@ -20,9 +20,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 
 import static ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate.State.*;

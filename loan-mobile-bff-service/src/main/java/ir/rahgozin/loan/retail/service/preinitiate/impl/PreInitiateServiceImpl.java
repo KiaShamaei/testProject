@@ -8,11 +8,9 @@ import ir.rahgozin.loan.retail.client.creditengine.model.CreditEngineCustomerAct
 import ir.rahgozin.loan.retail.client.loanonboarding.ProductOnboardingFeignHandler;
 import ir.rahgozin.loan.retail.infrastructure.exception.MobileExceptionErrorCodeEnum;
 import ir.rahgozin.loan.retail.infrastructure.utils.BffSystemConfig;
-import ir.rahgozin.loan.retail.infrastructure.utils.MessageUtil;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtil;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.retail.model.enumuration.HintKey;
-import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
 import ir.rahgozin.loan.retail.repository.hint.entity.Hint;
 import ir.rahgozin.loan.retail.repository.product.entity.Product;
 import ir.rahgozin.loan.retail.service.hint.HintManagementService;
@@ -66,7 +64,7 @@ public class PreInitiateServiceImpl implements PreInitiateService {
 
         setHints(product, productStatusDto, loanApplicationPreinitiateBuilder);
 
-        loanApplicationPreinitiateBuilder.setTitle(MessageUtil.getMessage(MessageKey.LOAN_PRODUCT_PREFIX).concat(productStatusDto.getName()));
+        loanApplicationPreinitiateBuilder.setTitle(productStatusDto.getName());
 
         loanApplicationPreinitiateBuilder.setAvailableAmount(protoMapperUtil.mapAmount(productStatusDto.getMaxAmount()));
 
