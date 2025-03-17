@@ -89,7 +89,7 @@ public class ConditionTemplateServiceImpl implements ConditionTemplateService {
 
     private ConditionTemplate.State getTemplateStateBasedOnLoanApplication(GetLoanApplicationDto loanApplicationDto) {
         //if (Objects.isNull(loanApplicationDto.getGuarantorsCount())) {
-        return conditionTemplateMapper.toTemplateState(loanApplicationDto.getLoanApplicationStatus());
+            return conditionTemplateMapper.toTemplateState(loanApplicationDto.getLoanApplicationStatus());
         //}
 
       /*  List<GuarantorDTO> guarantorDTOS = Optional.ofNullable(loanApplicationDto.getGuarantors())
