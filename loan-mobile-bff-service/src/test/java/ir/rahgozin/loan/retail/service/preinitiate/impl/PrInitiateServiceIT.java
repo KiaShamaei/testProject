@@ -5,9 +5,7 @@ import ir.rahgozin.loan.retail.base.BaseIntegrationTest;
 import ir.rahgozin.loan.retail.base.TestHelper;
 import ir.rahgozin.loan.retail.client.creditengine.model.CreditEngineCustomerActionDto;
 import ir.rahgozin.loan.retail.config.FeignClientsConstant;
-import ir.rahgozin.loan.retail.infrastructure.utils.MessageUtil;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
-import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
 import ir.rahgozin.loan.retail.repository.product.entity.Product;
 import ir.rahgozin.loan.retail.service.preinitiate.PreInitiateService;
 import ir.rahgozin.loan.retail.utils.WireMockFactory;
@@ -57,7 +55,7 @@ class PrInitiateServiceIT extends BaseIntegrationTest {
                 .build();
 
         LoanApplicationPreInitiateResponse loanApplicationPreInitiateResponse = preInitiateService.preInitiate(request);
-        assertEquals(MessageUtil.getMessage(MessageKey.LOAN_PRODUCT_PREFIX).concat(productStatusDtos.get(0).getName()), loanApplicationPreInitiateResponse.getLoanApplicationPreInitiate().getTitle());
+        assertEquals(productStatusDtos.get(0).getName(), loanApplicationPreInitiateResponse.getLoanApplicationPreInitiate().getTitle());
         assertEquals(productStatusDtos.get(0).getMaxAmount().toString(), loanApplicationPreInitiateResponse.getLoanApplicationPreInitiate().getAvailableAmount().getValue().getRawValue());
         assertEquals(customerActions.get(0).getDescription(), loanApplicationPreInitiateResponse.getLoanApplicationPreInitiate().getActions(0).getTitle());
         assertEquals(customerActions.get(0).getReferenceNumber(), loanApplicationPreInitiateResponse.getLoanApplicationPreInitiate().getActions(0).getId());

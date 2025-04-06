@@ -41,6 +41,7 @@ public class GetLoanApplicationDto {
     boolean borrowerSigned;
     List<GuarantorDTO> guarantors;
 
+
     public enum Status {
         WAITING_FOR_INQUIRY,
         WAITING_FOR_SIGN,
