@@ -20,8 +20,7 @@ import ir.rahgozin.loan.retail.infrastructure.utils.ImageAssetFactory;
 import ir.rahgozin.loan.retail.infrastructure.utils.ProtoMathUtil;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtilImpl;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtilImpl;
-import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
-import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
+import ir.rahgozin.loan.retail.model.dto.*;
 import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.retail.model.mapper.GuarantorMapperImpl;
 import ir.rahgozin.loan.retail.repository.bffconfiguration.entity.BFFConfiguration;
@@ -41,10 +40,7 @@ import ir.rahgozin.loan.retail.service.productgraylist.ProductGrayListService;
 import ir.rahgozin.loan.retail.service.productgraylist.impl.ProductGrayListManagementServiceImpl;
 import ir.rahgozin.loan.retail.service.productplan.impl.ProductPlanServiceImpl;
 import ir.rahgozin.loan.retail.service.productplan.mapper.ProductPlanServiceMapperImpl;
-import ir.rahgozin.loan.retail.utils.mockhandler.CreditEngineMockHandler;
-import ir.rahgozin.loan.retail.utils.mockhandler.ImageAssetFactoryMockHandler;
-import ir.rahgozin.loan.retail.utils.mockhandler.LoanApplicationMockHandler;
-import ir.rahgozin.loan.retail.utils.mockhandler.ProductMockHandler;
+import ir.rahgozin.loan.retail.utils.mockhandler.*;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import org.junit.jupiter.api.AfterEach;
@@ -57,6 +53,8 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import solutions.saman.bluebank.LoanApplicationCustomization;
 import solutions.saman.bluebank.services.LoanRegisterApplicationRequest;
+import solutions.saman.bluebank.services.LoanSignContractRequest;
+import solutions.saman.bluebank.services.LoanSignContractResponse;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -222,6 +220,74 @@ class SelfFacadeServiceImplTest extends BaseUnitTest {
         when(productPlanRepository.findAllByProduct_CodeAndEnabledOrderByFromAmount(anyString(), anyBoolean()))
                 .thenReturn(List.of(productPlan));
         assertThrows(LoanGeneralException.class, () -> selfFacadeService.registerLoanApplication(UUID.randomUUID().toString(), request));
+    }
+
+    @Test
+    void givenLoanSignContractRequest_whenRequestIsFromGuarantor_thenSingIsSuccessful() {
+        var requestId = UUID.randomUUID().toString();
+        GetLoanApplicationDto loanApplicationDto = LoanApplicationMockHandler.mockGetLoanApplicationDtoWithGuarantor(GetLoanApplicationDto.Status.WAITING_FOR_SIGN, 2, 2);
+        //set client cif as one of guarantors
+        loanApplicationDto.getGuarantors().get(0).setCif("10003333");
+        when(loanOriginationFeignHandler.getLoanApplicationByReference(anyString()))
+                .thenReturn(loanApplicationDto);
+        when(productService.getByCode(anyString()))
+                .thenReturn(productMockHandler.mockProductWithPreInitiateState());
+
+        GuaranteeGuarantorDto guaranteeGuarantorDto = GuaranteeGuarantorDto.builder()
+                .guaranteeId("123456677")
+                .loanApplicationReference(loanApplicationDto.getLoanApplicationReference())
+                .build();
+
+        when(loanOriginationFeignHandler.getGuaranteeGuarantorByCif(anyString(), anyString()))
+                .thenReturn(guaranteeGuarantorDto);
+
+        LoanGuaranteeDTO loanGuaranteeDTO = GuaranteeMockHandler.mockLoanGuaranteeDTO(
+                List.of(GuarantorDTO.GuarantorStatus.SIGNED,
+                        GuarantorDTO.GuarantorStatus.SIGNED)
+        );
+
+        when(loanOriginationFeignHandler.signLoanApplicationByGuarantor(anyString(), anyString()))
+                .thenReturn(loanGuaranteeDTO);
+
+        LoanSignContractRequest loanSignContractRequest = LoanSignContractRequest.newBuilder()
+                .setLoanApplicationId(loanApplicationDto.getLoanApplicationReference())
+                .build();
+
+        LoanSignContractResponse loanSignContractResponse = selfFacadeService.signContract(requestId, loanSignContractRequest);
+
+        assertEquals(loanApplicationDto.getLoanApplicationReference(), loanSignContractResponse.getLoanApplication().getId());
+    }
+
+    @Test
+    void givenLoanSignContractRequest_whenRequestIsFromNoneOfGuarantorsOrCustomer_thenThrowsException() {
+        var requestId = UUID.randomUUID().toString();
+        GetLoanApplicationDto loanApplicationDto = LoanApplicationMockHandler.mockGetLoanApplicationDtoWithGuarantor(GetLoanApplicationDto.Status.WAITING_FOR_SIGN, 2, 2);
+        when(loanOriginationFeignHandler.getLoanApplicationByReference(anyString()))
+                .thenReturn(loanApplicationDto);
+        when(productService.getByCode(anyString()))
+                .thenReturn(productMockHandler.mockProductWithPreInitiateState());
+
+        GuaranteeGuarantorDto guaranteeGuarantorDto = GuaranteeGuarantorDto.builder()
+                .guaranteeId("123456677")
+                .loanApplicationReference(loanApplicationDto.getLoanApplicationReference())
+                .build();
+
+        when(loanOriginationFeignHandler.getGuaranteeGuarantorByCif(anyString(), anyString()))
+                .thenReturn(guaranteeGuarantorDto);
+
+        LoanGuaranteeDTO loanGuaranteeDTO = GuaranteeMockHandler.mockLoanGuaranteeDTO(
+                List.of(GuarantorDTO.GuarantorStatus.SIGNED,
+                        GuarantorDTO.GuarantorStatus.SIGNED)
+        );
+
+        when(loanOriginationFeignHandler.signLoanApplicationByGuarantor(anyString(), anyString()))
+                .thenReturn(loanGuaranteeDTO);
+
+        LoanSignContractRequest loanSignContractRequest = LoanSignContractRequest.newBuilder()
+                .setLoanApplicationId(loanApplicationDto.getLoanApplicationReference())
+                .build();
+
+        assertThrows(LoanGeneralException.class, () -> selfFacadeService.signContract(requestId, loanSignContractRequest));
     }
 
     @AfterEach

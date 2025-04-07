@@ -227,7 +227,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
             String maximumInstallments = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_MAXIMUM_INSTALLMENTS).getStringValue();
             String interestRate = bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.LOYALTY_CARD_INTEREST_RATE).getStringValue();
 
-            boolean isObservable = CollectionUtils.isEmpty(availableProducts) ? true : false;
+            boolean isObservable = CollectionUtils.isEmpty(availableProducts);
 
             if (isObservable && !CollectionUtils.isEmpty(productCodes)) {
                 log.info("Cif:{} Is Eligible To Have Loyalty Banner Card With Red Color.", cif);
@@ -414,7 +414,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     @Transactional
     public LoanSignContractResponse signContract(String requestId, LoanSignContractRequest request) {
         GetLoanApplicationDto getLoanApplicationDto = loanOriginationFeignHandler.getLoanApplicationByReference(request.getLoanApplicationId());
-        validateAccess(getLoanApplicationDto);
+        validateCustomerOrGuarantorAccess(getLoanApplicationDto);
         SignLoanApplicationCommand signCommand = mapper.mapSignLoanApplicationCommand(requestId, request);
         if (request.hasChallenge()) {
             signCommand.setSignature(Base64.getEncoder().encodeToString(request.getChallenge().getSignature().toByteArray()));
@@ -435,7 +435,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
         String loanApplicationRef = request.getContractNumber().split("/")[0];
         GetLoanApplicationDto loanApplicationDto = loanOriginationFeignHandler.getLoanApplicationByReference(loanApplicationRef);
-        validateAccess(loanApplicationDto);
+        validateCustomerOrGuarantorAccess(loanApplicationDto);
         CreateContractDownloadLinkCommand command
             = new CreateContractDownloadLinkCommand(loanApplicationRef, CreateContractDownloadLinkCommand.ReportType.valueOf(reportType.name()));
         String downloadLink = loanOriginationFeignHandler.createCustomerContractDownloadLink(command);
@@ -450,7 +450,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     public LoanGetSignatureDataResponse getPdfContractHash(String requestId, LoanGetSignatureDataRequest request) {
         CreateContractDraftCommand createContractDraftCommand = mapper.toCreateContractDraftCommand(requestId, request);
         GetLoanApplicationDto loanApplicationDto = loanOriginationFeignHandler.getLoanApplicationByReference(request.getLoanApplicationId());
-        validateAccess(loanApplicationDto);
+        validateCustomerOrGuarantorAccess(loanApplicationDto);
         DraftContractDto draftContractDto = loanOriginationFeignHandler.createContractDraft(createContractDraftCommand);
         return LoanGetSignatureDataResponse.newBuilder()
             .setMessageDigest(GeneralTypeUtils.base64StringToByteArray(draftContractDto.getHash()))
@@ -508,35 +508,6 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 .subtract(aggregatedInstallmentPenaltyDto.getAggregatedUnpaidExtraPenaltyAmount().get())))
             .setActualRepaymentAmount(protoMapperUtil.mapAmount(aggregatedInstallmentPenaltyDto.getAggregatedUnpaidRepaymentAmount().get()))
             .build();
-    }
-
-    private List<LoanProductProperty> generateMockLoanProductPropertyList() {
-        List<LoanProductProperty> loanProductPropertyList = new ArrayList<>();
-        loanProductPropertyList.add(LoanProductProperty.newBuilder()
-            .setType(LoanProductPropertyType.LOAN_PRODUCT_PROPERTY_TYPE_PLAIN)
-            .setValue("this is plain").build());
-        return loanProductPropertyList;
-    }
-
-    private List<LoanHint> generateMockLoanHintList() {
-        List<LoanHint> loanHintList = new ArrayList<>();
-        loanHintList.add(LoanHint.newBuilder()
-            .setMessage("this is info hint.")
-            .setLevel(LoanAlertLevel.LOAN_ALERT_LEVEL_INFO)
-            .build());
-        loanHintList.add(LoanHint.newBuilder()
-            .setMessage("this is danger hint.")
-            .setLevel(LoanAlertLevel.LOAN_ALERT_LEVEL_DANGER)
-            .build());
-        loanHintList.add(LoanHint.newBuilder()
-            .setMessage("this is success hint.")
-            .setLevel(LoanAlertLevel.LOAN_ALERT_LEVEL_SUCCESS)
-            .build());
-        loanHintList.add(LoanHint.newBuilder()
-            .setMessage("this is warning hint.")
-            .setLevel(LoanAlertLevel.LOAN_ALERT_LEVEL_WARNING)
-            .build());
-        return loanHintList;
     }
 
     private boolean filterActiveLoan(LoanSummaryDto loanSummaryDto) {
@@ -733,10 +704,12 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 .build())
             .build();
     }
+
     private LoanSignContractResponse getLoanSignContractResponse(String requestId, GetLoanApplicationDto getLoanApplicationDto, SignLoanApplicationCommand signCommand) {
-        if (getLoanApplicationDto.getGuarantorsCount() > 1 && !SecurityUtils.getCif().equals(getLoanApplicationDto.getCif())) {
+        String cif = SecurityUtils.getCif();
+        if (getLoanApplicationDto.getGuarantorsCount() > 1 && !cif.equals(getLoanApplicationDto.getCif())) {
             var guarantee = loanOriginationFeignHandler.getGuaranteeGuarantorByCif(getLoanApplicationDto.getLoanApplicationReference()
-                , SecurityUtils.getCif());
+                , cif);
             var signGuarantorInfo = loanOriginationFeignHandler.signLoanApplicationByGuarantor(requestId, guarantee.getGuaranteeId());
             log.info("signGuarantorInfo {}",signGuarantorInfo);
             return LoanSignContractResponse.newBuilder()
@@ -751,6 +724,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 .build();
         }
     }
+
     private LoanApplication buildExpiredLoanApplication(GetLoanApplicationDto loanApplicationDto) {
         return mapper.toLoanApplication(loanApplicationDto, getLayoutType(loanApplicationDto)).toBuilder()
             .setCurrentStep(LoanApplicationStep.newBuilder()
@@ -1052,12 +1026,24 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     }
 
     private void validateAccess(GetLoanApplicationDto loanApplication) {
-        String cif = SecurityUtils.getCif();
-        if (!loanApplication.getCif().equals(cif) && (loanApplication.getGuarantorsCount() > 1)) {
-            boolean noneMatch = loanApplication.getGuarantors().stream()
-                .map(GuarantorDTO::getCif)
-                .noneMatch(cif::equals);
-            if (noneMatch) {
+        if (!loanApplication.getCif().equals(SecurityUtils.getCif())) {
+            throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
+        }
+    }
+
+    private void validateCustomerOrGuarantorAccess(GetLoanApplicationDto loanApplication) {
+        var cif = SecurityUtils.getCif();
+        if (!Objects.equals(loanApplication.getCif(), cif)) {
+            boolean hasGuarantors = Objects.nonNull(loanApplication.getGuarantorsCount()) &&
+                                    loanApplication.getGuarantorsCount() > 0;
+            if (hasGuarantors) {
+                var noneMatch = loanApplication.getGuarantors().stream()
+                        .map(GuarantorDTO::getCif)
+                        .anyMatch(cif::equals);
+                if (!noneMatch) {
+                    throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
+                }
+            } else {
                 throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
             }
         }
@@ -1065,24 +1051,6 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
     private void validateAccess(LoanSummaryDto summaryDto) {
         if (!summaryDto.getCif().equals(SecurityUtils.getCif())) {
-            throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
-        }
-    }
-
-    private void validateAccess(List<String> visibleProductCodes, ProductStatusDto productStatusDto, String cif) {
-        if (visibleProductCodes.contains(productStatusDto.getCode())) {
-            boolean isWhiteList = productStatusService.isWhiteList(productStatusDto);
-            if (!isWhiteList) {
-                log.error("customer with cif :{} is not whiteList for productCode :{}", cif, productStatusDto.getCode());
-                Product product = productService.getByCode(productStatusDto.getCode());
-                boolean isGrayList = productGrayListManagementService.isGrayList(product, productStatusDto, cif);
-                if (!isGrayList) {
-                    log.error("customer with cif :{} is not grayList for productCode :{}", cif, productStatusDto.getCode());
-                    throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
-                }
-            }
-        } else {
-            log.error("product with code :{} is not accessible for cif :{}", productStatusDto.getCode(), cif);
             throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
         }
     }
