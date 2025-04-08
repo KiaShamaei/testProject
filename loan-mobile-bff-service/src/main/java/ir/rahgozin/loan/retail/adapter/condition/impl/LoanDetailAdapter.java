@@ -11,6 +11,8 @@ import ir.rahgozin.loan.retail.client.account.model.GetAccountInfoDto;
 import ir.rahgozin.loan.retail.infrastructure.utils.MessageUtil;
 import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
 import ir.rahgozin.loan.retail.model.mapper.ActionButtonMapper;
+import ir.rahgozin.loan.retail.repository.condition.entity.ConditionSection;
+import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.retail.service.condition.dto.LoanDetailDTO;
 import ir.rahgozin.loan.retail.service.condition.mapper.ConditionTemplateMapper;
 import lombok.AccessLevel;
@@ -42,6 +44,7 @@ public class LoanDetailAdapter implements LoanConditionSectionAdapter<LoanCondit
     @Override
     public LoanConditionSection adapt(LoanConditionSectionAdapterDTO dto) {
         LoanDetailDTO loanDetailDTO = (LoanDetailDTO) dto.getObject();
+        ConditionSection conditionSection = (ConditionSection) dto.getBundle().get(ConditionSectionBundle.CONDITION_SECTION);
 
         LoanConditionDetails.Builder loanDetailBuilder = LoanConditionDetails.newBuilder();
         Optional.ofNullable(loanDetailDTO.getActionButtons()).ifPresent(actionButtons -> {
@@ -65,6 +68,7 @@ public class LoanDetailAdapter implements LoanConditionSectionAdapter<LoanCondit
         return LoanConditionSection.newBuilder()
             .setId(dto.getSectionId())
             .setConditionSectionChildId(dto.getSectionChileId())
+            .setVisible(conditionSection.getVisible())
             .setLoanDetails(loanDetailBuilder)
             .build();
     }

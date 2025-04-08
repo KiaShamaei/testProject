@@ -1631,4 +1631,24 @@ public class ConditionSectionMockHandler {
         sections.add(conditionTemplateSection4);
         return sections;
     }
+
+    public static ConditionSection mockConditionSection() {
+        ConditionSection conditionSection = new ConditionSection();
+        conditionSection.setId(0L);
+        conditionSection.setContent("""
+                {
+                  "text": "test",
+                  "style": "UNSPECIFIED",
+                  "imagePath": "Investigating_User_Waiting_Big",
+                  "title": "test title"
+                }
+                """);
+        conditionSection.setType(Type.MARKDOWN);
+        conditionSection.setCode(Code.GENERAL);
+        conditionSection.setConditionSectionChild(new ConditionSection());
+        conditionSection.setHasPlaceHolder(false);
+        conditionSection.setVisible(true);
+
+        return conditionSection;
+    }
 }

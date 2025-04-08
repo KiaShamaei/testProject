@@ -7,6 +7,7 @@ import ir.rahgozin.loan.retail.adapter.condition.model.LoanConditionSectionAdapt
 import ir.rahgozin.loan.retail.adapter.loanapplication.LoanApplicationAdapter;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.retail.model.mapper.ActionButtonMapper;
+import ir.rahgozin.loan.retail.repository.condition.entity.ConditionSection;
 import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.retail.service.condition.dto.ApplicationProcessDTO;
 import ir.rahgozin.loan.retail.service.condition.mapper.ConditionTemplateMapper;
@@ -34,6 +35,7 @@ public class ApplicationProcessAdapter implements LoanConditionSectionAdapter<Lo
     public LoanConditionSection adapt(LoanConditionSectionAdapterDTO dto) {
         LoanConditionSection.Builder loanConditionSectionBuilder = LoanConditionSection.newBuilder();
         ApplicationProcessDTO processDTO = (ApplicationProcessDTO) dto.getObject();
+        ConditionSection conditionSection = (ConditionSection) dto.getBundle().get(ConditionSectionBundle.CONDITION_SECTION);
         GetLoanApplicationDto loanApplicationDto = (GetLoanApplicationDto) Optional.ofNullable(dto.getBundle().get(ConditionSectionBundle.LOAN_APPLICATION))
             .orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_APPLICATION_NOT_FOUND));
         processDTO.setLoanApplication(loanApplicationAdapter.adaptLoanApplication(loanApplicationDto, PRIMARY));
@@ -43,6 +45,7 @@ public class ApplicationProcessAdapter implements LoanConditionSectionAdapter<Lo
         }
         return loanConditionSectionBuilder.setId(dto.getSectionId())
             .setConditionSectionChildId(dto.getSectionChileId())
+            .setVisible(conditionSection.getVisible())
             .setApplicationProcess(loanApplicationProcess.build()).build();
     }
 }

@@ -3,6 +3,8 @@ package ir.rahgozin.loan.retail.adapter.condition.impl;
 import ir.rahgozin.loan.retail.adapter.condition.LoanConditionSectionAdapter;
 import ir.rahgozin.loan.retail.adapter.condition.model.LoanConditionSectionAdapterDTO;
 import ir.rahgozin.loan.retail.adapter.loanbanner.LoanBannerAdapter;
+import ir.rahgozin.loan.retail.repository.condition.entity.ConditionSection;
+import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.retail.service.sectioninquiry.model.BannerDTO;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -21,8 +23,10 @@ public class BannerAdapter implements LoanConditionSectionAdapter<LoanConditionS
     @Override
     public LoanConditionSection adapt(LoanConditionSectionAdapterDTO dto) {
         LoanConditionSection.Builder loanConditionSectionBuilder = LoanConditionSection.newBuilder();
+        ConditionSection conditionSection = (ConditionSection) dto.getBundle().get(ConditionSectionBundle.CONDITION_SECTION);
         return loanConditionSectionBuilder.setId(dto.getSectionId())
             .setConditionSectionChildId(dto.getSectionChileId())
+            .setVisible(conditionSection.getVisible())
             .setBanner(loanBannerAdapter.adaptLoanBanner((BannerDTO) dto.getObject())).build();
     }
 }

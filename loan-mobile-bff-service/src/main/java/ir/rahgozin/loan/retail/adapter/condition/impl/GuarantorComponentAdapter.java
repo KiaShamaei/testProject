@@ -15,6 +15,7 @@ import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
 import ir.rahgozin.loan.retail.model.mapper.ActionButtonMapper;
 import ir.rahgozin.loan.retail.model.mapper.GuarantorMapper;
+import ir.rahgozin.loan.retail.repository.condition.entity.ConditionSection;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
 import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.retail.service.condition.dto.CustomerProductDetailDTO;
@@ -54,6 +55,7 @@ public class GuarantorComponentAdapter implements LoanConditionSectionAdapter<Lo
         GuarantorComponentDTO guarantorComponentDTO = (GuarantorComponentDTO) dto.getObject();
         GetLoanApplicationDto loanApplicationDto = (GetLoanApplicationDto) dto.getBundle().get(ConditionSectionBundle.LOAN_APPLICATION);
         ProductStatusDto productStatusDto = (ProductStatusDto) dto.getBundle().get(ConditionSectionBundle.PRODUCT);
+        ConditionSection conditionSection = (ConditionSection) dto.getBundle().get(ConditionSectionBundle.CONDITION_SECTION);
         ConditionTemplate.State templateState = (ConditionTemplate.State) dto.getBundle().get(ConditionSectionBundle.TEMPLATE_STATE);
         if (customerProductDetailDTO.isGrayList()) {
             log.info("User by gray list status doesn't has access to guarantor component, section id: {}, template state: {}, product code: {}",
@@ -84,6 +86,7 @@ public class GuarantorComponentAdapter implements LoanConditionSectionAdapter<Lo
         return LoanConditionSection.newBuilder()
             .setId(dto.getSectionId())
             .setGuarantorSection(guarantorSectionBuilder)
+            .setVisible(conditionSection.getVisible())
             .build();
     }
 

@@ -4,6 +4,7 @@ import ir.rahgozin.loan.common.exception.LoanGeneralException;
 import ir.rahgozin.loan.retail.adapter.condition.LoanConditionSectionAdapter;
 import ir.rahgozin.loan.retail.adapter.condition.model.LoanConditionSectionAdapterDTO;
 import ir.rahgozin.loan.retail.infrastructure.exception.MobileExceptionErrorCodeEnum;
+import ir.rahgozin.loan.retail.repository.condition.entity.ConditionSection;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
 import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.retail.service.condition.dto.OverviewDTO;
@@ -29,6 +30,7 @@ public class OverviewAdapter implements LoanConditionSectionAdapter<LoanConditio
         if (!(dto.getObject() instanceof OverviewDTO overviewDTO)) {
             throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_CLASS_TYPE_NOT_MATCH);
         }
+        ConditionSection conditionSection = (ConditionSection) dto.getBundle().get(ConditionSectionBundle.CONDITION_SECTION);
         updateSectionStepsStatus(overviewDTO.getLoanConditionSteps(), (ConditionTemplate.State) dto.getBundle().get(ConditionSectionBundle.TEMPLATE_STATE));
         LoanConditionSection.Builder loanConditionSectionBuilder = LoanConditionSection.newBuilder();
         if (overviewDTO.getIsHorizontal() != null && overviewDTO.getIsHorizontal()) {
@@ -38,6 +40,7 @@ public class OverviewAdapter implements LoanConditionSectionAdapter<LoanConditio
         }
         return loanConditionSectionBuilder.setId(dto.getSectionId())
             .setConditionSectionChildId(dto.getSectionChileId())
+            .setVisible(conditionSection.getVisible())
             .build();
     }
 

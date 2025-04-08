@@ -41,6 +41,9 @@ public class ConditionSection extends BaseFullAuditable {
     @Column(name = "HAS_PLACEHOLDER")
     Boolean hasPlaceHolder = false;
 
+    @Column(name = "VISIBLE", nullable = false)
+    Boolean visible = true;
+
     public enum Code {
         /*General*/
         GENERAL,

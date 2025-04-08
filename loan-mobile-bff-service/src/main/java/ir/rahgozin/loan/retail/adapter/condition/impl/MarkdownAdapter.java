@@ -12,6 +12,7 @@ import ir.rahgozin.loan.retail.model.dto.GuarantorDTO;
 import ir.rahgozin.loan.retail.model.dto.LoanGuaranteeDTO;
 import ir.rahgozin.loan.retail.model.enumuration.ActionStatusEnum;
 import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
+import ir.rahgozin.loan.retail.repository.condition.entity.ConditionSection;
 import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.retail.service.condition.dto.MarkdownDTO;
 import ir.rahgozin.loan.retail.service.condition.mapper.ConditionTemplateMapper;
@@ -37,6 +38,7 @@ public class MarkdownAdapter implements LoanConditionSectionAdapter<LoanConditio
     public LoanConditionSection adapt(LoanConditionSectionAdapterDTO dto) {
         GetLoanApplicationDto loanApplicationDto = (GetLoanApplicationDto) dto.getBundle().get(ConditionSectionBundle.LOAN_APPLICATION);
         LoanGuaranteeDTO loanGuaranteeDTO = (LoanGuaranteeDTO) dto.getBundle().get(ConditionSectionBundle.LOAN_GUARANTEE);
+        ConditionSection conditionSection = (ConditionSection) dto.getBundle().get(ConditionSectionBundle.CONDITION_SECTION);
 
         var markdown = (MarkdownDTO) dto.getObject();
         if (Objects.nonNull(loanGuaranteeDTO)) {
@@ -48,6 +50,7 @@ public class MarkdownAdapter implements LoanConditionSectionAdapter<LoanConditio
         LoanConditionMarkDown loanConditionMarkDown = conditionTemplateMapper.toLoanConditionMarkDown(markdown);
         return loanConditionSectionBuilder.setId(dto.getSectionId())
             .setConditionSectionChildId(dto.getSectionChileId())
+            .setVisible(conditionSection.getVisible())
             .setMarkDown(loanConditionMarkDown).build();
     }
 
