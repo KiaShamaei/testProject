@@ -167,7 +167,7 @@ class CreditStateAdapterImplTest extends BaseUnitTest {
         note.put(ConditionSectionBundle.PRODUCT, productStatusDtos.get(0));
         note.put(ConditionSectionBundle.CREDIT_STATE, creditEngineResponseDto);
         note.put(ConditionSectionBundle.CUSTOMER_PRODUCT_DETAILS, productMockHandler.mockCustomerProductDetailDto(false));
-        note.put(ConditionSectionBundle.CONDITION_SECTION, "1");
+        note.put(ConditionSectionBundle.CONDITION_SECTION, ConditionSectionMockHandler.mockConditionSection());
         var creditStateDTO = conditionSectionMockHandler.mockFirstLoanGrayListCreditStateDto();
         var dto = LoanConditionSectionAdapterDTO.builder()
                 .sectionId("1")
@@ -215,7 +215,7 @@ class CreditStateAdapterImplTest extends BaseUnitTest {
         note.put(ConditionSectionBundle.PRODUCT, productStatusDtos.get(0));
         note.put(ConditionSectionBundle.CREDIT_STATE, creditEngineResponseDto);
         note.put(ConditionSectionBundle.CUSTOMER_PRODUCT_DETAILS, customerProductDetailDTO);
-        note.put(ConditionSectionBundle.CONDITION_SECTION, "1");
+        note.put(ConditionSectionBundle.CONDITION_SECTION, ConditionSectionMockHandler.mockConditionSection());
 
         var dto = LoanConditionSectionAdapterDTO.builder()
                 .sectionId("1")
@@ -264,7 +264,7 @@ class CreditStateAdapterImplTest extends BaseUnitTest {
         note.put(ConditionSectionBundle.TEMPLATE_STATE, ConditionTemplate.State.WHITE_LIST_NEXT_STEP);
         note.put(ConditionSectionBundle.PRODUCT, productStatusDtos.get(0));
         note.put(ConditionSectionBundle.CREDIT_STATE, creditEngineResponseDto);
-        note.put(ConditionSectionBundle.CONDITION_SECTION, "1");
+        note.put(ConditionSectionBundle.CONDITION_SECTION, ConditionSectionMockHandler.mockConditionSection());
         note.put(ConditionSectionBundle.CUSTOMER_PRODUCT_DETAILS, productMockHandler.mockCustomerProductDetailDto(true));
 
         var creditStateDTO = conditionSectionMockHandler.mockNextLoanWhiteListCreditStateDto();
@@ -307,7 +307,7 @@ class CreditStateAdapterImplTest extends BaseUnitTest {
         note.put(ConditionSectionBundle.TEMPLATE_STATE, ConditionTemplate.State.BLOCK_USER);
         note.put(ConditionSectionBundle.PRODUCT, productStatusDtos.get(0));
         note.put(ConditionSectionBundle.CREDIT_STATE, creditEngineResponseDto);
-        note.put(ConditionSectionBundle.CONDITION_SECTION, "1");
+        note.put(ConditionSectionBundle.CONDITION_SECTION, ConditionSectionMockHandler.mockConditionSection());
         note.put(ConditionSectionBundle.CUSTOMER_PRODUCT_DETAILS, productMockHandler.mockCustomerProductDetailDto(false));
 
         var creditStateDTO = conditionSectionMockHandler.mockBlockCreditStateDto();
@@ -354,7 +354,7 @@ class CreditStateAdapterImplTest extends BaseUnitTest {
         note.put(ConditionSectionBundle.TEMPLATE_STATE, ConditionTemplate.State.BLOCK_LOAN);
         note.put(ConditionSectionBundle.PRODUCT, productStatusDtos.get(0));
         note.put(ConditionSectionBundle.CREDIT_STATE, creditEngineResponseDto);
-        note.put(ConditionSectionBundle.CONDITION_SECTION, "1");
+        note.put(ConditionSectionBundle.CONDITION_SECTION, ConditionSectionMockHandler.mockConditionSection());
         note.put(ConditionSectionBundle.CUSTOMER_PRODUCT_DETAILS, productMockHandler.mockCustomerProductDetailDto(false));
 
         var creditStateDTO = conditionSectionMockHandler.mockBlockCreditStateDto();
@@ -401,7 +401,7 @@ class CreditStateAdapterImplTest extends BaseUnitTest {
         note.put(ConditionSectionBundle.TEMPLATE_STATE, ConditionTemplate.State.WHITE_LIST_NEXT_STEP);
         note.put(ConditionSectionBundle.PRODUCT, productStatusDtos.get(0));
         note.put(ConditionSectionBundle.CREDIT_STATE, creditEngineResponseDto);
-        note.put(ConditionSectionBundle.CONDITION_SECTION, "1");
+        note.put(ConditionSectionBundle.CONDITION_SECTION, ConditionSectionMockHandler.mockConditionSection());
         note.put(ConditionSectionBundle.CUSTOMER_PRODUCT_DETAILS, productMockHandler.mockCustomerProductDetailDto(true));
 
         var creditStateDTO = conditionSectionMockHandler.mockNextLoanWhiteListCreditStateDto();
@@ -439,7 +439,7 @@ class CreditStateAdapterImplTest extends BaseUnitTest {
         note.put(ConditionSectionBundle.TEMPLATE_STATE, ConditionTemplate.State.GRAY_LIST_NEXT_STEP);
         note.put(ConditionSectionBundle.PRODUCT, productStatusDtos.get(0));
         note.put(ConditionSectionBundle.CREDIT_STATE, creditEngineResponseDto);
-        note.put(ConditionSectionBundle.CONDITION_SECTION, "1");
+        note.put(ConditionSectionBundle.CONDITION_SECTION, ConditionSectionMockHandler.mockConditionSection());
         note.put(ConditionSectionBundle.CUSTOMER_PRODUCT_DETAILS, productMockHandler.mockCustomerProductDetailDto(false));
 
         var creditStateDTO = conditionSectionMockHandler.mockNextStepLoanGrayListCreditStateDto();
@@ -476,7 +476,7 @@ class CreditStateAdapterImplTest extends BaseUnitTest {
         Map<ConditionSectionBundle, Object> note = new EnumMap<>(ConditionSectionBundle.class);
         note.put(ConditionSectionBundle.TEMPLATE_STATE, ConditionTemplate.State.GRAY_LIST_FIRST_STEP);
         note.put(ConditionSectionBundle.PRODUCT, productStatusDtos.get(0));
-        note.put(ConditionSectionBundle.CONDITION_SECTION, "1");
+        note.put(ConditionSectionBundle.CONDITION_SECTION, ConditionSectionMockHandler.mockConditionSection());
         note.put(ConditionSectionBundle.CUSTOMER_PRODUCT_DETAILS, customerProductDetailDto);
 
         var creditStateDTO = conditionSectionMockHandler.mockGrayListCreditState();
@@ -505,7 +505,7 @@ class CreditStateAdapterImplTest extends BaseUnitTest {
         Map<ConditionSectionBundle, Object> note = new EnumMap<>(ConditionSectionBundle.class);
         note.put(ConditionSectionBundle.TEMPLATE_STATE, ConditionTemplate.State.WHITE_LIST_FIRST_STEP);
         note.put(ConditionSectionBundle.PRODUCT, productStatusDtos.get(0));
-        note.put(ConditionSectionBundle.CONDITION_SECTION, "1");
+        note.put(ConditionSectionBundle.CONDITION_SECTION, ConditionSectionMockHandler.mockConditionSection());
         note.put(ConditionSectionBundle.CUSTOMER_PRODUCT_DETAILS, customerProductDetailDto);
 
         var creditStateDTO = conditionSectionMockHandler.mockWhiteListCreditState();

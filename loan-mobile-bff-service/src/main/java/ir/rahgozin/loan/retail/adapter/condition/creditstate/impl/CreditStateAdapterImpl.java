@@ -7,6 +7,7 @@ import ir.rahgozin.loan.retail.adapter.condition.model.LoanConditionSectionAdapt
 import ir.rahgozin.loan.retail.client.creditengine.model.CreditEngineResponseDto;
 import ir.rahgozin.loan.retail.infrastructure.exception.MobileExceptionErrorCodeEnum;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
+import ir.rahgozin.loan.retail.repository.condition.entity.ConditionSection;
 import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.retail.service.condition.dto.CreditStateDTO;
 import ir.rahgozin.loan.retail.service.condition.dto.CustomerProductDetailDTO;
@@ -34,6 +35,7 @@ public class CreditStateAdapterImpl implements LoanConditionSectionAdapter<LoanC
         }
         CreditEngineResponseDto creditState = (CreditEngineResponseDto) dto.getBundle().get(ConditionSectionBundle.CREDIT_STATE);
         CustomerProductDetailDTO customerProductDetailDTO = (CustomerProductDetailDTO) dto.getBundle().get(ConditionSectionBundle.CUSTOMER_PRODUCT_DETAILS);
+        ConditionSection conditionSection = (ConditionSection) dto.getBundle().get(ConditionSectionBundle.CONDITION_SECTION);
 
         LoanConditionSection.Builder loanConditionSectionBuilder = LoanConditionSection.newBuilder();
         if (!Objects.isNull(creditState) && customerProductDetailDTO.isCreditEngineInquiryRequired()) {
@@ -51,6 +53,7 @@ public class CreditStateAdapterImpl implements LoanConditionSectionAdapter<LoanC
 
         return loanConditionSectionBuilder.setId(dto.getSectionId())
             .setConditionSectionChildId(dto.getSectionChileId())
+            .setVisible(conditionSection.getVisible())
             .build();
     }
 }

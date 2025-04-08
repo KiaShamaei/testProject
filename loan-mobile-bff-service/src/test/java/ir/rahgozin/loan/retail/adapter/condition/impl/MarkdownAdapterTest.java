@@ -126,7 +126,7 @@ class MarkdownAdapterTest extends BaseUnitTest {
         Map<ConditionSectionBundle, Object> note = new EnumMap<>(ConditionSectionBundle.class);
         note.put(ConditionSectionBundle.TEMPLATE_STATE, ConditionTemplate.State.WAITING_FOR_INQUIRY);
         note.put(ConditionSectionBundle.PRODUCT, productStatusDtos.get(0));
-        note.put(ConditionSectionBundle.CONDITION_SECTION, "1");
+        note.put(ConditionSectionBundle.CONDITION_SECTION, ConditionSectionMockHandler.mockConditionSection());
         note.put(ConditionSectionBundle.LOAN_APPLICATION, loanApplicationDto);
 
         var markdownDTO = conditionSectionMockHandler.mockMarkdownDto();

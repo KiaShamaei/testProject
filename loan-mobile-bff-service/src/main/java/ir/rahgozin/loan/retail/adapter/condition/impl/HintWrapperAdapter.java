@@ -3,6 +3,7 @@ package ir.rahgozin.loan.retail.adapter.condition.impl;
 import ir.rahgozin.loan.retail.adapter.condition.LoanConditionSectionAdapter;
 import ir.rahgozin.loan.retail.adapter.condition.model.LoanConditionSectionAdapterDTO;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
+import ir.rahgozin.loan.retail.repository.condition.entity.ConditionSection;
 import ir.rahgozin.loan.retail.repository.hint.entity.Hint;
 import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.retail.service.condition.dto.HintWrapperDTO;
@@ -30,6 +31,7 @@ public class HintWrapperAdapter implements LoanConditionSectionAdapter<LoanCondi
     public LoanConditionSection adapt(LoanConditionSectionAdapterDTO dto) {
         HintWrapperDTO hintWrapperDTO = (HintWrapperDTO) dto.getObject();
         ProductStatusDto productStatusDto = (ProductStatusDto) dto.getBundle().get(ConditionSectionBundle.PRODUCT);
+        ConditionSection conditionSection = (ConditionSection) dto.getBundle().get(ConditionSectionBundle.CONDITION_SECTION);
 
         List<Hint> hints;
         if (Objects.isNull(productStatusDto)) {
@@ -44,6 +46,8 @@ public class HintWrapperAdapter implements LoanConditionSectionAdapter<LoanCondi
         LoanConditionSection.Builder sectionBuilder = LoanConditionSection.newBuilder();
         hints.forEach(hint -> sectionBuilder.setConditionHint(hintMapper.mapLoanHint(hint)));
 
-        return sectionBuilder.setId(dto.getSectionId()).build();
+        return sectionBuilder.setId(dto.getSectionId())
+                .setVisible(conditionSection.getVisible())
+                .build();
     }
 }
