@@ -707,22 +707,24 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
     private LoanSignContractResponse getLoanSignContractResponse(String requestId, GetLoanApplicationDto getLoanApplicationDto, SignLoanApplicationCommand signCommand) {
         String cif = SecurityUtils.getCif();
-        if (getLoanApplicationDto.getGuarantorDetail().getGuarantorsCount() > 0 && !cif.equals(getLoanApplicationDto.getCif())) {
-            var guarantee = loanOriginationFeignHandler.getGuaranteeGuarantorByCif(getLoanApplicationDto.getLoanApplicationReference()
-                , cif);
-            var signGuarantorInfo = loanOriginationFeignHandler.signLoanApplicationByGuarantor(requestId, guarantee.getGuaranteeId());
-            log.info("signGuarantorInfo {}",signGuarantorInfo);
-            return LoanSignContractResponse.newBuilder()
-                .setLoanApplication(buildLoanApplication(getLoanApplicationDto))
-                .setContext(protoMapperUtil.buildResponseContext(ByteStringUtil.map(requestId)))
-                .build();
-        } else {
+        if (cif.equals(getLoanApplicationDto.getCif())) {
             GetLoanApplicationDto loanApplicationDto = loanOriginationFeignHandler.signLoanApplication(signCommand);
             return LoanSignContractResponse.newBuilder()
                 .setLoanApplication(buildLoanApplication(loanApplicationDto))
                 .setContext(protoMapperUtil.buildResponseContext(ByteStringUtil.map(requestId)))
                 .build();
         }
+        if ( Optional.ofNullable(getLoanApplicationDto.getGuarantorDetail()).isPresent()
+            && getLoanApplicationDto.getGuarantorDetail().getGuarantorsCount() > 0) {
+            var guarantee = loanOriginationFeignHandler.getGuaranteeGuarantorByCif(getLoanApplicationDto.getLoanApplicationReference(), cif);
+            var signGuarantorInfo = loanOriginationFeignHandler.signLoanApplicationByGuarantor(requestId, guarantee.getGuaranteeId());
+            log.info("signGuarantorInfo {}", signGuarantorInfo);
+            return LoanSignContractResponse.newBuilder()
+                .setLoanApplication(buildLoanApplication(getLoanApplicationDto))
+                .setContext(protoMapperUtil.buildResponseContext(ByteStringUtil.map(requestId)))
+                .build();
+        }
+        throw new IllegalArgumentException("Invalid Loan Application or CIF mismatch");
     }
 
     private LoanApplication buildExpiredLoanApplication(GetLoanApplicationDto loanApplicationDto) {
