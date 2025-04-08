@@ -443,10 +443,10 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
 
     private LoanApplication buildWaitingForAddGuarantorLoanApplication(GetLoanApplicationDto loanApplicationDto) {
         LoanApplicationStepIntroduceGuarantor.Builder guarantorStepbuilder = LoanApplicationStepIntroduceGuarantor.newBuilder();
-        Map<Integer, GuarantorDTO> guarantorMap = Optional.ofNullable(loanApplicationDto.getGuarantors())
+        Map<Integer, GuarantorDTO> guarantorMap = Optional.ofNullable(loanApplicationDto.getGuarantorDetail().getGuarantors())
                 .orElse(Collections.emptyList()).stream().collect(Collectors.toMap(GuarantorDTO::getIndex, Function.identity()));
 
-        int guarantorCount = Optional.ofNullable(loanApplicationDto.getGuarantorsCount())
+        int guarantorCount = Optional.ofNullable(loanApplicationDto.getGuarantorDetail().getGuarantorsCount())
                 .orElse(0);
 
         for (int i = 0; i < guarantorCount; i++) {
@@ -478,10 +478,10 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
 
     private LoanApplication buildWaitingForGuarantorApproveLoanApplication(GetLoanApplicationDto loanApplicationDto) {
         LoanApplicationStepGuarantorApproveWaiting.Builder guarantorStepbuilder = LoanApplicationStepGuarantorApproveWaiting.newBuilder();
-        Map<Integer, GuarantorDTO> guarantorMap = Optional.ofNullable(loanApplicationDto.getGuarantors())
+        Map<Integer, GuarantorDTO> guarantorMap = Optional.ofNullable(loanApplicationDto.getGuarantorDetail().getGuarantors())
                 .orElse(Collections.emptyList()).stream().collect(Collectors.toMap(GuarantorDTO::getIndex, Function.identity()));
 
-        int guarantorCount = Optional.ofNullable(loanApplicationDto.getGuarantorsCount())
+        int guarantorCount = Optional.ofNullable(loanApplicationDto.getGuarantorDetail().getGuarantorsCount())
                 .orElse(0);
 
         for (int i = 0; i < guarantorCount; i++) {

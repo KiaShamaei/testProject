@@ -448,7 +448,7 @@ class LoanApplicationAdapterImplTest extends BaseUnitTest {
         var adaptedLoanApplication = loanApplicationAdapter.adaptLoanApplication(loanApplicationDto, SectionType.PRIMARY);
         assertTrue(adaptedLoanApplication.getCurrentStep().hasGuarantorApproveWaiting());
         assertEquals(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_STATUS_WAITING_FOR_GUARANTOR_APPROVE), adaptedLoanApplication.getStatus().getLocalizedDescription());
-        assertEquals(loanApplicationDto.getGuarantors().size(), adaptedLoanApplication.getCurrentStep().getGuarantorApproveWaiting().getGuarantorsCount());
+        assertEquals(loanApplicationDto.getGuarantorDetail().getGuarantors().size(), adaptedLoanApplication.getCurrentStep().getGuarantorApproveWaiting().getGuarantorsCount());
         assertFalse(adaptedLoanApplication.getCurrentStep().getGuarantorApproveWaiting().getGuarantorsList().stream()
                 .anyMatch(loanApplicationGuarantorInfo -> loanApplicationGuarantorInfo.getGuarantorStatus()
                         .equals(LoanApplicationGuarantorStatus.LOAN_APPLICATION_GUARANTOR_STATUS_INIT)));

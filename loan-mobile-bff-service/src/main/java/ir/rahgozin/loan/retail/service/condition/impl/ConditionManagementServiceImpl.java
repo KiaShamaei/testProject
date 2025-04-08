@@ -104,6 +104,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         log.info("The state of the template has been determined {}", templateState.name());
 
         Long sectionChildId = request.getConditionSectionChildId().isBlank() ? null : Long.valueOf(request.getConditionSectionChildId());
+        log.info("The section child id is {}", sectionChildId);
 
         ConditionTemplate template = getConditionTemplate(product, templates, templateState, sectionChildId);
         log.info("Template is opted, template id {}, code {}", template.getId(), template.getCode());
@@ -112,6 +113,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         log.info("Sections of template id: {}, section ids {}", template.getId(), conditionSections.stream().map(ConditionSection::getId).toList());
 
         if (Objects.nonNull(sectionChildId) && conditionSections.stream().noneMatch(conditionSection -> conditionSection.getId().equals(sectionChildId))) {
+            log.error("The section child id {} is not present", sectionChildId);
             throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_SECTION_FOR_TEMPLATE_NOT_FOUND);
         }
 
@@ -158,8 +160,13 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
 
     private Map<String, CustomerInfoDTO> getGuarantorsInfo(Optional<GetLoanApplicationDto> getLoanApplicationDto) {
         log.info("set guarantors info");
+        if (getLoanApplicationDto
+            .filter(dto -> GetLoanApplicationDto.JourneyType.THIRD_PARTY.equals(dto.getGuarantorDetail().getJourneyType()))
+            .isPresent()) {
+            return Collections.emptyMap();
+        }
         Map<String, CustomerInfoDTO> customerInfoMap = new HashMap<>();
-        getLoanApplicationDto.flatMap(loanApplicationDto -> Optional.ofNullable(loanApplicationDto.getGuarantors()))
+        getLoanApplicationDto.flatMap(loanApplicationDto -> Optional.ofNullable(loanApplicationDto.getGuarantorDetail().getGuarantors()))
             .ifPresent(guarantors -> guarantors.forEach(guarantor ->
                 customerInfoMap.put(guarantor.getCif(), partyFeignHandler.getCustomerInfo(guarantor.getCif()))));
         if (!customerInfoMap.isEmpty()) {

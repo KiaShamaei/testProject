@@ -91,7 +91,7 @@ public class GuarantorComponentAdapter implements LoanConditionSectionAdapter<Lo
         if (GetLoanApplicationDto.getValidStatusOfCustomerSection().contains(loanApplicationDto.getLoanApplicationStatus())) {
             if (loanApplicationDto.getInquiriesResult().isEmpty()) {
                 guarantorSectionBuilder.setBorrower(borrowerBuilder.setPerson(conditionTemplateMapper.toPerson(customerProductDetailDTO.getBorrowerInfo()))
-                    .setBorrowerStatus(LOAN_APPLICATION_BORROWER_STATUS_WAITING_FOR_SIGN)
+                    .setBorrowerStatus(LOAN_APPLICATION_BORROWER_STATUS_WAITING_FOR_INQUIRY)
                     .setDescription(MessageUtil.getMessage(MessageKey.BORROWER_WORD)
                         .concat(": ").concat(MessageUtil.getMessage(MessageKey.BORROWER_STATUS_WAITING_FOR_INQUIRY))));
                 return;
@@ -116,11 +116,11 @@ public class GuarantorComponentAdapter implements LoanConditionSectionAdapter<Lo
         }
         if (loanApplicationDto.getLoanApplicationStatus().equals(GetLoanApplicationDto.Status.WAITING_FOR_SIGN)) {
             guarantorSectionBuilder.setBorrower(borrowerBuilder.setPerson(conditionTemplateMapper.toPerson(customerProductDetailDTO.getBorrowerInfo()))
-                .setBorrowerStatus(loanApplicationDto.isBorrowerSigned() ? LOAN_APPLICATION_BORROWER_STATUS_SIGNED :
+                .setBorrowerStatus(loanApplicationDto.getGuarantorDetail().isBorrowerSigned() ? LOAN_APPLICATION_BORROWER_STATUS_SIGNED :
                     LOAN_APPLICATION_BORROWER_STATUS_WAITING_FOR_SIGN)
                 .setDescription(MessageUtil.getMessage(MessageKey.BORROWER_WORD)
                     .concat(": ")
-                    .concat(loanApplicationDto.isBorrowerSigned() ? MessageUtil.getMessage(MessageKey.BORROWER_STATUS_SIGNED) :
+                    .concat(loanApplicationDto.getGuarantorDetail().isBorrowerSigned() ? MessageUtil.getMessage(MessageKey.BORROWER_STATUS_SIGNED) :
                         MessageUtil.getMessage(MessageKey.BORROWER_STATUS_WAITING_FOR_SIGN))));
         }
     }
@@ -133,12 +133,12 @@ public class GuarantorComponentAdapter implements LoanConditionSectionAdapter<Lo
         // Extract guarantor data from input DTOs
         Map<String, CustomerInfoDTO> guarantorsInfoMap = customerProductDetailDTO.getGuarantorsInfo();
         // Filter to be prevented cancel Guarantors state
-        Map<Integer, GuarantorDTO> activeGuarantors = Optional.ofNullable(loanApplicationDto.getGuarantors())
+        Map<Integer, GuarantorDTO> activeGuarantors = Optional.ofNullable(loanApplicationDto.getGuarantorDetail().getGuarantors())
                 .orElse(Collections.emptyList())
                 .stream()
                 .filter(guarantor -> guarantor.getStatus() != GuarantorDTO.GuarantorStatus.CANCELED)
                 .collect(Collectors.toMap(GuarantorDTO::getIndex, Function.identity()));
-        IntStream.range(0, loanApplicationDto.getGuarantorsCount())
+        IntStream.range(0, loanApplicationDto.getGuarantorDetail().getGuarantorsCount())
                 .mapToObj(index -> buildLoanApplicationGuarantor(
                         index, activeGuarantors.get(index), guarantorsInfoMap))
                 .forEach(guarantorSectionBuilder::addGuarantors);
@@ -214,8 +214,8 @@ public class GuarantorComponentAdapter implements LoanConditionSectionAdapter<Lo
     private void setButtonDisable(GetLoanApplicationDto getLoanApplicationDto, ConditionTemplate.State templateState, List<ActionButton> actionButtons) {
         switch (templateState) {
             case WAITING_FOR_ADD_GUARANTOR -> {
-                boolean disabled = getLoanApplicationDto.getGuarantorsCount() != 0 &&
-                    (Objects.isNull(getLoanApplicationDto.getGuarantors()) || getLoanApplicationDto.getGuarantors().size() != getLoanApplicationDto.getGuarantorsCount());
+                boolean disabled = getLoanApplicationDto.getGuarantorDetail().getGuarantorsCount() != 0 &&
+                    (Objects.isNull(getLoanApplicationDto.getGuarantorDetail().getGuarantors()) || getLoanApplicationDto.getGuarantorDetail().getGuarantors().size() != getLoanApplicationDto.getGuarantorDetail().getGuarantorsCount());
                 if (disabled) {
                     String toastUrl = configurationService.get(BFFConfigurationEnum.DISABLED_REGISTER_GUARANTOR_BUTTON_TOAST).getStringValue();
                     actionButtons.get(0).setDisabled(true);

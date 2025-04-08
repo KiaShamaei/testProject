@@ -9,6 +9,7 @@ import java.math.BigDecimal;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 @Profile("test")
@@ -16,6 +17,7 @@ public class LoanApplicationMockHandler {
     public List<GetLoanApplicationDto> mockGetLoanApplicationDto() {
         List<GetLoanApplicationDto> getLoanApplicationDtoList = new ArrayList<>();
         GetLoanApplicationDto getLoanApplicationDto1 = new GetLoanApplicationDto();
+        GetLoanApplicationDto.GuarantorDetail guarantorDetail1 = new GetLoanApplicationDto.GuarantorDetail();
         getLoanApplicationDto1.setCreditProductCode("10");
         getLoanApplicationDto1.setCif("10003333");
         getLoanApplicationDto1.setLoanPrincipalAmount(BigDecimal.valueOf(1_000_000));
@@ -24,7 +26,11 @@ public class LoanApplicationMockHandler {
         getLoanApplicationDto1.setLoanApplicationReference("LN_10004444");
         getLoanApplicationDto1.setLoanApplicationStatus(GetLoanApplicationDto.Status.WAITING_FOR_SIGN);
         getLoanApplicationDto1.setLastInquiryDate(CurrentDateUtils.getCurrentZonedDateTime().minusMinutes(1440));
+        guarantorDetail1.setJourneyType(GetLoanApplicationDto.JourneyType.MOBILE_APP);
+        getLoanApplicationDto1.setInquiriesResult(Map.of("SAMAT", Boolean.FALSE, "BOUNCED_CHEQUE", Boolean.FALSE, "SCORE", Boolean.FALSE, "BLU_BLACKLIST", Boolean.FALSE));
+        getLoanApplicationDto1.setGuarantorDetail(guarantorDetail1);
         GetLoanApplicationDto getLoanApplicationDto2 = new GetLoanApplicationDto();
+        GetLoanApplicationDto.GuarantorDetail guarantorDetail2 = new GetLoanApplicationDto.GuarantorDetail();
         getLoanApplicationDto2.setCreditProductCode("20");
         getLoanApplicationDto2.setCif("10003333");
         getLoanApplicationDto2.setLoanPrincipalAmount(BigDecimal.valueOf(1_000_000));
@@ -33,7 +39,8 @@ public class LoanApplicationMockHandler {
         getLoanApplicationDto2.setLoanApplicationReference("LN_10004445");
         getLoanApplicationDto2.setLoanApplicationStatus(GetLoanApplicationDto.Status.WAITING_FOR_SIGN);
         getLoanApplicationDto2.setLastInquiryDate(CurrentDateUtils.getCurrentZonedDateTime().minusMonths(1));
-
+        guarantorDetail2.setJourneyType(GetLoanApplicationDto.JourneyType.MOBILE_APP);
+        getLoanApplicationDto2.setGuarantorDetail(guarantorDetail2);
         getLoanApplicationDtoList.add(getLoanApplicationDto1);
         getLoanApplicationDtoList.add(getLoanApplicationDto2);
         return getLoanApplicationDtoList;
@@ -55,6 +62,7 @@ public class LoanApplicationMockHandler {
 
     public static GetLoanApplicationDto mockGetLoanApplicationDtoWithGuarantor(GetLoanApplicationDto.Status status, int requiredGuarantors, int presentNo) {
         GetLoanApplicationDto getLoanApplicationDto = new GetLoanApplicationDto();
+        GetLoanApplicationDto.GuarantorDetail guarantorDetail = new GetLoanApplicationDto.GuarantorDetail();
         getLoanApplicationDto.setCif("50001234");
         getLoanApplicationDto.setCreditProductCode("10");
         getLoanApplicationDto.setLoanPrincipalAmount(BigDecimal.valueOf(1_000_000));
@@ -64,9 +72,10 @@ public class LoanApplicationMockHandler {
         getLoanApplicationDto.setLoanApplicationStatus(status);
         getLoanApplicationDto.setLoanApplicationDate(ZonedDateTime.now());
         getLoanApplicationDto.setLastInquiryDate(ZonedDateTime.now());
-        getLoanApplicationDto.setGuarantorsCount(requiredGuarantors);
         ArrayList<GuarantorDTO> guarantorDTOs = mockGuarantorDTOS(status, presentNo);
-        getLoanApplicationDto.setGuarantors(guarantorDTOs);
+        guarantorDetail.setGuarantors(guarantorDTOs);
+        guarantorDetail.setGuarantorsCount(requiredGuarantors);
+        getLoanApplicationDto.setGuarantorDetail(guarantorDetail);
         return getLoanApplicationDto;
     }
 

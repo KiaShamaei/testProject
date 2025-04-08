@@ -227,7 +227,7 @@ class SelfFacadeServiceImplTest extends BaseUnitTest {
         var requestId = UUID.randomUUID().toString();
         GetLoanApplicationDto loanApplicationDto = LoanApplicationMockHandler.mockGetLoanApplicationDtoWithGuarantor(GetLoanApplicationDto.Status.WAITING_FOR_SIGN, 2, 2);
         //set client cif as one of guarantors
-        loanApplicationDto.getGuarantors().get(0).setCif("10003333");
+        loanApplicationDto.getGuarantorDetail().getGuarantors().get(0).setCif("10003333");
         when(loanOriginationFeignHandler.getLoanApplicationByReference(anyString()))
                 .thenReturn(loanApplicationDto);
         when(productService.getByCode(anyString()))
