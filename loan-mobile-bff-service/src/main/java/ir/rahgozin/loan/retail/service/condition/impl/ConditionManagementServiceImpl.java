@@ -160,9 +160,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
 
     private Map<String, CustomerInfoDTO> getGuarantorsInfo(Optional<GetLoanApplicationDto> getLoanApplicationDto) {
         log.info("set guarantors info");
-        if (getLoanApplicationDto
-            .filter(dto -> GetLoanApplicationDto.JourneyType.THIRD_PARTY.equals(dto.getGuarantorDetail().getJourneyType()))
-            .isPresent()) {
+        if (getLoanApplicationDto.isEmpty() || GetLoanApplicationDto.JourneyType.THIRD_PARTY.equals(getLoanApplicationDto.get().getGuarantorDetail().getJourneyType())) {
             return Collections.emptyMap();
         }
         Map<String, CustomerInfoDTO> customerInfoMap = new HashMap<>();
