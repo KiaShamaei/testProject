@@ -263,8 +263,8 @@ class ConditionTemplateControllerIT extends BaseIntegrationTest {
                 customerInfoDTO, HttpStatus.OK);
 
         GetLoanApplicationDto getLoanApplicationDto = LoanApplicationMockHandler.mockGetLoanApplicationDtoWithGuarantor(GetLoanApplicationDto.Status.WAITING_FOR_ADD_GUARANTOR, 2, 2);
-        getLoanApplicationDto.getGuarantors().get(0).setStatus(GuarantorDTO.GuarantorStatus.NOT_APPROVED);
-        getLoanApplicationDto.getGuarantors().get(1).setStatus(GuarantorDTO.GuarantorStatus.APPROVED);
+        getLoanApplicationDto.getGuarantorDetail().getGuarantors().get(0).setStatus(GuarantorDTO.GuarantorStatus.NOT_APPROVED);
+        getLoanApplicationDto.getGuarantorDetail().getGuarantors().get(1).setStatus(GuarantorDTO.GuarantorStatus.APPROVED);
         getLoanApplicationDto.setCif(TestHelper.getUSER_CIF());
         getLoanApplicationDto.setCreditProductCode(product.getCode());
         WireMockFactory.stubForGetRequestMatching(FeignClientsConstant.LOAN_GET_LOAN_APPLICATION.replace("{loanApplicationReference}", request.getLoanConditionTemplateQuery().getLoanApplicationId()),

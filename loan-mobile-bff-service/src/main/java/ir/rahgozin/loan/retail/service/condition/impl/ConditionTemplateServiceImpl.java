@@ -187,12 +187,13 @@ public class ConditionTemplateServiceImpl implements ConditionTemplateService {
     }
 
     private ConditionTemplate.State getTemplateStateBasedOnLoanApplication(GetLoanApplicationDto loanApplicationDto) {
-        if (Objects.isNull(loanApplicationDto.getGuarantorsCount())) {
+        if (Objects.isNull(loanApplicationDto.getGuarantorDetail()) ||
+            GetLoanApplicationDto.JourneyType.THIRD_PARTY.equals(loanApplicationDto.getGuarantorDetail().getJourneyType())) {
             return conditionTemplateMapper.toTemplateState(loanApplicationDto.getLoanApplicationStatus());
         }
         log.info("Loan application inquiry result: {}", loanApplicationDto.getInquiryResult());
 
-        var guarantorDTOS = Optional.ofNullable(loanApplicationDto.getGuarantors()).orElse(List.of());
+        var guarantorDTOS = Optional.ofNullable(loanApplicationDto.getGuarantorDetail().getGuarantors()).orElse(List.of());
         var hasNotApprovedGuarantor = guarantorDTOS.stream()
             .anyMatch(guarantor -> guarantor.getStatus() == GuarantorDTO.GuarantorStatus.NOT_APPROVED);
 
@@ -204,7 +205,7 @@ public class ConditionTemplateServiceImpl implements ConditionTemplateService {
             .allMatch(Boolean::booleanValue);
         log.info("Inquiry Statuses of Customer {} and Guarantors {} to having rejected", borrowerInquiryPassed, hasRejectedGuarantor);
 
-        var borrowerSigned = loanApplicationDto.isBorrowerSigned();
+        var borrowerSigned = loanApplicationDto.getGuarantorDetail().isBorrowerSigned();
         return switch (loanApplicationDto.getLoanApplicationStatus()) {
             case WAITING_FOR_ADD_GUARANTOR -> hasNotApprovedGuarantor
                 ? NOT_APPROVED_AND_ROLLED_BACK_TO_WAITING_FOR_ADD_GUARANTOR

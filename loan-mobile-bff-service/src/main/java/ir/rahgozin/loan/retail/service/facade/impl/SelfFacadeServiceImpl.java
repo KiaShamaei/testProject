@@ -707,7 +707,7 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
     private LoanSignContractResponse getLoanSignContractResponse(String requestId, GetLoanApplicationDto getLoanApplicationDto, SignLoanApplicationCommand signCommand) {
         String cif = SecurityUtils.getCif();
-        if (getLoanApplicationDto.getGuarantorsCount() > 1 && !cif.equals(getLoanApplicationDto.getCif())) {
+        if (getLoanApplicationDto.getGuarantorDetail().getGuarantorsCount() > 0 && !cif.equals(getLoanApplicationDto.getCif())) {
             var guarantee = loanOriginationFeignHandler.getGuaranteeGuarantorByCif(getLoanApplicationDto.getLoanApplicationReference()
                 , cif);
             var signGuarantorInfo = loanOriginationFeignHandler.signLoanApplicationByGuarantor(requestId, guarantee.getGuaranteeId());
@@ -884,10 +884,10 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
     private LoanApplication buildWaitingForAddGuarantorLoanApplication(GetLoanApplicationDto loanApplicationDto) {
         LoanApplicationStepIntroduceGuarantor.Builder guarantorStepbuilder = LoanApplicationStepIntroduceGuarantor.newBuilder();
-        Map<Integer, GuarantorDTO> guarantorMap = Optional.ofNullable(loanApplicationDto.getGuarantors())
+        Map<Integer, GuarantorDTO> guarantorMap = Optional.ofNullable(loanApplicationDto.getGuarantorDetail().getGuarantors())
             .orElse(Collections.emptyList()).stream().collect(Collectors.toMap(GuarantorDTO::getIndex, Function.identity()));
 
-        int guarantorCount = Optional.ofNullable(loanApplicationDto.getGuarantorsCount())
+        int guarantorCount = Optional.ofNullable(loanApplicationDto.getGuarantorDetail().getGuarantorsCount())
             .orElse(0);
 
         for (int i = 0; i < guarantorCount; i++) {
@@ -918,10 +918,10 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
     private LoanApplication buildWaitingForGuarantorApproveLoanApplication(GetLoanApplicationDto loanApplicationDto) {
         LoanApplicationStepGuarantorApproveWaiting.Builder guarantorStepbuilder = LoanApplicationStepGuarantorApproveWaiting.newBuilder();
-        Map<Integer, GuarantorDTO> guarantorMap = Optional.ofNullable(loanApplicationDto.getGuarantors())
+        Map<Integer, GuarantorDTO> guarantorMap = Optional.ofNullable(loanApplicationDto.getGuarantorDetail().getGuarantors())
             .orElse(Collections.emptyList()).stream().collect(Collectors.toMap(GuarantorDTO::getIndex, Function.identity()));
 
-        int guarantorCount = Optional.ofNullable(loanApplicationDto.getGuarantorsCount())
+        int guarantorCount = Optional.ofNullable(loanApplicationDto.getGuarantorDetail().getGuarantorsCount())
             .orElse(0);
 
         for (int i = 0; i < guarantorCount; i++) {
@@ -1034,10 +1034,10 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     private void validateCustomerOrGuarantorAccess(GetLoanApplicationDto loanApplication) {
         var cif = SecurityUtils.getCif();
         if (!Objects.equals(loanApplication.getCif(), cif)) {
-            boolean hasGuarantors = Objects.nonNull(loanApplication.getGuarantorsCount()) &&
-                                    loanApplication.getGuarantorsCount() > 0;
+            boolean hasGuarantors = Objects.nonNull(loanApplication.getGuarantorDetail().getGuarantorsCount()) &&
+                                    loanApplication.getGuarantorDetail().getGuarantorsCount() > 0;
             if (hasGuarantors) {
-                var noneMatch = loanApplication.getGuarantors().stream()
+                var noneMatch = loanApplication.getGuarantorDetail().getGuarantors().stream()
                         .map(GuarantorDTO::getCif)
                         .anyMatch(cif::equals);
                 if (!noneMatch) {

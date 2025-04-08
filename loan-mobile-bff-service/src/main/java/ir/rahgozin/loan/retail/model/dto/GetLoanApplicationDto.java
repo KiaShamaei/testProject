@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.ToString;
 import lombok.experimental.FieldDefaults;
 
 import java.math.BigDecimal;
@@ -37,9 +38,7 @@ public class GetLoanApplicationDto {
     Map<String, Boolean> inquiriesResult;
     List<String> loanApplicationStatusDescList;
     String descriptionLink;
-    Integer guarantorsCount;
-    boolean borrowerSigned;
-    List<GuarantorDTO> guarantors;
+    GuarantorDetail guarantorDetail;
 
 
     public enum Status {
@@ -59,5 +58,21 @@ public class GetLoanApplicationDto {
 
     public static List<Status> getValidStatusOfCustomerSection() {
         return List.of(WAITING_FOR_INQUIRY, INQUIRY_REJECTED, INQUIRY_EXPIRED);
+    }
+
+    @Getter
+    @Setter
+    @FieldDefaults(level = AccessLevel.PRIVATE)
+    @ToString
+    public static class GuarantorDetail {
+        Integer guarantorsCount;
+        boolean borrowerSigned;
+        List<GuarantorDTO> guarantors;
+        JourneyType journeyType;
+    }
+
+    public enum JourneyType {
+        MOBILE_APP,
+        THIRD_PARTY
     }
 }

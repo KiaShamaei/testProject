@@ -97,7 +97,7 @@ class HintWrapperAdapterTest extends BaseUnitTest {
         note.put(ConditionSectionBundle.PRODUCT, productStatusDtos.get(0));
         note.put(ConditionSectionBundle.CONDITION_SECTION, "1");
         note.put(ConditionSectionBundle.LOAN_APPLICATION, loanApplicationDto);
-        List<String> guarantorsCif = loanApplicationDto.getGuarantors().stream().map(GuarantorDTO::getCif).toList();
+        List<String> guarantorsCif = loanApplicationDto.getGuarantorDetail().getGuarantors().stream().map(GuarantorDTO::getCif).toList();
         note.put(ConditionSectionBundle.CUSTOMER_PRODUCT_DETAILS, productMockHandler.mockCustomerProductDetailDto(guarantorsCif));
 
         var hintWrapperDTO = ConditionSectionMockHandler.mockHintWrapper(HintKey.WAITING_FOR_ADD_GUARANTOR);

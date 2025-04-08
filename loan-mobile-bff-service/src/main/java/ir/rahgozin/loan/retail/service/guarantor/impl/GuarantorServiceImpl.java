@@ -73,7 +73,7 @@ public class GuarantorServiceImpl implements GuarantorService {
         log.info("validate account inquiry, application id: {}, by type: {}", loanApplicationId, inquiryKeyType);
         validateGuarantor(accountInquiryDTO, inquiryKeyType, value);
 
-        Optional.ofNullable(loanApplication.getGuarantors())
+        Optional.ofNullable(loanApplication.getGuarantorDetail().getGuarantors())
             .ifPresent(guarantors -> {
                 boolean guarantorExist = guarantors.stream().anyMatch(guarantorDTO -> guarantorDTO.getCif().equals(accountInquiryDTO.getParty().getCif()));
                 if (guarantorExist) {
@@ -95,12 +95,12 @@ public class GuarantorServiceImpl implements GuarantorService {
         log.info("fetch loan application from loan to register guarantor validations");
         GetLoanApplicationDto loanApplication = loanOriginationFeignHandler.getLoanApplicationByReference(loanApplicationId);
 
-        List<GuarantorDTO> guarantorDTOS = Optional.ofNullable(loanApplication.getGuarantors())
+        List<GuarantorDTO> guarantorDTOS = Optional.ofNullable(loanApplication.getGuarantorDetail().getGuarantors())
             .orElseThrow(() -> new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_REQUIRED_GUARANTORS_NOT_INTRODUCED));
 
-        if (guarantorDTOS.size() != loanApplication.getGuarantorsCount()) {
+        if (guarantorDTOS.size() != loanApplication.getGuarantorDetail().getGuarantorsCount()) {
             log.info("user tries register guarantors when all required guarantors are not introduced, application id: {}, required guarantors: {}, introduced :{}",
-                loanApplicationId, loanApplication.getGuarantorsCount(), guarantorDTOS.size());
+                loanApplicationId, loanApplication.getGuarantorDetail().getGuarantorsCount(), guarantorDTOS.size());
             throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_REQUIRED_GUARANTORS_NOT_INTRODUCED);
         }
 
@@ -152,7 +152,7 @@ public class GuarantorServiceImpl implements GuarantorService {
     private void addOrUpdateGuarantor(String requestId, LoanApplicationAddGuarantorRequest request,
                                       GetLoanApplicationDto loanApplication, AccountInquiryDTO accountInquiryDTO, String loanApplicationId) {
         var guarantorIndex = request.getLoanApplicationGuarantorCandidate().getGuarantorIndex();
-        var guarantorsInfo = loanApplication.getGuarantors();
+        var guarantorsInfo = loanApplication.getGuarantorDetail().getGuarantors();
         var selectedGuarantor = guarantorsInfo.stream()
             .filter(guarantorDTO -> guarantorDTO.getIndex().equals(guarantorIndex))
             .findFirst();

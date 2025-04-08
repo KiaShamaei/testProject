@@ -105,7 +105,7 @@ class GuarantorDTOComponentAdapterTest extends BaseUnitTest {
         note.put(ConditionSectionBundle.PRODUCT, productStatusDtos.get(0));
         note.put(ConditionSectionBundle.CONDITION_SECTION, "1");
         note.put(ConditionSectionBundle.LOAN_APPLICATION, loanApplicationDto);
-        List<String> guarantorsCif = loanApplicationDto.getGuarantors().stream().map(GuarantorDTO::getCif).toList();
+        List<String> guarantorsCif = loanApplicationDto.getGuarantorDetail().getGuarantors().stream().map(GuarantorDTO::getCif).toList();
         note.put(ConditionSectionBundle.CUSTOMER_PRODUCT_DETAILS, productMockHandler.mockCustomerProductDetailDto(guarantorsCif));
 
         var guarantorComponentDTO = conditionSectionMockHandler.mockGuarantorComponentDTO();
@@ -120,7 +120,7 @@ class GuarantorDTOComponentAdapterTest extends BaseUnitTest {
         boolean buttonDisabled = adaptedGuarantorSection.getGuarantorSection().getGuarantorsList().stream().anyMatch(loanApplicationGuarantor -> !loanApplicationGuarantor.hasPerson());
 
         assertEquals(guarantorComponentDTO.getTitle(), adaptedGuarantorSection.getGuarantorSection().getTitle());
-        if (loanApplicationDto.getGuarantors().size() == loanApplicationDto.getGuarantorsCount()) {
+        if (loanApplicationDto.getGuarantorDetail().getGuarantors().size() == loanApplicationDto.getGuarantorDetail().getGuarantorsCount()) {
             assertEquals(guarantorComponentDTO.getActionButtons().get(0).getAbsoluteAddress(), adaptedGuarantorSection.getGuarantorSection().getActionButtons(0).getActionUri().getAbsoluteString());
         } else {
             assertEquals(bffConfiguration.getStringValue(), adaptedGuarantorSection.getGuarantorSection().getActionButtons(0).getActionUri().getAbsoluteString());
