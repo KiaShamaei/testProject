@@ -14,6 +14,7 @@ import ir.rahgozin.loan.retail.controller.rpc.loanapplication.LoanApplicationCon
 import ir.rahgozin.loan.retail.infrastructure.utils.MessageUtil;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.retail.model.dto.GuarantorDTO;
+import ir.rahgozin.loan.retail.model.dto.LoanGuaranteeDTO;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.retail.model.enumuration.HintKey;
@@ -42,6 +43,7 @@ import solutions.saman.bluebank.services.LoanGetConditionTemplateRequest;
 import solutions.saman.bluebank.services.LoanGetConditionTemplateResponse;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -127,6 +129,10 @@ class ConditionTemplateControllerIT extends BaseIntegrationTest {
         GetLoanApplicationDto getLoanApplicationDto = LoanApplicationMockHandler.mockGetLoanApplicationDto(GetLoanApplicationDto.Status.WAITING_FOR_INQUIRY);
         getLoanApplicationDto.setCif(TestHelper.getUSER_CIF());
         getLoanApplicationDto.setCreditProductCode(product.getCode());
+        getLoanApplicationDto.setInquiriesResult(Map.of("SAMAT", Boolean.FALSE, "BOUNCED_CHEQUE", Boolean.FALSE, "SCORE", Boolean.FALSE, "BLU_BLACKLIST", Boolean.FALSE));
+        GetLoanApplicationDto.GuarantorDetail guarantorDetail = new GetLoanApplicationDto.GuarantorDetail();
+        guarantorDetail.setJourneyType(GetLoanApplicationDto.JourneyType.MOBILE_APP);
+        getLoanApplicationDto.setGuarantorDetail(guarantorDetail);
         WireMockFactory.stubForGetRequestMatching(FeignClientsConstant.LOAN_GET_LOAN_APPLICATION.replace("{loanApplicationReference}", request.getLoanConditionTemplateQuery().getLoanApplicationId()),
                 getLoanApplicationDto, HttpStatus.OK);
         GetConfigDto<Long> getConfigDto = new GetConfigDto<>("KEY", 1440L);
@@ -187,6 +193,7 @@ class ConditionTemplateControllerIT extends BaseIntegrationTest {
         GetLoanApplicationDto getLoanApplicationDto = LoanApplicationMockHandler.mockGetLoanApplicationDtoWithGuarantor(GetLoanApplicationDto.Status.WAITING_FOR_ADD_GUARANTOR, 3, 1);
         getLoanApplicationDto.setCif(TestHelper.getUSER_CIF());
         getLoanApplicationDto.setCreditProductCode(product.getCode());
+        getLoanApplicationDto.setInquiriesResult(Map.of("SAMAT", Boolean.FALSE, "BOUNCED_CHEQUE", Boolean.FALSE, "SCORE", Boolean.FALSE, "BLU_BLACKLIST", Boolean.FALSE));
         WireMockFactory.stubForGetRequestMatching(FeignClientsConstant.LOAN_GET_LOAN_APPLICATION.replace("{loanApplicationReference}", request.getLoanConditionTemplateQuery().getLoanApplicationId()),
                 getLoanApplicationDto, HttpStatus.OK);
 
@@ -225,6 +232,7 @@ class ConditionTemplateControllerIT extends BaseIntegrationTest {
         GetLoanApplicationDto getLoanApplicationDto = LoanApplicationMockHandler.mockGetLoanApplicationDtoWithGuarantor(GetLoanApplicationDto.Status.WAITING_FOR_GUARANTOR_APPROVE, 2, 2);
         getLoanApplicationDto.setCif(TestHelper.getUSER_CIF());
         getLoanApplicationDto.setCreditProductCode(product.getCode());
+        getLoanApplicationDto.setInquiriesResult(Map.of("SAMAT", Boolean.FALSE, "BOUNCED_CHEQUE", Boolean.FALSE, "SCORE", Boolean.FALSE, "BLU_BLACKLIST", Boolean.FALSE));
         WireMockFactory.stubForGetRequestMatching(FeignClientsConstant.LOAN_GET_LOAN_APPLICATION.replace("{loanApplicationReference}", request.getLoanConditionTemplateQuery().getLoanApplicationId()),
                 getLoanApplicationDto, HttpStatus.OK);
 
@@ -267,6 +275,7 @@ class ConditionTemplateControllerIT extends BaseIntegrationTest {
         getLoanApplicationDto.getGuarantorDetail().getGuarantors().get(1).setStatus(GuarantorDTO.GuarantorStatus.APPROVED);
         getLoanApplicationDto.setCif(TestHelper.getUSER_CIF());
         getLoanApplicationDto.setCreditProductCode(product.getCode());
+        getLoanApplicationDto.setInquiriesResult(Map.of("SAMAT", Boolean.FALSE, "BOUNCED_CHEQUE", Boolean.FALSE, "SCORE", Boolean.FALSE, "BLU_BLACKLIST", Boolean.FALSE));
         WireMockFactory.stubForGetRequestMatching(FeignClientsConstant.LOAN_GET_LOAN_APPLICATION.replace("{loanApplicationReference}", request.getLoanConditionTemplateQuery().getLoanApplicationId()),
                 getLoanApplicationDto, HttpStatus.OK);
 

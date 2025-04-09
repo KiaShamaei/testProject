@@ -70,7 +70,7 @@ class GuaranteeTemplateControllerIT extends BaseIntegrationTest {
         LoanGuaranteeDTO loanGuaranteeDTO = GuaranteeMockHandler.mockLoanGuaranteeDTO(List.of(GuarantorDTO.GuarantorStatus.WAITING_FOR_APPROVE,
                 GuarantorDTO.GuarantorStatus.WAITING_FOR_APPROVE));
         loanGuaranteeDTO.getGuarantorDetail().getGuarantors().get(0).setCif(testHelper.getUSER_CIF());
-
+        loanGuaranteeDTO.getLoanApplicationInfo().setStatus(LoanGuaranteeDTO.LoanApplicationStatusEnum.WAITING_FOR_APPROVE);
         WireMockFactory.stubForGetRequestMatching(FeignClientsConstant.LOAN_GET_LOAN_GUARANTEE,
                 loanGuaranteeDTO, HttpStatus.OK);
 
@@ -109,7 +109,7 @@ class GuaranteeTemplateControllerIT extends BaseIntegrationTest {
         LoanGuaranteeDTO loanGuaranteeDTO = GuaranteeMockHandler.mockLoanGuaranteeDTO(List.of(GuarantorDTO.GuarantorStatus.APPROVED,
                 GuarantorDTO.GuarantorStatus.WAITING_FOR_APPROVE));
         loanGuaranteeDTO.getGuarantorDetail().getGuarantors().get(0).setCif(testHelper.getUSER_CIF());
-
+        loanGuaranteeDTO.getLoanApplicationInfo().setStatus(LoanGuaranteeDTO.LoanApplicationStatusEnum.WAITING_FOR_APPROVE);
         WireMockFactory.stubForGetRequestMatching(FeignClientsConstant.LOAN_GET_LOAN_GUARANTEE,
                 loanGuaranteeDTO, HttpStatus.OK);
 
