@@ -1,9 +1,11 @@
 package ir.rahgozin.loan.retail.utils.mockhandler;
+import ir.rahgozin.loan.retail.model.dto.DetailedInquiryStatus;
 
 import ir.rahgozin.loan.retail.model.dto.GuarantorDTO;
 import ir.rahgozin.loan.retail.model.dto.GuarantorDTO.GuarantorStatus;
 import ir.rahgozin.loan.retail.model.dto.LoanGuaranteeDTO;
 import ir.rahgozin.loan.retail.model.dto.LoanGuaranteeRequestDTO;
+import ir.rahgozin.loan.retail.model.enumuration.ActionStatusEnum;
 import org.springframework.context.annotation.Profile;
 
 import java.math.BigDecimal;
@@ -37,7 +39,7 @@ public class GuaranteeMockHandler {
         guaranteeDto.setGuarantorsCount(guarantors.size());
         guaranteeDto.setGuarantors(guarantors);
         loanGuaranteeDTO.setGuarantorDetail(guaranteeDto);
-        loanGuaranteeDTO.setBorrower(null);
+        loanGuaranteeDTO.setBorrower(mockBorrowerDto());
 
         LoanGuaranteeDTO.GuaranteeLoanApplication guaranteeLoanApplication = new LoanGuaranteeDTO.GuaranteeLoanApplication();
         guaranteeLoanApplication.setLoanApplicationReference("LN_12345678");
@@ -50,6 +52,16 @@ public class GuaranteeMockHandler {
         loanGuaranteeDTO.setGuarantorDetail(guaranteeDto);
 
         return loanGuaranteeDTO;
+    }
+
+    public static LoanGuaranteeDTO.BorrowerDto mockBorrowerDto() {
+        LoanGuaranteeDTO.BorrowerDto borrowerDto = new LoanGuaranteeDTO.BorrowerDto();
+        borrowerDto.setCif("100033001");
+        borrowerDto.setSigned(false);
+        DetailedInquiryStatus inquiryDetail = new DetailedInquiryStatus();
+        inquiryDetail.setScore(ActionStatusEnum.FAILED);
+        borrowerDto.setInquiryDetail(inquiryDetail);
+        return borrowerDto;
     }
 
     public static ArrayList<GuarantorDTO> mockGuarantorDTOS(List<GuarantorDTO.GuarantorStatus> guarantorStatuses) {

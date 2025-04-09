@@ -4,15 +4,9 @@ import ir.rahgozin.common.tokenmanager.SecurityUtils;
 import ir.rahgozin.loan.common.exception.ExceptionsErrorCodeEnum;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
 import ir.rahgozin.loan.retail.client.creditengine.model.CreditEngineResponseDto;
-import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
-import ir.rahgozin.loan.retail.model.dto.GuarantorDTO;
-import ir.rahgozin.loan.retail.model.dto.LoanGuaranteeDTO;
-import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
-import ir.rahgozin.loan.retail.model.enumuration.ActionStatusEnum;
+import ir.rahgozin.loan.retail.model.dto.*;
 import ir.rahgozin.loan.retail.model.enumuration.CreditEngineReason;
-import ir.rahgozin.loan.retail.repository.condition.TemplateGuaranteeJourneyRepository;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
-import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplateGuaranteeJourney;
 import ir.rahgozin.loan.retail.service.condition.ConditionTemplateService;
 import ir.rahgozin.loan.retail.service.condition.dto.CustomerProductDetailDTO;
 import ir.rahgozin.loan.retail.service.condition.mapper.ConditionTemplateMapper;
@@ -32,7 +26,6 @@ import static ir.rahgozin.loan.retail.repository.condition.entity.ConditionTempl
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ConditionTemplateServiceImpl implements ConditionTemplateService {
     ConditionTemplateMapper conditionTemplateMapper;
-    TemplateGuaranteeJourneyRepository templateGuaranteeJourneyRepository;
 
     @Override
     public ConditionTemplate.State getTemplateState(Optional<GetLoanApplicationDto> getLoanApplicationDto, ProductStatusDto productStatusDto,
@@ -67,123 +60,6 @@ public class ConditionTemplateServiceImpl implements ConditionTemplateService {
                 log.info("No suitable condition state was found for product {} and cif {}, credit state={}", productStatusDto.getCode(), cif, creditState);
                 throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_PRODUCT_EMPTY_STATE);
             });
-    }
-
-    @Override
-    public List<ConditionTemplate> getTemplateByJourneyId(Long journeyId) {
-        return templateGuaranteeJourneyRepository.findByJourneyId(journeyId)
-            .stream().map(ConditionTemplateGuaranteeJourney::getTemplate)
-            .toList();
-    }
-
-    @Override
-    public ConditionTemplate.State getGuaranteeTemplateState(List<GuarantorDTO> guarantors, String cif, LoanGuaranteeDTO loanGuaranteeDTO) {
-        var currentGuarantor = guarantors.stream()
-            .filter(guarantor -> cif.equals(guarantor.getCif()))
-            .findFirst()
-            .orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));
-
-        var otherGuarantor = guarantors.stream()
-            .filter(guarantor -> !Objects.equals(cif, guarantor.getCif()))
-            .findFirst()
-            .orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));
-
-        if (isCurrentGuarantorApprovedWithDifferentStatus(guarantors, currentGuarantor)) {
-            return GUARANTEE_WAITING_FOR_OTHER_APPROVE;
-        }
-
-        var loanStatus = loanGuaranteeDTO.getLoanApplicationInfo().getStatus();
-        if (loanStatus == LoanGuaranteeDTO.LoanApplicationStatusEnum.WAITING_FOR_INQUIRY) {
-            log.info("Waiting for Inquiry Template Selection");
-            return GUARANTEE_WAITING_FOR_INQUIRY;
-        } else if (loanStatus == LoanGuaranteeDTO.LoanApplicationStatusEnum.INQUIRY_EXPIRED) {
-            log.info("Inquiry expired Template Selection");
-            return GUARANTEE_INQUIRY_EXPIRED;
-        }
-
-        if (loanStatus == LoanGuaranteeDTO.LoanApplicationStatusEnum.INQUIRY_REJECTED) {
-            log.info("Inquiry Rejected Template Selection");
-            return getRejectionTemplateState(loanGuaranteeDTO, currentGuarantor, otherGuarantor);
-        }
-        var guaranteeWaitingForSignGuarantor = determineSignStatus(loanGuaranteeDTO, currentGuarantor);
-        if (guaranteeWaitingForSignGuarantor != null) return guaranteeWaitingForSignGuarantor;
-        return conditionTemplateMapper.toTemplateState(currentGuarantor.getStatus());
-    }
-
-    private static ConditionTemplate.State determineSignStatus(LoanGuaranteeDTO loanGuaranteeDTO, GuarantorDTO currentGuarantor) {
-        if (loanGuaranteeDTO.getLoanApplicationInfo().getStatus().equals(LoanGuaranteeDTO.LoanApplicationStatusEnum.WAITING_FOR_SIGN)) {
-            if (loanGuaranteeDTO.getBorrower().getSigned()) {
-                if (currentGuarantor.getStatus().equals(GuarantorDTO.GuarantorStatus.WAITING_FOR_SIGN)) {
-                    return GUARANTEE_WAITING_FOR_SIGN_GUARANTOR;
-                }
-            } else {
-                return GUARANTEE_WAITING_FOR_SIGN_GUARANTOR_AND_CUSTOMER;
-            }
-        }
-        return null;
-    }
-
-    private boolean isCurrentGuarantorApprovedWithDifferentStatus(List<GuarantorDTO> guarantors, GuarantorDTO currentGuarantor) {
-        var haveDifferentStatus = guarantors.stream()
-            .anyMatch(guarantor -> !currentGuarantor.getStatus().equals(guarantor.getStatus()));
-        return GuarantorDTO.GuarantorStatus.APPROVED.equals(currentGuarantor.getStatus()) && haveDifferentStatus;
-    }
-
-    private ConditionTemplate.State getRejectionTemplateState(LoanGuaranteeDTO loanGuaranteeDTO,
-                                                              GuarantorDTO currentGuarantor, GuarantorDTO otherGuarantor) {
-        var customerRejected = isCustomerRejected(loanGuaranteeDTO);
-        var otherGuarantorRejected = isGuarantorRejected(otherGuarantor);
-        var currentGuarantorRejected = isGuarantorRejected(currentGuarantor);
-
-        log.info("Choosing the Inquiry Reject Template CurrentGuarantor {}, OtherGuarantor{}, Customer{} ",
-            currentGuarantorRejected, otherGuarantorRejected, customerRejected);
-        // I have to do implement this way, because The Loan Service of Guarantor inquiry is totally wrong
-        // and I mentioned instead of field's name for business checking, they should have had enum values of inquiry types
-        if (!currentGuarantorRejected) {
-            if (otherGuarantorRejected) {
-                return customerRejected
-                    ? GUARANTEE_INQUIRY_REJECTED_OTHER_GUARANTOR_AND_CUSTOMER
-                    : GUARANTEE_INQUIRY_REJECTED_OTHER_GUARANTOR;
-            }
-            if (customerRejected) {
-                return GUARANTEE_INQUIRY_REJECTED_CUSTOMER;
-            }
-        } else {
-            var isBlackListRejected = isBlackListRejectedGuarantor(currentGuarantor);
-            if (customerRejected) {
-                return isBlackListRejected
-                    ? GUARANTEE_INQUIRY_REJECTED_GUARANTOR_BLACK_LIST_AND_CUSTOMER
-                    : GUARANTEE_INQUIRY_REJECTED_GUARANTOR_AND_CUSTOMER;
-            } else {
-                return isBlackListRejected
-                    ? GUARANTEE_INQUIRY_REJECTED_GUARANTOR_BLACK_LIST
-                    : GUARANTEE_INQUIRY_REJECTED_GUARANTOR;
-            }
-        }
-        return null;
-    }
-
-    private boolean isCustomerRejected(LoanGuaranteeDTO loanGuaranteeDTO) {
-        var inquiryDetail = loanGuaranteeDTO.getBorrower().getInquiryDetail();
-        return inquiryDetail != null && (
-            Objects.equals(inquiryDetail.getSamat(), ActionStatusEnum.FAILED) ||
-                Objects.equals(inquiryDetail.getScore(), ActionStatusEnum.FAILED) ||
-                Objects.equals(inquiryDetail.getBlackList(), ActionStatusEnum.FAILED) ||
-                Objects.equals(inquiryDetail.getBouncedCheque(), ActionStatusEnum.FAILED));
-    }
-
-    private boolean isGuarantorRejected(GuarantorDTO guarantor) {
-        var inquiryDetail = guarantor.getInquiryDetail();
-        return inquiryDetail != null && (
-            Objects.equals(inquiryDetail.getSamat(), ActionStatusEnum.FAILED) ||
-                Objects.equals(inquiryDetail.getScore(), ActionStatusEnum.FAILED) ||
-                Objects.equals(inquiryDetail.getBlackList(), ActionStatusEnum.FAILED) ||
-                Objects.equals(inquiryDetail.getBouncedCheque(), ActionStatusEnum.FAILED));
-    }
-
-    private boolean isBlackListRejectedGuarantor(GuarantorDTO guarantor) {
-        var inquiryDetail = guarantor.getInquiryDetail();
-        return inquiryDetail != null && Objects.equals(inquiryDetail.getBlackList(), ActionStatusEnum.FAILED);
     }
 
     private ConditionTemplate.State getTemplateStateBasedOnLoanApplication(GetLoanApplicationDto loanApplicationDto) {

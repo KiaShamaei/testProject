@@ -1528,33 +1528,8 @@ public class ConditionSectionMockHandler {
 
         ConditionTemplateSection conditionTemplateSection3 = new ConditionTemplateSection();
         conditionTemplateSection3.setId(1L);
-        ConditionSection conditionSection3 = new ConditionSection();
-        conditionSection3.setId(0L);
-        conditionSection3.setContent("""
-                {
-                  "actionButtons": [
-                    {
-                      "title": "Test Title 1",
-                      "size": "MEDIUM",
-                      "style": "PRIMARY",
-                      "absoluteAddress": "Test Absolute Address 1",
-                      "disabled": "false"
-                    },
-                    {
-                      "title": "Test Title 2",
-                      "size": "MEDIUM",
-                      "style": "DESTRUCTIVE",
-                      "absoluteAddress": "Test Absolute Address 2",
-                      "disabled": "false"
-                    }
-                  ]
-                }
-                """);
-        conditionSection3.setType(Type.FOOTER_ACTION_BUTTON);
-        conditionSection3.setCode(Code.GENERAL);
-        conditionSection3.setHasPlaceHolder(false);
 
-        conditionTemplateSection3.setConditionSection(conditionSection3);
+        conditionTemplateSection3.setConditionSection(mockGuaranteeFooterWithRejectAvailable());
         conditionTemplateSection3.setPriority(3L);
         conditionTemplateSection3.setVisible(true);
         sections.add(conditionTemplateSection3);
@@ -1599,33 +1574,8 @@ public class ConditionSectionMockHandler {
 
         ConditionTemplateSection conditionTemplateSection4 = new ConditionTemplateSection();
         conditionTemplateSection4.setId(1L);
-        ConditionSection conditionSection4 = new ConditionSection();
-        conditionSection4.setId(0L);
-        conditionSection4.setContent("""
-                {
-                 "actionButtons": [
-                   {
-                     "title": "بازگشت به صفحه وام",
-                     "size": "MEDIUM",
-                     "style": "PRIMARY",
-                     "absoluteAddress": "blubank://app/navigate?page=loan/main",
-                     "disabled": "false"
-                   },
-                   {
-                     "title": "رد درخواست",
-                     "size": "MEDIUM",
-                     "style": "DESTRUCTIVE",
-                     "absoluteAddress": "action://loan/application/guarantee/reject",
-                     "disabled": "false"
-                   }
-                 ]
-               }
-    """);
-        conditionSection4.setType(Type.FOOTER_ACTION_BUTTON);
-        conditionSection4.setCode(Code.GENERAL);
-        conditionSection4.setHasPlaceHolder(false);
+        conditionTemplateSection4.setConditionSection(mockGuaranteeFooterWithRejectAvailable());
 
-        conditionTemplateSection4.setConditionSection(conditionSection4);
         conditionTemplateSection4.setPriority(3L);
         conditionTemplateSection4.setVisible(true);
         sections.add(conditionTemplateSection4);
@@ -1651,4 +1601,152 @@ public class ConditionSectionMockHandler {
 
         return conditionSection;
     }
+
+
+    public static List<ConditionTemplateSection> getSectionsForGuaranteeInquiryRejectedGuarantorAndCustomer() {
+        List<ConditionTemplateSection> sections = new ArrayList<>();
+        ConditionTemplateSection conditionTemplateSection1 = new ConditionTemplateSection();
+        conditionTemplateSection1.setId(1L);
+        ConditionSection conditionSection1 = new ConditionSection();
+        conditionSection1.setId(1L);
+        conditionSection1.setContent("""
+                {
+                  "text": "متاسفانه استعلام بانکی شما از بانک مرکزی تایید نشد. در صورت تمایل مشکل را برطرف کنید و به وام‌گیرنده اطلاع دهید تا دوباره درخواست استعلام دهد",
+                  "style": "UNSPECIFIED",
+                  "imagePath": "Investigating_User_Failed_Big",
+                  "title": "استعلام‌های بانکی وام‌گیرنده و شما رد شده"
+                }
+                """);
+        conditionSection1.setType(Type.MARKDOWN);
+        conditionSection1.setCode(Code.GENERAL);
+        conditionSection1.setHasPlaceHolder(false);
+
+        conditionTemplateSection1.setVisible(true);
+        conditionTemplateSection1.setConditionSection(conditionSection1);
+        conditionTemplateSection1.setPriority(1L);
+        sections.add(conditionTemplateSection1);
+
+        ConditionTemplateSection conditionTemplateSection2 = new ConditionTemplateSection();
+        conditionTemplateSection2.setId(1L);
+        conditionTemplateSection2.setConditionSection(mockGuaranteeSupportOverview());
+        conditionTemplateSection2.setPriority(2L);
+        conditionTemplateSection2.setVisible(true);
+        sections.add(conditionTemplateSection2);
+
+        ConditionTemplateSection conditionTemplateSection3 = new ConditionTemplateSection();
+        conditionTemplateSection3.setId(1L);
+        conditionTemplateSection3.setConditionSection(mockGuaranteeFooterWithRejectAvailable());
+        conditionTemplateSection3.setPriority(3L);
+        conditionTemplateSection3.setVisible(true);
+        sections.add(conditionTemplateSection3);
+        return sections;
+    }
+
+    public static List<ConditionTemplateSection> getSectionsForGuaranteeInquiryRejectedOtherGuarantorsAndCustomer() {
+        List<ConditionTemplateSection> sections = new ArrayList<>();
+        ConditionTemplateSection conditionTemplateSection1 = new ConditionTemplateSection();
+        conditionTemplateSection1.setId(1L);
+        ConditionSection conditionSection1 = new ConditionSection();
+        conditionSection1.setId(1L);
+        conditionSection1.setContent("""
+                {
+                  "text": "مشکلی در استعلام‌های بانکی وام‌گیرنده و ضامن دیگر پیش آمده.  وام‌گیرنده باید مشکل را برطرف کند و دوباره درخواست استعلام دهد",
+                  "style": "UNSPECIFIED",
+                  "imagePath": "Investigating_User_Failed_Big",
+                  "title": "استعلام‌های بانکی وام‌گیرنده و ضامن دیگر رد شده"
+                }
+                """);
+        conditionSection1.setType(Type.MARKDOWN);
+        conditionSection1.setCode(Code.GENERAL);
+        conditionSection1.setHasPlaceHolder(false);
+
+        conditionTemplateSection1.setVisible(true);
+        conditionTemplateSection1.setConditionSection(conditionSection1);
+        conditionTemplateSection1.setPriority(1L);
+        sections.add(conditionTemplateSection1);
+
+        ConditionTemplateSection conditionTemplateSection2 = new ConditionTemplateSection();
+        conditionTemplateSection2.setId(1L);
+        conditionTemplateSection2.setConditionSection(mockGuaranteeSupportOverview());
+        conditionTemplateSection2.setPriority(2L);
+        conditionTemplateSection2.setVisible(true);
+        sections.add(conditionTemplateSection2);
+
+        ConditionTemplateSection conditionTemplateSection3 = new ConditionTemplateSection();
+        conditionTemplateSection3.setId(1L);
+        conditionTemplateSection3.setConditionSection(mockGuaranteeFooterWithRejectAvailable());
+        conditionTemplateSection3.setPriority(3L);
+        conditionTemplateSection3.setVisible(true);
+        sections.add(conditionTemplateSection3);
+        return sections;
+    }
+
+    private static ConditionSection mockGuaranteeFooterWithRejectAvailable() {
+        ConditionSection conditionSection = new ConditionSection();
+        conditionSection.setId(0L);
+        conditionSection.setContent("""
+                            {
+                             "actionButtons": [
+                               {
+                                 "title": "بازگشت به صفحه وام",
+                                 "size": "MEDIUM",
+                                 "style": "PRIMARY",
+                                 "absoluteAddress": "blubank://app/navigate?page=loan/main",
+                                 "disabled": "false"
+                               },
+                               {
+                                 "title": "رد درخواست",
+                                 "size": "MEDIUM",
+                                 "style": "DESTRUCTIVE",
+                                 "absoluteAddress": "action://loan/application/guarantee/reject",
+                                 "disabled": "false"
+                               }
+                             ]
+                           }
+                """);
+        conditionSection.setType(Type.FOOTER_ACTION_BUTTON);
+        conditionSection.setCode(Code.GENERAL);
+        conditionSection.setHasPlaceHolder(false);
+        return conditionSection;
+    }
+
+    public static List<ConditionTemplateSection> getSectionsForGuaranteeInquiryRejectedGuarantorAndCustomerWithPlaceholder() {
+        List<ConditionTemplateSection> sections = new ArrayList<>();
+        ConditionTemplateSection conditionTemplateSection1 = new ConditionTemplateSection();
+        conditionTemplateSection1.setId(1L);
+        ConditionSection conditionSection1 = new ConditionSection();
+        conditionSection1.setId(1L);
+        conditionSection1.setContent("""
+                {
+                  "text": "متاسفانه به دلیل داشتن %s در شبکه بانکی، استعلام اعتباری شما از سوی بانک مرکزی رد شد. در صورت تمایل مشکل را برطرف کنید و به وام‌گیرنده اطلاع دهید تا دوباره درخواست استعلام دهد",
+                  "style": "UNSPECIFIED",
+                  "imagePath": "Investigating_User_Failed_Big",
+                  "title": "استعلام‌های بانکی وام‌گیرنده و شما رد شده"
+                }
+                """);
+        conditionSection1.setType(Type.MARKDOWN);
+        conditionSection1.setCode(Code.GENERAL);
+        conditionSection1.setHasPlaceHolder(false);
+
+        conditionTemplateSection1.setVisible(true);
+        conditionTemplateSection1.setConditionSection(conditionSection1);
+        conditionTemplateSection1.setPriority(1L);
+        sections.add(conditionTemplateSection1);
+
+        ConditionTemplateSection conditionTemplateSection2 = new ConditionTemplateSection();
+        conditionTemplateSection2.setId(1L);
+        conditionTemplateSection2.setConditionSection(mockGuaranteeSupportOverview());
+        conditionTemplateSection2.setPriority(2L);
+        conditionTemplateSection2.setVisible(true);
+        sections.add(conditionTemplateSection2);
+
+        ConditionTemplateSection conditionTemplateSection3 = new ConditionTemplateSection();
+        conditionTemplateSection3.setId(1L);
+        conditionTemplateSection3.setConditionSection(mockGuaranteeFooterWithRejectAvailable());
+        conditionTemplateSection3.setPriority(3L);
+        conditionTemplateSection3.setVisible(true);
+        sections.add(conditionTemplateSection3);
+        return sections;
+    }
+
 }

@@ -16,11 +16,11 @@ import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplateSection;
 import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.retail.service.condition.ConditionTemplateSectionService;
-import ir.rahgozin.loan.retail.service.condition.ConditionTemplateService;
 import ir.rahgozin.loan.retail.service.condition.factory.ConditionSectionTypeFactory;
 import ir.rahgozin.loan.retail.service.condition.strategy.AdaptedResult;
 import ir.rahgozin.loan.retail.service.condition.strategy.ConditionSectionStrategy;
 import ir.rahgozin.loan.retail.service.guarantee.GuaranteeManagementService;
+import ir.rahgozin.loan.retail.service.guarantee.GuaranteeTemplateService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -44,7 +44,7 @@ public class GuaranteeManagementServiceImpl implements GuaranteeManagementServic
     final ConditionSectionTypeFactory conditionSectionTypeFactory;
     final ProtoMapperUtil protoMapperUtil;
     final LoanOriginationFeignHandler loanOriginationFeignHandler;
-    final ConditionTemplateService conditionTemplateService;
+    final GuaranteeTemplateService guaranteeTemplateService;
     final ConditionTemplateSectionService conditionTemplateSectionService;
     final ConditionTemplateAdapter conditionTemplateAdapter;
 
@@ -59,11 +59,11 @@ public class GuaranteeManagementServiceImpl implements GuaranteeManagementServic
         LoanGuaranteeDTO loanGuaranteeDTO = Optional.ofNullable(loanOriginationFeignHandler.getLoanGuaranteeByGuaranteeId(guaranteeId))
             .orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));
 
-        List<ConditionTemplate> guaranteeTemplates = conditionTemplateService.getTemplateByJourneyId(null);
+        List<ConditionTemplate> guaranteeTemplates = guaranteeTemplateService.getTemplateByJourneyId(null);
         log.info("getting template state of guarantee id: {} and guarantors: {}", loanGuaranteeDTO.getGuaranteeId(), loanGuaranteeDTO.getGuarantorDetail());
 
         AssertUtils.notNull(loanGuaranteeDTO.getLoanApplicationInfo(), "The.Application.Info.must.be.received");
-        ConditionTemplate.State templateState = conditionTemplateService.getGuaranteeTemplateState(loanGuaranteeDTO.getGuarantorDetail().getGuarantors(),
+        ConditionTemplate.State templateState = guaranteeTemplateService.getGuaranteeTemplateState(loanGuaranteeDTO.getGuarantorDetail().getGuarantors(),
             cif, loanGuaranteeDTO);
         log.info("template state recognized as state: {}", templateState);
 

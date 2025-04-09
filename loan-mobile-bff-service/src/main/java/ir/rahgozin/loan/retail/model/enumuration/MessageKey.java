@@ -48,13 +48,8 @@ public enum MessageKey {
     LOAN_APPLICATION_STATUS_WAITING_FOR_GUARANTOR_APPROVE("loan.application.status.waiting.for.guarantor.approve"),
     LOAN_APPLICATION_WAITING_FOR_GUARANTOR_APPROVE("loan.application.waiting.for.guarantor.approve"),
 
-    LOAN_APPLICATION_GUARANTOR_INQUIRY_REJECTED_SCORE("loan.application.guarantor.inquiry.rejected.score"),
     LOAN_APPLICATION_GUARANTOR_INQUIRY_REJECTED_SAMAT("loan.application.guarantor.inquiry.rejected.samat"),
     LOAN_APPLICATION_GUARANTOR_INQUIRY_REJECTED_BOUNCE_CHEQUE("loan.application.guarantor.inquiry.rejected.bounce.cheque"),
-    LOAN_APPLICATION_GUARANTOR_INQUIRY_REJECTED_BOUNCE_CHEQUE_AND_SAMAT_PREFIX("loan.application.guarantor.inquiry.rejected.bounce.cheque.and.samat.prefix"),
-    LOAN_APPLICATION_GUARANTOR_INQUIRY_REJECTED_BOUNCE_CHEQUE_AND_SAMAT_POSTFIX("loan.application.guarantor.inquiry.rejected.bounce.cheque.and.samat.postfix"),
-    LOAN_APPLICATION_GUARANTOR_INQUIRY_REJECTED_TITLE("loan.application.guarantor.inquiry.rejected.title"),
-    LOAN_APPLICATION_GUARANTOR_INQUIRY_REJECTED_AND_BORROWER_TITLE("loan.application.guarantor.and.borrower.inquiry.rejected.title"),
 
     LOAN_APPLICATION_BORROWER_INQUIRY_REJECTED_SCORE("loan.application.borrower.inquiry.rejected.score"),
     LOAN_APPLICATION_BORROWER_INQUIRY_REJECTED_SAMAT("loan.application.borrower.inquiry.rejected.samat"),
