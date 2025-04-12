@@ -86,7 +86,7 @@ public class GuarantorComponentAdapter implements LoanConditionSectionAdapter<Lo
         return LoanConditionSection.newBuilder()
             .setId(dto.getSectionId())
             .setGuarantorSection(guarantorSectionBuilder)
-            .setVisible(conditionSection.getVisible())
+            .setVisible(conditionSection.getVisibleInFrontEnd())
             .build();
     }
 

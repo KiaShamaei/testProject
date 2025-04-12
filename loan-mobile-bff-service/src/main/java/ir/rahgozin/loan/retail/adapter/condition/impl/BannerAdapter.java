@@ -26,7 +26,7 @@ public class BannerAdapter implements LoanConditionSectionAdapter<LoanConditionS
         ConditionSection conditionSection = (ConditionSection) dto.getBundle().get(ConditionSectionBundle.CONDITION_SECTION);
         return loanConditionSectionBuilder.setId(dto.getSectionId())
             .setConditionSectionChildId(dto.getSectionChileId())
-            .setVisible(conditionSection.getVisible())
+            .setVisible(conditionSection.getVisibleInFrontEnd())
             .setBanner(loanBannerAdapter.adaptLoanBanner((BannerDTO) dto.getObject())).build();
     }
 }

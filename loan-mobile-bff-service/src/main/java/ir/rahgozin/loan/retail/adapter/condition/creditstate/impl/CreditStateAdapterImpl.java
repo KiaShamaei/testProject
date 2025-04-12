@@ -53,7 +53,7 @@ public class CreditStateAdapterImpl implements LoanConditionSectionAdapter<LoanC
 
         return loanConditionSectionBuilder.setId(dto.getSectionId())
             .setConditionSectionChildId(dto.getSectionChileId())
-            .setVisible(conditionSection.getVisible())
+            .setVisible(conditionSection.getVisibleInFrontEnd())
             .build();
     }
 }

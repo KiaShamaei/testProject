@@ -8,10 +8,10 @@
     <property name="now" value="CURRENT_TIMESTAMP()" dbms="h2"/>
 
 
-    <changeSet id="add_visible_column_to_LR_CONDITION_SECTION" author="rasoul">
+    <changeSet id="add_visible_in_front_end_column_to_LR_CONDITION_TEMPLATE_SECTION" author="rasoul">
         <sql>
-            ALTER TABLE LR_CONDITION_SECTION
-                ADD VISIBLE NUMBER(1) DEFAULT 1 NOT NULL;
+            ALTER TABLE LR_CONDITION_TEMPLATE_SECTION
+                ADD VISIBLE_IN_FRONT_END NUMBER(1) DEFAULT 1 NOT NULL;
         </sql>
     </changeSet>
 

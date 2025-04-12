@@ -40,7 +40,7 @@ public class OverviewAdapter implements LoanConditionSectionAdapter<LoanConditio
         }
         return loanConditionSectionBuilder.setId(dto.getSectionId())
             .setConditionSectionChildId(dto.getSectionChileId())
-            .setVisible(conditionSection.getVisible())
+            .setVisible(conditionSection.getVisibleInFrontEnd())
             .build();
     }
 

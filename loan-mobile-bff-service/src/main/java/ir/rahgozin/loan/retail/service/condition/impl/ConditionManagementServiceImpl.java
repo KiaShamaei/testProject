@@ -233,7 +233,11 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         List<ConditionTemplateSection> conditionTemplateSections = conditionTemplateSectionService.getTemplateSections(template);
         conditionTemplateSections.sort(Comparator.comparing(ConditionTemplateSection::getPriority));
         List<ConditionSection> conditionSections = conditionTemplateSections.stream().filter(section -> section.getVisible() == Boolean.TRUE)
-            .map(ConditionTemplateSection::getConditionSection).toList();
+            .map(conditionTemplateSection -> {
+                ConditionSection conditionSection = conditionTemplateSection.getConditionSection();
+                conditionSection.setVisibleInFrontEnd(conditionTemplateSection.getVisibleInFrontEnd());
+                return conditionSection;
+            }).toList();
         log.info("Template of Product Code is fetched and sorted by priority of sections...");
         return conditionSections;
     }

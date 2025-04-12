@@ -50,7 +50,7 @@ public class MarkdownAdapter implements LoanConditionSectionAdapter<LoanConditio
         LoanConditionMarkDown loanConditionMarkDown = conditionTemplateMapper.toLoanConditionMarkDown(markdown);
         return loanConditionSectionBuilder.setId(dto.getSectionId())
             .setConditionSectionChildId(dto.getSectionChileId())
-            .setVisible(conditionSection.getVisible())
+            .setVisible(conditionSection.getVisibleInFrontEnd())
             .setMarkDown(loanConditionMarkDown).build();
     }
 
