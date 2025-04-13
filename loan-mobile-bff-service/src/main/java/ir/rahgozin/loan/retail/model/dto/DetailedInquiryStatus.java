@@ -13,10 +13,10 @@ import lombok.experimental.FieldDefaults;
 @ToString
 public class DetailedInquiryStatus {
 
-    ActionStatusEnum samat;
+    ActionStatusEnum samat; //وام معوق
     ActionStatusEnum mortgage;
     ActionStatusEnum relativeMortgage;
-    ActionStatusEnum score;
-    ActionStatusEnum bouncedCheque;
-    ActionStatusEnum blackList;
+    ActionStatusEnum score;//امتیاز اعتباری
+    ActionStatusEnum bouncedCheque;// چک برگشتی
+    ActionStatusEnum blackList;// بلو بلک لیست
 }

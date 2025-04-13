@@ -54,6 +54,8 @@ public class OverviewAdapter implements LoanConditionSectionAdapter<LoanConditio
                     //add every state that have to be considered as a failed state
                     case GUARANTEE_INQUIRY_REJECTED_CUSTOMER -> step.setStatus(OverviewDTO.StepStatus.FAILED);
                     case GUARANTEE_INQUIRY_REJECTED_GUARANTOR_AND_CUSTOMER -> step.setStatus(OverviewDTO.StepStatus.FAILED);
+                    case GUARANTEE_INQUIRY_REJECTED_GUARANTOR_WITH_PLACEHOLDER -> step.setStatus(OverviewDTO.StepStatus.FAILED);
+                    case GUARANTEE_INQUIRY_REJECTED_GUARANTOR_AND_CUSTOMER_WITH_PLACEHOLDER -> step.setStatus(OverviewDTO.StepStatus.FAILED);
                     case GUARANTEE_INQUIRY_REJECTED_GUARANTOR_BLACK_LIST -> step.setStatus(OverviewDTO.StepStatus.FAILED);
                     case GUARANTEE_INQUIRY_REJECTED_GUARANTOR_BLACK_LIST_AND_CUSTOMER -> step.setStatus(OverviewDTO.StepStatus.FAILED);
                     case GUARANTEE_INQUIRY_REJECTED_OTHER_GUARANTOR -> step.setStatus(OverviewDTO.StepStatus.FAILED);
