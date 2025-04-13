@@ -47,7 +47,7 @@ public class HintWrapperAdapter implements LoanConditionSectionAdapter<LoanCondi
         hints.forEach(hint -> sectionBuilder.setConditionHint(hintMapper.mapLoanHint(hint)));
 
         return sectionBuilder.setId(dto.getSectionId())
-                .setVisible(conditionSection.getVisible())
+                .setVisible(conditionSection.getVisibleInFrontEnd())
                 .build();
     }
 }

@@ -28,7 +28,7 @@ public class FailureStateAdapter implements LoanConditionSectionAdapter<LoanCond
         ConditionSection conditionSection = (ConditionSection) dto.getBundle().get(ConditionSectionBundle.CONDITION_SECTION);
         return LoanConditionSection.newBuilder()
             .setFailureState(conditionFailureState)
-            .setVisible(conditionSection.getVisible())
+            .setVisible(conditionSection.getVisibleInFrontEnd())
             .setId(dto.getSectionId())
             .build();
     }

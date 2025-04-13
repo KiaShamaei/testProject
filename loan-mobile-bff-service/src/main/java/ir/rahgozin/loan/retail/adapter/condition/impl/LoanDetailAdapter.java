@@ -68,7 +68,7 @@ public class LoanDetailAdapter implements LoanConditionSectionAdapter<LoanCondit
         return LoanConditionSection.newBuilder()
             .setId(dto.getSectionId())
             .setConditionSectionChildId(dto.getSectionChileId())
-            .setVisible(conditionSection.getVisible())
+            .setVisible(conditionSection.getVisibleInFrontEnd())
             .setLoanDetails(loanDetailBuilder)
             .build();
     }

@@ -45,7 +45,7 @@ public class ApplicationProcessAdapter implements LoanConditionSectionAdapter<Lo
         }
         return loanConditionSectionBuilder.setId(dto.getSectionId())
             .setConditionSectionChildId(dto.getSectionChileId())
-            .setVisible(conditionSection.getVisible())
+            .setVisible(conditionSection.getVisibleInFrontEnd())
             .setApplicationProcess(loanApplicationProcess.build()).build();
     }
 }

@@ -1647,7 +1647,7 @@ public class ConditionSectionMockHandler {
         conditionSection.setCode(Code.GENERAL);
         conditionSection.setConditionSectionChild(new ConditionSection());
         conditionSection.setHasPlaceHolder(false);
-        conditionSection.setVisible(true);
+        conditionSection.setVisibleInFrontEnd(true);
 
         return conditionSection;
     }
