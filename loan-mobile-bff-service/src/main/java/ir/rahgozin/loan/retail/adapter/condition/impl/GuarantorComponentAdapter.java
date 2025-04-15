@@ -34,7 +34,6 @@ import solutions.saman.bluebank.*;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 import static solutions.saman.bluebank.LoanApplicationBorrowerStatus.*;
 
@@ -128,50 +127,35 @@ public class GuarantorComponentAdapter implements LoanConditionSectionAdapter<Lo
         }
     }
 
-    private void setGuarantors(
-            CustomerProductDetailDTO customerProductDetailDTO,
-            GetLoanApplicationDto loanApplicationDto,
-            LoanConditionGuarantorSection.Builder guarantorSectionBuilder) {
-
-        // Extract guarantor data from input DTOs
+    private void setGuarantors(CustomerProductDetailDTO customerProductDetailDTO, GetLoanApplicationDto loanApplicationDto,
+                               LoanConditionGuarantorSection.Builder guarantorSectionBuilder) {
         Map<String, CustomerInfoDTO> guarantorsInfoMap = customerProductDetailDTO.getGuarantorsInfo();
-        // Filter to be prevented cancel Guarantors state
-        Map<Integer, GuarantorDTO> activeGuarantors = Optional.ofNullable(loanApplicationDto.getGuarantorDetail().getGuarantors())
-                .orElse(Collections.emptyList())
-                .stream()
-                .filter(guarantor -> guarantor.getStatus() != GuarantorDTO.GuarantorStatus.CANCELED)
-                .collect(Collectors.toMap(GuarantorDTO::getIndex, Function.identity()));
-        IntStream.range(0, loanApplicationDto.getGuarantorDetail().getGuarantorsCount())
-                .mapToObj(index -> buildLoanApplicationGuarantor(
-                        index, activeGuarantors.get(index), guarantorsInfoMap))
-                .forEach(guarantorSectionBuilder::addGuarantors);
-    }
+        Map<Integer, GuarantorDTO> guarantorMap = Optional.ofNullable(loanApplicationDto.getGuarantorDetail().getGuarantors())
+            .map(list -> list.stream().collect(
+                Collectors.toMap(
+                    GuarantorDTO::getIndex,
+                    Function.identity(),
+                    (e1, e2) -> e1,
+                    TreeMap::new
+                )))
+            .orElseGet(TreeMap::new);
 
-    private LoanApplicationGuarantor buildLoanApplicationGuarantor(
-            int index,
-            GuarantorDTO guarantor,
-            Map<String, CustomerInfoDTO> guarantorsInfoMap) {
-
-        if (guarantor != null) {
-            CustomerInfoDTO customerInfoDTO = guarantorsInfoMap.get(guarantor.getCif());
-            Person person = conditionTemplateMapper.toPerson(customerInfoDTO);
-
-            return LoanApplicationGuarantor.newBuilder()
-                    .setPerson(person)
+        int guarantorCount = Optional.ofNullable(loanApplicationDto.getGuarantorDetail().getGuarantorsCount())
+            .orElse(0);
+        for (int i = 0; i < guarantorCount; i++) {
+            if (guarantorMap.containsKey(i)) {
+                GuarantorDTO guarantor = guarantorMap.get(i);
+                CustomerInfoDTO customerInfoDTO = guarantorsInfoMap.get(guarantor.getCif());
+                Person person = conditionTemplateMapper.toPerson(customerInfoDTO);
+                guarantorSectionBuilder.addGuarantors(LoanApplicationGuarantor.newBuilder().setPerson(person)
                     .setApplicationGuarantorInfo(guarantorMapper.toLoanApplicationGuarantorInfo(guarantor))
-                    .setDescription(getGuarantorDescription(guarantor.getStatus(), index))
-                    .build();
-        } else {
-            return LoanApplicationGuarantor.newBuilder()
-                    .setDescription(getGuarantorDescription(null, index))
-                    .setApplicationGuarantorInfo(
-                            LoanApplicationGuarantorInfo.newBuilder()
-                                    .setGuarantorIndex(index)
-                                    .setGuarantorStatus(
-                                            LoanApplicationGuarantorStatus.LOAN_APPLICATION_GUARANTOR_STATUS_UNSPECIFIED
-                                    )
-                    )
-                    .build();
+                    .setDescription(getGuarantorDescription(guarantor.getStatus(), i)));
+            } else {
+                guarantorSectionBuilder.addGuarantors(LoanApplicationGuarantor.newBuilder()
+                    .setDescription(getGuarantorDescription(null, i))
+                    .setApplicationGuarantorInfo(LoanApplicationGuarantorInfo.newBuilder().setGuarantorIndex(i)
+                        .setGuarantorStatus(LoanApplicationGuarantorStatus.LOAN_APPLICATION_GUARANTOR_STATUS_UNSPECIFIED)));
+            }
         }
     }
 
