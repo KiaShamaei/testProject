@@ -1022,8 +1022,9 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     }
 
     private void validateCustomerCanCancel(GetLoanApplicationDto loanApplicationDto) {
-        if (!productService.getByCode(loanApplicationDto.getCreditProductCode()).getCancelable()) {
-            throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED, loanApplicationDto.getLoanApplicationReference()); // todo exception handling
+        if (Boolean.FALSE == productService.getByCode(loanApplicationDto.getCreditProductCode()).getCancelable()) {
+            throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_YOU_CAN_NOT_CANCEL_THE_LOAN_APPLICATION,
+                loanApplicationDto.getLoanApplicationReference());
         }
     }
 
