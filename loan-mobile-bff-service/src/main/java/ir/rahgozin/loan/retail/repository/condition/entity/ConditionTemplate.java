@@ -110,6 +110,8 @@ public class ConditionTemplate extends BaseFullAuditable {
         GUARANTEE_WAITING_FOR_SIGN_GUARANTOR,
 
         GUARANTEE_INQUIRY_EXPIRED,
+
+        GUARANTEE_WAITING_FOR_ESTABLISH
         ;
     }
 
@@ -141,7 +143,8 @@ public class ConditionTemplate extends BaseFullAuditable {
             State.GUARANTEE_WAITING_FOR_SIGN_GUARANTOR_AND_CUSTOMER,
             State.GUARANTEE_INQUIRY_REJECTED_GUARANTOR_AND_CUSTOMER_WITH_PLACEHOLDER,
             State.GUARANTEE_INQUIRY_REJECTED_GUARANTOR_WITH_PLACEHOLDER,
-            State.GUARANTEE_WAITING_FOR_SIGN_GUARANTOR
+            State.GUARANTEE_WAITING_FOR_SIGN_GUARANTOR,
+            State.GUARANTEE_WAITING_FOR_ESTABLISH
             );
     }
 
