@@ -466,4 +466,19 @@ public class TestHelper {
         jdbcTemplate.update("insert into LR_CONDITION_TEMPLATE_GUARANTEE_JOURNEY (ID, JOURNEY_ID, CONDITION_TEMPLATE_ID) VALUES (1,?,?)", null, savedConditionTemplate.getId());
         conditionTemplateSectionRepository.saveAll(guaranteeInquiryRejectedGuarantorAndCustomerWithPlaceholderSections);
     }
+
+    public void saveGuaranteeWaitingForEstablish() {
+        ConditionTemplate conditionTemplate = new ConditionTemplate();
+        conditionTemplate.setCode(RandomStringUtils.randomAlphabetic(7));
+        conditionTemplate.setType(ConditionTemplate.Type.MAIN);
+        conditionTemplate.setTitle("test");
+        conditionTemplate.setState(ConditionTemplate.State.GUARANTEE_WAITING_FOR_ESTABLISH);
+        conditionTemplate.setDescription("test description");
+        ConditionTemplate savedConditionTemplate = conditionTemplateRepository.saveAndFlush(conditionTemplate);
+
+        List<ConditionTemplateSection> guaranteeInquiryRejectedGuarantorAndCustomerWithPlaceholderSections = ConditionSectionMockHandler.getSectionsForGuaranteeWaitingForEstablish();
+        saveConditionSectionsAndItsRelationWithTemplate(guaranteeInquiryRejectedGuarantorAndCustomerWithPlaceholderSections, conditionTemplate);
+        jdbcTemplate.update("insert into LR_CONDITION_TEMPLATE_GUARANTEE_JOURNEY (ID, JOURNEY_ID, CONDITION_TEMPLATE_ID) VALUES (1,?,?)", null, savedConditionTemplate.getId());
+        conditionTemplateSectionRepository.saveAll(guaranteeInquiryRejectedGuarantorAndCustomerWithPlaceholderSections);
+    }
 }

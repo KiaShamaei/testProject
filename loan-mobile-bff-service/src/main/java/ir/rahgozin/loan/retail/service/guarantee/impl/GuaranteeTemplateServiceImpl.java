@@ -73,10 +73,11 @@ public class GuaranteeTemplateServiceImpl implements GuaranteeTemplateService {
 
     private static ConditionTemplate.State determineSignStatus(LoanGuaranteeDTO loanGuaranteeDTO, GuarantorDTO currentGuarantor) {
         if (loanGuaranteeDTO.getLoanApplicationInfo().getStatus().equals(LoanGuaranteeDTO.LoanApplicationStatusEnum.WAITING_FOR_SIGN)) {
-            if (loanGuaranteeDTO.getBorrower().getSigned()) {
+            if (Boolean.TRUE.equals(loanGuaranteeDTO.getBorrower().getSigned())) {
                 if (currentGuarantor.getStatus().equals(GuarantorDTO.GuarantorStatus.WAITING_FOR_SIGN)) {
                     return GUARANTEE_WAITING_FOR_SIGN_GUARANTOR;
                 }
+                return GUARANTEE_WAITING_FOR_ESTABLISH;
             } else {
                 return GUARANTEE_WAITING_FOR_SIGN_GUARANTOR_AND_CUSTOMER;
             }

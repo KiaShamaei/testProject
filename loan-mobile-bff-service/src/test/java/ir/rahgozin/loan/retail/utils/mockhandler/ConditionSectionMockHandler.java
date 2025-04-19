@@ -1749,4 +1749,51 @@ public class ConditionSectionMockHandler {
         return sections;
     }
 
+    public static List<ConditionTemplateSection> getSectionsForGuaranteeWaitingForEstablish() {
+        List<ConditionTemplateSection> sections = new ArrayList<>();
+        ConditionTemplateSection section1 = new ConditionTemplateSection();
+        section1.setId(1L);
+        ConditionSection conditionSection1 = new ConditionSection();
+        conditionSection1.setCode(Code.GENERAL);
+        conditionSection1.setType(Type.FAILURE_STATE);
+        conditionSection1.setId(1L);
+        conditionSection1.setContent("""
+                {
+                  "title": "شما ضامن این وام شدید",
+                  "description": "در انتظار واریز وام برای وام‌گیرنده هستیم",
+                  "illustrationImage": "test-image"
+                }
+                """);
+        section1.setConditionSection(conditionSection1);
+        section1.setPriority(1L);
+        section1.setVisible(true);
+
+
+        ConditionTemplateSection section2 = new ConditionTemplateSection();
+        section2.setId(1L);
+        ConditionSection conditionSection2 = new ConditionSection();
+        conditionSection2.setCode(Code.GENERAL);
+        conditionSection2.setType(Type.FOOTER_ACTION_BUTTON);
+        conditionSection2.setId(1L);
+        conditionSection2.setContent("""
+                            {
+                             "actionButtons": [
+                               {
+                                 "title": "بازگشت به صفحه وام",
+                                 "size": "MEDIUM",
+                                 "style": "PRIMARY",
+                                 "absoluteAddress": "blubank://app/navigate?page=loan/main",
+                                 "disabled": "false"
+                               }
+                             ]
+                           }
+                """);
+        section2.setConditionSection(conditionSection2);
+        section2.setPriority(2L);
+        section2.setVisible(true);
+
+        sections.add(section1);
+        sections.add(section2);
+        return sections;
+    }
 }

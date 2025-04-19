@@ -182,6 +182,7 @@ public abstract class ConditionTemplateMapper {
     @ValueMapping(target = "GUARANTEE_WAITING_FOR_APPROVE", source = "WAITING_FOR_APPROVE")
     @ValueMapping(target = "GUARANTEE_WAITING_FOR_INQUIRY", source = "WAITING_FOR_INQUIRY")
     @ValueMapping(target = "GUARANTEE_WAITING_FOR_INQUIRY", source = "APPROVED")
+    @ValueMapping(target = "GUARANTEE_WAITING_FOR_ESTABLISH", source = "SIGNED")
     @ValueMapping(target = MappingConstants.THROW_EXCEPTION, source = MappingConstants.ANY_UNMAPPED)
     public abstract ConditionTemplate.State toTemplateState(GuarantorDTO.GuarantorStatus status);
 

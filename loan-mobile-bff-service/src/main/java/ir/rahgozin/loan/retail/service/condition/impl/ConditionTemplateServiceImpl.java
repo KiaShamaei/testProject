@@ -93,14 +93,15 @@ public class ConditionTemplateServiceImpl implements ConditionTemplateService {
             case WAITING_FOR_INQUIRY -> WAITING_FOR_INQUIRY;
             case INQUIRY_EXPIRED -> INQUIRY_EXPIRED_CUSTOMER_OR_GUARANTORS;
             case INQUIRY_REJECTED -> {
-                if (borrowerInquiryPassed == Boolean.FALSE && hasRejectedGuarantor == Boolean.FALSE) {
+                if (!borrowerInquiryPassed && !hasRejectedGuarantor) {
                     yield INQUIRY_REJECTED_CUSTOMER;
-                } else if (borrowerInquiryPassed == Boolean.FALSE && hasRejectedGuarantor == Boolean.TRUE) {
+                } else if (!borrowerInquiryPassed) {
                     yield INQUIRY_REJECTED_CUSTOMER_AND_GUARANTORS;
                 } else {
                     yield INQUIRY_REJECTED_GUARANTORS;
                 }
             }
+            case WAITING_FOR_ESTABLISH -> WAITING_FOR_ESTABLISH;
             default -> {
                 log.info("Appropriate template state for guarantor based product not found, product code: {}, application status: {}", loanApplicationDto.getCreditProductCode(), loanApplicationDto.getLoanApplicationStatus());
                 throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_PRODUCT_EMPTY_STATE);
