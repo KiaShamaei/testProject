@@ -149,17 +149,17 @@ public class GuarantorComponentAdapter implements LoanConditionSectionAdapter<Lo
                 Person person = conditionTemplateMapper.toPerson(customerInfoDTO);
                 guarantorSectionBuilder.addGuarantors(LoanApplicationGuarantor.newBuilder().setPerson(person)
                     .setApplicationGuarantorInfo(guarantorMapper.toLoanApplicationGuarantorInfo(guarantor))
-                    .setDescription(getGuarantorDescription(guarantor.getStatus(), i)));
+                    .setDescription(getGuarantorDescription(guarantor.getStatus(), i, loanApplicationDto.getLoanApplicationStatus())));
             } else {
                 guarantorSectionBuilder.addGuarantors(LoanApplicationGuarantor.newBuilder()
-                    .setDescription(getGuarantorDescription(null, i))
+                    .setDescription(getGuarantorDescription(null, i, loanApplicationDto.getLoanApplicationStatus()))
                     .setApplicationGuarantorInfo(LoanApplicationGuarantorInfo.newBuilder().setGuarantorIndex(i)
                         .setGuarantorStatus(LoanApplicationGuarantorStatus.LOAN_APPLICATION_GUARANTOR_STATUS_UNSPECIFIED)));
             }
         }
     }
 
-    private String getGuarantorDescription(GuarantorDTO.GuarantorStatus guarantorStatus, int index) {
+    private String getGuarantorDescription(GuarantorDTO.GuarantorStatus guarantorStatus, int index, GetLoanApplicationDto.Status loanApplicationStatus) {
 
         var description = MessageUtil.getMessage(MessageKey.GUARANTOR_WORD).concat(" ")
             .concat(MessageUtil.getMessage(GuarantorTemplate.builder().index(index).build()));
@@ -183,8 +183,8 @@ public class GuarantorComponentAdapter implements LoanConditionSectionAdapter<Lo
                     MessageUtil.getMessage(MessageKey.GUARANTOR_INQUIRY_ACCEPTED_STATUS);
                 case WAITING_FOR_SIGN -> description + ": " +
                     MessageUtil.getMessage(MessageKey.GUARANTOR_STATUS_WAITING_FOR_SIGN);
-                case SIGNED -> description + ": " +
-                    MessageUtil.getMessage(MessageKey.GUARANTOR_SIGNED);
+                case SIGNED -> loanApplicationStatus.equals(GetLoanApplicationDto.Status.WAITING_FOR_ESTABLISH) ? "" :
+                        description + ": " + MessageUtil.getMessage(MessageKey.GUARANTOR_SIGNED);
                 case GUARANTEED -> throw new NotImplementedException("Not Implemented GUARANTEED");
                 case WAITING_FOR_CUSTOMER_SIGN -> description + ": " +
                     MessageUtil.getMessage(MessageKey.GUARANTOR_WAITING_FOR_CUSTOMER_SIGN);
