@@ -60,6 +60,7 @@ public enum HintKey {
 
     WAITING_FOR_SIGN,
     WAITING_FOR_SIGN_BORROWER_SIGNED,
+    BORROWER_WAITING_FOR_ESTABLISH,
     // Hints that is shown as guarantee section in guarantee page
     GUARANTEE_WAITING_FOR_OTHER_APPROVE
 }

@@ -26,6 +26,7 @@ public interface GuarantorMapper {
     @ValueMapping(target = "LOAN_APPLICATION_GUARANTOR_STATUS_WAITING_FOR_CUSTOMER_SIGN", source = "WAITING_FOR_CUSTOMER_SIGN")
     @ValueMapping(target = "LOAN_APPLICATION_GUARANTOR_STATUS_INIT", source = "INIT")
     @ValueMapping(target = "LOAN_APPLICATION_GUARANTOR_STATUS_GUARANTEED", source = "GUARANTEED")
+    @ValueMapping(target = "LOAN_APPLICATION_GUARANTOR_STATUS_INQUIRY_EXPIRED", source = "INQUIRY_EXPIRED")
     @ValueMapping(target = "LOAN_APPLICATION_GUARANTOR_STATUS_UNSPECIFIED", source = MappingConstants.ANY_UNMAPPED)
     LoanApplicationGuarantorStatus toLoanApplicationGuarantorStatus(GuarantorDTO.GuarantorStatus guarantorStatus);
 }

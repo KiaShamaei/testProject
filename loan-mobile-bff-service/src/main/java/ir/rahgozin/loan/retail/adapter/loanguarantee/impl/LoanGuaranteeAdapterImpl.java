@@ -44,9 +44,6 @@ public class LoanGuaranteeAdapterImpl implements LoanGuaranteeAdapter {
             .setLoanAmount(protoMapperUtil.mapAmount(loanGuaranteeRequestDTO.getLoanAmount()))
             .setIcon(imageAssetFactory.createImagePath(globalAppInfo.getGuaranteeImagePath(), globalAppInfo.getGuaranteeImagePath()))
             .setGuaranteeStatus(LocalizedLoanGuaranteeStatus.newBuilder()
-                //todo if the loan app status is inquiry, instead of guarantee status that is guarantor state must be replaced by the app state,
-                // it is a too horrible way to meet the requirement,
-                // But I have to because the approach was unfortunately selected before
                 .setRawValue(guarantorMapper.toLoanApplicationGuarantorStatus(loanGuaranteeRequestDTO.getGuarantorStatus()))
                 .setLocalizedDescription(localizedDescription))
             .setDescription(MessageUtil.getMessage(MessageKey.LOAN_GUARANTEE_DESCRIPTION))
