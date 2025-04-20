@@ -1299,17 +1299,17 @@ public class ConditionSectionMockHandler {
                     {
                       "title": "تایید درخواست",
                       "status": "IN_PROGRESS",
-                      "name": "GUARANTEE_WAITING_FOR_APPROVE"
+                      "name": "WAITING_FOR_APPROVE"
                     },
                     {
                       "title": "در انتظار استعلام",
                       "status": "NOT_INITIATED",
-                      "name": "GUARANTEE_WAITING_FOR_INQUIRY"
+                      "name": "WAITING_FOR_INQUIRY"
                     },
                     {
                       "title": "تایید قرارداد",
                       "status": "NOT_INITIATED",
-                      "name": "GUARANTEE_WAITING_FOR_SIGN"
+                      "name": "WAITING_FOR_SIGN"
                     }
                   ]
                 }
