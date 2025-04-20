@@ -5,6 +5,8 @@ import ir.rahgozin.loan.common.exception.LoanGeneralException;
 import ir.rahgozin.loan.retail.adapter.condition.LoanConditionSectionAdapter;
 import ir.rahgozin.loan.retail.adapter.condition.model.LoanConditionSectionAdapterDTO;
 import ir.rahgozin.loan.retail.adapter.condition.template.GuarantorTemplate;
+import ir.rahgozin.loan.retail.adapter.loanapplication.LoanApplicationAdapter;
+import ir.rahgozin.loan.retail.adapter.loanapplication.model.ReInquiryAvailabilityDto;
 import ir.rahgozin.loan.retail.client.party.model.CustomerInfoDTO;
 import ir.rahgozin.loan.retail.infrastructure.utils.MessageUtil;
 import ir.rahgozin.loan.retail.model.dto.ActionButton;
@@ -46,6 +48,7 @@ public class GuarantorComponentAdapter implements LoanConditionSectionAdapter<Lo
     final GuarantorMapper guarantorMapper;
     final ActionButtonMapper actionButtonMapper;
     final BFFConfigurationService configurationService;
+    final LoanApplicationAdapter loanApplicationAdapter;
 
 
     @Override
@@ -211,6 +214,13 @@ public class GuarantorComponentAdapter implements LoanConditionSectionAdapter<Lo
             }
             case INQUIRY_EXPIRED -> {
                 actionButtons.get(0).setDisabled(false);
+            }
+            case INQUIRY_REJECTED_GUARANTORS, INQUIRY_REJECTED, INQUIRY_REJECTED_CUSTOMER_AND_GUARANTORS -> {
+                ReInquiryAvailabilityDto inquiryAvailable = loanApplicationAdapter.isInquiryAvailable(getLoanApplicationDto);
+                actionButtons.get(0).setDisabled(!inquiryAvailable.isAvailable());
+                if (inquiryAvailable.getDisabledMessage() != null) {
+                    actionButtons.get(0).setAbsoluteAddress(inquiryAvailable.getDisabledMessage());
+                }
             }
             //todo add other states
             default -> log.info("setting button disabled is ignored for state: {}", templateState);
