@@ -41,16 +41,14 @@ public class OverviewDTO {
     public enum StepState {
         GRAY_LIST,
         WHITE_LIST,
-        WAITING_FOR_INQUIRY,
-        WAITING_FOR_SIGN,
+        WAITING_FOR_INQUIRY, // also used in guarantee steps
+        WAITING_FOR_SIGN, // also used in guarantee steps
         WAITING_FOR_ESTABLISH,
         BLOCK_LOAN,
         BLOCK_USER,
         WAITING_FOR_ADD_GUARANTOR,
         WAITING_FOR_GUARANTOR_APPROVE,
         //Guarantee side step states
-        GUARANTEE_WAITING_FOR_APPROVE,
-        GUARANTEE_WAITING_FOR_INQUIRY,
-        GUARANTEE_WAITING_FOR_SIGN,
+        WAITING_FOR_APPROVE,
     }
 }

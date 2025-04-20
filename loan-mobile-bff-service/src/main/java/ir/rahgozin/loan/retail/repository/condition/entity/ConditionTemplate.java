@@ -73,17 +73,15 @@ public class ConditionTemplate extends BaseFullAuditable {
         /*Loan Application State*/
         WAITING_FOR_INQUIRY,
         WAITING_FOR_SIGN,
-        INQUIRY_EXPIRED,
-        INQUIRY_REJECTED,
+        INQUIRY_EXPIRED, //also used in Guarantor Based State
+        INQUIRY_REJECTED, //also used in Guarantor Based State
         WAITING_FOR_ESTABLISH,
         EXTERNAL_INQUIRY_FAILED,
         // Guarantor Based State
         WAITING_FOR_ADD_GUARANTOR,
         NOT_APPROVED_AND_ROLLED_BACK_TO_WAITING_FOR_ADD_GUARANTOR,
         WAITING_FOR_GUARANTOR_APPROVE,
-        INQUIRY_EXPIRED_CUSTOMER_OR_GUARANTORS,
 
-        INQUIRY_REJECTED_CUSTOMER,
         INQUIRY_REJECTED_CUSTOMER_AND_GUARANTORS,
         INQUIRY_REJECTED_GUARANTORS,
 
@@ -164,8 +162,6 @@ public class ConditionTemplate extends BaseFullAuditable {
             State.WAITING_FOR_ADD_GUARANTOR,
             State.NOT_APPROVED_AND_ROLLED_BACK_TO_WAITING_FOR_ADD_GUARANTOR,
             State.WAITING_FOR_GUARANTOR_APPROVE,
-            State.INQUIRY_EXPIRED_CUSTOMER_OR_GUARANTORS,
-            State.INQUIRY_REJECTED_CUSTOMER,
             State.INQUIRY_REJECTED_CUSTOMER_AND_GUARANTORS,
             State.INQUIRY_REJECTED_GUARANTORS,
             State.WAITING_FOR_SIGN_GUARANTORS

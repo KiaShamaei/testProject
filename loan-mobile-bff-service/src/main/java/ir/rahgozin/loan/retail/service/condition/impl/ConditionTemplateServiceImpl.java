@@ -91,10 +91,10 @@ public class ConditionTemplateServiceImpl implements ConditionTemplateService {
                 ? WAITING_FOR_SIGN_GUARANTORS
                 : WAITING_FOR_SIGN;
             case WAITING_FOR_INQUIRY -> WAITING_FOR_INQUIRY;
-            case INQUIRY_EXPIRED -> INQUIRY_EXPIRED_CUSTOMER_OR_GUARANTORS;
+            case INQUIRY_EXPIRED -> INQUIRY_EXPIRED;
             case INQUIRY_REJECTED -> {
                 if (!borrowerInquiryPassed && !hasRejectedGuarantor) {
-                    yield INQUIRY_REJECTED_CUSTOMER;
+                    yield INQUIRY_REJECTED;
                 } else if (!borrowerInquiryPassed) {
                     yield INQUIRY_REJECTED_CUSTOMER_AND_GUARANTORS;
                 } else {
