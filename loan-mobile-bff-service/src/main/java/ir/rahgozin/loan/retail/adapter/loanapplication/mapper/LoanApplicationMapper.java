@@ -42,9 +42,8 @@ public abstract class LoanApplicationMapper {
     @Mapping(target = "amounts", expression = "java(mapLoanAmounts(loanSummaryDto))")
     @Mapping(target = "dates", expression = "java(mapLoanDates(loanSummaryDto, loanApplicationDto.getLoanApplicationDate().toLocalDate()))")
     @Mapping(target = "product", expression = "java(toLoanProduct(loanApplicationDto, layoutType, loanSummaryDto.getPenaltyRate(),cardPath))")
-    @Mapping(target = "downloadableContract", constant = "true")
-    // todo will be mapped by a config.
-    public abstract Loan mapLoan(GetLoanApplicationDto loanApplicationDto, LoanSummaryDto loanSummaryDto, LoanLayoutType layoutType, String cardPath);
+    @Mapping(target = "downloadableContract", source = "downloadableContract")
+    public abstract Loan mapLoan(GetLoanApplicationDto loanApplicationDto, LoanSummaryDto loanSummaryDto, LoanLayoutType layoutType, String cardPath, boolean downloadableContract);
 
 
     @Named("toLoanProduct")

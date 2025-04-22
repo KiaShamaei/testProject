@@ -99,7 +99,7 @@ class LoanAdapterImplTest extends BaseUnitTest {
     @Test
     void givenLoanSummaryDto_whenLoanIsEstablishedAndHasPartialPaidIsFalse_thenVerifyTheAdaptedEstablishedLoan() {
         LoanSummaryDto loanSummaryDto = loanSummaryMockHandler.mockLoanSummaryDto(LoanSummaryDto.Status.ESTABLISHED);
-        Loan loan = loanAdapter.buildEstablishedLoan(loanSummaryDto, LoanLayoutType.REGULAR);
+        Loan loan = loanAdapter.buildEstablishedLoan(loanSummaryDto, LoanLayoutType.REGULAR, false);
 
         String expectedStatus = String.format(MessageUtil.getMessage(MessageKey.LOAN_SUMMARY_SUBTITLE_FOR_REMAINING_DAYS),
                 BDateTime.fromProto(protoMapperUtil.mapDateTime(loanSummaryDto.getPrimaryLoanSummaryDto().getNextRepaymentDate()),
@@ -112,6 +112,7 @@ class LoanAdapterImplTest extends BaseUnitTest {
         assertEquals(loanSummaryDto.getTotalPrincipalAmount().toString(), loan.getAmounts().getPrincipalAmount().getValue().getRawValue());
         assertEquals(loanSummaryDto.getTotalAmount().subtract(loanSummaryDto.getTotalPenaltyAmount()).toString(), loan.getAmounts().getMaturityAmount().getValue().getRawValue());
         assertEquals(loanSummaryDto.getTotalPaidAmount().toString(), loan.getAmounts().getRepaidAmount().getValue().getRawValue());
+        assertFalse(loan.getDownloadableContract());
     }
 
     @Test
@@ -123,7 +124,7 @@ class LoanAdapterImplTest extends BaseUnitTest {
         LocalDate nextRepaymentDate = CurrentDateUtils.getCurrentLocalDate().plusDays(6);
         loanSummaryDto.getPrimaryLoanSummaryDto().setNextRepaymentDate(nextRepaymentDate);
         loanSummaryDto.setNextRepaymentDate(nextRepaymentDate);
-        Loan loan = loanAdapter.buildEstablishedLoan(loanSummaryDto, LoanLayoutType.REGULAR);
+        Loan loan = loanAdapter.buildEstablishedLoan(loanSummaryDto, LoanLayoutType.REGULAR, true);
 
         String expectedStatus = String.format(MessageUtil.getMessage(MessageKey.LOAN_SUMMARY_SUBTITLE_FOR_REMAINING_DAYS),
                 BDateTime.fromProto(protoMapperUtil.mapDateTime(loanSummaryDto.getPrimaryLoanSummaryDto().getNextRepaymentDate()),
@@ -138,6 +139,7 @@ class LoanAdapterImplTest extends BaseUnitTest {
         assertEquals(loanSummaryDto.getTotalPaidAmount().toString(), loan.getAmounts().getRepaidAmount().getValue().getRawValue());
         assertEquals(loanSummaryDto.getTotalLegalCostAmount().toString(), loan.getExtraAmounts(0).getTotalAmount().getValue().getRawValue());
         assertEquals(loanSummaryDto.getTotalUnPaidLegalCostAmount().toString(), loan.getExtraAmounts(0).getTotalRemainingAmount().getValue().getRawValue());
+        assertTrue(loan.getDownloadableContract());
     }
 
     @Test
@@ -145,7 +147,7 @@ class LoanAdapterImplTest extends BaseUnitTest {
         LoanSummaryDto loanSummaryDto = loanSummaryMockHandler.mockLoanSummaryDto(LoanSummaryDto.Status.SETTLED);
         loanSummaryDto.setTotalLegalCostAmount(BigDecimal.valueOf(4));
         loanSummaryDto.setTotalUnPaidLegalCostAmount(BigDecimal.valueOf(3));
-        Loan loan = loanAdapter.buildArchivedLoan(loanSummaryDto, LoanLayoutType.REGULAR);
+        Loan loan = loanAdapter.buildArchivedLoan(loanSummaryDto, LoanLayoutType.REGULAR, false);
 
         assertEquals(loanSummaryDto.getLoanAccountNumber(), loan.getAccountId().getRawValue());
         assertEquals(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_SETTLED_STATUS), loan.getStatus().getLocalizedDescription());
@@ -156,5 +158,6 @@ class LoanAdapterImplTest extends BaseUnitTest {
         assertEquals(loanSummaryDto.getTotalPaidAmount().toString(), loan.getAmounts().getRepaidAmount().getValue().getRawValue());
         assertEquals(loanSummaryDto.getTotalLegalCostAmount().toString(), loan.getExtraAmounts(0).getTotalAmount().getValue().getRawValue());
         assertEquals(loanSummaryDto.getTotalUnPaidLegalCostAmount().toString(), loan.getExtraAmounts(0).getTotalRemainingAmount().getValue().getRawValue());
+        assertFalse(loan.getDownloadableContract());
     }
 }

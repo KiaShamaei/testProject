@@ -26,8 +26,8 @@ public abstract class LoanMapper {
     @Mapping(target = "amounts", expression = "java(mapLoanAmounts(loanSummaryDto))")
     @Mapping(target = "dates", expression = "java(mapLoanDates(loanSummaryDto))")
     @Mapping(target = "product", expression = "java(toLoanProduct(loanSummaryDto, layoutType, loanSummaryDto.getPenaltyRate(),bucketPath))")
-    @Mapping(target = "downloadableContract", constant = "true") // todo will be mapped by a config.
-    public abstract Loan mapLoan(LoanSummaryDto loanSummaryDto, LoanLayoutType layoutType, String bucketPath);
+    @Mapping(target = "downloadableContract", source = "downloadableContract")
+    public abstract Loan mapLoan(LoanSummaryDto loanSummaryDto, LoanLayoutType layoutType, String bucketPath, boolean downloadableContract);
 
     public LoanAmounts mapLoanAmounts(LoanSummaryDto loanSummaryDto) {
         BigDecimal remainedPercentage = BigDecimalUtils.isZero(loanSummaryDto.getTotalAmount()) ? BigDecimal.ZERO :
