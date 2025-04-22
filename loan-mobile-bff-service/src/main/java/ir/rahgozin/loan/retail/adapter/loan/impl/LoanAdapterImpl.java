@@ -43,8 +43,8 @@ public class LoanAdapterImpl implements LoanAdapter {
     final BFFConfigurationService bffConfigurationService;
     final BannerAlertService bannerAlertService;
 
-    public Loan buildEstablishedLoan(LoanSummaryDto loanSummaryDto, LoanLayoutType loanLayoutType) {
-        Loan.Builder loanBuilder = mapper.mapLoan(loanSummaryDto, loanLayoutType, globalAppInfo.getWhiteListProductImagePath()).toBuilder();
+    public Loan buildEstablishedLoan(LoanSummaryDto loanSummaryDto, LoanLayoutType loanLayoutType, boolean downloadableContract) {
+        Loan.Builder loanBuilder = mapper.mapLoan(loanSummaryDto, loanLayoutType, globalAppInfo.getWhiteListProductImagePath(), downloadableContract).toBuilder();
         int partialId = loanSummaryDto.getHasPartialPaid() ? 1 : 0;
         List<LoanAggregatedInstallment> loanAggregatedInstallments;
         if (loanSummaryDto.getHasPartialPaid()) {
@@ -97,8 +97,8 @@ public class LoanAdapterImpl implements LoanAdapter {
     }
 
     @Override
-    public Loan buildArchivedLoan(LoanSummaryDto loanSummaryDto, LoanLayoutType loanLayoutType) {
-        Loan.Builder builder = mapper.mapLoan(loanSummaryDto, loanLayoutType, globalAppInfo.getWhiteListProductImagePath()).toBuilder()
+    public Loan buildArchivedLoan(LoanSummaryDto loanSummaryDto, LoanLayoutType loanLayoutType, boolean downloadableContract) {
+        Loan.Builder builder = mapper.mapLoan(loanSummaryDto, loanLayoutType, globalAppInfo.getWhiteListProductImagePath(), downloadableContract).toBuilder()
                 .setStatus(LocalizedLoanStatus.newBuilder().setRawValue(LoanStatus.LOAN_STATUS_MATURED)
                         .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_SETTLED_STATUS)).build());
         if (loanSummaryDto.getDisburseType() == DisburseTypeEnum.LOAN_BOX) {

@@ -31,6 +31,7 @@ import ir.rahgozin.loan.retail.model.command.SignLoanApplicationCommand;
 import ir.rahgozin.loan.retail.model.dto.*;
 import ir.rahgozin.loan.retail.model.BannerAlert;
 import ir.rahgozin.loan.retail.model.mapper.GuarantorMapper;
+import ir.rahgozin.loan.retail.repository.bffconfiguration.entity.BFFConfiguration;
 import ir.rahgozin.loan.retail.repository.product.entity.Product;
 import ir.rahgozin.loan.retail.model.enumuration.*;
 import ir.rahgozin.loan.retail.service.blacklist.LoyaltyCardBlackListService;
@@ -805,18 +806,23 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     }
 
     private Loan buildLoan(GetLoanApplicationDto loanApplicationDto, LoanSummaryDto loanSummaryDto) {
+        // products that could not download contract
+        List<String> notAllowedProductCodes = Optional.ofNullable(bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.NOT_DOWNLOADABLE_CONTRACT_PRODUCT_CODE))
+                .orElseGet(BFFConfiguration::new)
+                .getListValue();
+        boolean downloadableContract = !notAllowedProductCodes.contains(loanSummaryDto.getCreditProductCode());
         switch (loanSummaryDto.getStatus()) {
             case SETTLED:
-                return buildSettledLoan(loanApplicationDto, loanSummaryDto);
+                return buildSettledLoan(loanApplicationDto, loanSummaryDto, downloadableContract);
             case ESTABLISHED:
-                return buildEstablishedLoan(loanApplicationDto, loanSummaryDto);
+                return buildEstablishedLoan(loanApplicationDto, loanSummaryDto, downloadableContract);
             default:
                 throw new IllegalStateException("Unexpected value: " + loanSummaryDto.getStatus());
         }
     }
 
-    private Loan buildSettledLoan(GetLoanApplicationDto loanApplicationDto, LoanSummaryDto loanSummaryDto) {
-        Loan.Builder builder = mapper.mapLoan(loanApplicationDto, loanSummaryDto, getLayoutType(loanApplicationDto, loanSummaryDto)).toBuilder()
+    private Loan buildSettledLoan(GetLoanApplicationDto loanApplicationDto, LoanSummaryDto loanSummaryDto, boolean downloadableContract) {
+        Loan.Builder builder = mapper.mapLoan(loanApplicationDto, loanSummaryDto, getLayoutType(loanApplicationDto, loanSummaryDto), downloadableContract).toBuilder()
             .setStatus(LocalizedLoanStatus.newBuilder().setRawValue(LoanStatus.LOAN_STATUS_MATURED)
                 .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_SETTLED_STATUS)).build());
         if (loanSummaryDto.getDisburseType() == DisburseTypeEnum.LOAN_BOX) {
@@ -830,8 +836,8 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
             .build();
     }
 
-    private Loan buildEstablishedLoan(GetLoanApplicationDto loanApplicationDto, LoanSummaryDto loanSummaryDto) {
-        Loan.Builder loanBuilder = mapper.mapLoan(loanApplicationDto, loanSummaryDto, getLayoutType(loanApplicationDto, loanSummaryDto)).toBuilder();
+    private Loan buildEstablishedLoan(GetLoanApplicationDto loanApplicationDto, LoanSummaryDto loanSummaryDto, boolean downloadableContract) {
+        Loan.Builder loanBuilder = mapper.mapLoan(loanApplicationDto, loanSummaryDto, getLayoutType(loanApplicationDto, loanSummaryDto), downloadableContract).toBuilder();
         int partialId = loanSummaryDto.getHasPartialPaid() ? 1 : 0;
         List<LoanAggregatedInstallment> loanAggregatedInstallments;
         if (loanSummaryDto.getHasPartialPaid()) {
