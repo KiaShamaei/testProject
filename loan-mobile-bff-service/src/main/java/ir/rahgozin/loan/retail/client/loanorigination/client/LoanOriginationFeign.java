@@ -31,13 +31,13 @@ public interface LoanOriginationFeign {
     GetLoanApplicationDto signLoanApplication(@RequestParam("loanApplicationReference") String loanApplicationReference,
                                               @RequestBody SignLoanApplicationCommand signLoanApplicationCommand);
 
-    @PostMapping("/api/v1/guarantors/loan-applications/{loanApplicationRef}/{cif}")
+    @GetMapping("/api/v1/guarantors/loan-applications/{loanApplicationRef}/{cif}")
     GuaranteeGuarantorDto getGuaranteeGuarantorByCif(@PathVariable("loanApplicationRef") String loanApplicationRef,
                                                      @PathVariable("cif") String cif);
 
-    @PostMapping("/api/v1/loan-guarantors/guarantees/{guaranteeId}/sign")
+    @PostMapping("/api/v1/guarantors/guarantees/{guaranteeId}/sign")
     LoanGuaranteeDTO signLoanApplicationByGuarantor(@RequestHeader("x-request-id") String requestId,
-                                                    @RequestParam("guaranteeId") String guaranteeId);
+                                                    @PathVariable("guaranteeId") String guaranteeId);
 
     @GetMapping("/api/v1/loan-applications/{loanApplicationReference}")
     GetLoanApplicationDto getLoanApplication(@RequestParam("loanApplicationReference") String loanApplicationReference);
