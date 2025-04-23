@@ -120,14 +120,31 @@ public class GuarantorComponentAdapter implements LoanConditionSectionAdapter<Lo
                     )));
         }
         if (loanApplicationDto.getLoanApplicationStatus().equals(GetLoanApplicationDto.Status.WAITING_FOR_SIGN)) {
-            guarantorSectionBuilder.setBorrower(borrowerBuilder.setPerson(conditionTemplateMapper.toPerson(customerProductDetailDTO.getBorrowerInfo()))
-                .setBorrowerStatus(loanApplicationDto.getGuarantorDetail().isBorrowerSigned() ? LOAN_APPLICATION_BORROWER_STATUS_SIGNED :
-                    LOAN_APPLICATION_BORROWER_STATUS_WAITING_FOR_SIGN)
-                .setDescription(MessageUtil.getMessage(MessageKey.BORROWER_WORD)
-                    .concat(": ")
-                    .concat(loanApplicationDto.getGuarantorDetail().isBorrowerSigned() ? MessageUtil.getMessage(MessageKey.BORROWER_STATUS_SIGNED) :
-                        MessageUtil.getMessage(MessageKey.BORROWER_STATUS_WAITING_FOR_SIGN))));
+            borrowerBuilder.setPerson(conditionTemplateMapper.toPerson(customerProductDetailDTO.getBorrowerInfo()));
+            setBorrowerStatusInWaitingForSignState(loanApplicationDto, borrowerBuilder);
+            guarantorSectionBuilder.setBorrower(borrowerBuilder);
+        } else if (loanApplicationDto.getLoanApplicationStatus().equals(GetLoanApplicationDto.Status.WAITING_FOR_ESTABLISH)) {
+            borrowerBuilder.setPerson(conditionTemplateMapper.toPerson(customerProductDetailDTO.getBorrowerInfo()));
+            setBorrowerStatusInWaitingForEstablishState(loanApplicationDto, borrowerBuilder);
+            guarantorSectionBuilder.setBorrower(borrowerBuilder);
         }
+    }
+
+    private void setBorrowerStatusInWaitingForSignState(GetLoanApplicationDto loanApplicationDto, LoanApplicationBorrower.Builder borrowerBuilder) {
+        borrowerBuilder.setBorrowerStatus(loanApplicationDto.getGuarantorDetail().isBorrowerSigned() ? LOAN_APPLICATION_BORROWER_STATUS_SIGNED :
+                        LOAN_APPLICATION_BORROWER_STATUS_WAITING_FOR_SIGN)
+                .setDescription(MessageUtil.getMessage(MessageKey.BORROWER_WORD)
+                        .concat(": ")
+                        .concat(loanApplicationDto.getGuarantorDetail().isBorrowerSigned() ? MessageUtil.getMessage(MessageKey.BORROWER_STATUS_SIGNED) :
+                                MessageUtil.getMessage(MessageKey.BORROWER_STATUS_WAITING_FOR_SIGN)));
+    }
+
+    private void setBorrowerStatusInWaitingForEstablishState(GetLoanApplicationDto loanApplicationDto, LoanApplicationBorrower.Builder borrowerBuilder) {
+        borrowerBuilder.setBorrowerStatus(loanApplicationDto.getGuarantorDetail().isBorrowerSigned() ? LOAN_APPLICATION_BORROWER_STATUS_SIGNED :
+                        LOAN_APPLICATION_BORROWER_STATUS_WAITING_FOR_ESTABLISH)
+                .setDescription(MessageUtil.getMessage(MessageKey.BORROWER_WORD)
+                        .concat(": ")
+                        .concat(MessageUtil.getMessage(MessageKey.BORROWER_STATUS_WAITING_FOR_ESTABLISH)));
     }
 
     private void setGuarantors(CustomerProductDetailDTO customerProductDetailDTO, GetLoanApplicationDto loanApplicationDto,
