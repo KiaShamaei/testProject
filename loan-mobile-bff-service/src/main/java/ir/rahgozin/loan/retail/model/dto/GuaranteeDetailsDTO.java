@@ -10,14 +10,16 @@ import java.time.LocalDate;
 @Getter
 @Setter
 @ToString
-public class GetLoanApplicationGuaranteeDetailsDTO {
+public class GuaranteeDetailsDTO {
+    BigDecimal loanPrincipalAmount;
 
-    BigDecimal loanApplicationAmount;
     String borrowerCif;
-    LocalDate rejectionDate;
-    GuarantorStatus guarantorStatus;
-    LoanApplicationStatusEnum loanApplicationStatus;
 
+    LocalDate actionDate;
+
+    GuarantorStatus guarantorStatus;
+
+    LoanApplicationStatusEnum loanApplicationStatus;
 
     public enum GuarantorStatus {
         INIT,
@@ -33,7 +35,8 @@ public class GetLoanApplicationGuaranteeDetailsDTO {
         CANCELED,
         SIGNED,
         GUARANTEED,
-        DE_LINKED
+        DE_LINKED,
+        CANCELED_BY_BORROWER
     }
 
     public enum LoanApplicationStatusEnum {

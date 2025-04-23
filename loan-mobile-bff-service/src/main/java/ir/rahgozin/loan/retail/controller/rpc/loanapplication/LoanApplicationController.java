@@ -89,7 +89,7 @@ public class LoanApplicationController {
     @Validator(name = "guaranteeId", notEmpty = true, regex = Validator.ValidationType.DIGIT_AND_LETTER)
     public LoanGetApplicationGuaranteeDetailsResponse getLoanApplicationGuaranteeDetails(@RequestHeader("x-request-id") String requestId,
                                                                                          @RequestBody LoanGetApplicationGuaranteeDetailsRequest request) {
-        return guaranteeService.getDetail(requestId, request);
+        return guaranteeService.getDetails(requestId, request);
     }
 
 }

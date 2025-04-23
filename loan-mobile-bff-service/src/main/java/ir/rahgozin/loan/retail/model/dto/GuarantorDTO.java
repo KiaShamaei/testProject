@@ -43,6 +43,10 @@ public class GuarantorDTO {
          * This status must be set only if guarantor has passed "GUARANTEED" status(Any Step After Sending to Samat)
          * This status will happen when loan is canceled.
          */
-        DE_LINKED
+        DE_LINKED,
+        /**
+         * This status will happen when guarantor removed by borrower using edit or delete service.
+         */
+        CANCELED_BY_BORROWER
     }
 }
