@@ -131,6 +131,7 @@ public enum MessageKey {
     BORROWER_STATUS_INQUIRY_ACCEPTED("borrower.inquiry.accepted"),
     BORROWER_STATUS_INQUIRY_REJECTED("borrower.inquiry.rejected"),
     BORROWER_STATUS_INQUIRY_EXPIRED("borrower.inquiry.expired"),
+    BORROWER_STATUS_WAITING_FOR_ESTABLISH("borrower.waiting.for.establish"),
 
     //guarantor,
     GUARANTOR_WORD("guarantor.word"),
