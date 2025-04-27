@@ -580,6 +580,7 @@ public class ConditionSectionMockHandler {
         markdownDTO.setText("Test Markdown Text");
         markdownDTO.setTitle("Test Markdown Title");
         markdownDTO.setStyle(MarkDownStyle.BORDERED);
+        markdownDTO.setTextAlignment(MarkdownDTO.MarkdownTextAlignment.CENTER);
 
         return markdownDTO;
     }
