@@ -17,6 +17,7 @@ import solutions.saman.base.PersonGender;
 import solutions.saman.base.PersonName;
 import solutions.saman.bluebank.*;
 import solutions.saman.presentation.ImageAsset;
+import solutions.saman.presentation.TextAlignment;
 
 import java.util.List;
 
@@ -57,6 +58,7 @@ public abstract class ConditionTemplateMapper {
     @Mapping(source = "title", target = "title", defaultValue = "")
     @Mapping(source = "imagePath", target = "image", qualifiedByName = "setMarkdownImage", conditionExpression = "java(markdownDTO.getImagePath() != null)")
     @Mapping(expression = "java(toLoanConditionMarkDownStyle(markdownDTO.getStyle()))", target = "style")
+    @Mapping(source = "textAlignment", target = "textAlignment", qualifiedByName = "mapTextAlignment")
     public abstract LoanConditionMarkDown toLoanConditionMarkDown(MarkdownDTO markdownDTO);
 
     @Named("setMarkdownImage")
@@ -68,6 +70,14 @@ public abstract class ConditionTemplateMapper {
     @ValueMapping(target = "LOAN_CONDITION_MARKDOWN_STYLE_UNSPECIFIED", source = "UNSPECIFIED")
     @ValueMapping(target = "LOAN_CONDITION_MARKDOWN_STYLE_BORDERED", source = "BORDERED")
     public abstract LoanConditionMarkDownStyle toLoanConditionMarkDownStyle(MarkdownDTO.MarkDownStyle style);
+
+    @Named("mapTextAlignment")
+    @ValueMapping(target = "TEXT_ALIGNMENT_UNSPECIFIED", source = "UNSPECIFIED")
+    @ValueMapping(target = "TEXT_ALIGNMENT_CENTER", source = "CENTER")
+    @ValueMapping(target = "TEXT_ALIGNMENT_LEADING", source = "LEADING")
+    @ValueMapping(source = MappingConstants.ANY_UNMAPPED, target = "TEXT_ALIGNMENT_UNSPECIFIED")
+    @ValueMapping(source = MappingConstants.NULL, target = "TEXT_ALIGNMENT_UNSPECIFIED")
+    public abstract TextAlignment toLoanConditionMarkDownStyle(MarkdownDTO.MarkdownTextAlignment style);
 
     @SuppressWarnings({"UnusedDeclaration"})
     public LoanConditionStatusOverview toLoanConditionStatusOverview(OverviewDTO overviewDTO) {
