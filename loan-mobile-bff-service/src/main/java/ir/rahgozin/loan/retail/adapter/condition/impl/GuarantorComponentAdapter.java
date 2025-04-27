@@ -125,7 +125,7 @@ public class GuarantorComponentAdapter implements LoanConditionSectionAdapter<Lo
             guarantorSectionBuilder.setBorrower(borrowerBuilder);
         } else if (loanApplicationDto.getLoanApplicationStatus().equals(GetLoanApplicationDto.Status.WAITING_FOR_ESTABLISH)) {
             borrowerBuilder.setPerson(conditionTemplateMapper.toPerson(customerProductDetailDTO.getBorrowerInfo()));
-            setBorrowerStatusInWaitingForEstablishState(loanApplicationDto, borrowerBuilder);
+            setBorrowerStatusInWaitingForEstablishState(borrowerBuilder);
             guarantorSectionBuilder.setBorrower(borrowerBuilder);
         }
     }
@@ -139,9 +139,8 @@ public class GuarantorComponentAdapter implements LoanConditionSectionAdapter<Lo
                                 MessageUtil.getMessage(MessageKey.BORROWER_STATUS_WAITING_FOR_SIGN)));
     }
 
-    private void setBorrowerStatusInWaitingForEstablishState(GetLoanApplicationDto loanApplicationDto, LoanApplicationBorrower.Builder borrowerBuilder) {
-        borrowerBuilder.setBorrowerStatus(loanApplicationDto.getGuarantorDetail().isBorrowerSigned() ? LOAN_APPLICATION_BORROWER_STATUS_SIGNED :
-                        LOAN_APPLICATION_BORROWER_STATUS_WAITING_FOR_ESTABLISH)
+    private void setBorrowerStatusInWaitingForEstablishState(LoanApplicationBorrower.Builder borrowerBuilder) {
+        borrowerBuilder.setBorrowerStatus(LOAN_APPLICATION_BORROWER_STATUS_WAITING_FOR_ESTABLISH)
                 .setDescription(MessageUtil.getMessage(MessageKey.BORROWER_WORD)
                         .concat(": ")
                         .concat(MessageUtil.getMessage(MessageKey.BORROWER_STATUS_WAITING_FOR_ESTABLISH)));
