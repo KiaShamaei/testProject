@@ -36,7 +36,7 @@ public class GuaranteeDetailsDTO {
         SIGNED,
         GUARANTEED,
         DE_LINKED,
-        CANCELED_BY_BORROWER
+        REMOVED
     }
 
     public enum LoanApplicationStatusEnum {

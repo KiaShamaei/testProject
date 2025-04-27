@@ -47,6 +47,6 @@ public class GuarantorDTO {
         /**
          * This status will happen when guarantor removed by borrower using edit or delete service.
          */
-        CANCELED_BY_BORROWER
+        REMOVED
     }
 }

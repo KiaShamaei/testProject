@@ -158,9 +158,10 @@ public class GuaranteeServiceImpl implements GuaranteeService {
         List<HintKey> hintKeys = new ArrayList<>();
         if (GuaranteeDetailsDTO.LoanApplicationStatusEnum.APPLICATION_CANCELED.equals(detailsDto.getLoanApplicationStatus())) {
             hintKeys.add(HintKey.LOAN_REQUEST_CANCELED_BY_BORROWER);
-        } else if (GuaranteeDetailsDTO.GuarantorStatus.CANCELED.equals(detailsDto.getGuarantorStatus())) {
+        } else if (GuaranteeDetailsDTO.GuarantorStatus.CANCELED.equals(detailsDto.getGuarantorStatus()) ||
+                   GuaranteeDetailsDTO.GuarantorStatus.NOT_APPROVED.equals(detailsDto.getGuarantorStatus())) {
             hintKeys.add(HintKey.GUARANTEE_REQUEST_REJECTED_BY_YOU);
-        } else if (GuaranteeDetailsDTO.GuarantorStatus.CANCELED_BY_BORROWER.equals(detailsDto.getGuarantorStatus())) {
+        } else if (GuaranteeDetailsDTO.GuarantorStatus.REMOVED.equals(detailsDto.getGuarantorStatus())) {
             hintKeys.add(HintKey.GUARANTEE_REQUEST_CANCELED_BY_BORROWER);
         }
         return hintKeys;
