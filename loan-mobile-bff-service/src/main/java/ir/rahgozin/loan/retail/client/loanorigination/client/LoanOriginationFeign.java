@@ -88,4 +88,8 @@ public interface LoanOriginationFeign {
     @PostMapping("api/v1/guarantors/guarantees/{guaranteeId}/reject")
     LoanGuaranteeDTO rejectGuaranteeRequest(@RequestHeader("x-request-id") String requestId,
                                             @PathVariable("guaranteeId") String guaranteeId);
+
+    @GetMapping("api/v1/guarantors/guarantees/{guaranteeId}/details")
+    GuaranteeDetailsDTO getLoanGuaranteeDetails(@RequestHeader("x-request-id") String requestId,
+                                                @PathVariable("guaranteeId") String guaranteeId);
 }

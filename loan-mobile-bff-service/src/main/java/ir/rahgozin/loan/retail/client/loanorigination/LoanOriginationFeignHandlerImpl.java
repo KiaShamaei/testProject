@@ -122,4 +122,8 @@ public class LoanOriginationFeignHandlerImpl implements LoanOriginationFeignHand
         return loanOriginationFeign.rejectGuaranteeRequest(requestId, guaranteeId);
     }
 
+    @Override
+    public GuaranteeDetailsDTO getLoanGuaranteeDetails(String requestId, String guaranteeId) {
+        return loanOriginationFeign.getLoanGuaranteeDetails(requestId, guaranteeId);
+    }
 }

@@ -85,4 +85,11 @@ public class LoanApplicationController {
         return guaranteeService.rejectGuarantee(requestId, request);
     }
 
+    @PostMapping("guarantee/details")
+    @Validator(name = "guaranteeId", notEmpty = true, regex = Validator.ValidationType.DIGIT_AND_LETTER)
+    public LoanGetApplicationGuaranteeDetailsResponse getLoanApplicationGuaranteeDetails(@RequestHeader("x-request-id") String requestId,
+                                                                                         @RequestBody LoanGetApplicationGuaranteeDetailsRequest request) {
+        return guaranteeService.getDetails(requestId, request);
+    }
+
 }
