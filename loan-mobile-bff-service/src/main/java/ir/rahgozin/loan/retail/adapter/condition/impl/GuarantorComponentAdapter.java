@@ -202,7 +202,7 @@ public class GuarantorComponentAdapter implements LoanConditionSectionAdapter<Lo
                     MessageUtil.getMessage(MessageKey.GUARANTOR_INQUIRY_ACCEPTED_STATUS);
                 case WAITING_FOR_SIGN -> description + ": " +
                     MessageUtil.getMessage(MessageKey.GUARANTOR_STATUS_WAITING_FOR_SIGN);
-                case SIGNED -> loanApplicationStatus.equals(GetLoanApplicationDto.Status.WAITING_FOR_ESTABLISH) ? "" :
+                case SIGNED -> loanApplicationStatus.equals(GetLoanApplicationDto.Status.WAITING_FOR_ESTABLISH) ? description :
                         description + ": " + MessageUtil.getMessage(MessageKey.GUARANTOR_SIGNED);
                 case GUARANTEED -> throw new NotImplementedException("Not Implemented GUARANTEED");
                 case WAITING_FOR_CUSTOMER_SIGN -> description + ": " +
