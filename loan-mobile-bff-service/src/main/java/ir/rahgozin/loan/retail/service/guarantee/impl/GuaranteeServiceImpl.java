@@ -148,6 +148,7 @@ public class GuaranteeServiceImpl implements GuaranteeService {
 
         log.info("Setting rows in LoanDetailAdapter");
         detailRows.forEach(detailsBuilder::addDetailsRows);
+        detailsBuilder.setTitle(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_DETAILS_GUARANTEE_TITLE));
         return LoanGetApplicationGuaranteeDetailsResponse.newBuilder()
             .setContext(protoMapperUtil.buildResponseContext(request.getContext().getRequestId()))
             .setDetails(detailsBuilder)
