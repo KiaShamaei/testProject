@@ -118,8 +118,11 @@ public class GuarantorComponentAdapter implements LoanConditionSectionAdapter<Lo
                         : MessageUtil.getMessage(MessageKey.BORROWER_WORD)
                         .concat(": ").concat(MessageUtil.getMessage(MessageKey.BORROWER_STATUS_INQUIRY_ACCEPTED))
                     )));
-        }
-        if (loanApplicationDto.getLoanApplicationStatus().equals(GetLoanApplicationDto.Status.WAITING_FOR_SIGN)) {
+        } if (loanApplicationDto.getLoanApplicationStatus().equals(GetLoanApplicationDto.Status.WAITING_FOR_INQUIRY)) {
+            borrowerBuilder.setPerson(conditionTemplateMapper.toPerson(customerProductDetailDTO.getBorrowerInfo()));
+            setBorrowerStatusInWaitingForInquiryState(loanApplicationDto, borrowerBuilder);
+            guarantorSectionBuilder.setBorrower(borrowerBuilder);
+        } else if (loanApplicationDto.getLoanApplicationStatus().equals(GetLoanApplicationDto.Status.WAITING_FOR_SIGN)) {
             borrowerBuilder.setPerson(conditionTemplateMapper.toPerson(customerProductDetailDTO.getBorrowerInfo()));
             setBorrowerStatusInWaitingForSignState(loanApplicationDto, borrowerBuilder);
             guarantorSectionBuilder.setBorrower(borrowerBuilder);
@@ -130,6 +133,12 @@ public class GuarantorComponentAdapter implements LoanConditionSectionAdapter<Lo
         }
     }
 
+    private void setBorrowerStatusInWaitingForInquiryState(GetLoanApplicationDto loanApplicationDto, LoanApplicationBorrower.Builder borrowerBuilder) {
+        borrowerBuilder.setBorrowerStatus(LOAN_APPLICATION_BORROWER_STATUS_WAITING_FOR_INQUIRY)
+                .setDescription(MessageUtil.getMessage(MessageKey.BORROWER_WORD)
+                        .concat(": ")
+                        .concat(MessageUtil.getMessage(MessageKey.BORROWER_STATUS_WAITING_FOR_INQUIRY)));
+    }
     private void setBorrowerStatusInWaitingForSignState(GetLoanApplicationDto loanApplicationDto, LoanApplicationBorrower.Builder borrowerBuilder) {
         borrowerBuilder.setBorrowerStatus(loanApplicationDto.getGuarantorDetail().isBorrowerSigned() ? LOAN_APPLICATION_BORROWER_STATUS_SIGNED :
                         LOAN_APPLICATION_BORROWER_STATUS_WAITING_FOR_SIGN)
