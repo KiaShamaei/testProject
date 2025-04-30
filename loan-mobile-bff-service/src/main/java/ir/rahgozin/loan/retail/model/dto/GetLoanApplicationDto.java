@@ -57,7 +57,7 @@ public class GetLoanApplicationDto {
     }
 
     public static List<Status> getValidStatusOfCustomerSection() {
-        return List.of(WAITING_FOR_INQUIRY, INQUIRY_REJECTED, INQUIRY_EXPIRED);
+        return List.of(INQUIRY_REJECTED, INQUIRY_EXPIRED);
     }
 
     @Getter
