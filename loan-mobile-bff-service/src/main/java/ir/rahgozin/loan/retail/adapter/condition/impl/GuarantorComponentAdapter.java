@@ -24,6 +24,7 @@ import ir.rahgozin.loan.retail.service.condition.dto.CustomerProductDetailDTO;
 import ir.rahgozin.loan.retail.service.condition.dto.GuarantorComponentDTO;
 import ir.rahgozin.loan.retail.service.condition.mapper.ConditionTemplateMapper;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
+import ir.rahgozin.loan.retail.service.guarantee.rejection.GuarantorRejectionUtil;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -175,6 +176,12 @@ public class GuarantorComponentAdapter implements LoanConditionSectionAdapter<Lo
                 GuarantorDTO guarantor = guarantorMap.get(i);
                 CustomerInfoDTO customerInfoDTO = guarantorsInfoMap.get(guarantor.getCif());
                 Person person = conditionTemplateMapper.toPerson(customerInfoDTO);
+                //If the customer guarantor inquiries passed but all guarantors status is INQUIRY_REJECTED, we replaced their status by accepted
+                if (guarantor.getStatus().equals(GuarantorDTO.GuarantorStatus.INQUIRY_REJECTED)
+                    && !GuarantorRejectionUtil.isGuarantorRejected(guarantor)) {
+                    log.info("The guarantor {} is rejected in customerGuarantorStatus but the their inquiries are passed", guarantor.getCif());
+                    guarantor.setStatus(GuarantorDTO.GuarantorStatus.INQUIRY_ACCEPTED);
+                }
                 guarantorSectionBuilder.addGuarantors(LoanApplicationGuarantor.newBuilder().setPerson(person)
                     .setApplicationGuarantorInfo(guarantorMapper.toLoanApplicationGuarantorInfo(guarantor))
                     .setDescription(getGuarantorDescription(guarantor.getStatus(), i, loanApplicationDto.getLoanApplicationStatus())));
