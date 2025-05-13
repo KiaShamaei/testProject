@@ -347,6 +347,7 @@ public class TestHelper {
 
     public void saveRequiredConfigs() {
         jdbcTemplate.update("insert into LR_CONFIGURATION (ID, CREATED_BY, CREATED_DATE, LAST_MODIFIED_BY, LAST_MODIFIED_DATE, KEY, VALUE, DESCRIPTION, VALUE_TYPE, GROUP_TYPE, GROUP_KEY) VALUES (LR_CONFIGURATION_SEQUENCE.nextval, 1, sysdate, 1, sysdate, 'LOAN_APPLICATION_INQUIRY_REJECTED_DISABLED_MESSAGE','action://toast/display?message=%s days to reinquiry&event.action=reinquiry-disabled','toast error message for re-inquiry unavailable state', 'GENERAL', 'GENERAL', null)");
+        jdbcTemplate.update("insert into LR_CONFIGURATION (ID, CREATED_BY, CREATED_DATE, LAST_MODIFIED_BY, LAST_MODIFIED_DATE, KEY, VALUE, DESCRIPTION, VALUE_TYPE, GROUP_TYPE, GROUP_KEY) VALUES (LR_CONFIGURATION_SEQUENCE.nextval, 1, sysdate, 1, sysdate, 'APP_MIN_VERSION_REQUIRED_FOR_GETTING_ACCOUNT_NUMBER','3.6.0','مینیموم ورژن اپ که بعد از آن شماره حساب باید ست شود', 'GENERAL', 'GENERAL', null)");
     }
 
     public void saveWaitingForGuarantorApproveStateTemplateForProduct(Product product) {
