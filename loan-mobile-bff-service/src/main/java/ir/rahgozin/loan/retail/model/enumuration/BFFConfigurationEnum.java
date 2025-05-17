@@ -32,7 +32,8 @@ public enum BFFConfigurationEnum {
     LOAN_DETAILS_ACTION_URI(Set.of(ConfigGroupType.GENERAL)),
     LOAN_APPLICATION_INQUIRY_REJECTED_DISABLED_MESSAGE(Set.of(ConfigGroupType.GENERAL)),
     DISABLED_REGISTER_GUARANTOR_BUTTON_TOAST(Set.of(ConfigGroupType.GENERAL)),
-    NOT_DOWNLOADABLE_CONTRACT_PRODUCT_CODE(Set.of(ConfigGroupType.GENERAL));
+    NOT_DOWNLOADABLE_CONTRACT_PRODUCT_CODE(Set.of(ConfigGroupType.GENERAL)),
+    APP_MIN_VERSION_REQUIRED_FOR_GETTING_ACCOUNT_NUMBER(Set.of(ConfigGroupType.GENERAL));
 
     private final Set<ConfigGroupType> eligibleGroupTypes;
 

@@ -30,7 +30,8 @@ public enum MobileExceptionErrorCodeEnum implements ErrorCodeEnumInterface {
     IBAN_DOES_NOT_BELONG_TO_BLU(HttpStatus.BAD_REQUEST, "error.msg.iban.does.not.belong.to.blu", "010-00028"),
     PAN_DOES_NOT_BELONG_TO_BLU(HttpStatus.BAD_REQUEST, "error.msg.pan.does.not.belong.to.blu", "010-00029"),
     ERROR_NOT_FOUND_ONE_SPECIFIC_GUARANTEE_TEMPLATE(HttpStatus.INTERNAL_SERVER_ERROR, "error.msg.guarantee.not.found.one.specific.template", "010-00030"),
-    ERROR_YOU_CAN_NOT_CANCEL_THE_LOAN_APPLICATION(HttpStatus.UNAUTHORIZED, "error.msg.you.can.not.cancel.the.loan.application", "010-00031");
+    ERROR_YOU_CAN_NOT_CANCEL_THE_LOAN_APPLICATION(HttpStatus.UNAUTHORIZED, "error.msg.you.can.not.cancel.the.loan.application", "010-00031"),
+    ERROR_REQUIRED_ACCOUNT_NUMBER_IS_NOT_PROVIDED(HttpStatus.BAD_REQUEST, "error.msg.required.account.number.not.provided", "010-00032");
 
     private HttpStatus httpStatus;
     private String errorName;
