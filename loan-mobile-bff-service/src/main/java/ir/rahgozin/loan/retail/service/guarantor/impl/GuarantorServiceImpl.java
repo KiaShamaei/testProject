@@ -9,6 +9,7 @@ import ir.rahgozin.loan.retail.client.account.model.AccountInquiryDTO;
 import ir.rahgozin.loan.retail.client.account.model.InquiryKeyType;
 import ir.rahgozin.loan.retail.client.loanorigination.LoanOriginationFeignHandler;
 import ir.rahgozin.loan.retail.client.loanorigination.model.AddCustomerGuarantorCommand;
+import ir.rahgozin.loan.retail.client.loanorigination.model.DeleteCustomerGuarantorCommand;
 import ir.rahgozin.loan.retail.client.loanorigination.model.EditCustomerGuarantorCommand;
 import ir.rahgozin.loan.retail.infrastructure.constants.GlobalSystemConstant;
 import ir.rahgozin.loan.retail.infrastructure.exception.MobileExceptionErrorCodeEnum;
@@ -22,10 +23,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
-import solutions.saman.bluebank.services.LoanApplicationAddGuarantorRequest;
-import solutions.saman.bluebank.services.LoanApplicationAddGuarantorResponse;
-import solutions.saman.bluebank.services.LoanApplicationRegisterGuarantorRequest;
-import solutions.saman.bluebank.services.LoanApplicationRegisterGuarantorResponse;
+import solutions.saman.bluebank.services.*;
 
 import java.util.List;
 import java.util.Objects;
@@ -177,5 +175,48 @@ public class GuarantorServiceImpl implements GuarantorService {
             .currentCif(selectedGuarantor.getCif())
             .build();
         loanOriginationFeignHandler.editCustomerGuarantor(requestId, loanApplicationId, editCustomerGuarantorCommand);
+    }
+
+    @Override
+    public LoanApplicationDeleteGuarantorResponse deleteGuarantor(String requestId, LoanApplicationDeleteGuarantorRequest request) {
+
+        String loanApplicationId = request.getLoanApplicationId();
+        String guarantorCif = request.getCustomerId();
+
+        log.info("delete guarantor, application id: {} and customer cif: {}", loanApplicationId, request.getCustomerId());
+
+        GetLoanApplicationDto loanApplicationDto = loanOriginationFeignHandler.getLoanApplicationByReference(request.getLoanApplicationId());
+        validateAccess(loanApplicationDto);
+
+        GetLoanApplicationDto.GuarantorDetail getGuarantorDetail = Optional.ofNullable(loanApplicationDto.getGuarantorDetail())
+                .orElseThrow(() -> {
+                    log.error("Loan Application without getGuarantorDetail, loanApplicationReference : {}", loanApplicationId);
+                    return new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_BAD_REQUEST_INPUT);
+                });
+
+        getGuarantorDetail.getGuarantors()
+                .stream()
+                .filter(guarantor -> request.getCustomerId().equals(guarantor.getCif()))
+                .findFirst()
+                .orElseThrow(() -> {
+                    log.error("Failed to get guarantor with requested guarantor cif  : {} to delete for loanApplicationReference : {}", request.getCustomerId(), loanApplicationId);
+                    return new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_BAD_REQUEST_INPUT);
+                });
+
+        DeleteCustomerGuarantorCommand deleteCustomerGuarantorCommand = DeleteCustomerGuarantorCommand.builder()
+                .guarantorCif(guarantorCif)
+                .applicationId(loanApplicationId)
+                .build();
+        loanOriginationFeignHandler.deleteGuarantor(requestId , deleteCustomerGuarantorCommand);
+
+        return LoanApplicationDeleteGuarantorResponse.newBuilder()
+                .setContext(protoMapperUtil.buildResponseContext(request.getContext().getRequestId()))
+                .build();
+    }
+
+    private void validateAccess(GetLoanApplicationDto loanApplication) {
+        if (!loanApplication.getCif().equals(SecurityUtils.getCif())) {
+            throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_NOT_AUTHORIZED);
+        }
     }
 }

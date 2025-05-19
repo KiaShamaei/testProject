@@ -93,6 +93,15 @@ public class WireMockFactory {
 
     }
 
+    public static void stubForDeleteRequest(String endPoint, Object responseBody, HttpStatus httpStatus) throws JsonProcessingException {
+        wireMockServer.stubFor(delete(urlEqualTo(endPoint))
+                .willReturn(aResponse()
+                        .withHeader(CONTENT_TYPE_KEY, CONTENT_TYPE_VALUES)
+                        .withBody(objectMapper.writeValueAsString(responseBody))
+                        .withStatus(httpStatus.value())));
+
+    }
+
     public static WireMockServer getWireMocServer() {
         return wireMockServer;
     }

@@ -126,4 +126,9 @@ public class LoanOriginationFeignHandlerImpl implements LoanOriginationFeignHand
     public GuaranteeDetailsDTO getLoanGuaranteeDetails(String requestId, String guaranteeId) {
         return loanOriginationFeign.getLoanGuaranteeDetails(requestId, guaranteeId);
     }
+
+    @Override
+    public void deleteGuarantor(String requestId, DeleteCustomerGuarantorCommand deleteCustomerGuarantorCommand) {
+        loanOriginationFeign.deleteGuarantor(requestId, deleteCustomerGuarantorCommand.getApplicationId(), deleteCustomerGuarantorCommand.getGuarantorCif());
+    }
 }
