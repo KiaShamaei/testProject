@@ -4,7 +4,7 @@ spring:
   datasource:
     url: jdbc:oracle:thin:@172.17.5.52:1521/cbstest
     username: loan_retail
-    password: RZjCfZniLpnr
+    password: HeemvqLek8zJdbfs
 
     jackson:
     serialization: on
