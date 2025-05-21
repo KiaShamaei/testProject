@@ -41,6 +41,7 @@ import solutions.saman.bluebank.IBANNumber;
 import solutions.saman.bluebank.LoanApplicationGuarantorCandidate;
 import solutions.saman.bluebank.PAN;
 import solutions.saman.bluebank.services.LoanApplicationAddGuarantorRequest;
+import solutions.saman.bluebank.services.LoanApplicationDeleteGuarantorRequest;
 import solutions.saman.bluebank.services.LoanApplicationRegisterGuarantorRequest;
 
 import java.util.UUID;
@@ -169,18 +170,49 @@ class GuarantorServiceImplTest extends BaseUnitTest {
         assertDoesNotThrow(() -> guarantorService.register(requestId, request));
     }
 
+    /**
+     * @Description : We need to verify that after each call to the "deleteGuarantor" API, then does not throw exception
+     * GIVEN loanApplication with guarantor and customerId
+     * WHEN CallingDeleteGuarantor
+     * THEN Context without exception
+     */
+
     @Test
-    void givenLoanApplication_whenAllRequiredGuarantorsAreNotIntroduced_thenThrowsException() {
+    void givenLoanApplicationAndCustomerId_whenDeleteGuarantor_thenDoesNotThrowException() {
         String requestId = UUID.randomUUID().toString();
-        when(loanOriginationFeignHandler.registerGuarantor(anyString(), anyString()))
-                .thenReturn(LoanApplicationMockHandler.mockGetLoanApplicationDtoWithGuarantor(GetLoanApplicationDto.Status.WAITING_FOR_ADD_GUARANTOR, 2, 1));
+        when(SecurityUtils.getCif())
+                .thenReturn("50001234");
+
         when(loanOriginationFeignHandler.getLoanApplicationByReference(anyString()))
-                .thenReturn(LoanApplicationMockHandler.mockGetLoanApplicationDtoWithGuarantor(GetLoanApplicationDto.Status.WAITING_FOR_ADD_GUARANTOR, 2, 1));
+                .thenReturn(LoanApplicationMockHandler.mockGetLoanApplicationDtoWithGuarantor(GetLoanApplicationDto.Status.WAITING_FOR_ADD_GUARANTOR, 2 , 1));
+                LoanApplicationDeleteGuarantorRequest request = LoanApplicationDeleteGuarantorRequest.newBuilder().
+                setCustomerId("50001230").
+                setLoanApplicationId("LN_12345678").build();
 
-        LoanApplicationRegisterGuarantorRequest request = LoanApplicationRegisterGuarantorRequest.newBuilder()
-                .setLoanApplicationId("LN_12345678").build();
+        assertDoesNotThrow(() -> guarantorService.deleteGuarantor(requestId, request));
 
-        assertThrows(LoanGeneralException.class, () -> guarantorService.register(requestId, request));
+    }
+    /**
+     * @Description : We need to verify that after each call to the "deleteGuarantor" API, then does not throw exception
+     * GIVEN loanApplication with  customerId and no guarantor
+     * WHEN CallingDeleteGuarantor
+     * THEN Context with exception
+     */
+
+
+    @Test
+    void givenLoanApplicationAndCustomerId_whenDeleteGuarantor_thenThrowException() {
+        String requestId = UUID.randomUUID().toString();
+        when(SecurityUtils.getCif())
+                .thenReturn("50001234");
+        when(loanOriginationFeignHandler.getLoanApplicationByReference(anyString()))
+                .thenReturn(LoanApplicationMockHandler.mockGetLoanApplicationDto(GetLoanApplicationDto.Status.WAITING_FOR_ADD_GUARANTOR));
+        LoanApplicationDeleteGuarantorRequest request = LoanApplicationDeleteGuarantorRequest.newBuilder().
+                setCustomerId("25425").
+                setLoanApplicationId("LN_12345678").build();
+
+        assertThrows(LoanGeneralException.class, () -> guarantorService.deleteGuarantor(requestId, request));
+
     }
 
     @AfterEach
