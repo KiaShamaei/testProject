@@ -13,13 +13,13 @@ import java.time.ZonedDateTime;
 @ToString
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class GuarantorDTO {
+
     Integer index;
-
     String cif;
-
     GuarantorStatus status;
 
     ZonedDateTime statusChangedAt;//data of last change on guarantor status
+    DetailedInquiryStatus inquiryDetail;
 
     public enum GuarantorStatus {
         INIT,
@@ -29,6 +29,7 @@ public class GuarantorDTO {
         WAITING_FOR_INQUIRY,
         INQUIRY_REJECTED,
         INQUIRY_ACCEPTED,
+        INQUIRY_EXPIRED,
         WAITING_FOR_CUSTOMER_SIGN,
         WAITING_FOR_SIGN,
         /**
@@ -42,6 +43,10 @@ public class GuarantorDTO {
          * This status must be set only if guarantor has passed "GUARANTEED" status(Any Step After Sending to Samat)
          * This status will happen when loan is canceled.
          */
-        DE_LINKED
+        DE_LINKED,
+        /**
+         * This status will happen when guarantor removed by borrower using edit or delete service.
+         */
+        REMOVED
     }
 }

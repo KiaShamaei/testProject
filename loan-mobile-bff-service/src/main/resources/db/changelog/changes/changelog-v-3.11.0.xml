@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <property name="now" value="sysdate" dbms="oracle"/>
+    <property name="now" value="CURRENT_TIMESTAMP()" dbms="h2"/>
+
+
+    <changeSet id="add_visible_in_front_end_column_to_LR_CONDITION_TEMPLATE_SECTION" author="rasoul">
+        <sql>
+            ALTER TABLE LR_CONDITION_TEMPLATE_SECTION
+                ADD VISIBLE_IN_FRONT_END NUMBER(1) DEFAULT 1 NOT NULL;
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

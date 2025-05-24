@@ -31,7 +31,7 @@ public class FooterActionButtonAdapter implements LoanConditionSectionAdapter<Lo
             .map(GetLoanApplicationDto.class::cast);
 
         ReInquiryAvailabilityDto reInquiryAvailabilityDto = loanApplicationOptional.map(loanApplicationAdapter::isInquiryAvailable)
-                .orElse(null);
+            .orElse(null);
 
         return conditionTemplateMapper.toFooterActionButton((FooterActionButtonDTO) dto.getObject(), reInquiryAvailabilityDto);
     }

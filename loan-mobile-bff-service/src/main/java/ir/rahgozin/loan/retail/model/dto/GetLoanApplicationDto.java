@@ -4,11 +4,15 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.ToString;
 import lombok.experimental.FieldDefaults;
 
 import java.math.BigDecimal;
 import java.time.ZonedDateTime;
 import java.util.List;
+import java.util.Map;
+
+import static ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto.Status.*;
 
 @Setter
 @Getter
@@ -22,6 +26,7 @@ public class GetLoanApplicationDto {
     String repaymentFrequencyEnum;
     String customerAccount;
     String loanApplicationReference;
+    String contractNumber;
     Status loanApplicationStatus;
     String inquiryResult;
     ZonedDateTime lastInquiryDate;
@@ -30,14 +35,11 @@ public class GetLoanApplicationDto {
     BigDecimal interestRate;
     BigDecimal commissionRate;
     Long inquiryCoolDownDuration;
+    Map<String, Boolean> inquiriesResult;
     List<String> loanApplicationStatusDescList;
     String descriptionLink;
-    Integer guarantorsCount;
-    List<GuarantorDTO> guarantors;
+    GuarantorDetail guarantorDetail;
 
-    public List<GuarantorDTO> getGuarantors() {
-        return null;
-    }
 
     public enum Status {
         WAITING_FOR_INQUIRY,
@@ -51,7 +53,26 @@ public class GetLoanApplicationDto {
         WAITING_FOR_APPROVE,
         WAITING_FOR_COLLATERAL,
         WAITING_FOR_ADD_GUARANTOR,
-        WAITING_FOR_APPROVE_GUARANTOR
-        ;
+        WAITING_FOR_GUARANTOR_APPROVE;
+    }
+
+    public static List<Status> getValidStatusOfCustomerSection() {
+        return List.of(INQUIRY_REJECTED, INQUIRY_EXPIRED);
+    }
+
+    @Getter
+    @Setter
+    @FieldDefaults(level = AccessLevel.PRIVATE)
+    @ToString
+    public static class GuarantorDetail {
+        Integer guarantorsCount;
+        boolean borrowerSigned;
+        List<GuarantorDTO> guarantors;
+        JourneyType journeyType;
+    }
+
+    public enum JourneyType {
+        MOBILE_APP,
+        THIRD_PARTY
     }
 }

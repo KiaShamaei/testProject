@@ -18,6 +18,7 @@ import ir.rahgozin.loan.retail.model.dto.LoanSummaryDto;
 import ir.rahgozin.loan.retail.model.enumuration.*;
 import ir.rahgozin.loan.retail.model.enumuration.SectionType;
 import ir.rahgozin.loan.retail.model.mapper.GuarantorMapper;
+import ir.rahgozin.loan.retail.repository.bffconfiguration.entity.BFFConfiguration;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.retail.service.hint.mapper.HintMapper;
 import ir.rahgozin.loan.retail.service.product.ProductService;
@@ -62,7 +63,7 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
         switch (loanApplicationDto.getLoanApplicationStatus()) {
             case WAITING_FOR_ADD_GUARANTOR:
                 return buildWaitingForAddGuarantorLoanApplication(loanApplicationDto);
-            case WAITING_FOR_APPROVE_GUARANTOR:
+            case WAITING_FOR_GUARANTOR_APPROVE:
                 return buildWaitingForGuarantorApproveLoanApplication(loanApplicationDto);
             case WAITING_FOR_INQUIRY:
                 return buildWaitingForInquiryLoanApplication(loanApplicationDto, sectionType);
@@ -369,18 +370,24 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
     }
 
     private Loan buildLoan(GetLoanApplicationDto loanApplicationDto, LoanSummaryDto loanSummaryDto) {
+        // products that could not download contract
+        List<String> notAllowedProductCodes = Optional.ofNullable(bFFConfigurationService.getGeneralConfig(BFFConfigurationEnum.NOT_DOWNLOADABLE_CONTRACT_PRODUCT_CODE))
+                .orElseGet(BFFConfiguration::new)
+                .getListValue();
+        boolean downloadableContract = !notAllowedProductCodes.contains(loanApplicationDto.getCreditProductCode());
         switch (loanSummaryDto.getStatus()) {
             case SETTLED:
-                return buildSettledLoan(loanApplicationDto, loanSummaryDto);
+                return buildSettledLoan(loanApplicationDto, loanSummaryDto, downloadableContract);
             case ESTABLISHED:
-                return buildEstablishedLoan(loanApplicationDto, loanSummaryDto);
+                return buildEstablishedLoan(loanApplicationDto, loanSummaryDto, downloadableContract);
             default:
                 throw new IllegalStateException("Unexpected value: " + loanSummaryDto.getStatus());
         }
     }
 
-    private Loan buildSettledLoan(GetLoanApplicationDto loanApplicationDto, LoanSummaryDto loanSummaryDto) {
-        Loan.Builder builder = mapper.mapLoan(loanApplicationDto, loanSummaryDto, getLayoutType(loanApplicationDto, loanSummaryDto), globalAppInfo.getWhiteListProductImagePath()).toBuilder()
+    private Loan buildSettledLoan(GetLoanApplicationDto loanApplicationDto, LoanSummaryDto loanSummaryDto, boolean downloadableContract) {
+        Loan.Builder builder = mapper.mapLoan(loanApplicationDto, loanSummaryDto, getLayoutType(loanApplicationDto, loanSummaryDto), globalAppInfo.getWhiteListProductImagePath()
+                , downloadableContract).toBuilder()
             .setStatus(LocalizedLoanStatus.newBuilder().setRawValue(LoanStatus.LOAN_STATUS_MATURED)
                 .setLocalizedDescription(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_SETTLED_STATUS)).build());
         if (loanSummaryDto.getDisburseType() == DisburseTypeEnum.LOAN_BOX) {
@@ -390,8 +397,9 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
             .build();
     }
 
-    private Loan buildEstablishedLoan(GetLoanApplicationDto loanApplicationDto, LoanSummaryDto loanSummaryDto) {
-        Loan.Builder loanBuilder = mapper.mapLoan(loanApplicationDto, loanSummaryDto, getLayoutType(loanApplicationDto, loanSummaryDto), globalAppInfo.getWhiteListProductImagePath()).toBuilder();
+    private Loan buildEstablishedLoan(GetLoanApplicationDto loanApplicationDto, LoanSummaryDto loanSummaryDto, boolean downloadableContract) {
+        Loan.Builder loanBuilder = mapper.mapLoan(loanApplicationDto, loanSummaryDto, getLayoutType(loanApplicationDto, loanSummaryDto), globalAppInfo.getWhiteListProductImagePath(),
+                downloadableContract).toBuilder();
         int partialId = loanSummaryDto.getHasPartialPaid() ? 1 : 0;
         List<LoanAggregatedInstallment> loanAggregatedInstallments;
         if (loanSummaryDto.getHasPartialPaid()) {
@@ -443,10 +451,10 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
 
     private LoanApplication buildWaitingForAddGuarantorLoanApplication(GetLoanApplicationDto loanApplicationDto) {
         LoanApplicationStepIntroduceGuarantor.Builder guarantorStepbuilder = LoanApplicationStepIntroduceGuarantor.newBuilder();
-        Map<Integer, GuarantorDTO> guarantorMap = Optional.ofNullable(loanApplicationDto.getGuarantors())
+        Map<Integer, GuarantorDTO> guarantorMap = Optional.ofNullable(loanApplicationDto.getGuarantorDetail().getGuarantors())
                 .orElse(Collections.emptyList()).stream().collect(Collectors.toMap(GuarantorDTO::getIndex, Function.identity()));
 
-        int guarantorCount = Optional.ofNullable(loanApplicationDto.getGuarantorsCount())
+        int guarantorCount = Optional.ofNullable(loanApplicationDto.getGuarantorDetail().getGuarantorsCount())
                 .orElse(0);
 
         for (int i = 0; i < guarantorCount; i++) {
@@ -478,10 +486,10 @@ public class LoanApplicationAdapterImpl implements LoanApplicationAdapter {
 
     private LoanApplication buildWaitingForGuarantorApproveLoanApplication(GetLoanApplicationDto loanApplicationDto) {
         LoanApplicationStepGuarantorApproveWaiting.Builder guarantorStepbuilder = LoanApplicationStepGuarantorApproveWaiting.newBuilder();
-        Map<Integer, GuarantorDTO> guarantorMap = Optional.ofNullable(loanApplicationDto.getGuarantors())
+        Map<Integer, GuarantorDTO> guarantorMap = Optional.ofNullable(loanApplicationDto.getGuarantorDetail().getGuarantors())
                 .orElse(Collections.emptyList()).stream().collect(Collectors.toMap(GuarantorDTO::getIndex, Function.identity()));
 
-        int guarantorCount = Optional.ofNullable(loanApplicationDto.getGuarantorsCount())
+        int guarantorCount = Optional.ofNullable(loanApplicationDto.getGuarantorDetail().getGuarantorsCount())
                 .orElse(0);
 
         for (int i = 0; i < guarantorCount; i++) {

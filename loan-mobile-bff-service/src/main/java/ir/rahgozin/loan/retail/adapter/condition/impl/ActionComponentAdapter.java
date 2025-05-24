@@ -50,16 +50,17 @@ public class ActionComponentAdapter implements LoanConditionSectionAdapter<LoanC
         LoanConditionActionComponent.Builder actionComponent = conditionTemplateMapper.toLoanConditionActionComponent(componentDTO).toBuilder();
 
         Optional.ofNullable(componentDTO.getButtonAction())
-                .ifPresent(actionButton -> actionComponent.setAction(actionButtonMapper.toActionButton(actionButton)));
+            .ifPresent(actionButton -> actionComponent.setAction(actionButtonMapper.toActionButton(actionButton)));
         if (StringUtils.isNotBlank(componentDTO.getAmountTitle())) {
             actionComponent.setTitle(titlePrefix.concat(NumberUtil.convertNumberToText(new BigDecimal(componentDTO.getAmountTitle()), LocaleContextHolder.getLocale()))
-                    .concat(MessageUtil.getMessage(MessageKey.IRAN_CURRENCY_WITH_SPACE)));
+                .concat(MessageUtil.getMessage(MessageKey.IRAN_CURRENCY_WITH_SPACE)));
         } else {
             actionComponent.setTitle(titlePrefix.concat(componentDTO.getTitle()));
         }
         return LoanConditionSection.newBuilder().setId(dto.getSectionId())
-                .setConditionSectionChildId(dto.getSectionChileId())
-                .setActionComponent(actionComponent.build()).build();
+            .setConditionSectionChildId(dto.getSectionChileId())
+            .setVisible(conditionSection.getVisibleInFrontEnd())
+            .setActionComponent(actionComponent.build()).build();
     }
 
     private void setMinAndMaxInAbsoluteAddress(ConditionSection conditionSection, CustomerProductDetailDTO customerProductDetailDTO,
@@ -70,20 +71,20 @@ public class ActionComponentAdapter implements LoanConditionSectionAdapter<LoanC
         }
         log.info("setting min and max absolute address: {}", componentDTO.getButtonAction().getAbsoluteAddress());
         if (conditionSection.getCode().equals(ConditionSection.Code.INSTALLMENT_CALCULATOR) && customerProductDetailDTO.isGrayList() &&
-                customerProductDetailDTO.isCreditEngineInquiryRequired() && creditEngineResponseDto.isPresent()) {
+            customerProductDetailDTO.isCreditEngineInquiryRequired() && creditEngineResponseDto.isPresent()) {
             String newAbsolutAddress = componentDTO.getButtonAction().getAbsoluteAddress().replace("minimum_amount=", "minimum_amount=".concat(creditEngineResponseDto.get().getMinLevelAmount().toString()))
-                    .replace("maximum_amount=", "maximum_amount=".concat(creditEngineResponseDto.get().getMaxLevelAmount().toString()));
+                .replace("maximum_amount=", "maximum_amount=".concat(creditEngineResponseDto.get().getMaxLevelAmount().toString()));
             log.info("min and max amount set in new absolute address using credit engine info: {}", newAbsolutAddress);
             componentDTO.getButtonAction().setAbsoluteAddress(newAbsolutAddress);
         } else if (conditionSection.getCode().equals(ConditionSection.Code.INSTALLMENT_CALCULATOR) && customerProductDetailDTO.isGrayList()) {
             String newAbsolutAddress = componentDTO.getButtonAction().getAbsoluteAddress().replace("minimum_amount=", "minimum_amount=".concat(productStatusDto.getMinAmount().toString()))
-                    .replace("maximum_amount=", "maximum_amount=".concat(productStatusDto.getMaxAmount().toString()));
+                .replace("maximum_amount=", "maximum_amount=".concat(productStatusDto.getMaxAmount().toString()));
 
             log.info("min and max amount set in new absolute address using product status info for gray list state: {}", newAbsolutAddress);
             componentDTO.getButtonAction().setAbsoluteAddress(newAbsolutAddress);
         } else if (ConditionSection.Code.INSTALLMENT_CALCULATOR.equals(conditionSection.getCode()) && customerProductDetailDTO.isWhiteList()) {
             String newAbsolutAddress = componentDTO.getButtonAction().getAbsoluteAddress().replace("minimum_amount=", "minimum_amount=".concat(productStatusDto.getMinAmount().toString()))
-                    .replace("maximum_amount=", "maximum_amount=".concat(productStatusDto.getMaxAmount().toString()));
+                .replace("maximum_amount=", "maximum_amount=".concat(productStatusDto.getMaxAmount().toString()));
 
             log.info("min and max amount set in new absolute address using product status info for white list state: {}", newAbsolutAddress);
             componentDTO.getButtonAction().setAbsoluteAddress(newAbsolutAddress);

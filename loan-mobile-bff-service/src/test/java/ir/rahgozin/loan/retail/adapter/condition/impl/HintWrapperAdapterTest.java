@@ -95,9 +95,9 @@ class HintWrapperAdapterTest extends BaseUnitTest {
         Map<ConditionSectionBundle, Object> note = new EnumMap<>(ConditionSectionBundle.class);
         note.put(ConditionSectionBundle.TEMPLATE_STATE, ConditionTemplate.State.WAITING_FOR_ADD_GUARANTOR);
         note.put(ConditionSectionBundle.PRODUCT, productStatusDtos.get(0));
-        note.put(ConditionSectionBundle.CONDITION_SECTION, "1");
+        note.put(ConditionSectionBundle.CONDITION_SECTION, ConditionSectionMockHandler.mockConditionSection());
         note.put(ConditionSectionBundle.LOAN_APPLICATION, loanApplicationDto);
-        List<String> guarantorsCif = loanApplicationDto.getGuarantors().stream().map(GuarantorDTO::getCif).toList();
+        List<String> guarantorsCif = loanApplicationDto.getGuarantorDetail().getGuarantors().stream().map(GuarantorDTO::getCif).toList();
         note.put(ConditionSectionBundle.CUSTOMER_PRODUCT_DETAILS, productMockHandler.mockCustomerProductDetailDto(guarantorsCif));
 
         var hintWrapperDTO = ConditionSectionMockHandler.mockHintWrapper(HintKey.WAITING_FOR_ADD_GUARANTOR);

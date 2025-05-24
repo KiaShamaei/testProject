@@ -103,8 +103,8 @@ public abstract class SelfFacadeServiceMapper {
     @Mapping(target = "amounts", expression = "java(mapLoanAmounts(loanSummaryDto))")
     @Mapping(target = "dates", expression = "java(mapLoanDates(loanSummaryDto, loanApplicationDto.getLoanApplicationDate().toLocalDate()))")
     @Mapping(target = "product", expression = "java(toLoanProduct(loanApplicationDto, layoutType, loanSummaryDto.getPenaltyRate()))")
-    @Mapping(target = "downloadableContract", constant = "true") // todo will be mapped by a config.
-    public abstract Loan mapLoan(GetLoanApplicationDto loanApplicationDto, LoanSummaryDto loanSummaryDto, LoanLayoutType layoutType);
+    @Mapping(target = "downloadableContract", source = "downloadableContract")
+    public abstract Loan mapLoan(GetLoanApplicationDto loanApplicationDto, LoanSummaryDto loanSummaryDto, LoanLayoutType layoutType, boolean downloadableContract);
 
     @Mapping(target = "nextInstallmentDate", source = "loanSummaryDto.nextRepaymentDate")
     @Mapping(target = "originationDate", source = "loanApplicationDate")

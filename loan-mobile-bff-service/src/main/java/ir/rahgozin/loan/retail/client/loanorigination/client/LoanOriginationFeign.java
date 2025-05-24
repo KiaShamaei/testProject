@@ -2,15 +2,14 @@ package ir.rahgozin.loan.retail.client.loanorigination.client;
 
 import ir.rahgozin.loan.retail.client.loanorigination.model.AddCustomerGuarantorCommand;
 import ir.rahgozin.loan.retail.client.loanorigination.model.AddCustomerGuarantorDTO;
+import ir.rahgozin.loan.retail.client.loanorigination.model.EditCustomerGuarantorCommand;
+import ir.rahgozin.loan.retail.client.loanorigination.model.EditCustomerGuarantorDTO;
 import ir.rahgozin.loan.retail.infrastructure.config.SelFeignConfiguration;
 import ir.rahgozin.loan.retail.model.command.CreateContractDownloadLinkCommand;
 import ir.rahgozin.loan.retail.model.command.CreateContractDraftCommand;
 import ir.rahgozin.loan.retail.model.command.CreateLoanApplicationCommand;
 import ir.rahgozin.loan.retail.model.command.SignLoanApplicationCommand;
-import ir.rahgozin.loan.retail.model.dto.DraftContractDto;
-import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
-import ir.rahgozin.loan.retail.model.dto.LoanGuaranteeDTO;
-import ir.rahgozin.loan.retail.model.dto.LoanGuaranteeRequestDTO;
+import ir.rahgozin.loan.retail.model.dto.*;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
 
@@ -31,6 +30,14 @@ public interface LoanOriginationFeign {
     @PostMapping("/api/v1/loan-applications/{loanApplicationReference}/sign")
     GetLoanApplicationDto signLoanApplication(@RequestParam("loanApplicationReference") String loanApplicationReference,
                                               @RequestBody SignLoanApplicationCommand signLoanApplicationCommand);
+
+    @GetMapping("/api/v1/guarantors/loan-applications/{loanApplicationRef}/{cif}")
+    GuaranteeGuarantorDto getGuaranteeGuarantorByCif(@PathVariable("loanApplicationRef") String loanApplicationRef,
+                                                     @PathVariable("cif") String cif);
+
+    @PostMapping("/api/v1/guarantors/guarantees/{guaranteeId}/sign")
+    LoanGuaranteeDTO signLoanApplicationByGuarantor(@RequestHeader("x-request-id") String requestId,
+                                                    @PathVariable("guaranteeId") String guaranteeId);
 
     @GetMapping("/api/v1/loan-applications/{loanApplicationReference}")
     GetLoanApplicationDto getLoanApplication(@RequestParam("loanApplicationReference") String loanApplicationReference);
@@ -59,6 +66,11 @@ public interface LoanOriginationFeign {
                                                  @PathVariable("loanApplicationReference") String loanApplicationReference,
                                                  @RequestBody AddCustomerGuarantorCommand addCustomerGuarantorCommand);
 
+    @PostMapping("/api/v1/loan-applications/{loanApplicationReference}/guarantors/edit")
+    EditCustomerGuarantorDTO editCustomerGuarantor(@RequestHeader("x-request-id") String requestId,
+                                                   @PathVariable("loanApplicationReference") String loanApplicationReference,
+                                                   @RequestBody EditCustomerGuarantorCommand editCustomerGuarantorCommand);
+
     @PostMapping("/api/v1/loan-applications/{loanApplicationReference}/guarantors/register")
     GetLoanApplicationDto registerGuarantor(@RequestHeader("x-request-id") String requestId,
                                             @PathVariable("loanApplicationReference") String loanApplicationReference);
@@ -76,4 +88,8 @@ public interface LoanOriginationFeign {
     @PostMapping("api/v1/guarantors/guarantees/{guaranteeId}/reject")
     LoanGuaranteeDTO rejectGuaranteeRequest(@RequestHeader("x-request-id") String requestId,
                                             @PathVariable("guaranteeId") String guaranteeId);
+
+    @GetMapping("api/v1/guarantors/guarantees/{guaranteeId}/details")
+    GuaranteeDetailsDTO getLoanGuaranteeDetails(@RequestHeader("x-request-id") String requestId,
+                                                @PathVariable("guaranteeId") String guaranteeId);
 }

@@ -7,8 +7,10 @@ import ir.rahgozin.loan.retail.base.BaseIntegrationTest;
 import ir.rahgozin.loan.retail.client.account.model.Account;
 import ir.rahgozin.loan.retail.config.FeignClientsConstant;
 import ir.rahgozin.loan.retail.infrastructure.utils.MessageUtil;
+import ir.rahgozin.loan.retail.model.dto.DetailedInquiryStatus;
 import ir.rahgozin.loan.retail.model.dto.GuarantorDTO;
 import ir.rahgozin.loan.retail.model.dto.LoanGuaranteeDTO;
+import ir.rahgozin.loan.retail.model.enumuration.ActionStatusEnum;
 import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
 import ir.rahgozin.loan.retail.repository.condition.ConditionSectionRepository;
 import ir.rahgozin.loan.retail.repository.condition.ConditionTemplateRepository;
@@ -70,7 +72,7 @@ class GuaranteeTemplateControllerIT extends BaseIntegrationTest {
         LoanGuaranteeDTO loanGuaranteeDTO = GuaranteeMockHandler.mockLoanGuaranteeDTO(List.of(GuarantorDTO.GuarantorStatus.WAITING_FOR_APPROVE,
                 GuarantorDTO.GuarantorStatus.WAITING_FOR_APPROVE));
         loanGuaranteeDTO.getGuarantorDetail().getGuarantors().get(0).setCif(testHelper.getUSER_CIF());
-
+        loanGuaranteeDTO.getLoanApplicationInfo().setStatus(LoanGuaranteeDTO.LoanApplicationStatusEnum.WAITING_FOR_APPROVE);
         WireMockFactory.stubForGetRequestMatching(FeignClientsConstant.LOAN_GET_LOAN_GUARANTEE,
                 loanGuaranteeDTO, HttpStatus.OK);
 
@@ -109,7 +111,7 @@ class GuaranteeTemplateControllerIT extends BaseIntegrationTest {
         LoanGuaranteeDTO loanGuaranteeDTO = GuaranteeMockHandler.mockLoanGuaranteeDTO(List.of(GuarantorDTO.GuarantorStatus.APPROVED,
                 GuarantorDTO.GuarantorStatus.WAITING_FOR_APPROVE));
         loanGuaranteeDTO.getGuarantorDetail().getGuarantors().get(0).setCif(testHelper.getUSER_CIF());
-
+        loanGuaranteeDTO.getLoanApplicationInfo().setStatus(LoanGuaranteeDTO.LoanApplicationStatusEnum.WAITING_FOR_APPROVE);
         WireMockFactory.stubForGetRequestMatching(FeignClientsConstant.LOAN_GET_LOAN_GUARANTEE,
                 loanGuaranteeDTO, HttpStatus.OK);
 
@@ -129,5 +131,144 @@ class GuaranteeTemplateControllerIT extends BaseIntegrationTest {
         assertEquals(3, guaranteeTemplate.getLoanGuaranteeTemplate().getSections(2).getStateOverview().getStepsCount());
         assertEquals(LoanConditionStepStatus.LOAN_CONDITION_STEP_STATUS_DONE, guaranteeTemplate.getLoanGuaranteeTemplate().getSections(2).getStateOverview().getSteps(0).getStatus());
         assertEquals(LoanConditionStepStatus.LOAN_CONDITION_STEP_STATUS_IN_PROGRESS, guaranteeTemplate.getLoanGuaranteeTemplate().getSections(2).getStateOverview().getSteps(1).getStatus());
+    }
+
+    @Test
+    void givenGetGuaranteeTemplateRequest_whenGuarantorAndCustomerInquiryRejected_thenValidateResponse() throws JsonProcessingException {
+        testHelper.initTPClient();
+        testHelper.saveGuaranteeInquiryRejectedGuarantorAndCustomer();
+        testHelper.initCifClient(testHelper.getUSER_CIF());
+
+        LoanGuaranteeDTO loanGuaranteeDTO = GuaranteeMockHandler.mockLoanGuaranteeDTO(List.of(GuarantorDTO.GuarantorStatus.INQUIRY_REJECTED,
+                GuarantorDTO.GuarantorStatus.INQUIRY_ACCEPTED));
+        loanGuaranteeDTO.getLoanApplicationInfo().setStatus(LoanGuaranteeDTO.LoanApplicationStatusEnum.INQUIRY_REJECTED);
+        loanGuaranteeDTO.getGuarantorDetail().getGuarantors().get(0).setCif(testHelper.getUSER_CIF());
+        loanGuaranteeDTO.getGuarantorDetail().getGuarantors().get(0).setStatus(GuarantorDTO.GuarantorStatus.INQUIRY_REJECTED);
+        DetailedInquiryStatus detailedInquiryStatus = new DetailedInquiryStatus();
+        detailedInquiryStatus.setScore(ActionStatusEnum.FAILED);
+        loanGuaranteeDTO.getGuarantorDetail().getGuarantors().get(0).setInquiryDetail(detailedInquiryStatus);
+
+        WireMockFactory.stubForGetRequestMatching(FeignClientsConstant.LOAN_GET_LOAN_GUARANTEE,
+                loanGuaranteeDTO, HttpStatus.OK);
+
+        Account account = AccountMockHandler.mockAccount();
+        WireMockFactory.stubForPostRequest(FeignClientsConstant.ACCOUNT_POST_CUSTOMER_INQUIRY,
+                account, HttpStatus.OK);
+
+        String requestId = UUID.randomUUID().toString();
+        LoanGetGuaranteeTemplateRequest request = LoanGetGuaranteeTemplateRequest.newBuilder()
+                .setLoanGuaranteeTemplateQuery(LoanGuaranteeTemplateQuery
+                        .newBuilder().setGuaranteeId(loanGuaranteeDTO.getGuaranteeId()))
+                .build();
+        LoanGetGuaranteeTemplateResponse guaranteeTemplate = guaranteeTemplateController.getGuaranteeTemplate(requestId, request);
+
+        assertEquals(2, guaranteeTemplate.getLoanGuaranteeTemplate().getFooter().getActionButtonsCount());
+        assertEquals(2, guaranteeTemplate.getLoanGuaranteeTemplate().getSectionsCount());
+        assertEquals(3, guaranteeTemplate.getLoanGuaranteeTemplate().getSections(1).getStateOverview().getStepsCount());
+        assertEquals(LoanConditionStepStatus.LOAN_CONDITION_STEP_STATUS_DONE, guaranteeTemplate.getLoanGuaranteeTemplate().getSections(1).getStateOverview().getSteps(0).getStatus());
+        assertEquals(LoanConditionStepStatus.LOAN_CONDITION_STEP_STATUS_FAILED, guaranteeTemplate.getLoanGuaranteeTemplate().getSections(1).getStateOverview().getSteps(1).getStatus());
+    }
+
+    @Test
+    void givenGetGuaranteeTemplateRequest_whenOtherGuarantorsAndCustomerInquiryRejected_thenValidateResponse() throws JsonProcessingException {
+        testHelper.initTPClient();
+        testHelper.saveGuaranteeInquiryRejectedOtherGuarantorsAndCustomer();
+        testHelper.initCifClient(testHelper.getUSER_CIF());
+
+        LoanGuaranteeDTO loanGuaranteeDTO = GuaranteeMockHandler.mockLoanGuaranteeDTO(List.of(GuarantorDTO.GuarantorStatus.INQUIRY_ACCEPTED,
+                GuarantorDTO.GuarantorStatus.INQUIRY_REJECTED));
+        loanGuaranteeDTO.getLoanApplicationInfo().setStatus(LoanGuaranteeDTO.LoanApplicationStatusEnum.INQUIRY_REJECTED);
+        loanGuaranteeDTO.getGuarantorDetail().getGuarantors().get(0).setCif(testHelper.getUSER_CIF());
+        loanGuaranteeDTO.getGuarantorDetail().getGuarantors().get(1).setStatus(GuarantorDTO.GuarantorStatus.INQUIRY_REJECTED);
+        DetailedInquiryStatus detailedInquiryStatus = new DetailedInquiryStatus();
+        detailedInquiryStatus.setScore(ActionStatusEnum.FAILED);
+        loanGuaranteeDTO.getGuarantorDetail().getGuarantors().get(1).setInquiryDetail(detailedInquiryStatus);
+
+        WireMockFactory.stubForGetRequestMatching(FeignClientsConstant.LOAN_GET_LOAN_GUARANTEE,
+                loanGuaranteeDTO, HttpStatus.OK);
+
+        Account account = AccountMockHandler.mockAccount();
+        WireMockFactory.stubForPostRequest(FeignClientsConstant.ACCOUNT_POST_CUSTOMER_INQUIRY,
+                account, HttpStatus.OK);
+
+        String requestId = UUID.randomUUID().toString();
+        LoanGetGuaranteeTemplateRequest request = LoanGetGuaranteeTemplateRequest.newBuilder()
+                .setLoanGuaranteeTemplateQuery(LoanGuaranteeTemplateQuery
+                        .newBuilder().setGuaranteeId(loanGuaranteeDTO.getGuaranteeId()))
+                .build();
+        LoanGetGuaranteeTemplateResponse guaranteeTemplate = guaranteeTemplateController.getGuaranteeTemplate(requestId, request);
+
+        assertEquals(2, guaranteeTemplate.getLoanGuaranteeTemplate().getFooter().getActionButtonsCount());
+        assertEquals(2, guaranteeTemplate.getLoanGuaranteeTemplate().getSectionsCount());
+        assertEquals(3, guaranteeTemplate.getLoanGuaranteeTemplate().getSections(1).getStateOverview().getStepsCount());
+        assertEquals(LoanConditionStepStatus.LOAN_CONDITION_STEP_STATUS_DONE, guaranteeTemplate.getLoanGuaranteeTemplate().getSections(1).getStateOverview().getSteps(0).getStatus());
+        assertEquals(LoanConditionStepStatus.LOAN_CONDITION_STEP_STATUS_FAILED, guaranteeTemplate.getLoanGuaranteeTemplate().getSections(1).getStateOverview().getSteps(1).getStatus());
+    }
+
+    @Test
+    void givenGetGuaranteeTemplateRequest_whenGuarantorAndCustomerInquiryRejectedWithPlaceholder_thenValidateResponse() throws JsonProcessingException {
+        testHelper.initTPClient();
+        testHelper.saveGuaranteeInquiryRejectedGuarantorAndCustomerWithPlaceholder();
+        testHelper.initCifClient(testHelper.getUSER_CIF());
+
+        LoanGuaranteeDTO loanGuaranteeDTO = GuaranteeMockHandler.mockLoanGuaranteeDTO(List.of(GuarantorDTO.GuarantorStatus.INQUIRY_REJECTED,
+                GuarantorDTO.GuarantorStatus.INQUIRY_REJECTED));
+        loanGuaranteeDTO.getLoanApplicationInfo().setStatus(LoanGuaranteeDTO.LoanApplicationStatusEnum.INQUIRY_REJECTED);
+        loanGuaranteeDTO.getGuarantorDetail().getGuarantors().get(0).setCif(testHelper.getUSER_CIF());
+        loanGuaranteeDTO.getGuarantorDetail().getGuarantors().get(0).setStatus(GuarantorDTO.GuarantorStatus.INQUIRY_REJECTED);
+        DetailedInquiryStatus detailedInquiryStatus = new DetailedInquiryStatus();
+        detailedInquiryStatus.setSamat(ActionStatusEnum.FAILED);
+        detailedInquiryStatus.setBouncedCheque(ActionStatusEnum.FAILED);
+        loanGuaranteeDTO.getGuarantorDetail().getGuarantors().get(0).setInquiryDetail(detailedInquiryStatus);
+
+        WireMockFactory.stubForGetRequestMatching(FeignClientsConstant.LOAN_GET_LOAN_GUARANTEE,
+                loanGuaranteeDTO, HttpStatus.OK);
+
+        Account account = AccountMockHandler.mockAccount();
+        WireMockFactory.stubForPostRequest(FeignClientsConstant.ACCOUNT_POST_CUSTOMER_INQUIRY,
+                account, HttpStatus.OK);
+
+        String requestId = UUID.randomUUID().toString();
+        LoanGetGuaranteeTemplateRequest request = LoanGetGuaranteeTemplateRequest.newBuilder()
+                .setLoanGuaranteeTemplateQuery(LoanGuaranteeTemplateQuery
+                        .newBuilder().setGuaranteeId(loanGuaranteeDTO.getGuaranteeId()))
+                .build();
+        LoanGetGuaranteeTemplateResponse guaranteeTemplate = guaranteeTemplateController.getGuaranteeTemplate(requestId, request);
+
+        assertEquals(2, guaranteeTemplate.getLoanGuaranteeTemplate().getFooter().getActionButtonsCount());
+        assertEquals(2, guaranteeTemplate.getLoanGuaranteeTemplate().getSectionsCount());
+        assertEquals(3, guaranteeTemplate.getLoanGuaranteeTemplate().getSections(1).getStateOverview().getStepsCount());
+        assertEquals(LoanConditionStepStatus.LOAN_CONDITION_STEP_STATUS_DONE, guaranteeTemplate.getLoanGuaranteeTemplate().getSections(1).getStateOverview().getSteps(0).getStatus());
+        assertEquals(LoanConditionStepStatus.LOAN_CONDITION_STEP_STATUS_FAILED, guaranteeTemplate.getLoanGuaranteeTemplate().getSections(1).getStateOverview().getSteps(1).getStatus());
+    }
+
+    @Test
+    void givenGetGuaranteeTemplateRequest_whenGuarantorSignedAndOtherGuarantorDoesNotSignedYet_thenValidateResponse() throws JsonProcessingException {
+        testHelper.initTPClient();
+        testHelper.saveGuaranteeWaitingForEstablish();
+        testHelper.initCifClient(testHelper.getUSER_CIF());
+
+        LoanGuaranteeDTO loanGuaranteeDTO = GuaranteeMockHandler.mockLoanGuaranteeDTO(List.of(GuarantorDTO.GuarantorStatus.SIGNED,
+                GuarantorDTO.GuarantorStatus.WAITING_FOR_SIGN));
+        loanGuaranteeDTO.getLoanApplicationInfo().setStatus(LoanGuaranteeDTO.LoanApplicationStatusEnum.WAITING_FOR_SIGN);
+        loanGuaranteeDTO.getGuarantorDetail().getGuarantors().get(0).setCif(testHelper.getUSER_CIF());
+        loanGuaranteeDTO.getBorrower().setSigned(true);
+        WireMockFactory.stubForGetRequestMatching(FeignClientsConstant.LOAN_GET_LOAN_GUARANTEE,
+                loanGuaranteeDTO, HttpStatus.OK);
+
+        Account account = AccountMockHandler.mockAccount();
+        WireMockFactory.stubForPostRequest(FeignClientsConstant.ACCOUNT_POST_CUSTOMER_INQUIRY,
+                account, HttpStatus.OK);
+
+        String requestId = UUID.randomUUID().toString();
+        LoanGetGuaranteeTemplateRequest request = LoanGetGuaranteeTemplateRequest.newBuilder()
+                .setLoanGuaranteeTemplateQuery(LoanGuaranteeTemplateQuery
+                        .newBuilder().setGuaranteeId(loanGuaranteeDTO.getGuaranteeId()))
+                .build();
+        LoanGetGuaranteeTemplateResponse guaranteeTemplate = guaranteeTemplateController.getGuaranteeTemplate(requestId, request);
+
+        assertEquals(1, guaranteeTemplate.getLoanGuaranteeTemplate().getFooter().getActionButtonsCount());
+        assertEquals(1, guaranteeTemplate.getLoanGuaranteeTemplate().getSectionsCount());
+        assertFalse(guaranteeTemplate.getLoanGuaranteeTemplate().getSections(0).getFailureState().getTitle().isBlank());
     }
 }

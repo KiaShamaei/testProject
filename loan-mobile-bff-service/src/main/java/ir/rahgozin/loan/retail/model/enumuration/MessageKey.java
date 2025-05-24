@@ -48,6 +48,14 @@ public enum MessageKey {
     LOAN_APPLICATION_STATUS_WAITING_FOR_GUARANTOR_APPROVE("loan.application.status.waiting.for.guarantor.approve"),
     LOAN_APPLICATION_WAITING_FOR_GUARANTOR_APPROVE("loan.application.waiting.for.guarantor.approve"),
 
+    LOAN_APPLICATION_GUARANTOR_INQUIRY_REJECTED_SAMAT("loan.application.guarantor.inquiry.rejected.samat"),
+    LOAN_APPLICATION_GUARANTOR_INQUIRY_REJECTED_BOUNCE_CHEQUE("loan.application.guarantor.inquiry.rejected.bounce.cheque"),
+
+    LOAN_APPLICATION_BORROWER_INQUIRY_REJECTED_SCORE("loan.application.borrower.inquiry.rejected.score"),
+    LOAN_APPLICATION_BORROWER_INQUIRY_REJECTED_SAMAT("loan.application.borrower.inquiry.rejected.samat"),
+    LOAN_APPLICATION_BORROWER_INQUIRY_REJECTED_BOUNCE_CHEQUE("loan.application.borrower.inquiry.rejected.bounce.cheque"),
+    LOAN_APPLICATION_BORROWER_INQUIRY_REJECTED_BLU_BLACK("loan.application.borrower.inquiry.rejected.blu.black"),
+
     // *** redesign
     PRIMARY_PRODUCT_REQUIRED_UPDATE("primary.product.required.update"),
     LOAN_SUMMARY_TITLE("loan.summary.title"),
@@ -114,15 +122,41 @@ public enum MessageKey {
     CONDITION_CREDIT_STATE_BADGE_ACTIVE("condition.credit.state.badge.active"),
     CONDITION_CREDIT_STATE_BADGE_INACTIVE("condition.credit.state.badge.inactive"),
     CONDITION_CREDIT_STATE_BADGE_WAITING_FOR_ACTIVATION("condition.credit.state.badge.waiting_for_activation"),
+
     //guarantor
+    BORROWER_WORD("borrower.word"),
+    BORROWER_STATUS_WAITING_FOR_SIGN("borrower.waiting.for.sign"),
+    BORROWER_STATUS_SIGNED("borrower.signed"),
+    BORROWER_STATUS_WAITING_FOR_INQUIRY("borrower.waiting.for.inquiry"),
+    BORROWER_STATUS_INQUIRY_ACCEPTED("borrower.inquiry.accepted"),
+    BORROWER_STATUS_INQUIRY_REJECTED("borrower.inquiry.rejected"),
+    BORROWER_STATUS_INQUIRY_EXPIRED("borrower.inquiry.expired"),
+    BORROWER_STATUS_WAITING_FOR_ESTABLISH("borrower.waiting.for.establish"),
+
+    //guarantor,
     GUARANTOR_WORD("guarantor.word"),
     GUARANTOR_WAITING_FOR_APPROVE_STATUS("guarantor.status.waiting.for.approve"),
     GUARANTOR_NOT_APPROVED_STATUS("guarantor.status.not.approved"),
     GUARANTOR_APPROVED_STATUS("guarantor.status.approved"),
+    //Guarantor Inquiry Statuses
+    GUARANTOR_WAITING_FOR_INQUIRY_STATUS("guarantor.waiting.for.inquiry.status"),
+    GUARANTOR_INQUIRY_ACCEPTED_STATUS("guarantor.inquiry.accepted.status"),
+    GUARANTOR_INQUIRY_REJECTED_STATUS("guarantor.inquiry.rejected.status"),
+    GUARANTOR_INQUIRY_EXPIRED_STATUS("guarantor.inquiry.expired.status"),
+    GUARANTOR_STATUS_WAITING_FOR_SIGN("guarantor.waiting.for.sign"),
+    GUARANTOR_SIGNED("guarantor.signed"),
+    GUARANTOR_WAITING_FOR_CUSTOMER_SIGN("guarantor.waiting.for.customer.sign"),
 
     // section
-    LOAN_GUARANTEE_DESCRIPTION("loan.guarantor.description");
+    LOAN_GUARANTEE_DESCRIPTION("loan.guarantor.description"),
 
+    //guarantee
+    //// detail
+    LOAN_APPLICATION_DETAILS_GUARANTEE_REJECTED_LOAN_AMOUNT("loan.application.details.guarantee.rejected.loan.amount"),
+    LOAN_APPLICATION_DETAILS_GUARANTEE_REJECTED_BORROWER_FULL_NAME("loan.application.details.guarantee.rejected.borrower.full.name"),
+    LOAN_APPLICATION_DETAILS_GUARANTEE_REJECTED_DATE("loan.application.details.guarantee.rejected.date"),
+    LOAN_APPLICATION_DETAILS_GUARANTEE_CANCEL_DATE("loan.application.details.guarantee.cancel.date"),
+    LOAN_APPLICATION_DETAILS_GUARANTEE_TITLE("loan.application.details.guarantee.title");
     final String key;
 
 }

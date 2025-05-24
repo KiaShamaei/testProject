@@ -27,8 +27,17 @@ public class MarkdownDTO {
     @JsonProperty("title")
     String title;
 
+    @JsonProperty("textAlignment")
+    MarkdownTextAlignment textAlignment;
+
     public enum MarkDownStyle {
         UNSPECIFIED,
         BORDERED
+    }
+
+    public enum MarkdownTextAlignment {
+        UNSPECIFIED,
+        CENTER,
+        LEADING
     }
 }

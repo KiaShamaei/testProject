@@ -17,6 +17,7 @@ import solutions.saman.base.PersonGender;
 import solutions.saman.base.PersonName;
 import solutions.saman.bluebank.*;
 import solutions.saman.presentation.ImageAsset;
+import solutions.saman.presentation.TextAlignment;
 
 import java.util.List;
 
@@ -57,6 +58,7 @@ public abstract class ConditionTemplateMapper {
     @Mapping(source = "title", target = "title", defaultValue = "")
     @Mapping(source = "imagePath", target = "image", qualifiedByName = "setMarkdownImage", conditionExpression = "java(markdownDTO.getImagePath() != null)")
     @Mapping(expression = "java(toLoanConditionMarkDownStyle(markdownDTO.getStyle()))", target = "style")
+    @Mapping(source = "textAlignment", target = "textAlignment", qualifiedByName = "mapTextAlignment")
     public abstract LoanConditionMarkDown toLoanConditionMarkDown(MarkdownDTO markdownDTO);
 
     @Named("setMarkdownImage")
@@ -68,6 +70,14 @@ public abstract class ConditionTemplateMapper {
     @ValueMapping(target = "LOAN_CONDITION_MARKDOWN_STYLE_UNSPECIFIED", source = "UNSPECIFIED")
     @ValueMapping(target = "LOAN_CONDITION_MARKDOWN_STYLE_BORDERED", source = "BORDERED")
     public abstract LoanConditionMarkDownStyle toLoanConditionMarkDownStyle(MarkdownDTO.MarkDownStyle style);
+
+    @Named("mapTextAlignment")
+    @ValueMapping(target = "TEXT_ALIGNMENT_UNSPECIFIED", source = "UNSPECIFIED")
+    @ValueMapping(target = "TEXT_ALIGNMENT_CENTER", source = "CENTER")
+    @ValueMapping(target = "TEXT_ALIGNMENT_LEADING", source = "LEADING")
+    @ValueMapping(source = MappingConstants.ANY_UNMAPPED, target = "TEXT_ALIGNMENT_UNSPECIFIED")
+    @ValueMapping(source = MappingConstants.NULL, target = "TEXT_ALIGNMENT_UNSPECIFIED")
+    public abstract TextAlignment toLoanConditionMarkDownStyle(MarkdownDTO.MarkdownTextAlignment style);
 
     @SuppressWarnings({"UnusedDeclaration"})
     public LoanConditionStatusOverview toLoanConditionStatusOverview(OverviewDTO overviewDTO) {
@@ -114,13 +124,32 @@ public abstract class ConditionTemplateMapper {
     @ValueMapping(target = "WAITING_FOR_INQUIRY", source = "INQUIRY_EXPIRED")
     @ValueMapping(target = "WAITING_FOR_INQUIRY", source = "INQUIRY_REJECTED")
     @ValueMapping(target = "WAITING_FOR_SIGN", source = "WAITING_FOR_SIGN")
+    @ValueMapping(target = "WAITING_FOR_SIGN", source = "WAITING_FOR_SIGN_GUARANTORS")
     @ValueMapping(target = "WAITING_FOR_ESTABLISH", source = "WAITING_FOR_ESTABLISH")
     @ValueMapping(target = "WAITING_FOR_ADD_GUARANTOR", source = "WAITING_FOR_ADD_GUARANTOR")
     @ValueMapping(target = "WAITING_FOR_GUARANTOR_APPROVE", source = "WAITING_FOR_GUARANTOR_APPROVE")
     @ValueMapping(target = "WAITING_FOR_GUARANTOR_APPROVE", source = "NOT_APPROVED_AND_ROLLED_BACK_TO_WAITING_FOR_ADD_GUARANTOR")
-    @ValueMapping(target = "GUARANTEE_WAITING_FOR_APPROVE", source = "GUARANTEE_WAITING_FOR_APPROVE")
-    @ValueMapping(target = "GUARANTEE_WAITING_FOR_INQUIRY", source = "GUARANTEE_WAITING_FOR_OTHER_APPROVE")
-    @ValueMapping(target = "GUARANTEE_WAITING_FOR_INQUIRY", source = "GUARANTEE_WAITING_FOR_INQUIRY")
+
+    @ValueMapping(target = "WAITING_FOR_APPROVE", source = "GUARANTEE_WAITING_FOR_APPROVE")
+    @ValueMapping(target = "WAITING_FOR_INQUIRY", source = "GUARANTEE_WAITING_FOR_OTHER_APPROVE")
+    @ValueMapping(target = "WAITING_FOR_INQUIRY", source = "GUARANTEE_WAITING_FOR_INQUIRY")
+
+    @ValueMapping(target = "WAITING_FOR_INQUIRY", source = "GUARANTEE_INQUIRY_REJECTED_GUARANTOR_AND_CUSTOMER")
+    @ValueMapping(target = "WAITING_FOR_INQUIRY", source = "GUARANTEE_INQUIRY_REJECTED_CUSTOMER")
+    @ValueMapping(target = "WAITING_FOR_INQUIRY", source = "GUARANTEE_INQUIRY_REJECTED_OTHER_GUARANTOR")
+    @ValueMapping(target = "WAITING_FOR_INQUIRY", source = "GUARANTEE_INQUIRY_REJECTED_GUARANTOR_BLACK_LIST")
+    @ValueMapping(target = "WAITING_FOR_INQUIRY", source = "GUARANTEE_INQUIRY_REJECTED_GUARANTOR")
+    @ValueMapping(target = "WAITING_FOR_INQUIRY", source = "GUARANTEE_INQUIRY_REJECTED_GUARANTOR_BLACK_LIST_AND_CUSTOMER")
+    @ValueMapping(target = "WAITING_FOR_INQUIRY", source = "GUARANTEE_INQUIRY_REJECTED_OTHER_GUARANTOR_AND_CUSTOMER")
+    @ValueMapping(target = "WAITING_FOR_INQUIRY", source = "GUARANTEE_INQUIRY_REJECTED_GUARANTOR_WITH_PLACEHOLDER")
+    @ValueMapping(target = "WAITING_FOR_INQUIRY", source = "GUARANTEE_INQUIRY_REJECTED_GUARANTOR_AND_CUSTOMER_WITH_PLACEHOLDER")
+    @ValueMapping(target = "WAITING_FOR_INQUIRY", source = "GUARANTEE_INQUIRY_EXPIRED")
+
+    @ValueMapping(target = "WAITING_FOR_SIGN", source = "GUARANTEE_WAITING_FOR_SIGN_GUARANTOR_AND_CUSTOMER")
+    @ValueMapping(target = "WAITING_FOR_SIGN", source = "GUARANTEE_WAITING_FOR_SIGN_GUARANTOR")
+
+    @ValueMapping(target = "WAITING_FOR_INQUIRY", source = "INQUIRY_REJECTED_CUSTOMER_AND_GUARANTORS")
+    @ValueMapping(target = "WAITING_FOR_INQUIRY", source = "INQUIRY_REJECTED_GUARANTORS")
     @ValueMapping(target = MappingConstants.THROW_EXCEPTION, source = MappingConstants.ANY_UNMAPPED)
     public abstract OverviewDTO.StepState mapOverviewStepState(ConditionTemplate.State conditionTemplateState);
 
@@ -161,6 +190,7 @@ public abstract class ConditionTemplateMapper {
     @ValueMapping(target = "GUARANTEE_WAITING_FOR_APPROVE", source = "WAITING_FOR_APPROVE")
     @ValueMapping(target = "GUARANTEE_WAITING_FOR_INQUIRY", source = "WAITING_FOR_INQUIRY")
     @ValueMapping(target = "GUARANTEE_WAITING_FOR_INQUIRY", source = "APPROVED")
+    @ValueMapping(target = "GUARANTEE_WAITING_FOR_ESTABLISH", source = "SIGNED")
     @ValueMapping(target = MappingConstants.THROW_EXCEPTION, source = MappingConstants.ANY_UNMAPPED)
     public abstract ConditionTemplate.State toTemplateState(GuarantorDTO.GuarantorStatus status);
 

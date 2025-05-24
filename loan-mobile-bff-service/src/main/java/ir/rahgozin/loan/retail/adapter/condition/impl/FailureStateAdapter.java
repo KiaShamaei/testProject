@@ -2,6 +2,8 @@ package ir.rahgozin.loan.retail.adapter.condition.impl;
 
 import ir.rahgozin.loan.retail.adapter.condition.LoanConditionSectionAdapter;
 import ir.rahgozin.loan.retail.adapter.condition.model.LoanConditionSectionAdapterDTO;
+import ir.rahgozin.loan.retail.repository.condition.entity.ConditionSection;
+import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.retail.service.condition.dto.FailureStateDTO;
 import ir.rahgozin.loan.retail.service.condition.mapper.ConditionTemplateMapper;
 import lombok.AccessLevel;
@@ -23,9 +25,11 @@ public class FailureStateAdapter implements LoanConditionSectionAdapter<LoanCond
     public LoanConditionSection adapt(LoanConditionSectionAdapterDTO dto) {
         log.info("adapting failure state, sectionId: {}", dto.getSectionId());
         LoanConditionFailureState conditionFailureState = conditionTemplateMapper.toLoanConditionFailureState((FailureStateDTO) dto.getObject());
+        ConditionSection conditionSection = (ConditionSection) dto.getBundle().get(ConditionSectionBundle.CONDITION_SECTION);
         return LoanConditionSection.newBuilder()
-                .setFailureState(conditionFailureState)
-                .setId(dto.getSectionId())
-                .build();
+            .setFailureState(conditionFailureState)
+            .setVisible(conditionSection.getVisibleInFrontEnd())
+            .setId(dto.getSectionId())
+            .build();
     }
 }

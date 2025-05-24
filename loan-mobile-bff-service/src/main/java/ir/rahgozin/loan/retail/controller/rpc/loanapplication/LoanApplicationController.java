@@ -60,7 +60,7 @@ public class LoanApplicationController {
     @PostMapping("guarantor/add")
     @Validator(name = "loanApplicationId", notEmpty = true, regex = Validator.ValidationType.DIGIT_AND_LETTER)
     public LoanApplicationAddGuarantorResponse addGuarantor(@RequestHeader("x-request-id") String requestId,
-                                                             @RequestBody LoanApplicationAddGuarantorRequest request) {
+                                                            @RequestBody LoanApplicationAddGuarantorRequest request) {
         return guarantorService.addGuarantor(requestId, request);
     }
 
@@ -83,6 +83,13 @@ public class LoanApplicationController {
     public LoanApplicationRejectGuaranteeResponse rejectGuarantee(@RequestHeader("x-request-id") String requestId,
                                                                   @RequestBody LoanApplicationRejectGuaranteeRequest request) {
         return guaranteeService.rejectGuarantee(requestId, request);
+    }
+
+    @PostMapping("guarantee/details")
+    @Validator(name = "guaranteeId", notEmpty = true, regex = Validator.ValidationType.DIGIT_AND_LETTER)
+    public LoanGetApplicationGuaranteeDetailsResponse getLoanApplicationGuaranteeDetails(@RequestHeader("x-request-id") String requestId,
+                                                                                         @RequestBody LoanGetApplicationGuaranteeDetailsRequest request) {
+        return guaranteeService.getDetails(requestId, request);
     }
 
 }

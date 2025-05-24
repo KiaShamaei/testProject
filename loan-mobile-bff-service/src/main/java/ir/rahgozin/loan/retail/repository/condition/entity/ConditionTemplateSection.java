@@ -35,4 +35,7 @@ public class ConditionTemplateSection implements Serializable {
 
     @Column(name = "VISIBLE", nullable = false)
     Boolean visible;
+
+    @Column(name = "VISIBLE_IN_FRONT_END", nullable = false)
+    Boolean visibleInFrontEnd = true;
 }

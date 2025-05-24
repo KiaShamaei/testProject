@@ -39,6 +39,7 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import solutions.saman.bluebank.LoanConditionSection;
 import solutions.saman.presentation.ImageAsset;
+import solutions.saman.presentation.TextAlignment;
 
 import java.util.EnumMap;
 import java.util.List;
@@ -126,7 +127,7 @@ class MarkdownAdapterTest extends BaseUnitTest {
         Map<ConditionSectionBundle, Object> note = new EnumMap<>(ConditionSectionBundle.class);
         note.put(ConditionSectionBundle.TEMPLATE_STATE, ConditionTemplate.State.WAITING_FOR_INQUIRY);
         note.put(ConditionSectionBundle.PRODUCT, productStatusDtos.get(0));
-        note.put(ConditionSectionBundle.CONDITION_SECTION, "1");
+        note.put(ConditionSectionBundle.CONDITION_SECTION, ConditionSectionMockHandler.mockConditionSection());
         note.put(ConditionSectionBundle.LOAN_APPLICATION, loanApplicationDto);
 
         var markdownDTO = conditionSectionMockHandler.mockMarkdownDto();
@@ -142,5 +143,6 @@ class MarkdownAdapterTest extends BaseUnitTest {
         assertEquals(markdownDTO.getText(), adaptedMarkdown.getMarkDown().getMarkdownText());
         assertEquals(markdownDTO.getTitle(), adaptedMarkdown.getMarkDown().getTitle());
         assertEquals(ImageAsset.getDefaultInstance(), adaptedMarkdown.getMarkDown().getImage());
+        assertEquals(TextAlignment.TEXT_ALIGNMENT_CENTER, adaptedMarkdown.getMarkDown().getTextAlignment());
     }
 }

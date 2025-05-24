@@ -61,9 +61,9 @@ public class WaitingCreditStateAdapterStrategyImpl implements CreditStateAdapter
 
         log.info("Setting badge in WaitingCreditStateAdapter for product {}", productStatusDto.getCode());
         creditStateBuilder.setBadgeStatus(LoanBadgeStatus.newBuilder()
-                .setText(MessageUtil.getMessage(MessageKey.CONDITION_CREDIT_STATE_BADGE_INACTIVE))
-                .setScoreStatus(productCreditStateMapper.mapLoanProductCreditStateBadgeStatus(creditState.getState(), customerProductDetailDTO.isWhiteList()))
-                .build());
+            .setText(MessageUtil.getMessage(MessageKey.CONDITION_CREDIT_STATE_BADGE_INACTIVE))
+            .setScoreStatus(productCreditStateMapper.mapLoanProductCreditStateBadgeStatus(creditState.getState(), customerProductDetailDTO.isWhiteList()))
+            .build());
 
         log.info("Setting title in WaitingCreditStateAdapter for product {}", productStatusDto.getCode());
         creditStateBuilder.setTitle(creditStateDTO.getTitle().formatted(NumberUtil.convertNumberToText(creditState.getMaxLevelAmount(), LocaleContextHolder.getLocale()).concat(MessageUtil.getMessage(MessageKey.IRAN_CURRENCY_WITH_SPACE))));
@@ -75,7 +75,7 @@ public class WaitingCreditStateAdapterStrategyImpl implements CreditStateAdapter
         setActionButtons(creditStateDTO, creditState, creditStateBuilder);
 
         ImageAsset imageAsset = imageAssetFactory.createImagePath(globalAppInfo
-                .getGrayListProductImagePath().concat(productStatusDto.getCode()), productStatusDto.getCode());
+            .getGrayListProductImagePath().concat(productStatusDto.getCode()), productStatusDto.getCode());
         creditStateBuilder.setIcon(imageAsset);
 
         return creditStateBuilder.build();
@@ -93,7 +93,7 @@ public class WaitingCreditStateAdapterStrategyImpl implements CreditStateAdapter
             return;
         }
         creditStateDTO.getActionButtons().forEach(actionButton ->
-                creditStateBuilder.addActionButtons(actionButtonMapper.toActionButton(actionButton))
+            creditStateBuilder.addActionButtons(actionButtonMapper.toActionButton(actionButton))
         );
     }
 

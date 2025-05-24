@@ -4,6 +4,7 @@ import ir.rahgozin.loan.common.exception.LoanGeneralException;
 import ir.rahgozin.loan.retail.adapter.condition.LoanConditionSectionAdapter;
 import ir.rahgozin.loan.retail.adapter.condition.model.LoanConditionSectionAdapterDTO;
 import ir.rahgozin.loan.retail.infrastructure.exception.MobileExceptionErrorCodeEnum;
+import ir.rahgozin.loan.retail.repository.condition.entity.ConditionSection;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
 import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.retail.service.condition.dto.OverviewDTO;
@@ -29,6 +30,7 @@ public class OverviewAdapter implements LoanConditionSectionAdapter<LoanConditio
         if (!(dto.getObject() instanceof OverviewDTO overviewDTO)) {
             throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_CLASS_TYPE_NOT_MATCH);
         }
+        ConditionSection conditionSection = (ConditionSection) dto.getBundle().get(ConditionSectionBundle.CONDITION_SECTION);
         updateSectionStepsStatus(overviewDTO.getLoanConditionSteps(), (ConditionTemplate.State) dto.getBundle().get(ConditionSectionBundle.TEMPLATE_STATE));
         LoanConditionSection.Builder loanConditionSectionBuilder = LoanConditionSection.newBuilder();
         if (overviewDTO.getIsHorizontal() != null && overviewDTO.getIsHorizontal()) {
@@ -37,8 +39,9 @@ public class OverviewAdapter implements LoanConditionSectionAdapter<LoanConditio
             loanConditionSectionBuilder.setStateOverview(conditionTemplateMapper.toLoanConditionStatusOverview(overviewDTO)).build();
         }
         return loanConditionSectionBuilder.setId(dto.getSectionId())
-                .setConditionSectionChildId(dto.getSectionChileId())
-                .build();
+            .setConditionSectionChildId(dto.getSectionChileId())
+            .setVisible(conditionSection.getVisibleInFrontEnd())
+            .build();
     }
 
     private void updateSectionStepsStatus(List<OverviewDTO.LoanConditionStep> loanConditionSteps, ConditionTemplate.State templateState) {
@@ -49,6 +52,15 @@ public class OverviewAdapter implements LoanConditionSectionAdapter<LoanConditio
             if (step.getName().equals(stepState)) {
                 switch (templateState) {
                     //add every state that have to be considered as a failed state
+                    case GUARANTEE_INQUIRY_REJECTED_CUSTOMER -> step.setStatus(OverviewDTO.StepStatus.FAILED);
+                    case GUARANTEE_INQUIRY_REJECTED_GUARANTOR_AND_CUSTOMER -> step.setStatus(OverviewDTO.StepStatus.FAILED);
+                    case GUARANTEE_INQUIRY_REJECTED_GUARANTOR_WITH_PLACEHOLDER -> step.setStatus(OverviewDTO.StepStatus.FAILED);
+                    case GUARANTEE_INQUIRY_REJECTED_GUARANTOR_AND_CUSTOMER_WITH_PLACEHOLDER -> step.setStatus(OverviewDTO.StepStatus.FAILED);
+                    case GUARANTEE_INQUIRY_REJECTED_GUARANTOR_BLACK_LIST -> step.setStatus(OverviewDTO.StepStatus.FAILED);
+                    case GUARANTEE_INQUIRY_REJECTED_GUARANTOR_BLACK_LIST_AND_CUSTOMER -> step.setStatus(OverviewDTO.StepStatus.FAILED);
+                    case GUARANTEE_INQUIRY_REJECTED_OTHER_GUARANTOR -> step.setStatus(OverviewDTO.StepStatus.FAILED);
+                    case GUARANTEE_INQUIRY_REJECTED_OTHER_GUARANTOR_AND_CUSTOMER -> step.setStatus(OverviewDTO.StepStatus.FAILED);
+                    case GUARANTEE_INQUIRY_EXPIRED -> step.setStatus(OverviewDTO.StepStatus.FAILED);
                     default -> step.setStatus(OverviewDTO.StepStatus.IN_PROGRESS);
                 }
                 foundInProgress = true;

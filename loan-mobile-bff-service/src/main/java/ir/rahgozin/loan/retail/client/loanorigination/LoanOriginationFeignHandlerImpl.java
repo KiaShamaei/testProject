@@ -1,17 +1,12 @@
 package ir.rahgozin.loan.retail.client.loanorigination;
 
 import ir.rahgozin.loan.retail.client.loanorigination.client.LoanOriginationFeign;
-import ir.rahgozin.loan.retail.client.loanorigination.model.AddCustomerGuarantorCommand;
-import ir.rahgozin.loan.retail.client.loanorigination.model.AddCustomerGuarantorDTO;
-import ir.rahgozin.loan.retail.client.loanorigination.model.UpdateLoanApplicationCommand;
+import ir.rahgozin.loan.retail.client.loanorigination.model.*;
 import ir.rahgozin.loan.retail.model.command.CreateContractDownloadLinkCommand;
 import ir.rahgozin.loan.retail.model.command.CreateContractDraftCommand;
 import ir.rahgozin.loan.retail.model.command.CreateLoanApplicationCommand;
 import ir.rahgozin.loan.retail.model.command.SignLoanApplicationCommand;
-import ir.rahgozin.loan.retail.model.dto.DraftContractDto;
-import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
-import ir.rahgozin.loan.retail.model.dto.LoanGuaranteeDTO;
-import ir.rahgozin.loan.retail.model.dto.LoanGuaranteeRequestDTO;
+import ir.rahgozin.loan.retail.model.dto.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -38,6 +33,11 @@ public class LoanOriginationFeignHandlerImpl implements LoanOriginationFeignHand
     }
 
     @Override
+    public GuaranteeGuarantorDto getGuaranteeGuarantorByCif(String loanApplicationRef, String cif) {
+        return loanOriginationFeign.getGuaranteeGuarantorByCif(loanApplicationRef, cif);
+    }
+
+    @Override
     public List<GetLoanApplicationDto> getInProgressLoanApplicationsByCif(String cif) {
         return loanOriginationFeign.getInProgressLoanApplications(cif);
     }
@@ -50,6 +50,11 @@ public class LoanOriginationFeignHandlerImpl implements LoanOriginationFeignHand
     @Override
     public GetLoanApplicationDto signLoanApplication(SignLoanApplicationCommand signLoanApplicationCommand) {
         return loanOriginationFeign.signLoanApplication(signLoanApplicationCommand.getLoanApplicationReference(), signLoanApplicationCommand);
+    }
+
+    @Override
+    public LoanGuaranteeDTO signLoanApplicationByGuarantor(String requestId, String guaranteeId) {
+        return loanOriginationFeign.signLoanApplicationByGuarantor(requestId, guaranteeId);
     }
 
     @Override
@@ -85,7 +90,12 @@ public class LoanOriginationFeignHandlerImpl implements LoanOriginationFeignHand
 
     @Override
     public AddCustomerGuarantorDTO addCustomerGuarantor(String requestId, String loanApplicationReference, AddCustomerGuarantorCommand addCustomerGuarantorCommand) {
-        return loanOriginationFeign.addCustomerGuarantor(requestId,loanApplicationReference, addCustomerGuarantorCommand);
+        return loanOriginationFeign.addCustomerGuarantor(requestId, loanApplicationReference, addCustomerGuarantorCommand);
+    }
+
+    @Override
+    public EditCustomerGuarantorDTO editCustomerGuarantor(String requestId, String loanApplicationReference, EditCustomerGuarantorCommand editCustomerGuarantorCommand) {
+        return loanOriginationFeign.editCustomerGuarantor(requestId, loanApplicationReference, editCustomerGuarantorCommand);
     }
 
     @Override
@@ -112,4 +122,8 @@ public class LoanOriginationFeignHandlerImpl implements LoanOriginationFeignHand
         return loanOriginationFeign.rejectGuaranteeRequest(requestId, guaranteeId);
     }
 
+    @Override
+    public GuaranteeDetailsDTO getLoanGuaranteeDetails(String requestId, String guaranteeId) {
+        return loanOriginationFeign.getLoanGuaranteeDetails(requestId, guaranteeId);
+    }
 }

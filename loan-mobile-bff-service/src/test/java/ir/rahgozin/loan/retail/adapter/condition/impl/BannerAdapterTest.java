@@ -110,7 +110,7 @@ class BannerAdapterTest extends BaseUnitTest {
         Map<ConditionSectionBundle, Object> note = new EnumMap<>(ConditionSectionBundle.class);
         note.put(ConditionSectionBundle.TEMPLATE_STATE, ConditionTemplate.State.WAITING_FOR_INQUIRY);
         note.put(ConditionSectionBundle.PRODUCT, productStatusDtos.get(0));
-        note.put(ConditionSectionBundle.CONDITION_SECTION, "1");
+        note.put(ConditionSectionBundle.CONDITION_SECTION, ConditionSectionMockHandler.mockConditionSection());
 
         var bannerDTO = bannerMockHandler.mockBannerDto();
         var dto = LoanConditionSectionAdapterDTO.builder()

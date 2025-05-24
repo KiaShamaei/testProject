@@ -9,6 +9,7 @@ import ir.rahgozin.loan.retail.client.account.model.AccountInquiryDTO;
 import ir.rahgozin.loan.retail.client.account.model.InquiryKeyType;
 import ir.rahgozin.loan.retail.client.loanorigination.LoanOriginationFeignHandler;
 import ir.rahgozin.loan.retail.client.loanorigination.model.AddCustomerGuarantorCommand;
+import ir.rahgozin.loan.retail.client.loanorigination.model.EditCustomerGuarantorCommand;
 import ir.rahgozin.loan.retail.infrastructure.constants.GlobalSystemConstant;
 import ir.rahgozin.loan.retail.infrastructure.exception.MobileExceptionErrorCodeEnum;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtil;
@@ -72,23 +73,18 @@ public class GuarantorServiceImpl implements GuarantorService {
         log.info("validate account inquiry, application id: {}, by type: {}", loanApplicationId, inquiryKeyType);
         validateGuarantor(accountInquiryDTO, inquiryKeyType, value);
 
-        Optional.ofNullable(loanApplication.getGuarantors())
-                .ifPresent(guarantors -> {
-                    boolean guarantorExist = guarantors.stream().anyMatch(guarantorDTO -> guarantorDTO.getCif().equals(accountInquiryDTO.getParty().getCif()));
-                    if (guarantorExist) {
-                        log.info("borrower tries add a duplicate guarantor");
-                        throw new LoanGeneralException(MobileExceptionErrorCodeEnum.GUARANTOR_IS_ALREADY_ADDED);
-                    }
-                });
-
-        AddCustomerGuarantorCommand addCustomerGuarantorCommand = AddCustomerGuarantorCommand.builder()
-                .cif(accountInquiryDTO.getParty().getCif()).build();
-
-        loanOriginationFeignHandler.addCustomerGuarantor(requestId, loanApplicationId, addCustomerGuarantorCommand);
-
+        Optional.ofNullable(loanApplication.getGuarantorDetail().getGuarantors())
+            .ifPresent(guarantors -> {
+                boolean guarantorExist = guarantors.stream().anyMatch(guarantorDTO -> guarantorDTO.getCif().equals(accountInquiryDTO.getParty().getCif()));
+                if (guarantorExist) {
+                    log.info("borrower tries add a duplicate guarantor");
+                    throw new LoanGeneralException(MobileExceptionErrorCodeEnum.GUARANTOR_IS_ALREADY_ADDED);
+                }
+            });
+        addOrUpdateGuarantor(requestId, request, loanApplication, accountInquiryDTO, loanApplicationId);
         return LoanApplicationAddGuarantorResponse.newBuilder()
-                .setContext(protoMapperUtil.buildResponseContext(request.getContext().getRequestId()))
-                .build();
+            .setContext(protoMapperUtil.buildResponseContext(request.getContext().getRequestId()))
+            .build();
     }
 
     @Override
@@ -99,32 +95,31 @@ public class GuarantorServiceImpl implements GuarantorService {
         log.info("fetch loan application from loan to register guarantor validations");
         GetLoanApplicationDto loanApplication = loanOriginationFeignHandler.getLoanApplicationByReference(loanApplicationId);
 
-        List<GuarantorDTO> guarantorDTOS = Optional.ofNullable(loanApplication.getGuarantors())
-                .orElseThrow(() -> new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_REQUIRED_GUARANTORS_NOT_INTRODUCED));
+        List<GuarantorDTO> guarantorDTOS = Optional.ofNullable(loanApplication.getGuarantorDetail().getGuarantors())
+            .orElseThrow(() -> new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_REQUIRED_GUARANTORS_NOT_INTRODUCED));
 
-        if (guarantorDTOS.size() != loanApplication.getGuarantorsCount()) {
+        if (guarantorDTOS.size() != loanApplication.getGuarantorDetail().getGuarantorsCount()) {
             log.info("user tries register guarantors when all required guarantors are not introduced, application id: {}, required guarantors: {}, introduced :{}",
-                    loanApplicationId, loanApplication.getGuarantorsCount(), guarantorDTOS.size());
+                loanApplicationId, loanApplication.getGuarantorDetail().getGuarantorsCount(), guarantorDTOS.size());
             throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_REQUIRED_GUARANTORS_NOT_INTRODUCED);
         }
 
         GetLoanApplicationDto loanApplicationDto = loanOriginationFeignHandler.registerGuarantor(requestId, request.getLoanApplicationId());
 
         return LoanApplicationRegisterGuarantorResponse.newBuilder()
-                .setLoanApplication(loanApplicationAdapter.adaptLoanApplication(loanApplicationDto, null))
-                .setContext(protoMapperUtil.buildResponseContext(request.getContext().getRequestId()))
-                .build();
+            .setLoanApplication(loanApplicationAdapter.adaptLoanApplication(loanApplicationDto, null))
+            .setContext(protoMapperUtil.buildResponseContext(request.getContext().getRequestId()))
+            .build();
     }
-
 
     private void validateGuarantor(AccountInquiryDTO accountInquiryDTO, InquiryKeyType inquiryKeyType, String inquiredValue) {
         AccountInquiryDTO.Party party = Optional.ofNullable(accountInquiryDTO.getParty())
-                .orElseThrow(() -> new LoanGeneralException(InquiryKeyType.IBAN.equals(inquiryKeyType) ?
-                        MobileExceptionErrorCodeEnum.ERROR_IBAN_NOT_FOUND : MobileExceptionErrorCodeEnum.ERROR_PAN_NOT_FOUND));
+            .orElseThrow(() -> new LoanGeneralException(InquiryKeyType.IBAN.equals(inquiryKeyType) ?
+                MobileExceptionErrorCodeEnum.ERROR_IBAN_NOT_FOUND : MobileExceptionErrorCodeEnum.ERROR_PAN_NOT_FOUND));
         if (Objects.isNull(party.getCif())) {
             log.info("User not found during account inquiry");
             throw new LoanGeneralException(InquiryKeyType.IBAN.equals(inquiryKeyType) ?
-                    MobileExceptionErrorCodeEnum.ERROR_IBAN_NOT_FOUND : MobileExceptionErrorCodeEnum.ERROR_PAN_NOT_FOUND);
+                MobileExceptionErrorCodeEnum.ERROR_IBAN_NOT_FOUND : MobileExceptionErrorCodeEnum.ERROR_PAN_NOT_FOUND);
         }
 
         if (SecurityUtils.getCif().equals(party.getCif())) {
@@ -134,23 +129,53 @@ public class GuarantorServiceImpl implements GuarantorService {
 
         if (InquiryKeyType.IBAN.equals(inquiryKeyType)) {
             List<AccountInquiryDTO.Saving> savings = Optional.ofNullable(accountInquiryDTO.getSavings())
-                    .orElseThrow(() -> new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_IBAN_NOT_FOUND));
+                .orElseThrow(() -> new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_IBAN_NOT_FOUND));
 
             AccountInquiryDTO.Saving savingAccount = savings.stream().filter(saving -> inquiredValue.equals(saving.getIban())).findFirst()
-                    .orElseThrow(() -> new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_IBAN_NOT_FOUND));
+                .orElseThrow(() -> new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_IBAN_NOT_FOUND));
             if (savingAccount.getStatus().getId() != StatusConstants.ACTIVATE.getCode()) {
                 log.info("IBAN with status: {} can't be guarantor", savingAccount);
                 throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_ACCOUNT_IS_NOT_AVAILABLE);
             }
         } else if (InquiryKeyType.PAN.equals(inquiryKeyType)) {
             List<AccountInquiryDTO.Card> cards = Optional.ofNullable(accountInquiryDTO.getCards())
-                    .orElseThrow(() -> new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_PAN_NOT_FOUND));
+                .orElseThrow(() -> new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_PAN_NOT_FOUND));
             AccountInquiryDTO.Card cardResponse = cards.stream().filter(card -> inquiredValue.equals(card.getPan())).findFirst()
-                    .orElseThrow(() -> new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_PAN_NOT_FOUND));
+                .orElseThrow(() -> new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_PAN_NOT_FOUND));
             if (!cardResponse.getStatus().equals("VALID")) {
                 log.info("PAN with status: {} can't be guarantor", cardResponse);
                 throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_ACCOUNT_IS_NOT_AVAILABLE);
             }
         }
+    }
+
+    private void addOrUpdateGuarantor(String requestId, LoanApplicationAddGuarantorRequest request,
+                                      GetLoanApplicationDto loanApplication, AccountInquiryDTO accountInquiryDTO, String loanApplicationId) {
+        var guarantorIndex = request.getLoanApplicationGuarantorCandidate().getGuarantorIndex();
+        var guarantorsInfo = loanApplication.getGuarantorDetail().getGuarantors();
+        var selectedGuarantor = guarantorsInfo.stream()
+            .filter(guarantorDTO -> guarantorDTO.getIndex().equals(guarantorIndex))
+            .findFirst();
+
+        if (selectedGuarantor.isEmpty()) {
+            addGuarantor(requestId, loanApplicationId, accountInquiryDTO);
+        } else {
+            updateGuarantor(requestId, loanApplicationId, accountInquiryDTO, selectedGuarantor.get());
+        }
+    }
+
+    private void addGuarantor(String requestId, String loanApplicationId, AccountInquiryDTO accountInquiryDTO) {
+        AddCustomerGuarantorCommand addCustomerGuarantorCommand = AddCustomerGuarantorCommand.builder()
+            .cif(accountInquiryDTO.getParty().getCif())
+            .build();
+        loanOriginationFeignHandler.addCustomerGuarantor(requestId, loanApplicationId, addCustomerGuarantorCommand);
+    }
+
+    private void updateGuarantor(String requestId, String loanApplicationId, AccountInquiryDTO accountInquiryDTO, GuarantorDTO selectedGuarantor) {
+        EditCustomerGuarantorCommand editCustomerGuarantorCommand = EditCustomerGuarantorCommand.builder()
+            .newCif(accountInquiryDTO.getParty().getCif())
+            .currentCif(selectedGuarantor.getCif())
+            .build();
+        loanOriginationFeignHandler.editCustomerGuarantor(requestId, loanApplicationId, editCustomerGuarantorCommand);
     }
 }

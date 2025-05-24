@@ -125,7 +125,8 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
         return getSectionsResponse.addAllSections(finalSections).build();
     }
 
-    private void initializeGuaranteeSection(Section activeSection, solutions.saman.bluebank.Section.Builder sectionBuilder, String appVersion, List<Product> activeVisibleProducts, List<solutions.saman.bluebank.Section> finalSections) {
+    private void initializeGuaranteeSection(Section activeSection, solutions.saman.bluebank.Section.Builder sectionBuilder, String appVersion,
+                                            List<Product> activeVisibleProducts, List<solutions.saman.bluebank.Section> finalSections) {
         List<LoanGuaranteeRequestDTO> guaranteeRequests = loanOriginationFeignHandler.getLoanGuaranteeRequests();
         log.info("{} guarantee requests fetched from loan", guaranteeRequests.size());
         if (!CollectionUtils.isEmpty(guaranteeRequests)) {
@@ -153,18 +154,18 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
             List<LoanBanner> loanBannerList = loanBannerAdapter.adaptLoanBanners(bannerList);
             List<SectionItem> sectionItemList = new ArrayList<>();
             loanBannerList.forEach(loanBanner -> sectionItemList.add(SectionItem.newBuilder()
-                    .setLoanBanner(loanBanner).build()));
+                .setLoanBanner(loanBanner).build()));
             sectionBuilder.addAllItems(sectionItemList);
         }
     }
 
     private boolean isUpdateBannerInGuaranteeSectionRequired(String appVersion, List<Product> activeVisibleProducts, List<LoanGuaranteeRequestDTO> guaranteeRequests) {
         return guaranteeRequests.stream()
-                .anyMatch(guaranteeRequest ->
-                        activeVisibleProducts.stream().anyMatch(product ->
-                                product.getCode().equals(guaranteeRequest.getProductCode()) &&
-                                isUpdateNeeded(appVersion, product.getMinSupportedVersion()))
-                );
+            .anyMatch(guaranteeRequest ->
+                activeVisibleProducts.stream().anyMatch(product ->
+                    product.getCode().equals(guaranteeRequest.getProductCode()) &&
+                        isUpdateNeeded(appVersion, product.getMinSupportedVersion()))
+            );
     }
 
     private void initializeBannerSection(String sectionTitle, Long sectionId, solutions.saman.bluebank.Section.Builder sectionBuilder,
