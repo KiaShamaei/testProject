@@ -7,6 +7,8 @@ import lombok.ToString;
 import lombok.experimental.FieldDefaults;
 
 import java.time.ZonedDateTime;
+import java.util.EnumSet;
+import java.util.Set;
 
 @Setter
 @Getter
@@ -18,8 +20,9 @@ public class GuarantorDTO {
     String cif;
     GuarantorStatus status;
 
-    ZonedDateTime statusChangedAt;//data of last change on guarantor status
+    ZonedDateTime statusChangedAt;//date of last change on guarantor status
     DetailedInquiryStatus inquiryDetail;
+    GuarantorStatus previousStatus;
 
     public enum GuarantorStatus {
         INIT,
@@ -48,5 +51,14 @@ public class GuarantorDTO {
          * This status will happen when guarantor removed by borrower using edit or delete service.
          */
         REMOVED
+    }
+
+    public static Set<GuarantorStatus> getAfterInquiryStatuses() {
+        return EnumSet.of(
+                GuarantorStatus.WAITING_FOR_CUSTOMER_SIGN,
+                GuarantorStatus.WAITING_FOR_SIGN,
+                GuarantorStatus.SIGNED,
+                GuarantorStatus.GUARANTEED
+        );
     }
 }

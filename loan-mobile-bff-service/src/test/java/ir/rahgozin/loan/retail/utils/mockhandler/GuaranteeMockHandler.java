@@ -75,4 +75,41 @@ public class GuaranteeMockHandler {
         });
         return guarantorDTOs;
     }
+
+    public static LoanGuaranteeDTO mockLoanGuaranteeDTOWithPreviousStatus(List<GuarantorDTO.GuarantorStatus> guarantorStatuses, List<GuarantorDTO.GuarantorStatus> previousGuarantorStatuses) {
+        LoanGuaranteeDTO loanGuaranteeDTO = new LoanGuaranteeDTO();
+        loanGuaranteeDTO.setGuaranteeId("1234567890");
+        loanGuaranteeDTO.setProductCode("1");
+        LoanGuaranteeDTO.GuarantorDetailDto guaranteeDto = new LoanGuaranteeDTO.GuarantorDetailDto();
+        ArrayList<GuarantorDTO> guarantors = mockGuarantorDTOSWithPreviousStatus(guarantorStatuses, previousGuarantorStatuses);
+        guaranteeDto.setGuarantorsCount(guarantors.size());
+        guaranteeDto.setGuarantors(guarantors);
+        loanGuaranteeDTO.setGuarantorDetail(guaranteeDto);
+        loanGuaranteeDTO.setBorrower(mockBorrowerDto());
+
+        LoanGuaranteeDTO.GuaranteeLoanApplication guaranteeLoanApplication = new LoanGuaranteeDTO.GuaranteeLoanApplication();
+        guaranteeLoanApplication.setLoanApplicationReference("LN_12345678");
+        guaranteeLoanApplication.setRepaymentAmount(new BigDecimal(10_000_000));
+        guaranteeLoanApplication.setNumberOfRepayments(12);
+        guaranteeLoanApplication.setPrincipalAmount(new BigDecimal(120_000_000));
+        guaranteeLoanApplication.setTotalRepaymentAmount(new BigDecimal(125_000_000));
+
+        loanGuaranteeDTO.setLoanApplicationInfo(guaranteeLoanApplication);
+        loanGuaranteeDTO.setGuarantorDetail(guaranteeDto);
+
+        return loanGuaranteeDTO;
+    }
+
+    public static ArrayList<GuarantorDTO> mockGuarantorDTOSWithPreviousStatus(List<GuarantorDTO.GuarantorStatus> guarantorStatuses, List<GuarantorDTO.GuarantorStatus> previousGuarantorStatuses) {
+        ArrayList<GuarantorDTO> guarantorDTOs = new ArrayList<>();
+        IntStream.range(0, guarantorStatuses.size()).forEach(i -> {
+            GuarantorDTO guarantor = new GuarantorDTO();
+            guarantor.setIndex(i);
+            guarantor.setPreviousStatus(previousGuarantorStatuses.get(i));
+            guarantor.setCif("5000123" + i);
+            guarantor.setStatus(guarantorStatuses.get(i));
+            guarantorDTOs.add(guarantor);
+        });
+        return guarantorDTOs;
+    }
 }
