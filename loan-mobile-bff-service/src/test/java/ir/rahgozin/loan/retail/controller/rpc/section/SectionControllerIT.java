@@ -23,6 +23,7 @@ import org.springframework.http.HttpStatus;
 import solutions.saman.base.App;
 import solutions.saman.base.RequestContext;
 import solutions.saman.base.Version;
+import solutions.saman.bluebank.AccountNumber;
 import solutions.saman.bluebank.SectionType;
 import solutions.saman.bluebank.services.GetSectionsRequest;
 import solutions.saman.bluebank.services.GetSectionsResponse;
@@ -53,7 +54,10 @@ class SectionControllerIT extends BaseIntegrationTest {
     void givenGetSectionsRequest_whenHasTwoSections_thenValidateGetSectionsResponse() throws JsonProcessingException {
         GetSectionsRequest request = GetSectionsRequest.newBuilder()
                 .setContext(RequestContext.newBuilder()
-                        .setApp(App.newBuilder().setVersion(Version.newBuilder().setMajor(3).setMinor(2).setBuild(0)))).build();
+                        .setApp(App.newBuilder().setVersion(Version.newBuilder().setMajor(3).setMinor(6).setBuild(1))))
+                .setMainAccountNumber(AccountNumber.newBuilder()
+                        .setRawValue("1234567890"))
+                .build();
 
         List<GetLoanApplicationDto> applicationDtos = LoanApplicationMockHandler.mockGetLoanApplicationDtoList();
         WireMockFactory.stubForGetRequest(FeignClientsConstant.LOAN_GET_IN_PROGRESS_LOAN_APPLICATION.replace("{cif}", TestHelper.getUSER_CIF()),

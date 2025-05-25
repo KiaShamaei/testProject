@@ -4,7 +4,7 @@ import ir.rahgozin.loan.retail.client.loanorigination.model.AddCustomerGuarantor
 import ir.rahgozin.loan.retail.client.loanorigination.model.AddCustomerGuarantorDTO;
 import ir.rahgozin.loan.retail.client.loanorigination.model.EditCustomerGuarantorCommand;
 import ir.rahgozin.loan.retail.client.loanorigination.model.EditCustomerGuarantorDTO;
-import ir.rahgozin.loan.retail.infrastructure.config.SelFeignConfiguration;
+import ir.rahgozin.loan.retail.infrastructure.config.SelfFeignConfiguration;
 import ir.rahgozin.loan.retail.model.command.CreateContractDownloadLinkCommand;
 import ir.rahgozin.loan.retail.model.command.CreateContractDraftCommand;
 import ir.rahgozin.loan.retail.model.command.CreateLoanApplicationCommand;
@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@FeignClient(value = "loanOriginationClient", url = "${address.loanOrigination}", configuration = SelFeignConfiguration.class)
+@FeignClient(value = "loanOriginationClient", url = "${address.loanOrigination}", configuration = SelfFeignConfiguration.class)
 public interface LoanOriginationFeign {
     @GetMapping("api/v1/loan-applications")
     List<GetLoanApplicationDto> getLoanApplications(@RequestParam(value = "cif") String cif,

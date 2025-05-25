@@ -1,6 +1,6 @@
 package ir.rahgozin.loan.retail.client.loanonboarding.client;
 
-import ir.rahgozin.loan.retail.infrastructure.config.SelFeignConfiguration;
+import ir.rahgozin.loan.retail.infrastructure.config.SelfFeignConfiguration;
 import ir.rahgozin.loan.retail.model.dto.AvailableProductDto;
 import ir.rahgozin.loan.retail.model.dto.GetWhatifDto;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@FeignClient(value = "loanOnboardingClient", url = "${address.loanOnboarding}", configuration = SelFeignConfiguration.class)
+@FeignClient(value = "loanOnboardingClient", url = "${address.loanOnboarding}", configuration = SelfFeignConfiguration.class)
 public interface LoanOnboardingFeign {
 
     @GetMapping("api/v1/products/{cif}/available")

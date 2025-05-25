@@ -10,11 +10,15 @@ import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import org.aspectj.lang.JoinPoint;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 import solutions.saman.base.App;
 import solutions.saman.base.RequestContext;
 import solutions.saman.base.Version;
@@ -53,6 +57,11 @@ public class AccountNumberValidationAspectTest extends BaseUnitTest {
      * WHEN Call any APIS
      * THEN throw exception
      */
+    @BeforeEach
+    void setUp() {
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(new MockHttpServletRequest()));
+    }
+
     @Test
     void givenLoanInitiateApplicationRequestWithLowAppVersion_whenAnyApisCall_thenThrowException() {
         LoanInitiateApplicationRequest loanInitiateApplicationRequest = LoanInitiateApplicationRequest.newBuilder()

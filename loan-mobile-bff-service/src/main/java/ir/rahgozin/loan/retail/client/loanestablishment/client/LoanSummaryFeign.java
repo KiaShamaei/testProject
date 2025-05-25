@@ -1,6 +1,6 @@
 package ir.rahgozin.loan.retail.client.loanestablishment.client;
 
-import ir.rahgozin.loan.retail.infrastructure.config.SelFeignConfiguration;
+import ir.rahgozin.loan.retail.infrastructure.config.SelfFeignConfiguration;
 import ir.rahgozin.loan.retail.model.dto.LoanSummaryDto;
 import ir.rahgozin.loan.retail.model.dto.LoanSummaryOverviewDto;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
-@FeignClient(value = "loanSummaryClient", url = "${address.loanSummary}", configuration = SelFeignConfiguration.class)
+@FeignClient(value = "loanSummaryClient", url = "${address.loanSummary}", configuration = SelfFeignConfiguration.class)
 public interface LoanSummaryFeign {
 
     @GetMapping("api/v1/loan-summaries")
