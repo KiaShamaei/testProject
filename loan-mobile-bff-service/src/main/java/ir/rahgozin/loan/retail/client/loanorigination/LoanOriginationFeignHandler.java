@@ -54,4 +54,6 @@ public interface LoanOriginationFeignHandler {
     LoanGuaranteeDTO rejectGuaranteeRequest(String requestId, String guaranteeId);
 
     GuaranteeDetailsDTO getLoanGuaranteeDetails(String requestId, String guaranteeId);
+
+    void deleteGuarantor(String requestId, DeleteCustomerGuarantorCommand deleteCustomerGuarantorCommand);
 }

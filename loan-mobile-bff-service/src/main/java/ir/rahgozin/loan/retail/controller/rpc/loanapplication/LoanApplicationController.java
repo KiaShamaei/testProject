@@ -92,4 +92,12 @@ public class LoanApplicationController {
         return guaranteeService.getDetails(requestId, request);
     }
 
+    @PostMapping("guarantor/delete")
+    @Validator(name = "loanApplicationId", notEmpty = true, regex = Validator.ValidationType.DIGIT_AND_LETTER)
+    @Validator(name = "customerId", notEmpty = true, regex = Validator.ValidationType.DIGIT_AND_LETTER)
+    public LoanApplicationDeleteGuarantorResponse deleteGuarantor(@RequestHeader("x-request-id") String requestId,
+                                                                  @RequestBody LoanApplicationDeleteGuarantorRequest request) {
+        return guarantorService.deleteGuarantor(requestId, request);
+    }
+
 }
