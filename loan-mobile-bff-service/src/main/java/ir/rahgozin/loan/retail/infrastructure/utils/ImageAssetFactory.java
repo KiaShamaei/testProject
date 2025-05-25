@@ -1,6 +1,8 @@
 package ir.rahgozin.loan.retail.infrastructure.utils;
 
 import com.blubank.commons.types.types.BImageAsset;
+
+import com.blubank.commons.types.types.BImageAssetAnimation;
 import com.blubank.commons.types.types.BImageAssetRasterRelativePath;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -28,6 +30,9 @@ public class ImageAssetFactory {
     private static final String svgFileType = "svg";
     private static final String pdfFileType = "pdf";
     private static final String pngFileType = "png";
+    private static final String lottieFileType = "lottie";
+    private static final String lottieJsonFileType = "json";
+
 
     RequestUtil requestUtil;
 
@@ -72,7 +77,10 @@ public class ImageAssetFactory {
                             .xxxhdpi(getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_LIGHT_PATH, relativePath, fileName, pngFileType))
                             .build()
                     )
-
+                    .imageAssetAnimation(BImageAssetAnimation.builder()
+                            .lottieJson(getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_LIGHT_PATH, relativePath, fileName, lottieJsonFileType))
+                            .lottie(getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_LIGHT_PATH, relativePath, fileName, lottieFileType))
+                            .build())
                     .darkStyle(BImageAsset.builder(requestUtil.getAbsoluteDownloadURI().toString())
                             .svgRelativePath(
                                     getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_DARK_PATH, relativePath, fileName, svgFileType))
@@ -86,6 +94,10 @@ public class ImageAssetFactory {
                                     .xxxhdpi(getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_DARK_PATH, relativePath, fileName, pngFileType))
                                     .build()
                             )
+                            .imageAssetAnimation(BImageAssetAnimation.builder()
+                                    .lottieJson(getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_DARK_PATH, relativePath, fileName, lottieJsonFileType))
+                                    .lottie(getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_DARK_PATH, relativePath, fileName, lottieFileType))
+                                    .build())
                             .build().toProto())
                     .build().toProto();
         } catch (Exception e) {
