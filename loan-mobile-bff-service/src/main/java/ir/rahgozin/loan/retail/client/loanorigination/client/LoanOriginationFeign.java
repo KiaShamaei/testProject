@@ -93,7 +93,7 @@ public interface LoanOriginationFeign {
     GuaranteeDetailsDTO getLoanGuaranteeDetails(@RequestHeader("x-request-id") String requestId,
                                                 @PathVariable("guaranteeId") String guaranteeId);
 
-    @DeleteMapping("api/v1/loan-applications/{loanApplicationReference}/guarantors/{guarantorCif}/delete")
+    @DeleteMapping("api/v1/loan-applications/{loanApplicationReference}/guarantors/{guarantorCif}")
     void deleteGuarantor(@RequestHeader("x-request-id") String requestId,
                          @PathVariable("loanApplicationReference") String loanApplicationReference,
                          @PathVariable("guarantorCif") String guarantorCif);
