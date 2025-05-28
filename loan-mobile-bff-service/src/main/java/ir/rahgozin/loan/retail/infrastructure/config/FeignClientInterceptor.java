@@ -47,7 +47,7 @@ public class FeignClientInterceptor implements RequestInterceptor {
                 requestTemplate.header(LOAN_REQUEST_HEADER_KEY, objectMapper.writeValueAsString(loanHeader));
             } catch (JsonProcessingException e) {
                 log.error(LogUtils.getErrorPattern("error during writing loan request header", e));
-                throw new RuntimeException(e);
+                throw new IllegalStateException(e);
             }
         }
     }
