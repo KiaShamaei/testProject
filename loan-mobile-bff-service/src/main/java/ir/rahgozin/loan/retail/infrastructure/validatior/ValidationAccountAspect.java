@@ -6,8 +6,10 @@ import com.nimbusds.oauth2.sdk.util.StringUtils;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
 import ir.rahgozin.loan.retail.infrastructure.constants.GlobalSystemConstant;
 import ir.rahgozin.loan.retail.infrastructure.exception.MobileExceptionErrorCodeEnum;
+import ir.rahgozin.loan.retail.infrastructure.header.ProfileInfo;
 import ir.rahgozin.loan.retail.infrastructure.utils.AppVersionUtil;
 import ir.rahgozin.loan.retail.infrastructure.utils.ProtobufUtil;
+import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtil;
 import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.retail.service.app.AppManagementService;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
@@ -23,6 +25,7 @@ import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.RequestContextHolder;
 import solutions.saman.base.RequestContext;
 import solutions.saman.bluebank.AccountNumber;
+import solutions.saman.bluebank.AccountProfileType;
 
 import java.util.Arrays;
 import java.util.Optional;
@@ -37,6 +40,7 @@ public class ValidationAccountAspect {
 
     AppManagementService appManagementService;
     BFFConfigurationService configurationService;
+    private final ProtoMapperUtil protoMapperUtil;
 
     @Before("execution(* ir.rahgozin.loan.retail.controller.rpc..*.*(..))")
     public void validateAccountNumberField(JoinPoint joinPoint) {
@@ -52,17 +56,17 @@ public class ValidationAccountAspect {
                 .get(BFFConfigurationEnum.APP_MIN_VERSION_REQUIRED_FOR_GETTING_ACCOUNT_NUMBER)
                 .getStringValue();
 
-        var accountNumber = extractAccountNumber(protobufRequest);
+        var profileInfo = extractProfileInfo(requestContext);
 
         // Only validate if the feature is enabled
         if (AppVersionUtil.isVersionGreaterThanOrEqual(appVersion, minRequiredVersion) &&
-            accountNumber != null && StringUtils.isBlank(accountNumber)) {
+            StringUtils.isBlank(profileInfo.accountNumber())) {
             throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_REQUIRED_ACCOUNT_NUMBER_IS_NOT_PROVIDED);
         }
         Optional<RequestAttributes> requestAttributes = Optional.ofNullable(RequestContextHolder.getRequestAttributes());
-        if (accountNumber != null && requestAttributes.isPresent()) {
-            log.info("Account number received and set in ServletContext: {}", accountNumber);
-            RequestContextHolder.getRequestAttributes().setAttribute(GlobalSystemConstant.ACCOUNT_ATTRIBUTE_KEY, accountNumber, RequestAttributes.SCOPE_REQUEST);
+        if (!StringUtils.isBlank(profileInfo.accountNumber()) && requestAttributes.isPresent()) {
+            log.info("Account number received and set in ServletContext: {}", profileInfo);
+            RequestContextHolder.getRequestAttributes().setAttribute(GlobalSystemConstant.PROFILE_INFO, profileInfo, RequestAttributes.SCOPE_REQUEST);
         }
     }
 
@@ -73,13 +77,11 @@ public class ValidationAccountAspect {
                 .orElse(null);
     }
 
-    private String extractAccountNumber(GeneratedMessageV3 protobufRequest) {
-        Object fieldValue = ProtobufUtil.getChainedFieldValue(protobufRequest, "mainAccountNumber");
-        if (fieldValue instanceof AccountNumber) {
-            return ((AccountNumber) fieldValue).getRawValue();
-        }
-
-        return null;
+    private ProfileInfo extractProfileInfo(RequestContext requestContext) {
+        AccountNumber accountNumber = requestContext.getAccountProfileInfo().getAccountNumber();
+        String profileId = requestContext.getAccountProfileInfo().getProfileId();
+        AccountProfileType profileType = requestContext.getAccountProfileInfo().getProfileType();
+        return new ProfileInfo(accountNumber.getRawValue(), profileId, protoMapperUtil.toProfileType(profileType));
     }
 
 

@@ -11,14 +11,18 @@ import com.ibm.icu.number.NumberFormatter;
 import com.ibm.icu.util.MeasureUnit;
 import ir.rahgozin.common.dateutils.ZoneUtils;
 import ir.rahgozin.loan.common.utils.BigDecimalUtils;
+import ir.rahgozin.loan.retail.infrastructure.header.ProfileInfo;
 import org.mapstruct.Mapper;
+import org.mapstruct.MappingConstants;
 import org.mapstruct.Named;
+import org.mapstruct.ValueMapping;
 import org.springframework.context.i18n.LocaleContextHolder;
 import solutions.saman.base.Amount;
 import solutions.saman.base.DateTime;
 import solutions.saman.base.Percent;
 import solutions.saman.base.ResponseContext;
 import solutions.saman.bluebank.AccountNumber;
+import solutions.saman.bluebank.AccountProfileType;
 
 import javax.annotation.Nullable;
 import java.math.BigDecimal;
@@ -88,4 +92,9 @@ public abstract class ProtoMapperUtil {
         Optional.ofNullable(requestId).ifPresent(builder::setRequestId);
         return builder.build();
     }
+
+    @ValueMapping(target = "PERSONAL", source = "ACCOUNT_PROFILE_TYPE_PERSONAL")
+    @ValueMapping(target = "PERSONAL_BUSINESS", source = "ACCOUNT_PROFILE_TYPE_PERSONAL_BUSINESS")
+    @ValueMapping(source = MappingConstants.ANY_UNMAPPED, target = MappingConstants.NULL)
+    public abstract ProfileInfo.ProfileType toProfileType(AccountProfileType profileType);
 }

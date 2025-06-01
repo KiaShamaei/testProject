@@ -2,6 +2,7 @@ package ir.rahgozin.loan.retail.infrastructure.validatior;
 
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
 import ir.rahgozin.loan.retail.base.BaseUnitTest;
+import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtilImpl;
 import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.retail.repository.bffconfiguration.entity.BFFConfiguration;
 import ir.rahgozin.loan.retail.service.app.impl.AppManagementServiceImpl;
@@ -9,7 +10,6 @@ import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import org.aspectj.lang.JoinPoint;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -24,9 +24,9 @@ import solutions.saman.base.RequestContext;
 import solutions.saman.base.Version;
 import solutions.saman.bluebank.services.LoanAutoRepaymentStatusUpdateRequest;
 import solutions.saman.bluebank.services.LoanInitiateApplicationRequest;
-import solutions.saman.bluebank.services.LoanListProductsRequest;
 import solutions.saman.bluebank.services.LoanRegisterApplicationRequest;
 import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.mockito.Mockito.when;
 
 @FieldDefaults(level = AccessLevel.PRIVATE)
@@ -34,6 +34,7 @@ import static org.mockito.Mockito.when;
         ValidationAccountAspect.class,
         BFFConfigurationService.class,
         AppManagementServiceImpl.class,
+        ProtoMapperUtilImpl.class,
 
 })
 public class AccountNumberValidationAspectTest extends BaseUnitTest {
@@ -105,7 +106,7 @@ public class AccountNumberValidationAspectTest extends BaseUnitTest {
         when(configurationService.get(BFFConfigurationEnum.APP_MIN_VERSION_REQUIRED_FOR_GETTING_ACCOUNT_NUMBER))
                 .thenReturn(bffConfiguration);
 
-        Assertions.assertDoesNotThrow(() -> validationAccountAspect.validateAccountNumberField(joinPoint));
+        assertDoesNotThrow(() -> validationAccountAspect.validateAccountNumberField(joinPoint));
 
     }
     /**
@@ -186,34 +187,8 @@ public class AccountNumberValidationAspectTest extends BaseUnitTest {
         when(configurationService.get(BFFConfigurationEnum.APP_MIN_VERSION_REQUIRED_FOR_GETTING_ACCOUNT_NUMBER))
                 .thenReturn(bffConfiguration);
 
-        Assertions.assertDoesNotThrow(() -> validationAccountAspect.validateAccountNumberField(joinPoint));
+        assertDoesNotThrow(() -> validationAccountAspect.validateAccountNumberField(joinPoint));
     }
-
-    /**
-     * @Description : We need to verify that after each call any APIs we compare the version of App with config and decide about the
-       necessity of getting accountNumber
-     * GIVEN LoanListProductsRequest ** without any type of account Number ** and appVersion higher than the one returning in configuration
-     * WHEN Call any APIS ** Without any type of account Number field in Original Request **
-     * THEN DOES NOT throw exception
-     */
-    @Test
-    public void  givenLoanListProductsRequestWithNoAccountNumberInputAndHighVersionApp_whenAnyApisCall_thenDoesNotThrowException() {
-        LoanListProductsRequest loanListProductsRequest = LoanListProductsRequest.newBuilder()
-                .setContext(RequestContext.newBuilder()
-                        .setApp(App.newBuilder().setVersion(Version.newBuilder().setMajor(5).setMinor(0).setBuild(0)))).build();
-        when(joinPoint.getArgs()).thenReturn(new Object[]{loanListProductsRequest});
-
-        BFFConfiguration bffConfiguration = new BFFConfiguration();
-        bffConfiguration.setValue("3.0.0");
-
-        String appVersion = appManagementService.getVersionFormatted(loanListProductsRequest.getContext());
-        when(configurationService.get(BFFConfigurationEnum.APP_MIN_VERSION_REQUIRED_FOR_GETTING_ACCOUNT_NUMBER))
-                .thenReturn(bffConfiguration);
-
-        Assertions.assertDoesNotThrow(() -> validationAccountAspect.validateAccountNumberField(joinPoint));
-
-    }
-
 
     /**
      * @Description : We need to verify that after each call any APIs we compare the version of App with config and decide about the
@@ -235,7 +210,7 @@ public class AccountNumberValidationAspectTest extends BaseUnitTest {
         when(configurationService.get(BFFConfigurationEnum.APP_MIN_VERSION_REQUIRED_FOR_GETTING_ACCOUNT_NUMBER))
                 .thenReturn(bffConfiguration);
 
-        Assertions.assertDoesNotThrow(() -> validationAccountAspect.validateAccountNumberField(joinPoint));
+        assertDoesNotThrow(() -> validationAccountAspect.validateAccountNumberField(joinPoint));
 
     }
 
