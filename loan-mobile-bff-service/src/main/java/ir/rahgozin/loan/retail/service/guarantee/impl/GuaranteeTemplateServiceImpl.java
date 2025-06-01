@@ -16,9 +16,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
-
 import java.util.List;
-
 import static ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate.State.*;
 
 @Service
@@ -49,9 +47,13 @@ public class GuaranteeTemplateServiceImpl implements GuaranteeTemplateService {
                 .toList();
 
         if (GuarantorRejectionUtil.isCurrentGuarantorApprovedWithDifferentStatus(guarantors, currentGuarantor)) {
+            if (currentGuarantor.getPreviousStatus() != null) {
+                if (GuarantorDTO.getAfterInquiryStatuses().contains(currentGuarantor.getPreviousStatus())) {
+                    return GUARANTEE_ROLLED_BACK_BECAUSE_GUARANTOR_CHANGED_AFTER_INQUIRY;
+                }
+            }
             return GUARANTEE_WAITING_FOR_OTHER_APPROVE;
         }
-
         var loanStatus = loanGuaranteeDTO.getLoanApplicationInfo().getStatus();
         if (loanStatus == LoanGuaranteeDTO.LoanApplicationStatusEnum.WAITING_FOR_INQUIRY) {
             log.info("Waiting for Inquiry Template Selection");
@@ -84,5 +86,4 @@ public class GuaranteeTemplateServiceImpl implements GuaranteeTemplateService {
         }
         return null;
     }
-
 }

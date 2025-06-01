@@ -2,28 +2,31 @@ package ir.rahgozin.loan.retail.controller.rpc.guarantee;
 
 import com.blubank.commons.types.util.NumberUtil;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import ir.rahgozin.common.tokenmanager.SecurityUtils;
 import ir.rahgozin.loan.common.constants.SystemConstant;
 import ir.rahgozin.loan.retail.base.BaseIntegrationTest;
 import ir.rahgozin.loan.retail.client.account.model.Account;
+import ir.rahgozin.loan.retail.client.login.LoginService;
 import ir.rahgozin.loan.retail.config.FeignClientsConstant;
+import ir.rahgozin.loan.retail.controller.rpc.condition.ConditionTemplateController;
 import ir.rahgozin.loan.retail.infrastructure.utils.MessageUtil;
-import ir.rahgozin.loan.retail.model.dto.DetailedInquiryStatus;
-import ir.rahgozin.loan.retail.model.dto.GuarantorDTO;
-import ir.rahgozin.loan.retail.model.dto.LoanGuaranteeDTO;
+import ir.rahgozin.loan.retail.model.dto.*;
 import ir.rahgozin.loan.retail.model.enumuration.ActionStatusEnum;
 import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
 import ir.rahgozin.loan.retail.repository.condition.ConditionSectionRepository;
 import ir.rahgozin.loan.retail.repository.condition.ConditionTemplateRepository;
 import ir.rahgozin.loan.retail.repository.condition.ConditionTemplateSectionRepository;
+import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
+import ir.rahgozin.loan.retail.repository.product.entity.Product;
+import ir.rahgozin.loan.retail.service.guarantee.GuaranteeTemplateService;
 import ir.rahgozin.loan.retail.utils.WireMockFactory;
-import ir.rahgozin.loan.retail.utils.mockhandler.AccountMockHandler;
-import ir.rahgozin.loan.retail.utils.mockhandler.GuaranteeMockHandler;
-import ir.rahgozin.loan.retail.utils.mockhandler.ProductMockHandler;
+import ir.rahgozin.loan.retail.utils.mockhandler.*;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -32,9 +35,7 @@ import solutions.saman.bluebank.LoanGuaranteeTemplateQuery;
 import solutions.saman.bluebank.services.LoanGetGuaranteeTemplateRequest;
 import solutions.saman.bluebank.services.LoanGetGuaranteeTemplateResponse;
 
-import java.util.List;
-import java.util.Locale;
-import java.util.UUID;
+import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -54,6 +55,12 @@ class GuaranteeTemplateControllerIT extends BaseIntegrationTest {
     JdbcTemplate jdbcTemplate;
     @Autowired
     TransactionTemplate transactionTemplate;
+    @Autowired
+    GuaranteeTemplateService guaranteeTemplateService;
+    @Autowired
+    ConditionTemplateController conditionTemplateController;
+    @MockBean
+    LoginService loginService;
 
     @BeforeEach
     void setUp() {
@@ -270,5 +277,48 @@ class GuaranteeTemplateControllerIT extends BaseIntegrationTest {
         assertEquals(1, guaranteeTemplate.getLoanGuaranteeTemplate().getFooter().getActionButtonsCount());
         assertEquals(1, guaranteeTemplate.getLoanGuaranteeTemplate().getSectionsCount());
         assertFalse(guaranteeTemplate.getLoanGuaranteeTemplate().getSections(0).getFailureState().getTitle().isBlank());
+    }
+
+    /**
+     * @apiNote  : We need to verify that after getGuaranteeTemplate API, then check the previous status for getting template
+     * GIVEN getGuaranteeTemplate API when previous status is in "StatesThatContractIsMade"
+     * WHEN getGuaranteeTemplate API
+     * THEN Check previous status to get guarantee template
+     */
+    @Test
+    void givenGetGuaranteeTemplateRequest_whenGuarantorSignedTheOtherGuarantorHasBeenChanged_thenGetTemplateForRolledBackAfterContract() throws JsonProcessingException {
+        testHelper.initTPClient();
+        testHelper.saveGuaranteeWithRolledBackAfterContractChanged();
+        testHelper.initCifClient(testHelper.getUSER_CIF());
+
+
+        LoanGuaranteeDTO loanGuaranteeDTO = GuaranteeMockHandler.mockLoanGuaranteeDTOWithPreviousStatus(List.of(GuarantorDTO.GuarantorStatus.APPROVED,
+                GuarantorDTO.GuarantorStatus.WAITING_FOR_APPROVE), List.of(GuarantorDTO.GuarantorStatus.WAITING_FOR_SIGN,
+                GuarantorDTO.GuarantorStatus.INIT));
+        loanGuaranteeDTO.getLoanApplicationInfo().setStatus(LoanGuaranteeDTO.LoanApplicationStatusEnum.WAITING_FOR_APPROVE);
+        loanGuaranteeDTO.getGuarantorDetail().getGuarantors().get(0).setCif(testHelper.getUSER_CIF());
+        loanGuaranteeDTO.getBorrower().setSigned(false);
+        WireMockFactory.stubForGetRequestMatching(FeignClientsConstant.LOAN_GET_LOAN_GUARANTEE,
+                loanGuaranteeDTO, HttpStatus.OK);
+
+        Account account = AccountMockHandler.mockAccount();
+        WireMockFactory.stubForPostRequest(FeignClientsConstant.ACCOUNT_POST_CUSTOMER_INQUIRY,
+                account, HttpStatus.OK);
+
+        String requestId = UUID.randomUUID().toString();
+        LoanGetGuaranteeTemplateRequest request = LoanGetGuaranteeTemplateRequest.newBuilder()
+                .setLoanGuaranteeTemplateQuery(LoanGuaranteeTemplateQuery
+                        .newBuilder().setGuaranteeId(loanGuaranteeDTO.getGuaranteeId()))
+                .build();
+
+        LoanGetGuaranteeTemplateResponse guaranteeTemplate = guaranteeTemplateController.getGuaranteeTemplate(requestId, request);
+
+        String cif = SecurityUtils.getCif();
+        ConditionTemplate.State templateState = guaranteeTemplateService.getGuaranteeTemplateState(loanGuaranteeDTO.getGuarantorDetail().getGuarantors(),
+                cif, loanGuaranteeDTO);
+
+        assertEquals(templateState, ConditionTemplate.State.GUARANTEE_ROLLED_BACK_BECAUSE_GUARANTOR_CHANGED_AFTER_INQUIRY);
+        assertEquals(1, guaranteeTemplate.getLoanGuaranteeTemplate().getFooter().getActionButtonsCount());
+        assertEquals(3, guaranteeTemplate.getLoanGuaranteeTemplate().getSectionsCount());
     }
 }

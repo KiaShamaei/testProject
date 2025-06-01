@@ -1797,4 +1797,69 @@ public class ConditionSectionMockHandler {
         sections.add(section2);
         return sections;
     }
+    public static List<ConditionTemplateSection> getSectionsForGuaranteeAfterRolledBack() {
+        List<ConditionTemplateSection> conditionTemplateSectionsList = new ArrayList<>();
+        ConditionTemplateSection conditionTemplateSection1 = new ConditionTemplateSection();
+        conditionTemplateSection1.setId(1L);
+        ConditionSection conditionSection1 = new ConditionSection();
+        conditionSection1.setCode(Code.GENERAL);
+        conditionSection1.setType(Type.MARKDOWN);
+        conditionSection1.setId(1L);
+        conditionSection1.setContent("""
+                {
+                  "text": "متاسفانه به دلیل داشتن %s در شبکه بانکی، استعلام اعتباری شما از سوی بانک مرکزی رد شد. در صورت تمایل مشکل را برطرف کنید و به وام‌گیرنده اطلاع دهید تا دوباره درخواست استعلام دهد",
+                  "style": "UNSPECIFIED",
+                  "imagePath": "Investigating_User_Failed_Big",
+                  "title": "استعلام‌های بانکی وام‌گیرنده و شما رد شده"
+                }
+                """);
+        conditionTemplateSection1.setConditionSection(conditionSection1);
+        conditionTemplateSection1.setPriority(1L);
+        conditionTemplateSection1.setVisible(true);
+
+        ConditionTemplateSection conditionTemplateSection2 = new ConditionTemplateSection();
+        conditionTemplateSection2.setId(1L);
+        ConditionSection conditionSection2 = mockHintWrapperSection(HintKey.GUARANTEE_ROLLED_BACK_BECAUSE_GUARANTOR_CHANGED_AFTER_INQUIRY);
+        conditionTemplateSection2.setConditionSection(conditionSection2);
+        conditionTemplateSection2.setPriority(2L);
+        conditionTemplateSection2.setVisible(true);
+
+        ConditionTemplateSection conditionTemplateSection3 = new ConditionTemplateSection();
+        conditionTemplateSection3.setId(1L);
+        ConditionSection conditionSection3 = mockGuaranteeSupportOverview();
+        conditionTemplateSection3.setConditionSection(conditionSection3);
+        conditionTemplateSection3.setPriority(3L);
+        conditionTemplateSection3.setVisible(true);
+
+        ConditionTemplateSection conditionTemplateSectionFooter = new ConditionTemplateSection();
+        conditionTemplateSectionFooter.setId(1L);
+        ConditionSection conditionSectionFooter = new ConditionSection();
+        conditionSectionFooter.setCode(Code.GENERAL);
+        conditionSectionFooter.setType(Type.FOOTER_ACTION_BUTTON);
+        conditionSectionFooter.setId(1L);
+        conditionSectionFooter.setContent("""
+                            {
+                             "actionButtons": [
+                               {
+                                 "title": "بازگشت به صفحه وام",
+                                 "size": "MEDIUM",
+                                 "style": "PRIMARY",
+                                 "absoluteAddress": "blubank://app/navigate?page=loan/main",
+                                 "disabled": "false"
+                               }
+                             ]
+                           }
+                """);
+
+        conditionTemplateSectionFooter.setConditionSection(conditionSectionFooter);
+        conditionTemplateSectionFooter.setPriority(4L);
+        conditionTemplateSectionFooter.setVisible(true);
+
+        conditionTemplateSectionsList.add(conditionTemplateSection1);
+        conditionTemplateSectionsList.add(conditionTemplateSection2);
+        conditionTemplateSectionsList.add(conditionTemplateSection3);
+        conditionTemplateSectionsList.add(conditionTemplateSectionFooter);
+
+        return conditionTemplateSectionsList;
+    }
 }

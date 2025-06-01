@@ -482,4 +482,20 @@ public class TestHelper {
         jdbcTemplate.update("insert into LR_CONDITION_TEMPLATE_GUARANTEE_JOURNEY (ID, JOURNEY_ID, CONDITION_TEMPLATE_ID) VALUES (1,?,?)", null, savedConditionTemplate.getId());
         conditionTemplateSectionRepository.saveAll(guaranteeInquiryRejectedGuarantorAndCustomerWithPlaceholderSections);
     }
+
+    public void saveGuaranteeWithRolledBackAfterContractChanged() {
+        ConditionTemplate conditionTemplate = new ConditionTemplate();
+        conditionTemplate.setCode(RandomStringUtils.randomAlphabetic(7));
+        conditionTemplate.setType(ConditionTemplate.Type.MAIN);
+        conditionTemplate.setTitle("test");
+        conditionTemplate.setState(ConditionTemplate.State.GUARANTEE_ROLLED_BACK_BECAUSE_GUARANTOR_CHANGED_AFTER_INQUIRY);
+        conditionTemplate.setDescription("test description");
+        ConditionTemplate savedConditionTemplate = conditionTemplateRepository.saveAndFlush(conditionTemplate);
+
+        List<ConditionTemplateSection> conditionTemplateSectionList = ConditionSectionMockHandler.getSectionsForGuaranteeAfterRolledBack();
+        saveConditionSectionsAndItsRelationWithTemplate(conditionTemplateSectionList, conditionTemplate);
+        jdbcTemplate.update("insert into LR_CONDITION_TEMPLATE_GUARANTEE_JOURNEY (ID, JOURNEY_ID, CONDITION_TEMPLATE_ID) VALUES (1,?,?)", null, savedConditionTemplate.getId());
+
+        conditionTemplateSectionRepository.saveAll(conditionTemplateSectionList);
+    }
 }

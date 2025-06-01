@@ -150,6 +150,7 @@ public abstract class ConditionTemplateMapper {
 
     @ValueMapping(target = "WAITING_FOR_INQUIRY", source = "INQUIRY_REJECTED_CUSTOMER_AND_GUARANTORS")
     @ValueMapping(target = "WAITING_FOR_INQUIRY", source = "INQUIRY_REJECTED_GUARANTORS")
+    @ValueMapping(target = "WAITING_FOR_INQUIRY", source = "GUARANTEE_ROLLED_BACK_BECAUSE_GUARANTOR_CHANGED_AFTER_INQUIRY")
     @ValueMapping(target = MappingConstants.THROW_EXCEPTION, source = MappingConstants.ANY_UNMAPPED)
     public abstract OverviewDTO.StepState mapOverviewStepState(ConditionTemplate.State conditionTemplateState);
 
