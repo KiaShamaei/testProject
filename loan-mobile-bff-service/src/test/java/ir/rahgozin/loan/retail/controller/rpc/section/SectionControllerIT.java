@@ -21,9 +21,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import solutions.saman.base.App;
+import solutions.saman.base.RequestAccountProfileInfo;
 import solutions.saman.base.RequestContext;
 import solutions.saman.base.Version;
 import solutions.saman.bluebank.AccountNumber;
+import solutions.saman.bluebank.AccountProfileType;
+import solutions.saman.bluebank.AccountType;
 import solutions.saman.bluebank.SectionType;
 import solutions.saman.bluebank.services.GetSectionsRequest;
 import solutions.saman.bluebank.services.GetSectionsResponse;
@@ -54,9 +57,12 @@ class SectionControllerIT extends BaseIntegrationTest {
     void givenGetSectionsRequest_whenHasTwoSections_thenValidateGetSectionsResponse() throws JsonProcessingException {
         GetSectionsRequest request = GetSectionsRequest.newBuilder()
                 .setContext(RequestContext.newBuilder()
+                        .setAccountProfileInfo(RequestAccountProfileInfo.newBuilder()
+                                .setProfileId("25")
+                                .setProfileType(AccountProfileType.ACCOUNT_PROFILE_TYPE_PERSONAL)
+                                .setAccountNumber(AccountNumber.newBuilder().setRawValue("12345"))
+                                .setAccountType(AccountType.ACCOUNT_TYPE_CHECKING))
                         .setApp(App.newBuilder().setVersion(Version.newBuilder().setMajor(3).setMinor(6).setBuild(1))))
-                .setMainAccountNumber(AccountNumber.newBuilder()
-                        .setRawValue("1234567890"))
                 .build();
 
         List<GetLoanApplicationDto> applicationDtos = LoanApplicationMockHandler.mockGetLoanApplicationDtoList();
