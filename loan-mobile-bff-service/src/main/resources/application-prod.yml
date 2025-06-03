@@ -45,12 +45,12 @@ logging:
         type:
           descriptor:
             sql:
-              BasicBinder: TRACE
-        SQL: DEBUG
-  ir.rahgozin.*: info
+              BasicBinder: INFO
+        SQL: INFO
+  ir.rahgozin.*: INFO
   org:
     springframework:
-      security: debug
+      security: INFO
 management:
   endpoint:
     health:
