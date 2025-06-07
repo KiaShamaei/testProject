@@ -152,11 +152,15 @@ public enum MessageKey {
 
     //guarantee
     //// detail
-    LOAN_APPLICATION_DETAILS_GUARANTEE_REJECTED_LOAN_AMOUNT("loan.application.details.guarantee.rejected.loan.amount"),
-    LOAN_APPLICATION_DETAILS_GUARANTEE_REJECTED_BORROWER_FULL_NAME("loan.application.details.guarantee.rejected.borrower.full.name"),
+    LOAN_APPLICATION_DETAILS_GUARANTEE_LOAN_AMOUNT("loan.application.details.guarantee.loan.amount"),
+    LOAN_APPLICATION_DETAILS_GUARANTEE_BORROWER_FULL_NAME("loan.application.details.guarantee.borrower.full.name"),
     LOAN_APPLICATION_DETAILS_GUARANTEE_REJECTED_DATE("loan.application.details.guarantee.rejected.date"),
     LOAN_APPLICATION_DETAILS_GUARANTEE_CANCEL_DATE("loan.application.details.guarantee.cancel.date"),
-    LOAN_APPLICATION_DETAILS_GUARANTEE_TITLE("loan.application.details.guarantee.title");
+    LOAN_APPLICATION_DETAILS_GUARANTEE_TITLE("loan.application.details.guarantee.title"),
+
+    // guarantor deLinked
+    LOAN_APPLICATION_DETAILS_GUARANTEE_SETTLED_DATE("loan.application.details.guarantee.settled.date");
+
     final String key;
 
 }

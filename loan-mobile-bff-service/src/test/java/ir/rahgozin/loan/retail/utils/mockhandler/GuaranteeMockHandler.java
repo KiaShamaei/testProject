@@ -1,14 +1,13 @@
 package ir.rahgozin.loan.retail.utils.mockhandler;
-import ir.rahgozin.loan.retail.model.dto.DetailedInquiryStatus;
+import ir.rahgozin.loan.common.enums.LoanStatusEnum;
+import ir.rahgozin.loan.retail.model.dto.*;
 
-import ir.rahgozin.loan.retail.model.dto.GuarantorDTO;
 import ir.rahgozin.loan.retail.model.dto.GuarantorDTO.GuarantorStatus;
-import ir.rahgozin.loan.retail.model.dto.LoanGuaranteeDTO;
-import ir.rahgozin.loan.retail.model.dto.LoanGuaranteeRequestDTO;
 import ir.rahgozin.loan.retail.model.enumuration.ActionStatusEnum;
 import org.springframework.context.annotation.Profile;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -111,5 +110,26 @@ public class GuaranteeMockHandler {
             guarantorDTOs.add(guarantor);
         });
         return guarantorDTOs;
+    }
+
+    public static GuaranteeDetailsDTO mockGuaranteeDetailsDTOWithDeLinkedGuarantor(){
+        GuaranteeDetailsDTO guaranteeDetailsDTO = new GuaranteeDetailsDTO();
+        guaranteeDetailsDTO.setLoanApplicationReference("1234567890");
+        guaranteeDetailsDTO.setGuarantorStatus(GuaranteeDetailsDTO.GuarantorStatus.DE_LINKED);
+        guaranteeDetailsDTO.setLoanPrincipalAmount(BigDecimal.valueOf(2000));
+        guaranteeDetailsDTO.setLoanApplicationStatus(GuaranteeDetailsDTO.LoanApplicationStatusEnum.ESTABLISHED);
+        LocalDate date = LocalDate.of(2025, 6, 4);
+        guaranteeDetailsDTO.setActionDate(date);
+        return guaranteeDetailsDTO;
+
+    }
+
+    public static LoanDetailResponseDto mockLoanDetailResponse(){
+
+        LoanDetailResponseDto loanDetailResponse = new LoanDetailResponseDto();
+        loanDetailResponse.setLoanStatus(LoanStatusEnum.SETTLED);
+        loanDetailResponse.setSettlementDate(LocalDate.of(2025, 6, 4));
+        loanDetailResponse.setLoanAccountNumber("1234567890");
+        return loanDetailResponse;
     }
 }

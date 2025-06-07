@@ -4,15 +4,18 @@ import com.blubank.commons.types.util.NumberUtil;
 import ir.rahgozin.common.dateutils.DateUtils;
 import ir.rahgozin.common.dateutils.PersianDateUtils;
 import ir.rahgozin.common.tokenmanager.SecurityUtils;
+import ir.rahgozin.loan.common.enums.LoanStatusEnum;
 import ir.rahgozin.loan.common.exception.LoanGeneralException;
 import ir.rahgozin.loan.retail.adapter.loanguarantee.LoanGuaranteeAdapter;
 import ir.rahgozin.loan.retail.client.account.AccountFeignHandler;
+import ir.rahgozin.loan.retail.client.account.model.GetAccountInfoDto;
 import ir.rahgozin.loan.retail.client.loanorigination.LoanOriginationFeignHandler;
 import ir.rahgozin.loan.retail.infrastructure.exception.MobileExceptionErrorCodeEnum;
 import ir.rahgozin.loan.retail.infrastructure.utils.MessageUtil;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtil;
 import ir.rahgozin.loan.retail.model.dto.GuaranteeDetailsDTO;
 import ir.rahgozin.loan.retail.model.dto.GuarantorDTO;
+import ir.rahgozin.loan.retail.model.dto.LoanDetailResponseDto;
 import ir.rahgozin.loan.retail.model.dto.LoanGuaranteeDTO;
 import ir.rahgozin.loan.retail.model.enumuration.HintKey;
 import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
@@ -33,6 +36,7 @@ import solutions.saman.bluebank.LoanConditionDetailsRowStyle;
 import solutions.saman.bluebank.LoanGuarantee;
 import solutions.saman.bluebank.services.*;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -111,32 +115,13 @@ public class GuaranteeServiceImpl implements GuaranteeService {
 
         log.info("Retrieve account info");
         var accountInfo = Optional.ofNullable(accountFeignHandler.getAccountInfo(detailsDto.getBorrowerCif()))
-            .orElseThrow(() -> {
-                log.error("accountInfo is null after calling account getAccountInfo service");
-                return new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_ACCOUNT_IS_NOT_AVAILABLE);
-            });
+                .orElseThrow(() -> {
+                    log.error("accountInfo is null after calling account getAccountInfo service");
+                    return new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_ACCOUNT_IS_NOT_AVAILABLE);
+                });
 
         log.info("Build detail rows");
-        var detailRows = List.of(
-            buildRow(
-                MessageKey.LOAN_APPLICATION_DETAILS_GUARANTEE_REJECTED_LOAN_AMOUNT,
-                LoanConditionDetailsRowStyle.LOAN_CONDITION_DETAILS_ROW_STYLE_BOLD,
-                NumberUtil.convert(detailsDto.getLoanPrincipalAmount(), LocaleContextHolder.getLocale()).concat(MessageUtil.getMessage(MessageKey.IRAN_CURRENCY_WITH_SPACE))
-            ),
-            buildRow(
-                MessageKey.LOAN_APPLICATION_DETAILS_GUARANTEE_REJECTED_BORROWER_FULL_NAME,
-                LoanConditionDetailsRowStyle.LOAN_CONDITION_DETAILS_ROW_STYLE_UNSPECIFIED,
-                accountInfo.getFullName().trim()
-            ),
-            buildRow(
-                GuaranteeDetailsDTO.GuarantorStatus.CANCELED.equals(detailsDto.getGuarantorStatus()) ? MessageKey.LOAN_APPLICATION_DETAILS_GUARANTEE_REJECTED_DATE :
-                        MessageKey.LOAN_APPLICATION_DETAILS_GUARANTEE_CANCEL_DATE,
-                LoanConditionDetailsRowStyle.LOAN_CONDITION_DETAILS_ROW_STYLE_UNSPECIFIED,
-                    PersianDateUtils.getPersianDateByPattern(DateUtils.toDate(detailsDto.getActionDate()),
-                            "yyyy/MM/dd", PersianDateUtils.PERSIAN_LOCALE)
-            )
-        );
-
+        var detailRows = buildDetailsRows(requestId, detailsDto, accountInfo , detailsDto.getLoanApplicationReference());
 
         var detailsBuilder = LoanApplicationGuaranteeDetails.newBuilder();
         List<HintKey> hintKeys = determineHintKeysToShowInPage(detailsDto);
@@ -164,6 +149,8 @@ public class GuaranteeServiceImpl implements GuaranteeService {
             hintKeys.add(HintKey.GUARANTEE_REQUEST_REJECTED_BY_YOU);
         } else if (GuaranteeDetailsDTO.GuarantorStatus.REMOVED.equals(detailsDto.getGuarantorStatus())) {
             hintKeys.add(HintKey.GUARANTEE_REQUEST_CANCELED_BY_BORROWER);
+        } else if (GuaranteeDetailsDTO.GuarantorStatus.DE_LINKED.equals(detailsDto.getGuarantorStatus())) {
+            hintKeys.add(HintKey.LOAN_GUARANTEED_WAS_SETTLED);
         }
         return hintKeys;
     }
@@ -198,4 +185,50 @@ public class GuaranteeServiceImpl implements GuaranteeService {
             throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_USER_STATUS_IS_NOT_VALID_FOR_REQUESTED_OPERATION);
         }
     }
+
+    public List<LoanConditionDetailsRow.Builder> buildDetailsRows(String requestId, GuaranteeDetailsDTO detailsDto, GetAccountInfoDto accountInfo , String loanApplicationReference) {
+        boolean isSettled = GuaranteeDetailsDTO.GuarantorStatus.DE_LINKED.equals(detailsDto.getGuarantorStatus());
+        boolean isCanceled = GuaranteeDetailsDTO.GuarantorStatus.CANCELED.equals(detailsDto.getGuarantorStatus());
+
+        MessageKey loanAmountMessageKey = MessageKey.LOAN_APPLICATION_DETAILS_GUARANTEE_LOAN_AMOUNT;
+        MessageKey fullNameMessageKey = MessageKey.LOAN_APPLICATION_DETAILS_GUARANTEE_BORROWER_FULL_NAME;
+        MessageKey dateMessageKey = isSettled
+                ? MessageKey.LOAN_APPLICATION_DETAILS_GUARANTEE_SETTLED_DATE
+                : isCanceled
+                ? MessageKey.LOAN_APPLICATION_DETAILS_GUARANTEE_REJECTED_DATE
+                : MessageKey.LOAN_APPLICATION_DETAILS_GUARANTEE_CANCEL_DATE;
+
+        LocalDate actionDate = isSettled
+                ? fetchSettlementDate(requestId, loanApplicationReference)
+                : detailsDto.getActionDate();
+
+        String persianDate = toPersianDate(actionDate);
+        String loanAmount = NumberUtil.convert(detailsDto.getLoanPrincipalAmount(), LocaleContextHolder.getLocale())
+                .concat(MessageUtil.getMessage(MessageKey.IRAN_CURRENCY_WITH_SPACE));
+        String borrowerName = accountInfo.getFullName().trim();
+
+        return List.of(
+                buildRow(loanAmountMessageKey, LoanConditionDetailsRowStyle.LOAN_CONDITION_DETAILS_ROW_STYLE_BOLD, loanAmount),
+                buildRow(fullNameMessageKey, LoanConditionDetailsRowStyle.LOAN_CONDITION_DETAILS_ROW_STYLE_UNSPECIFIED, borrowerName),
+                buildRow(dateMessageKey, LoanConditionDetailsRowStyle.LOAN_CONDITION_DETAILS_ROW_STYLE_UNSPECIFIED, persianDate)
+        );
+    }
+
+    private LocalDate fetchSettlementDate(String requestId, String loanApplicationReference) {
+        LocalDate settlementDate = null;
+        LoanDetailResponseDto loanDetails = loanOriginationFeignHandler.getLoanDetail(requestId, loanApplicationReference);
+        if (loanDetails != null && loanDetails.getLoanStatus().equals(LoanStatusEnum.SETTLED)) {
+            settlementDate = loanDetails.getSettlementDate();
+            log.info("loanApplicationReference={}, SettledDate={}", loanApplicationReference, settlementDate);
+        }
+        return settlementDate;
+    }
+
+    private String toPersianDate(LocalDate date) {
+        return PersianDateUtils.getPersianDateByPattern(
+                DateUtils.toDate(date),
+                "yyyy/MM/dd",
+                PersianDateUtils.PERSIAN_LOCALE);
+    }
+
 }

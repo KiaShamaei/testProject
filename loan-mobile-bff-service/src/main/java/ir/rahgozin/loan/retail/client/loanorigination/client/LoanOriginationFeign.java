@@ -98,5 +98,8 @@ public interface LoanOriginationFeign {
                          @PathVariable("loanApplicationReference") String loanApplicationReference,
                          @PathVariable("guarantorCif") String guarantorCif);
 
+    @GetMapping("api/v1/loans/detail/{loanApplicationReference}")
+    LoanDetailResponseDto getLoanDetail(@RequestHeader("x-request-id") String requestId,
+                                        @PathVariable("loanApplicationReference") String loanApplicationReference);
 
 }

@@ -11,6 +11,8 @@ import java.time.LocalDate;
 @Setter
 @ToString
 public class GuaranteeDetailsDTO {
+    String loanApplicationReference;
+
     BigDecimal loanPrincipalAmount;
 
     String borrowerCif;
