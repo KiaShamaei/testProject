@@ -481,7 +481,6 @@ public class ProductMockHandler {
         conditionTemplate.setDescription("it's a test for condition template");
         conditionTemplate.setType(ConditionTemplate.Type.MAIN);
         conditionTemplate.setState(state);
-        conditionTemplate.setProducts(Set.of(product));
         templates.add(conditionTemplate);
 
         product.setConditionTemplates(templates);

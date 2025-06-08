@@ -13,10 +13,11 @@ import java.util.List;
 @Component
 public class ProductCacheConfig implements ConfigurableCache {
     public static final String PRODUCT_LISTS = "product-lists";
+    public static final String PRODUCT_WITH_TEMPLATES = "product-with-templates";
 
     @Override
     public List<CacheConfigDto> getConfigs() {
-        return List.of(buildProductListCache());
+        return List.of(buildProductListCache(), buildProductTemplatesCache());
     }
 
     private CacheConfigDto buildProductListCache() {
@@ -28,5 +29,15 @@ public class ProductCacheConfig implements ConfigurableCache {
                 .ttlCleanable(Duration.ofDays(1))
                 .valueType(Product.class)
                 .build();
+    }
+
+    private CacheConfigDto buildProductTemplatesCache() {
+        return CacheConfigDto.builder()
+            .name(PRODUCT_WITH_TEMPLATES)
+            .isCollection(false)
+            .ttl(Duration.ofDays(1))
+            .ttlCleanable(Duration.ofDays(1))
+            .valueType(Product.class)
+            .build();
     }
 }
