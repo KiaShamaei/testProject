@@ -63,6 +63,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    @Cacheable(value = ProductCacheConfig.PRODUCT_WITH_TEMPLATES, key = "{#creditProductCode}")
     public Product getByCode(String creditProductCode) {
         return repository.findByCode(creditProductCode).orElseThrow(() ->
             new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));

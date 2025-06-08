@@ -2,7 +2,6 @@ package ir.rahgozin.loan.retail.repository.condition.entity;
 
 import ir.rahgozin.loan.retail.infrastructure.constants.TableConstant;
 import ir.rahgozin.loan.retail.repository.BaseFullAuditable;
-import ir.rahgozin.loan.retail.repository.product.entity.Product;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
@@ -13,9 +12,6 @@ import java.io.Serial;
 import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Set;
-
-import static ir.rahgozin.loan.retail.infrastructure.constants.TableConstant.LR_CONDITION_TEMPLATE_PRODUCT;
 
 @Getter
 @Setter
@@ -48,14 +44,6 @@ public class ConditionTemplate extends BaseFullAuditable {
     @Column(name = "STATE")
     @Enumerated(EnumType.STRING)
     State state;
-
-    @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(
-        name = LR_CONDITION_TEMPLATE_PRODUCT,
-        joinColumns = {@JoinColumn(name = "CONDITION_TEMPLATE_ID")},
-        inverseJoinColumns = @JoinColumn(name = "PRODUCT_ID")
-    )
-    private Set<Product> products;
 
     public enum Type {
         MAIN,
