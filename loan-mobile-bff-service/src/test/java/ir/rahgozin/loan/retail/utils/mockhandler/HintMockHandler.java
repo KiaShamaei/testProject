@@ -491,11 +491,57 @@ public class HintMockHandler {
         hint34.setMessageAlignment(Hint.MessageAlignment.LEADING);
         hint34.setPosition(HintPositionEnum.UNSPECIFIED);
         hint34.setPositionNumber(1);
-        hint34.setPage(Hint.Page.GUARANTEE_DETAILS_PAGE);
+        hint34.setPage(Hint.Page.GUARANTEE_LOAN_DETAILS_PAGE);
         hint34.setState(Hint.State.GENERAL);
         hint34.setHasIcon(true);
 
         hintList.add(hint34);
+
+        Hint hint35 = new Hint();
+        hint35.setId(6L);
+        hint35.setStatus(Hint.HintStatus.ACTIVE);
+        hint35.setKey(HintKey.LOAN_APPLICATION_HAVE_PENALTY);
+        hint35.setType(HintTypeEnum.UNSPECIFIED);
+        hint35.setMessage("wait until other approve hint message");
+        hint35.setAlertLevel(AlertLevelEnum.INFO);
+        hint35.setMessageAlignment(Hint.MessageAlignment.LEADING);
+        hint35.setPosition(HintPositionEnum.UNSPECIFIED);
+        hint35.setPositionNumber(1);
+        hint35.setPage(Hint.Page.GUARANTEE_LOAN_DETAILS_PAGE);
+        hint35.setState(Hint.State.GENERAL);
+        hint35.setHasIcon(true);
+        hintList.add(hint35);
+
+        Hint hint36 = new Hint();
+        hint36.setId(6L);
+        hint36.setStatus(Hint.HintStatus.ACTIVE);
+        hint36.setKey(HintKey.GUARANTEE_MORE_INFO_MESSAGE_ONE);
+        hint36.setType(HintTypeEnum.UNSPECIFIED);
+        hint36.setMessage("wait until other approve hint message");
+        hint36.setAlertLevel(AlertLevelEnum.INFO);
+        hint36.setMessageAlignment(Hint.MessageAlignment.LEADING);
+        hint36.setPosition(HintPositionEnum.UNSPECIFIED);
+        hint36.setPositionNumber(1);
+        hint36.setPage(Hint.Page.GUARANTEE_LOAN_DETAILS_PAGE);
+        hint36.setState(Hint.State.GENERAL);
+        hint36.setHasIcon(true);
+        hintList.add(hint36);
+
+        Hint hint37 = new Hint();
+        hint37.setId(6L);
+        hint37.setStatus(Hint.HintStatus.ACTIVE);
+        hint37.setKey(HintKey.GUARANTEE_MORE_INFO_MESSAGE_TWO);
+        hint37.setType(HintTypeEnum.UNSPECIFIED);
+        hint37.setMessage("wait until other approve hint message");
+        hint37.setAlertLevel(AlertLevelEnum.INFO);
+        hint37.setMessageAlignment(Hint.MessageAlignment.LEADING);
+        hint37.setPosition(HintPositionEnum.UNSPECIFIED);
+        hint37.setPositionNumber(1);
+        hint37.setPage(Hint.Page.GUARANTEE_LOAN_DETAILS_PAGE);
+        hint37.setState(Hint.State.GENERAL);
+        hint37.setHasIcon(true);
+        hintList.add(hint37);
+
         return hintList;
     }
 }

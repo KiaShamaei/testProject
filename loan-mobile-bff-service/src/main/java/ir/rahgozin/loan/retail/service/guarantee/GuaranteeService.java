@@ -8,4 +8,6 @@ public interface GuaranteeService {
     LoanApplicationRejectGuaranteeResponse rejectGuarantee(String requestId, LoanApplicationRejectGuaranteeRequest request);
 
     LoanGetApplicationGuaranteeDetailsResponse getDetails(String requestId, LoanGetApplicationGuaranteeDetailsRequest request);
+
+    LoanGetGuaranteeDetailsResponse getLoanSummaryDetails(String requestId, LoanGetGuaranteeDetailsRequest request);
 }

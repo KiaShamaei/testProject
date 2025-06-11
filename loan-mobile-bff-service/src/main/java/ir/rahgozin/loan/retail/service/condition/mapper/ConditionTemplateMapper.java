@@ -1,6 +1,7 @@
 package ir.rahgozin.loan.retail.service.condition.mapper;
 
 import ir.rahgozin.loan.retail.adapter.loanapplication.model.ReInquiryAvailabilityDto;
+import ir.rahgozin.loan.retail.client.account.model.GetAccountInfoDto;
 import ir.rahgozin.loan.retail.client.party.model.CustomerInfoDTO;
 import ir.rahgozin.loan.retail.infrastructure.utils.GlobalAppInfo;
 import ir.rahgozin.loan.retail.infrastructure.utils.ImageAssetFactory;
@@ -198,4 +199,10 @@ public abstract class ConditionTemplateMapper {
     @ValueMapping(target = "LOAN_CONDITION_DETAILS_ROW_STYLE_BOLD", source = "BOLD")
     @ValueMapping(target = "LOAN_CONDITION_DETAILS_ROW_STYLE_UNSPECIFIED", source = MappingConstants.ANY_UNMAPPED)
     public abstract LoanConditionDetailsRowStyle toLoanConditionDetailsRowStyle(LoanDetailDTO.Style style);
+
+
+    @Named("toPersonName")
+    @Mapping(target = "firstName", source = "firstName")
+    @Mapping(target = "lastName", source = "lastName")
+    public abstract PersonName toPersonName(GetAccountInfoDto getAccountInfoDto);
 }

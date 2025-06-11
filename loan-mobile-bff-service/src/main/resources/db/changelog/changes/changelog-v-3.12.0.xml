@@ -15,5 +15,11 @@
                     'مینیموم ورژن اپ که بعد از آن شماره حساب باید ست شود', 'GENERAL', 'GENERAL', null);
         </sql>
     </changeSet>
+    <changeSet id="update_page_name_update_GUARANTEE_DETAILS_PAGE_to_GUARANTEE_APPLICATION_DETAILS_PAGE" author="n.rashedi">
+        <sql>
+            UPDATE TABLE LR_HINT
+                SET PAGE = 'GUARANTEE_APPLICATION_DETAILS_PAGE' WHERE PAGE='GUARANTEE_DETAILS_PAGE';
+        </sql>
+    </changeSet>
 
 </databaseChangeLog>

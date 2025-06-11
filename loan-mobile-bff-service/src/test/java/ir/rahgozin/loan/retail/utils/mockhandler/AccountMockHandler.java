@@ -14,7 +14,7 @@ import java.util.List;
 @Profile("test")
 public class AccountMockHandler {
 
-    public GetAccountInfoDto mockGetAccountInfoDto() {
+    public static GetAccountInfoDto mockGetAccountInfoDto() {
         GetAccountInfoDto getAccountInfoDto = new GetAccountInfoDto();
         getAccountInfoDto.setFirstName("FirstName");
         getAccountInfoDto.setLastName("LastName");

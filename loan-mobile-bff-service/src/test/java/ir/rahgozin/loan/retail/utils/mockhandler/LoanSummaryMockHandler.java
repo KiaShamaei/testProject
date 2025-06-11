@@ -37,7 +37,9 @@ public class LoanSummaryMockHandler {
         loanSummaryDto.setLoanApplicationReference("LN_test");
         loanSummaryDto.setTotalPaidAmount(BigDecimal.ONE);
         loanSummaryDto.setTotalUnpaidAmount(BigDecimal.TEN);
-        loanSummaryDto.setTotalPenaltyAmount(BigDecimal.ZERO);
+
+        loanSummaryDto.setTotalPenaltyAmount(BigDecimal.TEN);
+
         loanSummaryDto.setTotalPrincipalAmount(BigDecimal.valueOf(7L));
         loanSummaryDto.setHasPartialPaid(false);
         loanSummaryDto.setNumberOfInstallments(12);
@@ -74,7 +76,7 @@ public class LoanSummaryMockHandler {
         loanSummaryDto.setCurrentUnpaidRepaymentAmount(new BigDecimal("3000000"));
         loanSummaryDto.setNumberOfPaidInstallments(0);
         loanSummaryDto.setNumberOfUnpaidInstallments(0);
-        loanSummaryDto.setNumberOfOverdueInstallments(0);
+        loanSummaryDto.setNumberOfOverdueInstallments(1);
         loanSummaryDto.setTotalOverdueAmount(new BigDecimal("0"));
         loanSummaryDto.setTotalUnpaidAmount(new BigDecimal("15000000"));
         loanSummaryDto.setTotalPaidAmount(new BigDecimal("3000000"));
@@ -87,7 +89,7 @@ public class LoanSummaryMockHandler {
         loanSummaryDto.setTotalCommissionAmount(new BigDecimal("0"));
         loanSummaryDto.setTotalPaidCommissionAmount(new BigDecimal("0"));
         loanSummaryDto.setTotalUnpaidCommissionAmount(new BigDecimal("0"));
-        loanSummaryDto.setTotalPenaltyAmount(new BigDecimal("0"));
+        loanSummaryDto.setTotalPenaltyAmount(new BigDecimal("1000"));
         loanSummaryDto.setTotalPaidPenaltyAmount(new BigDecimal("0"));
         loanSummaryDto.setTotalUnpaidPenaltyAmount(new BigDecimal("0"));
         loanSummaryDto.setTotalGrantedPenaltyAmount(new BigDecimal("0"));

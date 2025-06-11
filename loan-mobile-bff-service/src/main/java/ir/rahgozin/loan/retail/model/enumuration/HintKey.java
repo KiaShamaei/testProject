@@ -72,5 +72,12 @@ public enum HintKey {
     // Hints that is shown in guarantee details info page
     GUARANTEE_REQUEST_REJECTED_BY_YOU,
     GUARANTEE_REQUEST_CANCELED_BY_BORROWER,
-    LOAN_REQUEST_CANCELED_BY_BORROWER
+    LOAN_REQUEST_CANCELED_BY_BORROWER,
+
+    //Hints for overdue installment showing to guarantor in guarantee page
+    LOAN_APPLICATION_HAVE_PENALTY,
+    GUARANTEE_MORE_INFO_MESSAGE_ONE,
+    GUARANTEE_MORE_INFO_MESSAGE_TWO,
+
+
 }
