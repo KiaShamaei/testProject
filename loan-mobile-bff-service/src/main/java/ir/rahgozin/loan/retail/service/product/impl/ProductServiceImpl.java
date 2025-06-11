@@ -70,7 +70,6 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    @Cacheable(value = ProductCacheConfig.PRODUCT_LISTS, key = "#root.methodName")
     public List<Product> getAllVisibleProductsByActiveSectionTypes(List<SectionType> sectionTypes) {
         return repository.findAllVisibleProductsByActiveSectionTypes(sectionTypes);
     }

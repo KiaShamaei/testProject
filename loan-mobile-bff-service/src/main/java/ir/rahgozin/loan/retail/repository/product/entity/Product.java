@@ -70,7 +70,7 @@ public class Product implements Serializable {
     @Column(name = "MIN_SUPPORTED_VERSION")
     String minSupportedVersion;
     @JsonBackReference
-    @ManyToMany(fetch = FetchType.EAGER)
+    @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
         name = LR_CONDITION_TEMPLATE_PRODUCT,
         joinColumns = {@JoinColumn(name = "PRODUCT_ID")},
