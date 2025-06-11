@@ -3,11 +3,18 @@ package ir.rahgozin.loan.retail.service.guarantee;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import ir.rahgozin.loan.retail.base.BaseIntegrationTest;
 import ir.rahgozin.loan.retail.base.TestHelper;
+import ir.rahgozin.loan.retail.client.account.model.Account;
 import ir.rahgozin.loan.retail.config.FeignClientsConstant;
+import ir.rahgozin.loan.retail.model.dto.GuaranteeDetailsDTO;
 import ir.rahgozin.loan.retail.model.dto.GuarantorDTO;
+import ir.rahgozin.loan.retail.model.dto.LoanDetailResponseDto;
 import ir.rahgozin.loan.retail.model.dto.LoanGuaranteeDTO;
+import ir.rahgozin.loan.retail.model.enumuration.HintKey;
+import ir.rahgozin.loan.retail.repository.hint.entity.Hint;
 import ir.rahgozin.loan.retail.utils.WireMockFactory;
+import ir.rahgozin.loan.retail.utils.mockhandler.AccountMockHandler;
 import ir.rahgozin.loan.retail.utils.mockhandler.GuaranteeMockHandler;
+import ir.rahgozin.loan.retail.utils.mockhandler.HintMockHandler;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,15 +22,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import solutions.saman.bluebank.LoanApplicationGuarantorStatus;
-import solutions.saman.bluebank.services.LoanApplicationAcceptGuaranteeRequest;
-import solutions.saman.bluebank.services.LoanApplicationAcceptGuaranteeResponse;
-import solutions.saman.bluebank.services.LoanApplicationRejectGuaranteeRequest;
-import solutions.saman.bluebank.services.LoanApplicationRejectGuaranteeResponse;
+import solutions.saman.bluebank.LoanHint;
+import solutions.saman.bluebank.services.*;
 
 import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 @FieldDefaults(level = AccessLevel.PRIVATE)
 class GuaranteeServiceIT extends BaseIntegrationTest {
@@ -33,6 +39,8 @@ class GuaranteeServiceIT extends BaseIntegrationTest {
     @BeforeEach
     void setUp() {
         testHelper.initCifClient(TestHelper.getUSER_CIF());
+        testHelper.saveAllHintsAndTheirProfile();
+
     }
 
     @Test
@@ -90,4 +98,39 @@ class GuaranteeServiceIT extends BaseIntegrationTest {
         assertEquals(loanGuaranteeBeforeReject.getLoanApplicationInfo().getTotalRepaymentAmount().toString(), loanApplicationRejectGuaranteeResponse.getLoanGuarantee().getGuaranteeAmount().getValue().getRawValue());
         assertEquals(LoanApplicationGuarantorStatus.LOAN_APPLICATION_GUARANTOR_STATUS_NOT_APPROVED, loanApplicationRejectGuaranteeResponse.getLoanGuarantee().getGuaranteeStatus().getRawValue());
     }
+    /**
+     * @apiNote
+     * Integration Test Scenario:
+     * GIVEN a LoanGetApplicationGuaranteeDetailsRequest obj with GuaranteeDetailsDTO and "deLinked guarantor"
+     * WHEN call getDetails service
+     * THEN appropriate Date and Hint must return from Loan service
+     */
+    @Test
+    void givenLoanGetApplicationGuaranteeDetailsRequest_whileGuarantorStatusIsDeLinked_thenAppropriateSettledDateMustReturn() throws JsonProcessingException {
+
+        GuaranteeDetailsDTO guaranteeDetailsDTO = GuaranteeMockHandler.mockGuaranteeDetailsDTOWithDeLinkedGuarantor();
+
+        WireMockFactory.stubForGetRequestMatching(FeignClientsConstant.LOAN_GUARANTEE_DETAILS.replace("{guaranteeId}", "1234567890"),
+                guaranteeDetailsDTO, HttpStatus.OK);
+        Account account = AccountMockHandler.mockAccount();
+        WireMockFactory.stubForPostRequest(FeignClientsConstant.ACCOUNT_POST_CUSTOMER_INQUIRY,
+                account, HttpStatus.OK);
+
+        LoanGetApplicationGuaranteeDetailsRequest request = LoanGetApplicationGuaranteeDetailsRequest.newBuilder()
+                .setGuaranteeId("1234567890").build();
+
+        String requestId = UUID.randomUUID().toString();
+
+        LoanDetailResponseDto loanDetailResponse = GuaranteeMockHandler.mockLoanDetailResponse();
+        WireMockFactory.stubForGetRequestMatching(FeignClientsConstant.LOAN_GUARANTEE_DETAILS_WITH_SETTLED_DATE.replace("{loanApplicationReference}", "1234567890"),
+                loanDetailResponse, HttpStatus.OK);
+
+        LoanGetApplicationGuaranteeDetailsResponse response = guaranteeService.getDetails(requestId, request);
+        assertNotNull(response.getDetails().getDetailsRows(2).getValue());
+
+        List<LoanHint> hints = response.getDetails().getHintsList();
+        Hint expectedHint = HintMockHandler.mockHintList().stream().filter(hint -> hint.getKey().equals(HintKey.LOAN_GUARANTEED_WAS_SETTLED)).findFirst().get();
+        assertEquals(expectedHint.getMessage(), hints.get(0).getMessage());
+    }
+
 }

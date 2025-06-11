@@ -480,6 +480,22 @@ public class HintMockHandler {
         hint33.setState(Hint.State.GENERAL);
         hint33.setHasIcon(true);
         hintList.add(hint33);
+
+        Hint hint34 = new Hint();
+        hint34.setId(6L);
+        hint34.setStatus(Hint.HintStatus.ACTIVE);
+        hint34.setKey(HintKey.LOAN_GUARANTEED_WAS_SETTLED);
+        hint34.setType(HintTypeEnum.UNSPECIFIED);
+        hint34.setMessage("wait until other approve hint message");
+        hint34.setAlertLevel(AlertLevelEnum.INFO);
+        hint34.setMessageAlignment(Hint.MessageAlignment.LEADING);
+        hint34.setPosition(HintPositionEnum.UNSPECIFIED);
+        hint34.setPositionNumber(1);
+        hint34.setPage(Hint.Page.GUARANTEE_DETAILS_PAGE);
+        hint34.setState(Hint.State.GENERAL);
+        hint34.setHasIcon(true);
+
+        hintList.add(hint34);
         return hintList;
     }
 }
