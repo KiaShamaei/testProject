@@ -132,4 +132,16 @@ public class GuaranteeMockHandler {
         loanDetailResponse.setLoanAccountNumber("1234567890");
         return loanDetailResponse;
     }
-}
+
+    public static GuaranteeDetailsDTO mockGetGuaranteeDetailsDTO() {
+        GuaranteeDetailsDTO guaranteeDetailsDTO = new GuaranteeDetailsDTO();
+        guaranteeDetailsDTO.setLoanApplicationReference("12345678");
+        guaranteeDetailsDTO.setActionDate(LocalDate.of(2025, 6, 9));
+        guaranteeDetailsDTO.setLoanApplicationStatus(GuaranteeDetailsDTO.LoanApplicationStatusEnum.ESTABLISHED);
+        guaranteeDetailsDTO.setLoanPrincipalAmount(new BigDecimal(120000000));
+        return guaranteeDetailsDTO;
+    }
+
+    }
+
+

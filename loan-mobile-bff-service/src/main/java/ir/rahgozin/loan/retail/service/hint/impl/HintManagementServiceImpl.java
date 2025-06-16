@@ -50,6 +50,13 @@ public class HintManagementServiceImpl implements HintManagementService {
                 .toList();
     }
 
+    @Override
+    public List<Hint> getHintsByKeysInAndDetailPagesIn(List<HintKey> keys, List<Hint.Page> pages) {
+        return hintProfileService.getHintsByPages(pages)
+                .stream().filter(hint -> keys.contains(hint.getKey()))
+                .toList();
+    }
+
     private List<Hint> filterHintsByProductStateCheckingAndKeysIn(List<Hint> hints, Product product, ProductStatusDto productStatusDto,
                                                                   List<HintKey> hintKeys) {
         if (hints.isEmpty()) {
