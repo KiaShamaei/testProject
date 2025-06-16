@@ -44,4 +44,23 @@ public class BFFConfigurationMockHandler {
         bffConfiguration.setGroupType(ConfigGroupType.GENERAL);
         return bffConfiguration;
     }
+    public BFFConfiguration mockBFFConfigurationForLOAN_GUARANTEE_DETAILS_PAGE_DEEP_LINK() {
+        BFFConfiguration bffConfiguration = new BFFConfiguration();
+        bffConfiguration.setId(1L);
+        bffConfiguration.setKey(BFFConfigurationEnum.LOAN_GUARANTEE_DETAILS_PAGE_DEEP_LINK);
+        bffConfiguration.setValue("blubank://app/navigate?page=loan/application/guarantee/details&guarantee_id={{ guarantee.id }}");
+        bffConfiguration.setGroupType(ConfigGroupType.GENERAL);
+        bffConfiguration.setGroupKey("GENERAL");
+        return bffConfiguration;
+    }
+
+    public BFFConfiguration mockBFFConfigurationForGUARANTEE_TEMPLATE_PAGE_DEEP_LINK() {
+        BFFConfiguration bffConfiguration = new BFFConfiguration();
+        bffConfiguration.setId(1L);
+        bffConfiguration.setKey(BFFConfigurationEnum.GUARANTEE_TEMPLATE_PAGE_DEEP_LINK);
+        bffConfiguration.setValue("blubank://app/navigate?page=loan/guarantee/details&guarantee_id={{ guarantee.id }}");
+        bffConfiguration.setGroupType(ConfigGroupType.GENERAL);
+        bffConfiguration.setGroupKey("GENERAL");
+        return bffConfiguration;
+    }
 }

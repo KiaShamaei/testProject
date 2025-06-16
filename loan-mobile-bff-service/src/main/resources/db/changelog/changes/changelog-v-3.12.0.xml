@@ -11,14 +11,38 @@
         <sql>
             INSERT INTO LR_CONFIGURATION (ID, CREATED_BY, CREATED_DATE, LAST_MODIFIED_BY, LAST_MODIFIED_DATE, KEY,
                                           VALUE, DESCRIPTION, VALUE_TYPE, GROUP_TYPE, GROUP_KEY)
-            VALUES (LR_CONFIGURATION_SEQUENCE.nextval, 1, sysdate, 1, sysdate, 'APP_MIN_VERSION_REQUIRED_FOR_GETTING_ACCOUNT_NUMBER', '3.6.0',
+            VALUES (LR_CONFIGURATION_SEQUENCE.nextval, 1, sysdate, 1, sysdate,
+                    'APP_MIN_VERSION_REQUIRED_FOR_GETTING_ACCOUNT_NUMBER', '3.6.0',
                     'مینیموم ورژن اپ که بعد از آن شماره حساب باید ست شود', 'GENERAL', 'GENERAL', null);
         </sql>
     </changeSet>
-    <changeSet id="update_page_name_update_GUARANTEE_DETAILS_PAGE_to_GUARANTEE_APPLICATION_DETAILS_PAGE" author="n.rashedi">
+
+    <changeSet id="update_page_name_update_GUARANTEE_DETAILS_PAGE_to_GUARANTEE_APPLICATION_DETAILS_PAGE"
+               author="n.rashedi">
         <sql>
             UPDATE TABLE LR_HINT
-                SET PAGE = 'GUARANTEE_APPLICATION_DETAILS_PAGE' WHERE PAGE='GUARANTEE_DETAILS_PAGE';
+            SET PAGE = 'GUARANTEE_APPLICATION_DETAILS_PAGE'
+            WHERE PAGE = 'GUARANTEE_DETAILS_PAGE';
+        </sql>
+    </changeSet>
+
+    <changeSet id="insert_guarantee_template_deeplink_into_LR_CONFIGURATION" author="n.rashedi">
+        <sql>
+            INSERT INTO LR_CONFIGURATION (ID, CREATED_BY, CREATED_DATE, LAST_MODIFIED_BY, LAST_MODIFIED_DATE, KEY,
+                                          VALUE, DESCRIPTION, VALUE_TYPE, GROUP_TYPE, GROUP_KEY)
+            VALUES (LR_CONFIGURATION_SEQUENCE.nextval, 1, sysdate, 1, sysdate,
+                    'GUARANTEE_TEMPLATE_PAGE_DEEP_LINK', 'loan/guarantee/sections&amp;guarantee_id={{loanGuaranteeRequest.guaranteeId}}',
+                    'guarantee template deeplink', 'GENERAL', 'GENERAL', null);
+        </sql>
+    </changeSet>
+
+    <changeSet id="insert_loan_guarantee_details_deeplink_into_LR_CONFIGURATION" author="n.rashedi">
+        <sql>
+            INSERT INTO LR_CONFIGURATION (ID, CREATED_BY, CREATED_DATE, LAST_MODIFIED_BY, LAST_MODIFIED_DATE, KEY,
+                                          VALUE, DESCRIPTION, VALUE_TYPE, GROUP_TYPE, GROUP_KEY)
+            VALUES (LR_CONFIGURATION_SEQUENCE.nextval, 1, sysdate, 1, sysdate,
+                    'LOAN_GUARANTEE_DETAILS_PAGE_DEEP_LINK', 'loan/guarantee/details&amp;guarantee_id={{loanGuaranteeRequest.guaranteeId}}',
+                    'loan guarantee details deeplink', 'GENERAL', 'GENERAL', null);
         </sql>
     </changeSet>
 

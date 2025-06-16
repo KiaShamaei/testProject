@@ -141,7 +141,8 @@ public class SectionInquiryServiceImpl implements SectionInquiryService {
 
                 guaranteeRequests.forEach(loanGuaranteeRequestDTO -> {
                     LoanGuarantee loanGuarantee = loanGuaranteeAdapter.adaptLoanGuaranteeRequest(loanGuaranteeRequestDTO);
-                    sectionBuilder.addItems(SectionItem.newBuilder().setGuarantee(loanGuarantee));
+                    SectionItem.Builder guarantee = SectionItem.newBuilder().setGuarantee(loanGuarantee);
+                    sectionBuilder.addItems(guarantee);
                 });
             }
             finalSections.add(sectionBuilder.build());
