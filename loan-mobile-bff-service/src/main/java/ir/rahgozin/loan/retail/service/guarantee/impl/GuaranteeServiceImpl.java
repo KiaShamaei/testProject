@@ -57,12 +57,10 @@ public class GuaranteeServiceImpl implements GuaranteeService {
     HintManagementService hintManagementService;
     HintMapper hintMapper;
     LoanEstablishmentFeignHandler loanEstablishmentFeignHandler;
-    final PartyFeignHandler partyFeignHandler;
+    PartyFeignHandler partyFeignHandler;
     ConditionTemplateMapper conditionTemplateMapper;
-    final ImageAssetFactory imageAssetFactory;
-    final GlobalAppInfo globalAppInfo;
-
-
+    ImageAssetFactory imageAssetFactory;
+    GlobalAppInfo globalAppInfo;
 
     static final List<GuarantorDTO.GuarantorStatus> VALID_STATUSES_TO_ACCEPT = List.of(GuarantorDTO.GuarantorStatus.NOT_APPROVED,
         GuarantorDTO.GuarantorStatus.WAITING_FOR_APPROVE);
@@ -111,7 +109,6 @@ public class GuaranteeServiceImpl implements GuaranteeService {
 
         log.info("adapting loan guarantee-reject to loan guarantee as protobuf");
         LoanGuarantee adaptedLoanGuarantee = loanGuaranteeAdapter.adaptLoanGuaranteeDTO(rejectGuaranteeResponse);
-
         return LoanApplicationRejectGuaranteeResponse.newBuilder().setLoanGuarantee(adaptedLoanGuarantee).setContext(protoMapperUtil.buildResponseContext(request.getContext().getRequestId())).build();
     }
 
@@ -132,7 +129,7 @@ public class GuaranteeServiceImpl implements GuaranteeService {
                 });
 
         log.info("Build detail rows");
-        var detailRows = buildDetailsRows(requestId, detailsDto, accountInfo , detailsDto.getLoanApplicationReference());
+        var detailRows = buildDetailsRows(requestId, detailsDto, accountInfo, detailsDto.getLoanApplicationReference());
 
         var detailsBuilder = LoanApplicationGuaranteeDetails.newBuilder();
         List<HintKey> hintKeys = determineHintKeysToShowInPage(detailsDto);
@@ -146,6 +143,45 @@ public class GuaranteeServiceImpl implements GuaranteeService {
         detailRows.forEach(detailsBuilder::addDetailsRows);
         detailsBuilder.setTitle(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_DETAILS_GUARANTEE_TITLE));
         return LoanGetApplicationGuaranteeDetailsResponse.newBuilder()
+            .setContext(protoMapperUtil.buildResponseContext(request.getContext().getRequestId()))
+            .setDetails(detailsBuilder)
+            .build();
+    }
+
+    @Override
+    public LoanGetGuaranteeDetailsResponse getLoanSummaryDetails(String requestId, LoanGetGuaranteeDetailsRequest request) {
+        var guaranteeId = request.getGuaranteeId();
+        log.info("Getting loan guarantee details of guaranteeId: {}", guaranteeId);
+
+        GuaranteeDetailsDTO detailsDto = loanOriginationFeignHandler.getLoanGuaranteeDetails(requestId, guaranteeId);
+        log.info("Details of guarantee by info: {}", detailsDto);
+
+        LoanSummaryDto loanSummary =
+                loanEstablishmentFeignHandler.getLoanSummaryByReferenceNumber(detailsDto.getLoanApplicationReference())
+                        .orElse(null);
+
+        log.info("Retrieve guarantee details by loanSummaryDto by loanApplicationReference : {}", detailsDto.getLoanApplicationReference());
+        LoanGuaranteeDetails.Builder detailsBuilder = LoanGuaranteeDetails.newBuilder();
+        List<HintKey> hintKeys = new ArrayList<>();
+        if (loanSummary != null) {
+            log.info("Build guarantee details");
+            detailsBuilder = buildGuaranteeDetails(detailsDto, loanSummary);
+            hintKeys = determineHintKeysToShowInGuaranteeDetails(loanSummary);
+        }
+
+        CustomerInfoDTO customerInfoDTO = getBorrowerInfo(detailsDto.getBorrowerCif());
+        Person person = conditionTemplateMapper.toPerson(customerInfoDTO);
+        detailsBuilder.setBorrower(person);
+
+        if (!hintKeys.isEmpty()) {
+            List<Hint> hints = hintManagementService.getHintsByKeysInAndPagesIn(
+                    hintKeys, List.of(Hint.Page.GUARANTEE_LOAN_DETAILS_PAGE));
+            hints.stream()
+                    .map(hintMapper::mapLoanHint)
+                    .forEach(detailsBuilder::addHints);
+        }
+
+        return LoanGetGuaranteeDetailsResponse.newBuilder()
             .setContext(protoMapperUtil.buildResponseContext(request.getContext().getRequestId()))
             .setDetails(detailsBuilder)
             .build();
@@ -169,10 +205,10 @@ public class GuaranteeServiceImpl implements GuaranteeService {
     private List<HintKey> determineHintKeysToShowInGuaranteeDetails(LoanSummaryDto loanSummaryDto) {
         List<HintKey> hintKeys = new ArrayList<>();
         if (loanSummaryDto.getNumberOfOverdueInstallments() != null && loanSummaryDto.getNumberOfOverdueInstallments() > 0) {
-            hintKeys.add(HintKey.LOAN_APPLICATION_HAVE_PENALTY);
+            hintKeys.add(HintKey.GUARANTEED_LOAN_OVERDUE);
         }
-        hintKeys.add(HintKey.GUARANTEE_MORE_INFO_MESSAGE_ONE);
-        hintKeys.add(HintKey.GUARANTEE_MORE_INFO_MESSAGE_TWO);
+        hintKeys.add(HintKey.GUARANTEED_LOAN_MORE_INFO_MESSAGE_ONE);
+        hintKeys.add(HintKey.GUARANTEED_LOAN_MORE_INFO_MESSAGE_TWO);
         return hintKeys;
     }
 
@@ -207,50 +243,7 @@ public class GuaranteeServiceImpl implements GuaranteeService {
         }
     }
 
-    @Override
-    public LoanGetGuaranteeDetailsResponse getLoanSummaryDetails(String requestId, LoanGetGuaranteeDetailsRequest request) {
-        var guaranteeId = request.getGuaranteeId();
-        log.info("Getting installments details of guaranteeId: {}", guaranteeId);
-
-        GuaranteeDetailsDTO detailsDto = loanOriginationFeignHandler.getLoanGuaranteeDetails(requestId, guaranteeId);
-        log.info("Details of guarantee by info: {}", detailsDto);
-
-        LoanSummaryDto loanSummary =
-                        loanEstablishmentFeignHandler.getLoanSummaryByReferenceNumber(detailsDto.getLoanApplicationReference())
-                .orElseThrow(() -> {
-                    log.error("loanSummaryDto is null after calling getLoanSummaryByReferenceNumber service");
-                    throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_REQUIRED_ACCOUNT_NUMBER_IS_NOT_PROVIDED);
-                });
-
-        log.info("Retrieve guarantee details by loanSummaryDto by loanApplicationReference : {}", detailsDto.getLoanApplicationReference());
-        LoanGuaranteeDetails.Builder detailsBuilder = LoanGuaranteeDetails.newBuilder();
-        if (loanSummary != null) {
-            log.info("Build guarantee details");
-            detailsBuilder = buildGuaranteeDetails( detailsDto, loanSummary);
-        }
-
-        log.info("Retrieve customerInfoDTO");
-        CustomerInfoDTO customerInfoDTO = getBorrowerInfo(detailsDto.getBorrowerCif());
-        Person person = conditionTemplateMapper.toPerson(customerInfoDTO);
-
-        detailsBuilder.setBorrower(person);
-
-        List<HintKey> hintKeys = determineHintKeysToShowInGuaranteeDetails(loanSummary);
-
-        if (!hintKeys.isEmpty()) {
-            List<Hint> hints = hintManagementService.getHintsByKeysInAndDetailPagesIn(
-                    hintKeys, List.of(Hint.Page.GUARANTEE_LOAN_DETAILS_PAGE));
-            hints.stream()
-                    .map(hintMapper::mapLoanHint)
-                    .forEach(detailsBuilder::addHints);
-        }
-
-        return LoanGetGuaranteeDetailsResponse.newBuilder()
-                .setContext(protoMapperUtil.buildResponseContext(request.getContext().getRequestId()))
-                .setDetails(detailsBuilder)
-                .build();
-    }
-    public List<LoanConditionDetailsRow.Builder> buildDetailsRows(String requestId, GuaranteeDetailsDTO detailsDto, GetAccountInfoDto accountInfo , String loanApplicationReference) {
+    public List<LoanConditionDetailsRow.Builder> buildDetailsRows(String requestId, GuaranteeDetailsDTO detailsDto, GetAccountInfoDto accountInfo, String loanApplicationReference) {
         boolean isSettled = GuaranteeDetailsDTO.GuarantorStatus.DE_LINKED.equals(detailsDto.getGuarantorStatus());
         boolean isCanceled = GuaranteeDetailsDTO.GuarantorStatus.CANCELED.equals(detailsDto.getGuarantorStatus());
 
@@ -293,6 +286,7 @@ public class GuaranteeServiceImpl implements GuaranteeService {
                 "yyyy/MM/dd",
                 PersianDateUtils.PERSIAN_LOCALE);
     }
+
     private LoanGuaranteeDetails.Builder buildGuaranteeDetails(GuaranteeDetailsDTO detailsDto, LoanSummaryDto loanSummary) {
         LoanGuaranteeAmounts amounts = LoanGuaranteeAmounts.newBuilder()
                 .setInstallmentAmount(protoMapperUtil.mapAmount(loanSummary.getCurrentUnpaidRepaymentAmount()))
@@ -312,21 +306,21 @@ public class GuaranteeServiceImpl implements GuaranteeService {
         );
 
         return LoanGuaranteeDetails.newBuilder()
-                .setTitle(MessageKey.LOAN_APPLICATION_DETAILS_GUARANTEE_TITLE.getKey())
+                .setTitle(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_DETAILS_GUARANTEE_TITLE))
                 .setIcon(guaranteeIcon)
                 .setOverDueInstallmentCount(loanSummary.getNumberOfOverdueInstallments())
                 .setTotalInstallmentCount(loanSummary.getNumberOfInstallments())
                 .setPaidInstallmentCount(loanSummary.getNumberOfPaidInstallments())
-                .setAutoRepaymentIntervalText(StringMapperUtil.formatToOrdinalDate(loanSummary.getNextRepaymentDate()))
+                .setAutoRepaymentIntervalText(StringMapperUtil.generatePersianOrdinalNumberWithTh(loanSummary.getDisburseDate()))
                 .setAmounts(amounts)
                 .setContractNumber(detailsDto.getLoanApplicationReference() + "/")
                 .setDates(dates);
     }
 
-
     private CustomerInfoDTO getBorrowerInfo(String borrowerCif) {
-
+        log.info("Retrieve borrower info by cif: {}", borrowerCif);
         return Optional.ofNullable(partyFeignHandler.getCustomerInfo(borrowerCif))
                 .orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));
     }
+
 }

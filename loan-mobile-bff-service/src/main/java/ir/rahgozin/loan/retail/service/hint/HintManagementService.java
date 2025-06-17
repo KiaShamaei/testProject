@@ -15,5 +15,4 @@ public interface HintManagementService {
 
     List<Hint> getHintsByKeysInAndPagesIn(List<HintKey> keys, List<Hint.Page> pages);
 
-    List<Hint> getHintsByKeysInAndDetailPagesIn(List<HintKey> keys, List<Hint.Page> pages);
 }

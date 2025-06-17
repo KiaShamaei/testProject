@@ -6,6 +6,7 @@ import ir.rahgozin.loan.retail.base.BaseUnitTest;
 import ir.rahgozin.loan.retail.base.TestHelper;
 import ir.rahgozin.loan.retail.infrastructure.utils.GlobalAppInfo;
 import ir.rahgozin.loan.retail.infrastructure.utils.ImageAssetFactory;
+import ir.rahgozin.loan.retail.infrastructure.utils.PlaceHolderUtil;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtilImpl;
 import ir.rahgozin.loan.retail.model.dto.GuarantorDTO;
 import ir.rahgozin.loan.retail.model.dto.LoanGuaranteeDTO;
@@ -41,7 +42,8 @@ import static org.mockito.Mockito.when;
         LoanGuaranteeAdapterImpl.class,
         ProtoMapperUtilImpl.class,
         GuarantorMapperImpl.class,
-        BFFConfigurationMockHandler.class
+        BFFConfigurationMockHandler.class,
+        PlaceHolderUtil.class
 
 })
 class LoanGuaranteeAdapterImplTest extends BaseUnitTest {
@@ -52,11 +54,11 @@ class LoanGuaranteeAdapterImplTest extends BaseUnitTest {
     @MockBean
     GlobalAppInfo globalAppInfo;
     @Autowired
-    private BFFConfigurationMockHandler bffConfigurationMockHandler;
+    BFFConfigurationMockHandler bffConfigurationMockHandler;
+    @MockBean
+    BFFConfigurationService bffConfigurationService;
 
     MockedStatic<SecurityUtils> securityUtilsMockedStatic;
-    @MockBean
-    private BFFConfigurationService bffConfigurationService;
 
 
     @BeforeEach
@@ -74,9 +76,9 @@ class LoanGuaranteeAdapterImplTest extends BaseUnitTest {
     void givenLoanGuaranteeRequest_whileGuarantorStatusIsWaitingForApprove_thenValidateAdaptedLoanGuarantee() {
         LoanGuaranteeRequestDTO loanGuaranteeRequestDTO = GuaranteeMockHandler.mockLoanGuaranteeRequestList(GuarantorDTO.GuarantorStatus.WAITING_FOR_APPROVE).get(0);
 
-        Mockito.when(bffConfigurationService.get(any(BFFConfigurationEnum.class)))
+        Mockito.when(bffConfigurationService.getGeneralConfig(any(BFFConfigurationEnum.class)))
                 .thenReturn(bffConfigurationMockHandler.mockBFFConfigurationForLOAN_GUARANTEE_DETAILS_PAGE_DEEP_LINK());
-        Mockito.when(bffConfigurationService.get(any(BFFConfigurationEnum.class)))
+        Mockito.when(bffConfigurationService.getGeneralConfig(any(BFFConfigurationEnum.class)))
                 .thenReturn(bffConfigurationMockHandler.mockBFFConfigurationForGUARANTEE_TEMPLATE_PAGE_DEEP_LINK());
 
         LoanGuarantee adaptedLoanGuarantee = loanGuaranteeAdapter.adaptLoanGuaranteeRequest(loanGuaranteeRequestDTO);

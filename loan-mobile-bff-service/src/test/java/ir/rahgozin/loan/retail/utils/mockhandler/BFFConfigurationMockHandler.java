@@ -47,8 +47,9 @@ public class BFFConfigurationMockHandler {
     public BFFConfiguration mockBFFConfigurationForLOAN_GUARANTEE_DETAILS_PAGE_DEEP_LINK() {
         BFFConfiguration bffConfiguration = new BFFConfiguration();
         bffConfiguration.setId(1L);
+        bffConfiguration.setDescription("test");
         bffConfiguration.setKey(BFFConfigurationEnum.LOAN_GUARANTEE_DETAILS_PAGE_DEEP_LINK);
-        bffConfiguration.setValue("blubank://app/navigate?page=loan/application/guarantee/details&guarantee_id={{ guarantee.id }}");
+        bffConfiguration.setValue("loan/guarantee/details&guarantee_id={{loanGuaranteeRequest.guaranteeId}}");
         bffConfiguration.setGroupType(ConfigGroupType.GENERAL);
         bffConfiguration.setGroupKey("GENERAL");
         return bffConfiguration;
@@ -57,10 +58,12 @@ public class BFFConfigurationMockHandler {
     public BFFConfiguration mockBFFConfigurationForGUARANTEE_TEMPLATE_PAGE_DEEP_LINK() {
         BFFConfiguration bffConfiguration = new BFFConfiguration();
         bffConfiguration.setId(1L);
+        bffConfiguration.setDescription("test");
         bffConfiguration.setKey(BFFConfigurationEnum.GUARANTEE_TEMPLATE_PAGE_DEEP_LINK);
-        bffConfiguration.setValue("blubank://app/navigate?page=loan/guarantee/details&guarantee_id={{ guarantee.id }}");
+        bffConfiguration.setValue("loan/guarantee/sections&guarantee_id={{loanGuaranteeRequest.guaranteeId}}");
         bffConfiguration.setGroupType(ConfigGroupType.GENERAL);
         bffConfiguration.setGroupKey("GENERAL");
         return bffConfiguration;
     }
+
 }

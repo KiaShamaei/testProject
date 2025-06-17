@@ -52,7 +52,7 @@ application:
       grayListProduct: products/gray-list/
       creditState: credit-states/
       loanApplicationProcesses: loan-application-processes/
-      guarantee-image: Guarantee/
+      guarantee-image: Guarantee
     redis:
       cluster:
         enable: false

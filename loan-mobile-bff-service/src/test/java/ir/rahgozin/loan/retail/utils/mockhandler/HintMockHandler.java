@@ -491,7 +491,7 @@ public class HintMockHandler {
         hint34.setMessageAlignment(Hint.MessageAlignment.LEADING);
         hint34.setPosition(HintPositionEnum.UNSPECIFIED);
         hint34.setPositionNumber(1);
-        hint34.setPage(Hint.Page.GUARANTEE_LOAN_DETAILS_PAGE);
+        hint34.setPage(Hint.Page.GUARANTEE_APPLICATION_DETAILS_PAGE);
         hint34.setState(Hint.State.GENERAL);
         hint34.setHasIcon(true);
 
@@ -500,7 +500,7 @@ public class HintMockHandler {
         Hint hint35 = new Hint();
         hint35.setId(6L);
         hint35.setStatus(Hint.HintStatus.ACTIVE);
-        hint35.setKey(HintKey.LOAN_APPLICATION_HAVE_PENALTY);
+        hint35.setKey(HintKey.GUARANTEED_LOAN_OVERDUE);
         hint35.setType(HintTypeEnum.UNSPECIFIED);
         hint35.setMessage("wait until other approve hint message");
         hint35.setAlertLevel(AlertLevelEnum.INFO);
@@ -515,7 +515,7 @@ public class HintMockHandler {
         Hint hint36 = new Hint();
         hint36.setId(6L);
         hint36.setStatus(Hint.HintStatus.ACTIVE);
-        hint36.setKey(HintKey.GUARANTEE_MORE_INFO_MESSAGE_ONE);
+        hint36.setKey(HintKey.GUARANTEED_LOAN_MORE_INFO_MESSAGE_ONE);
         hint36.setType(HintTypeEnum.UNSPECIFIED);
         hint36.setMessage("wait until other approve hint message");
         hint36.setAlertLevel(AlertLevelEnum.INFO);
@@ -530,7 +530,7 @@ public class HintMockHandler {
         Hint hint37 = new Hint();
         hint37.setId(6L);
         hint37.setStatus(Hint.HintStatus.ACTIVE);
-        hint37.setKey(HintKey.GUARANTEE_MORE_INFO_MESSAGE_TWO);
+        hint37.setKey(HintKey.GUARANTEED_LOAN_MORE_INFO_MESSAGE_TWO);
         hint37.setType(HintTypeEnum.UNSPECIFIED);
         hint37.setMessage("wait until other approve hint message");
         hint37.setAlertLevel(AlertLevelEnum.INFO);

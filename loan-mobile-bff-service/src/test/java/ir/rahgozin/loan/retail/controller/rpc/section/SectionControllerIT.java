@@ -49,7 +49,6 @@ class SectionControllerIT extends BaseIntegrationTest {
     void setUp() {
         testHelper.initCifClient(testHelper.getUSER_CIF());
         testHelper.saveAllHintsAndTheirProfile();
-        testHelper.saveRequiredConfigs();
         testHelper.saveSectionsAndProducts(false, false);
     }
 
