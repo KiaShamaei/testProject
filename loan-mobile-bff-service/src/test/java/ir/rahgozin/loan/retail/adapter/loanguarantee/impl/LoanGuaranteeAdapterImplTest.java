@@ -6,11 +6,15 @@ import ir.rahgozin.loan.retail.base.BaseUnitTest;
 import ir.rahgozin.loan.retail.base.TestHelper;
 import ir.rahgozin.loan.retail.infrastructure.utils.GlobalAppInfo;
 import ir.rahgozin.loan.retail.infrastructure.utils.ImageAssetFactory;
+import ir.rahgozin.loan.retail.infrastructure.utils.PlaceHolderUtil;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtilImpl;
 import ir.rahgozin.loan.retail.model.dto.GuarantorDTO;
 import ir.rahgozin.loan.retail.model.dto.LoanGuaranteeDTO;
 import ir.rahgozin.loan.retail.model.dto.LoanGuaranteeRequestDTO;
+import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.retail.model.mapper.GuarantorMapperImpl;
+import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
+import ir.rahgozin.loan.retail.utils.mockhandler.BFFConfigurationMockHandler;
 import ir.rahgozin.loan.retail.utils.mockhandler.GuaranteeMockHandler;
 import ir.rahgozin.loan.retail.utils.mockhandler.ImageAssetFactoryMockHandler;
 import lombok.AccessLevel;
@@ -19,6 +23,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
@@ -27,6 +32,7 @@ import solutions.saman.bluebank.LoanGuarantee;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
@@ -36,6 +42,9 @@ import static org.mockito.Mockito.when;
         LoanGuaranteeAdapterImpl.class,
         ProtoMapperUtilImpl.class,
         GuarantorMapperImpl.class,
+        BFFConfigurationMockHandler.class,
+        PlaceHolderUtil.class
+
 })
 class LoanGuaranteeAdapterImplTest extends BaseUnitTest {
     @Autowired
@@ -44,6 +53,10 @@ class LoanGuaranteeAdapterImplTest extends BaseUnitTest {
     ImageAssetFactory imageAssetFactory;
     @MockBean
     GlobalAppInfo globalAppInfo;
+    @Autowired
+    BFFConfigurationMockHandler bffConfigurationMockHandler;
+    @MockBean
+    BFFConfigurationService bffConfigurationService;
 
     MockedStatic<SecurityUtils> securityUtilsMockedStatic;
 
@@ -62,6 +75,11 @@ class LoanGuaranteeAdapterImplTest extends BaseUnitTest {
     @Test
     void givenLoanGuaranteeRequest_whileGuarantorStatusIsWaitingForApprove_thenValidateAdaptedLoanGuarantee() {
         LoanGuaranteeRequestDTO loanGuaranteeRequestDTO = GuaranteeMockHandler.mockLoanGuaranteeRequestList(GuarantorDTO.GuarantorStatus.WAITING_FOR_APPROVE).get(0);
+
+        Mockito.when(bffConfigurationService.getGeneralConfig(any(BFFConfigurationEnum.class)))
+                .thenReturn(bffConfigurationMockHandler.mockBFFConfigurationForLOAN_GUARANTEE_DETAILS_PAGE_DEEP_LINK());
+        Mockito.when(bffConfigurationService.getGeneralConfig(any(BFFConfigurationEnum.class)))
+                .thenReturn(bffConfigurationMockHandler.mockBFFConfigurationForGUARANTEE_TEMPLATE_PAGE_DEEP_LINK());
 
         LoanGuarantee adaptedLoanGuarantee = loanGuaranteeAdapter.adaptLoanGuaranteeRequest(loanGuaranteeRequestDTO);
 

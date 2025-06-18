@@ -9,12 +9,10 @@ import ir.rahgozin.loan.retail.config.FeignClientsConstant;
 import ir.rahgozin.loan.retail.model.dto.GuaranteeDetailsDTO;
 import ir.rahgozin.loan.retail.model.dto.LoanSummaryDto;
 import ir.rahgozin.loan.retail.model.enumuration.HintKey;
-import ir.rahgozin.loan.retail.service.hint.HintManagementService;
 import ir.rahgozin.loan.retail.utils.WireMockFactory;
 import ir.rahgozin.loan.retail.utils.mockhandler.GuaranteeMockHandler;
 import ir.rahgozin.loan.retail.utils.mockhandler.LoanSummaryMockHandler;
 import ir.rahgozin.loan.retail.utils.mockhandler.PartyMockHandler;
-import org.junit.Assert;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,35 +20,37 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.HttpStatus;
 import solutions.saman.bluebank.services.LoanGetGuaranteeDetailsRequest;
 import solutions.saman.bluebank.services.LoanGetGuaranteeDetailsResponse;
+
 import java.util.List;
 import java.util.UUID;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.when;
 
 public class GuaranteeControllerIT extends BaseIntegrationTest {
     @Autowired
-    HintManagementService hintManagementService;
-    @Autowired
     GuaranteeController getGuaranteeDetailController;
     @MockBean
     LoginService loginService;
+
     @BeforeEach
     void setUp() {
         testHelper.initTPClient();
         testHelper.saveAllHintsAndTheirProfile();
-        testHelper.saveRequiredConfigs();
         testHelper.initCifClient(TestHelper.getUSER_CIF());
         when(loginService.getLoanToken())
                 .thenReturn("Bearer ".concat(TestHelper.getTOKEN()));
     }
+
     /**
-     * @apiNote  : We need to verify that after getGuaranteeDetail API, then check the LoanGetGuaranteeDetailsResponse is filling correctly
+     * @apiNote : We need to verify that after getGuaranteeDetail API, then check the LoanGetGuaranteeDetailsResponse is filling correctly
      * GIVEN getGuaranteeDetail API with loan summary with "penalty"
      * WHEN calling getGuaranteeDetail API
      * THEN Check fields of details and count of hits
      */
     @Test
-    void givenGetGuaranteeRequest_whenLoanGuaranteeIsWaitingForApprove_thenValidateResponseWithPenalty() throws JsonProcessingException {
+    void givenGetGuaranteeRequest_whenHavingLoanGuarantee_thenValidateResponseWithPenalty() throws JsonProcessingException {
         String requestId = UUID.randomUUID().toString();
         LoanGetGuaranteeDetailsRequest request = LoanGetGuaranteeDetailsRequest.newBuilder()
                 .setGuaranteeId("12345678")
@@ -70,36 +70,37 @@ public class GuaranteeControllerIT extends BaseIntegrationTest {
                 loanSummary, HttpStatus.OK);
 
         LoanGetGuaranteeDetailsResponse guaranteeDetails = getGuaranteeDetailController.getLoanGuaranteeDetail(requestId, request);
-        Assert.assertNotNull(guaranteeDetails.getContext());
-        Assert.assertNotNull(guaranteeDetails.getDetails().getContractNumber());
-        Assert.assertNotNull(guaranteeDetails.getDetails().getBorrower());
-        Assert.assertNotNull(guaranteeDetails.getDetails().getIcon());
-        Assert.assertNotNull(guaranteeDetails.getDetails().getBorrower());
-        Assert.assertNotNull(guaranteeDetails.getDetails().getAutoRepaymentIntervalText());
-        Assert.assertNotNull(guaranteeDetails.getDetails().getTitle());
+        assertNotNull(guaranteeDetails.getContext());
+        assertNotNull(guaranteeDetails.getDetails().getContractNumber());
+        assertNotNull(guaranteeDetails.getDetails().getBorrower());
+        assertNotNull(guaranteeDetails.getDetails().getIcon());
+        assertNotNull(guaranteeDetails.getDetails().getBorrower());
+        assertNotNull(guaranteeDetails.getDetails().getAutoRepaymentIntervalText());
+        assertNotNull(guaranteeDetails.getDetails().getTitle());
 
-        Assert.assertNotNull(guaranteeDetails.getDetails().getAmounts().getPrincipalAmount());
-        Assert.assertNotNull(guaranteeDetails.getDetails().getAmounts().getTotalOverDueAmount());
-        Assert.assertNotNull(guaranteeDetails.getDetails().getAmounts().getInstallmentAmount());
+        assertNotNull(guaranteeDetails.getDetails().getAmounts().getPrincipalAmount());
+        assertNotNull(guaranteeDetails.getDetails().getAmounts().getTotalOverDueAmount());
+        assertNotNull(guaranteeDetails.getDetails().getAmounts().getInstallmentAmount());
 
-        Assert.assertNotNull(guaranteeDetails.getDetails().getDates().getLastInstallmentDate());
-        Assert.assertNotNull(guaranteeDetails.getDetails().getDates().getDisbursalDate());
-        Assert.assertNotNull(guaranteeDetails.getDetails().getDates().getNextInstallmentDate());
+        assertNotNull(guaranteeDetails.getDetails().getDates().getLastInstallmentDate());
+        assertNotNull(guaranteeDetails.getDetails().getDates().getDisbursalDate());
+        assertNotNull(guaranteeDetails.getDetails().getDates().getNextInstallmentDate());
 
         assertEquals(3, guaranteeDetails.getDetails().getHintsCount());
-        assertEquals(guaranteeDetails.getDetails().getHints(0).getId(), HintKey.LOAN_APPLICATION_HAVE_PENALTY.toString());
-        assertEquals(guaranteeDetails.getDetails().getHints(1).getId(), HintKey.GUARANTEE_MORE_INFO_MESSAGE_ONE.toString());
-        assertEquals(guaranteeDetails.getDetails().getHints(2).getId(), HintKey.GUARANTEE_MORE_INFO_MESSAGE_TWO.toString());
+        assertEquals(guaranteeDetails.getDetails().getHints(0).getId(), HintKey.GUARANTEED_LOAN_OVERDUE.toString());
+        assertEquals(guaranteeDetails.getDetails().getHints(1).getId(), HintKey.GUARANTEED_LOAN_MORE_INFO_MESSAGE_ONE.toString());
+        assertEquals(guaranteeDetails.getDetails().getHints(2).getId(), HintKey.GUARANTEED_LOAN_MORE_INFO_MESSAGE_TWO.toString());
 
     }
+
     /**
-     * @apiNote  : We need to verify that after getGuaranteeDetail API, then check the LoanGetGuaranteeDetailsResponse is filling correctly
+     * @apiNote : We need to verify that after getGuaranteeDetail API, then check the LoanGetGuaranteeDetailsResponse is filling correctly
      * GIVEN getGuaranteeDetail API with loan summary with "no penalty"
      * WHEN calling getGuaranteeDetail API
      * THEN Check count of hits
      */
     @Test
-    void givenGetGuaranteeRequest_whenLoanGuaranteeIsWaitingForApprove_thenValidateResponseWithoutPenalty() throws JsonProcessingException {
+    void givenGetGuaranteeRequest_whenHavingLoanGuarantee_thenValidateResponseWithoutPenalty() throws JsonProcessingException {
 
         String requestId = UUID.randomUUID().toString();
         LoanGetGuaranteeDetailsRequest request = LoanGetGuaranteeDetailsRequest.newBuilder()

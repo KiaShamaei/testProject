@@ -128,7 +128,7 @@ public class TestHelper {
                 "LR_CONDITION_SECTION",
                 "LR_CONDITION_TEMPLATE_GUARANTEE_JOURNEY",
                 "LR_CONDITION_TEMPLATE",
-                "LR_CONFIGURATION",
+//                "LR_CONFIGURATION",
                 "LR_HINT_PROFILE_HINTS",
                 "LR_PRODUCT_PLAN",
                 "LR_PRODUCT_PROPERTY",
@@ -345,11 +345,6 @@ public class TestHelper {
         });
     }
 
-    public void saveRequiredConfigs() {
-        jdbcTemplate.update("insert into LR_CONFIGURATION (ID, CREATED_BY, CREATED_DATE, LAST_MODIFIED_BY, LAST_MODIFIED_DATE, KEY, VALUE, DESCRIPTION, VALUE_TYPE, GROUP_TYPE, GROUP_KEY) VALUES (LR_CONFIGURATION_SEQUENCE.nextval, 1, sysdate, 1, sysdate, 'LOAN_APPLICATION_INQUIRY_REJECTED_DISABLED_MESSAGE','action://toast/display?message=%s days to reinquiry&event.action=reinquiry-disabled','toast error message for re-inquiry unavailable state', 'GENERAL', 'GENERAL', null)");
-        jdbcTemplate.update("insert into LR_CONFIGURATION (ID, CREATED_BY, CREATED_DATE, LAST_MODIFIED_BY, LAST_MODIFIED_DATE, KEY, VALUE, DESCRIPTION, VALUE_TYPE, GROUP_TYPE, GROUP_KEY) VALUES (LR_CONFIGURATION_SEQUENCE.nextval, 1, sysdate, 1, sysdate, 'APP_MIN_VERSION_REQUIRED_FOR_GETTING_ACCOUNT_NUMBER','3.6.0','مینیموم ورژن اپ که بعد از آن شماره حساب باید ست شود', 'GENERAL', 'GENERAL', null)");
-    }
-
     public void saveWaitingForGuarantorApproveStateTemplateForProduct(Product product) {
         ConditionTemplate conditionTemplate = new ConditionTemplate();
         conditionTemplate.setCode(RandomStringUtils.randomAlphabetic(7));
@@ -364,17 +359,6 @@ public class TestHelper {
         jdbcTemplate.update("insert into LR_CONDITION_TEMPLATE_PRODUCT (ID, PRODUCT_ID, CONDITION_TEMPLATE_ID) VALUES (1,?,?)", product.getId(), savedConditionTemplate.getId());
         product.setConditionTemplates(Set.of(conditionTemplate));
         conditionTemplateSectionRepository.saveAll(sectionsForWaitingForGuarantorApprove);
-    }
-
-    public void saveConfiguration(BFFConfigurationEnum bffConfigurationEnum, String value) {
-        jdbcTemplate.execute("""
-                insert into LR_CONFIGURATION (ID, CREATED_BY, CREATED_DATE, LAST_MODIFIED_BY, LAST_MODIFIED_DATE, KEY, VALUE,
-                                                  DESCRIPTION, VALUE_TYPE, GROUP_TYPE, GROUP_KEY)
-                    VALUES (LR_CONFIGURATION_SEQUENCE.nextval, 1, sysdate, 1, sysdate, '%s',
-                            '%s',
-                            'test description', 'GENERAL', 'GENERAL', null)
-                
-                """.formatted(bffConfigurationEnum, value));
     }
 
     public void saveNotApprovedAndRolledBackToWaitingForAddGuarantorStateTemplateForProduct(Product product) {

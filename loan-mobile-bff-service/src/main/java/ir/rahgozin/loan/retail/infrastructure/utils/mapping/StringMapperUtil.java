@@ -3,8 +3,8 @@ package ir.rahgozin.loan.retail.infrastructure.utils.mapping;
 import com.blubank.commons.types.types.BDateTime;
 import com.ibm.icu.text.RuleBasedNumberFormat;
 import ir.rahgozin.common.dateutils.ZoneUtils;
-import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
 import ir.rahgozin.loan.retail.infrastructure.utils.MessageUtil;
+import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
 import org.mapstruct.Mapper;
 import org.springframework.context.i18n.LocaleContextHolder;
 
@@ -32,12 +32,13 @@ public class StringMapperUtil {
             return min.concat(" ").concat(word).concat(" ").concat(max);
         }
     }
-    public String formatToCardinalNumber(int number) {
+
+    public static String formatToCardinalNumber(int number) {
         RuleBasedNumberFormat numberFormat = new RuleBasedNumberFormat(LocaleContextHolder.getLocale(), RuleBasedNumberFormat.SPELLOUT);
         return numberFormat.format(number, "%spellout-cardinal");
     }
 
-    public String generatePersianOrdinalNumber(int number) {
+    public static String generatePersianOrdinalNumber(int number) {
         if (number == 1) {
             return MessageUtil.getMessage(MessageKey.NUMBER_ONE_PERSIAN_ORDINAL);
         } else if (number == 3) {
@@ -45,5 +46,11 @@ public class StringMapperUtil {
         } else {
             return formatToCardinalNumber(number).concat(MessageUtil.getMessage(MessageKey.PERSIAN_ORDINAL_SUFFIX_FOR_NUMBERS_THAN_ONE));
         }
+    }
+
+    public static String generatePersianOrdinalNumberWithTh(LocalDate date) {
+        String dayInNumber = new BDateTime(date.atStartOfDay(ZoneUtils.getUTCZoneId()).toInstant(), LocaleContextHolder.getLocale()).getDateFormatted().getShortFormatted().split("/")[2];
+        String dayInText = generatePersianOrdinalNumber(Integer.parseInt(dayInNumber));
+        return dayInText.concat(" هر ماه");
     }
 }

@@ -13,6 +13,7 @@ import ir.rahgozin.loan.retail.client.loanestablishment.LoanEstablishmentFeignHa
 import ir.rahgozin.loan.retail.client.loanorigination.LoanOriginationFeignHandler;
 import ir.rahgozin.loan.retail.infrastructure.utils.GlobalAppInfo;
 import ir.rahgozin.loan.retail.infrastructure.utils.ImageAssetFactory;
+import ir.rahgozin.loan.retail.infrastructure.utils.PlaceHolderUtil;
 import ir.rahgozin.loan.retail.infrastructure.utils.ProtoMathUtil;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtilImpl;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtilImpl;
@@ -63,7 +64,8 @@ import static org.mockito.Mockito.when;
         LoanApplicationMapperImpl.class,
         StringMapperUtilImpl.class,
         HintMapperImpl.class,
-        GuarantorMapperImpl.class
+        GuarantorMapperImpl.class,
+        PlaceHolderUtil.class
 })
 class GuarantorServiceImplTest extends BaseUnitTest {
     @Autowired

@@ -78,7 +78,6 @@ class ConditionTemplateControllerIT extends BaseIntegrationTest {
         testHelper.initTPClient();
         testHelper.saveAllHintsAndTheirProfile();
         product = testHelper.saveSectionsAndProducts(true, false);
-        testHelper.saveRequiredConfigs();
         testHelper.initCifClient(testHelper.getUSER_CIF());
         when(loginService.getLoanToken())
                 .thenReturn("Bearer ".concat(TestHelper.getTOKEN()));
@@ -175,7 +174,6 @@ class ConditionTemplateControllerIT extends BaseIntegrationTest {
     void givenGetConditionTemplateRequest_whenLoanApplicationStatusIsWaitingForAddGuarantorAndAllOfGuarantorsAreNotIntroduced_thenVerifyTheResponse() throws JsonProcessingException {
         testHelper.initTPClient();
         testHelper.saveWaitingForAddGuarantorStateTemplateForProduct(product);
-        testHelper.saveConfiguration(BFFConfigurationEnum.DISABLED_REGISTER_GUARANTOR_BUTTON_TOAST, "action://toast/display?message=test message");
         testHelper.initCifClient(testHelper.getUSER_CIF());
         String applicationId = "LN_123456";
         LoanGetConditionTemplateRequest request = LoanGetConditionTemplateRequest.newBuilder()

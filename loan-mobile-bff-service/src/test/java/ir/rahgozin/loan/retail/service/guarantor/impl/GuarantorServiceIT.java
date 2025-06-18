@@ -46,7 +46,6 @@ public class GuarantorServiceIT extends BaseIntegrationTest {
         testHelper.initTPClient();
         testHelper.saveAllHintsAndTheirProfile();
         product = testHelper.saveSectionsAndProducts(true, false);
-        testHelper.saveRequiredConfigs();
         testHelper.initCifClient(testHelper.getUSER_CIF());
         when(loginService.getLoanToken())
                 .thenReturn("Bearer ".concat(TestHelper.getTOKEN()));

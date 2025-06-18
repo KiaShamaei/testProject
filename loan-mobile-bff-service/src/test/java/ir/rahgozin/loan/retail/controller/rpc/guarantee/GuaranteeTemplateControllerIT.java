@@ -66,7 +66,6 @@ class GuaranteeTemplateControllerIT extends BaseIntegrationTest {
     void setUp() {
         testHelper.initTPClient();
         testHelper.saveAllHintsAndTheirProfile();
-        testHelper.saveRequiredConfigs();
         testHelper.initCifClient(testHelper.getUSER_CIF());
     }
 
