@@ -2,6 +2,7 @@ package ir.rahgozin.loan.retail.infrastructure.config;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.nimbusds.jose.util.Base64;
 import feign.RequestInterceptor;
 import feign.RequestTemplate;
 import ir.rahgozin.loan.common.exception.LogUtils;
@@ -41,8 +42,10 @@ public class FeignClientInterceptor implements RequestInterceptor {
 
         if (profileInfo != null) {
             try {
-                log.info("set loan request header by value: {}", profileInfo);
-                requestTemplate.header(LOAN_REQUEST_HEADER_KEY, objectMapper.writeValueAsString(profileInfo));
+                String plainHeader = objectMapper.writeValueAsString(profileInfo);
+                String encodedHeader = Base64.encode(plainHeader).toString();
+                log.info("set loan request header by plain value: {}, and encoded value:{}", plainHeader, encodedHeader);
+                requestTemplate.header(LOAN_REQUEST_HEADER_KEY, encodedHeader);
             } catch (JsonProcessingException e) {
                 log.error(LogUtils.getErrorPattern("error during writing loan request header", e));
                 throw new IllegalStateException(e);
