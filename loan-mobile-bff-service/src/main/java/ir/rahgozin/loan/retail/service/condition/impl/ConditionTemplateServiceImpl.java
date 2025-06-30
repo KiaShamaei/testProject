@@ -10,6 +10,7 @@ import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
 import ir.rahgozin.loan.retail.service.condition.ConditionTemplateService;
 import ir.rahgozin.loan.retail.service.condition.dto.CustomerProductDetailDTO;
 import ir.rahgozin.loan.retail.service.condition.mapper.ConditionTemplateMapper;
+import ir.rahgozin.loan.retail.service.guarantee.rejection.GuarantorRejectionUtil;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -74,7 +75,7 @@ public class ConditionTemplateServiceImpl implements ConditionTemplateService {
             .anyMatch(guarantor -> guarantor.getStatus() == GuarantorDTO.GuarantorStatus.NOT_APPROVED);
 
         var hasRejectedGuarantor = guarantorDTOS.stream()
-            .anyMatch(guarantor -> guarantor.getStatus() == GuarantorDTO.GuarantorStatus.INQUIRY_REJECTED);
+            .anyMatch(guarantor -> (guarantor.getStatus() == GuarantorDTO.GuarantorStatus.INQUIRY_REJECTED && GuarantorRejectionUtil.isGuarantorRejected(guarantor)));
         var borrowerInquiryPassed = loanApplicationDto.getInquiriesResult()
             .values()
             .stream()
