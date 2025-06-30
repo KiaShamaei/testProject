@@ -9,26 +9,22 @@ import ir.rahgozin.loan.common.exception.LogUtils;
 import ir.rahgozin.loan.retail.infrastructure.constants.GlobalSystemConstant;
 import ir.rahgozin.loan.retail.infrastructure.header.ProfileInfo;
 import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.RequestContextHolder;
 
 import java.util.Optional;
 
 @Log4j2
-@RequiredArgsConstructor
-@Component
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class FeignClientInterceptor implements RequestInterceptor {
 
     static String AUTHORIZATION_HEADER = "Authorization";
     static String TOKEN_TYPE = "Bearer ";
     static String LOAN_REQUEST_HEADER_KEY = "x-profile";
-    ObjectMapper objectMapper;
+    ObjectMapper objectMapper = new ObjectMapper();
 
     @Override
     public void apply(RequestTemplate requestTemplate) {
