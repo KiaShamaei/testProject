@@ -14,8 +14,6 @@ public interface ProductService {
 
     List<Hint> getProductHintsByPages(String code, List<Hint.Page> pages);
 
-    List<Hint> getProductHintsByHintProfileIdAndPages(Long hintProfileId, List<Hint.Page> pages);
-
     List<Product> getVisibleInListProductCodes();
 
     List<Product> getVisibleBannerProductCodes();

@@ -29,17 +29,17 @@ public class ConditionTemplateServiceImpl implements ConditionTemplateService {
     ConditionTemplateMapper conditionTemplateMapper;
 
     @Override
-    public ConditionTemplate.State getTemplateState(Optional<GetLoanApplicationDto> getLoanApplicationDto, ProductStatusDto productStatusDto,
+    public ConditionTemplate.State getTemplateState(Optional<GetLoanApplicationDto> getLoanApplicationDto,
                                                     Optional<CreditEngineResponseDto> optionalCreditState, CustomerProductDetailDTO customerProductDetailDTO) {
         String cif = SecurityUtils.getCif();
         return getLoanApplicationDto.map(this::getTemplateStateBasedOnLoanApplication)
             .orElseGet(() -> {
                 if (!customerProductDetailDTO.isCreditEngineInquiryRequired()) {
-                    log.info("getting template state without inquiry from credit engine for product {} and cif {}", productStatusDto.getCode(), cif);
+                    log.info("getting template state without inquiry from credit engine for product {} and cif {}", customerProductDetailDTO.getProductCode(), cif);
                     return getTemplateStateWithoutCreditState(customerProductDetailDTO);
                 }
                 if (customerProductDetailDTO.isExternalInquiryFailed()) {
-                    log.info("External inquiry failed template state detected for product code: {} and cif: {}", productStatusDto.getCode(), cif);
+                    log.info("External inquiry failed template state detected for product code: {} and cif: {}", customerProductDetailDTO.getProductCode(), cif);
                     return EXTERNAL_INQUIRY_FAILED;
                 }
 
@@ -58,7 +58,7 @@ public class ConditionTemplateServiceImpl implements ConditionTemplateService {
                     return getTemplateStateForGrayList(creditState, creditEngineReason);
                 }
 
-                log.info("No suitable condition state was found for product {} and cif {}, credit state={}", productStatusDto.getCode(), cif, creditState);
+                log.info("No suitable condition state was found for product {} and cif {}, credit state={}", customerProductDetailDTO.getProductCode(), cif, creditState);
                 throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_PRODUCT_EMPTY_STATE);
             });
     }

@@ -675,10 +675,11 @@ public class ProductMockHandler {
         return productPlan;
     }
 
-    public CustomerProductDetailDTO mockCustomerProductDetailDto(boolean isWhiteList) {
+    public CustomerProductDetailDTO mockCustomerProductDetailDto(boolean isWhiteList, String productCode) {
         CustomerProductDetailDTO customerProductDetailDTO = new CustomerProductDetailDTO();
         customerProductDetailDTO.setWhiteList(isWhiteList);
         customerProductDetailDTO.setGrayList(!isWhiteList);
+        customerProductDetailDTO.setProductCode(productCode);
         customerProductDetailDTO.setCreditEngineInquiryRequired(true);
         return customerProductDetailDTO;
     }
@@ -717,6 +718,7 @@ public class ProductMockHandler {
         CustomerProductDetailDTO customerProductDetailDTO = new CustomerProductDetailDTO();
         customerProductDetailDTO.setWhiteList(true);
         customerProductDetailDTO.setGrayList(false);
+        customerProductDetailDTO.setProductCode("10");
         customerProductDetailDTO.setCreditEngineInquiryRequired(false);
         HashMap<String, CustomerInfoDTO> guarantorsInfo = new HashMap<>();
         guarantors.forEach(s -> guarantorsInfo.put(s, PartyMockHandler.mockCustomer(s)));

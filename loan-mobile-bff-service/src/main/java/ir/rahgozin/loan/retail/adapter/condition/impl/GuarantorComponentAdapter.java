@@ -12,7 +12,6 @@ import ir.rahgozin.loan.retail.infrastructure.utils.MessageUtil;
 import ir.rahgozin.loan.retail.model.dto.ActionButton;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.retail.model.dto.GuarantorDTO;
-import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
 import ir.rahgozin.loan.retail.model.mapper.ActionButtonMapper;
@@ -57,18 +56,17 @@ public class GuarantorComponentAdapter implements LoanConditionSectionAdapter<Lo
         CustomerProductDetailDTO customerProductDetailDTO = (CustomerProductDetailDTO) dto.getBundle().get(ConditionSectionBundle.CUSTOMER_PRODUCT_DETAILS);
         GuarantorComponentDTO guarantorComponentDTO = (GuarantorComponentDTO) dto.getObject();
         GetLoanApplicationDto loanApplicationDto = (GetLoanApplicationDto) dto.getBundle().get(ConditionSectionBundle.LOAN_APPLICATION);
-        ProductStatusDto productStatusDto = (ProductStatusDto) dto.getBundle().get(ConditionSectionBundle.PRODUCT);
         ConditionSection conditionSection = (ConditionSection) dto.getBundle().get(ConditionSectionBundle.CONDITION_SECTION);
         ConditionTemplate.State templateState = (ConditionTemplate.State) dto.getBundle().get(ConditionSectionBundle.TEMPLATE_STATE);
         if (customerProductDetailDTO.isGrayList()) {
             log.info("User by gray list status doesn't has access to guarantor component, section id: {}, template state: {}, product code: {}",
-                dto.getSectionId(), templateState, productStatusDto.getCode());
+                dto.getSectionId(), templateState, customerProductDetailDTO.getProductCode());
             throw new IllegalStateException("User by gray-list status doesn't have access to guarantor component");
         }
 
         if (Objects.isNull(loanApplicationDto)) {
             log.info("Guarantor component requires LoanApplicationDto object to be present, section id: {}, product: {}",
-                dto.getSectionId(), productStatusDto.getCode());
+                dto.getSectionId(), customerProductDetailDTO.getProductCode());
             throw new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_APPLICATION_NOT_FOUND);
         }
 

@@ -14,6 +14,7 @@ import java.util.Map;
 @AllArgsConstructor
 @NoArgsConstructor
 public class CustomerProductDetailDTO {
+    String productCode;
     boolean isGrayList;
     boolean isWhiteList;
     boolean isCreditEngineInquiryRequired;

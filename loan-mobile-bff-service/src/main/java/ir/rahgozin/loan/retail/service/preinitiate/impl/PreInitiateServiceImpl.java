@@ -14,6 +14,7 @@ import ir.rahgozin.loan.retail.model.enumuration.HintKey;
 import ir.rahgozin.loan.retail.repository.hint.entity.Hint;
 import ir.rahgozin.loan.retail.repository.product.entity.Product;
 import ir.rahgozin.loan.retail.service.hint.HintManagementService;
+import ir.rahgozin.loan.retail.service.hint.dto.HintProductFilterDto;
 import ir.rahgozin.loan.retail.service.hint.mapper.HintMapper;
 import ir.rahgozin.loan.retail.service.preinitiate.PreInitiateService;
 import ir.rahgozin.loan.retail.service.preinitiate.mapper.PreInitiateServiceMapper;
@@ -62,7 +63,7 @@ public class PreInitiateServiceImpl implements PreInitiateService {
 
         customerActions.forEach(customerActionDto -> loanApplicationPreinitiateBuilder.addActions(preInitiateServiceMapper.mapCustomerActionDto(customerActionDto, bffSystemConfig.getLoanApplicationActionsDatePattern())));
 
-        setHints(product, productStatusDto, loanApplicationPreinitiateBuilder);
+        setHints(productStatusDto, loanApplicationPreinitiateBuilder);
 
         loanApplicationPreinitiateBuilder.setTitle(productStatusDto.getName());
 
@@ -74,8 +75,14 @@ public class PreInitiateServiceImpl implements PreInitiateService {
                 .build();
     }
 
-    private void setHints(Product product, ProductStatusDto productStatusDto, LoanApplicationPreInitiate.Builder loanApplicationPreinitiateBuilder) {
-        List<Hint> hints = hintManagementService.getHintsByProductStateCheckingAndKeysInAndPagesIn(product, productStatusDto, List.of(HintKey.PRE_INITIATE_DESC), List.of(Hint.Page.PRE_INITIATE_PAGE));
+    private void setHints(ProductStatusDto productStatusDto, LoanApplicationPreInitiate.Builder loanApplicationPreinitiateBuilder) {
+        boolean isWhiteList = productStatusService.isWhiteList(productStatusDto);
+        HintProductFilterDto hintProductFilterDto = HintProductFilterDto.builder()
+                .isGrayList(!isWhiteList)
+                .isWhiteList(isWhiteList)
+                .productCode(productStatusDto.getCode())
+                .build();
+        List<Hint> hints = hintManagementService.getHintsByProductFilterAndKeysInAndPagesIn(hintProductFilterDto, List.of(HintKey.PRE_INITIATE_DESC), List.of(Hint.Page.PRE_INITIATE_PAGE));
         log.info("{} hints fetched for pre-initiate page, hint keys are {}", hints.size(), hints.stream().map(Hint::getKey).toList());
         hints.forEach(hint -> loanApplicationPreinitiateBuilder.addHints(hintMapper.mapLoanHint(hint)));
     }

@@ -77,7 +77,7 @@ class HintWrapperAdapterTest extends BaseUnitTest {
     void setUp() {
         when(productService.getByCode(any()))
                 .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.WAITING_FOR_ADD_GUARANTOR, false));
-        when(productService.getProductHintsByHintProfileIdAndPages(anyLong(), anyList()))
+        when(productService.getProductHintsByPages(anyString(), anyList()))
                 .thenReturn(HintMockHandler.mockHintList());
         securityUtilsMockedStatic = Mockito.mockStatic(SecurityUtils.class);
         when(SecurityUtils.getCif())

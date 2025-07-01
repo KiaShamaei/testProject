@@ -26,6 +26,7 @@ import ir.rahgozin.loan.retail.service.condition.dto.CustomerProductDetailDTO;
 import ir.rahgozin.loan.retail.service.hint.HintManagementService;
 import ir.rahgozin.loan.retail.service.hint.HintProfileService;
 import ir.rahgozin.loan.retail.service.hint.dto.HintDto;
+import ir.rahgozin.loan.retail.service.hint.dto.HintProductFilterDto;
 import ir.rahgozin.loan.retail.service.hint.mapper.HintMapper;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -78,7 +79,8 @@ public class CompletedCreditStateAdapterStrategyImpl implements CreditStateAdapt
         if (eligibleReasonsForAchievementSetting.contains(creditEngineReason)) {
             productCreditStateMapper.toLoanProductCreditStateAchievement(creditStateBuilder, creditState);
         }
-        List<Hint> hints = hintManagementService.getHintsByProductStateCheckingAndKeysInAndPagesIn(productStatusDto, keys,
+        HintProductFilterDto hintProductFilterDto = hintMapper.toHintProductFilterDto(customerProductDetailDTO);
+        List<Hint> hints = hintManagementService.getHintsByProductFilterAndKeysInAndPagesIn(hintProductFilterDto, keys,
             List.of(Hint.Page.CONDITION_PAGE));
         log.info("Setting title in CompleteCreditStateAdapter for product {}", productStatusDto.getCode());
         setTitle(creditStateDTO, creditStateBuilder, creditState, hints);

@@ -1,16 +1,15 @@
 package ir.rahgozin.loan.retail.service.hint.impl;
 
 import ir.rahgozin.common.tokenmanager.SecurityUtils;
-import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.retail.model.enumuration.HintKey;
 import ir.rahgozin.loan.retail.repository.hint.entity.Hint;
-import ir.rahgozin.loan.retail.repository.product.entity.Product;
 import ir.rahgozin.loan.retail.service.hint.HintManagementService;
 import ir.rahgozin.loan.retail.service.hint.HintProfileService;
+import ir.rahgozin.loan.retail.service.hint.dto.HintProductFilterDto;
 import ir.rahgozin.loan.retail.service.product.ProductService;
-import ir.rahgozin.loan.retail.service.product.ProductStatusService;
-import ir.rahgozin.loan.retail.service.productgraylist.ProductGrayListManagementService;
+import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 
@@ -21,26 +20,16 @@ import java.util.List;
 @Service
 @Log4j2
 @RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class HintManagementServiceImpl implements HintManagementService {
-    final ProductGrayListManagementService productGrayListManagementService;
-    final ProductStatusService productStatusService;
-    final ProductService productService;
-    final HintProfileService hintProfileService;
-
-    //    TODO: Consider Specific DTO for product
-    @Override
-    public List<Hint> getHintsByProductStateCheckingAndKeysInAndPagesIn(Product product, ProductStatusDto productStatusDto, List<HintKey> keys, List<Hint.Page> pages) {
-        log.info("get hints for product {} and keys {} in pages {}", product.getCode(), keys, pages);
-        List<Hint> hints = productService.getProductHintsByPages(product.getCode(), pages);
-        return filterHintsByProductStateCheckingAndKeysIn(hints, product, productStatusDto, keys);
-    }
+    ProductService productService;
+    HintProfileService hintProfileService;
 
     @Override
-    public List<Hint> getHintsByProductStateCheckingAndKeysInAndPagesIn(ProductStatusDto productStatusDto, List<HintKey> keys, List<Hint.Page> pages) {
-        log.info("get hints for product status code {} and keys {} in pages {}", productStatusDto.getCode(), keys, pages);
-        Product product = productService.getByCode(productStatusDto.getCode());
-        List<Hint> hints = productService.getProductHintsByHintProfileIdAndPages(product.getHintProfileId(), pages);
-        return filterHintsByProductStateCheckingAndKeysIn(hints, product, productStatusDto, keys);
+    public List<Hint> getHintsByProductFilterAndKeysInAndPagesIn(HintProductFilterDto productFilterDto, List<HintKey> keys, List<Hint.Page> pages) {
+        log.info("get hints for product {} and keys {} in pages {}", productFilterDto.getProductCode(), keys, pages);
+        List<Hint> hints = productService.getProductHintsByPages(productFilterDto.getProductCode(), pages);
+        return filterHintsByProductStateCheckingAndKeysIn(hints, productFilterDto, keys);
     }
 
     @Override
@@ -50,10 +39,10 @@ public class HintManagementServiceImpl implements HintManagementService {
                 .toList();
     }
 
-    private List<Hint> filterHintsByProductStateCheckingAndKeysIn(List<Hint> hints, Product product, ProductStatusDto productStatusDto,
+    private List<Hint> filterHintsByProductStateCheckingAndKeysIn(List<Hint> hints, HintProductFilterDto productFilterDto,
                                                                   List<HintKey> hintKeys) {
         if (hints.isEmpty()) {
-            log.info("Hint are empty for productCode: {}", productStatusDto.getCode());
+            log.info("Hint are empty for productCode: {}", productFilterDto.getProductCode());
             return Collections.emptyList();
         }
 
@@ -66,15 +55,15 @@ public class HintManagementServiceImpl implements HintManagementService {
         filteredHints.stream()
                 .filter(hint -> Hint.State.GENERAL.equals(hint.getState()))
                 .forEach(generalHint -> {
-                    log.info("General Hint found for cif: {} and productCode: {}", cif, productStatusDto.getCode());
+                    log.info("General Hint found for cif: {} and productCode: {}", cif, productFilterDto.getProductCode());
                     finalHints.add(generalHint);
                 });
 
-        if (productGrayListManagementService.isGrayList(product, productStatusDto, cif)) {
-            log.info("Setting hints in GrayList State for cif: {} and productCode: {}", cif, productStatusDto.getCode());
+        if (productFilterDto.isGrayList()) {
+            log.info("Setting hints in GrayList State for cif: {} and productCode: {}", cif, productFilterDto.getProductCode());
             finalHints.addAll(getHintsByState(filteredHints, Hint.State.GRAY_LIST));
-        } else if (productStatusService.isWhiteList(productStatusDto)) {
-            log.info("Setting hints in WhiteList State for cif: {} and productCode: {}", cif, productStatusDto.getCode());
+        } else if (productFilterDto.isWhiteList()) {
+            log.info("Setting hints in WhiteList State for cif: {} and productCode: {}", cif, productFilterDto.getProductCode());
             finalHints.addAll(getHintsByState(filteredHints, Hint.State.WHITE_LIST));
         }
 

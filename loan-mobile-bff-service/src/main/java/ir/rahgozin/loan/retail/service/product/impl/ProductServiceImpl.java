@@ -46,11 +46,6 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public List<Hint> getProductHintsByHintProfileIdAndPages(Long hintProfileId, List<Hint.Page> pages) {
-        return hintProfileService.getHintsByPages(hintProfileId, pages);
-    }
-
-    @Override
     public List<Product> getVisibleInListProductCodes() {
         return repository.findAllByVisibleInLoanListIsTrue();
     }
