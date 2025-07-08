@@ -306,7 +306,7 @@ public class GuaranteeServiceImpl implements GuaranteeService {
         );
 
         return LoanGuaranteeDetails.newBuilder()
-                .setTitle(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_DETAILS_GUARANTEE_TITLE))
+                .setTitle(MessageUtil.getMessage(MessageKey.LOAN_APPLICATION_SUMMARY_DETAILS_GUARANTEE_TITLE))
                 .setIcon(guaranteeIcon)
                 .setOverDueInstallmentCount(loanSummary.getNumberOfOverdueInstallments())
                 .setTotalInstallmentCount(loanSummary.getNumberOfInstallments())
