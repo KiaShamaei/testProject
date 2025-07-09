@@ -157,6 +157,8 @@ public enum MessageKey {
     LOAN_APPLICATION_DETAILS_GUARANTEE_REJECTED_DATE("loan.application.details.guarantee.rejected.date"),
     LOAN_APPLICATION_DETAILS_GUARANTEE_CANCEL_DATE("loan.application.details.guarantee.cancel.date"),
     LOAN_APPLICATION_DETAILS_GUARANTEE_TITLE("loan.application.details.guarantee.title"),
+    LOAN_APPLICATION_SUMMARY_DETAILS_GUARANTEE_TITLE("loan.details.guarantee.title"),
+
 
     // guarantor deLinked
     LOAN_APPLICATION_DETAILS_GUARANTEE_SETTLED_DATE("loan.application.details.guarantee.settled.date");
