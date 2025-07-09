@@ -49,8 +49,13 @@ public class StringMapperUtil {
     }
 
     public static String generatePersianOrdinalNumberWithTh(LocalDate date) {
+        String dayInText;
         String dayInNumber = new BDateTime(date.atStartOfDay(ZoneUtils.getUTCZoneId()).toInstant(), LocaleContextHolder.getLocale()).getDateFormatted().getShortFormatted().split("/")[2];
-        String dayInText = generatePersianOrdinalNumber(Integer.parseInt(dayInNumber));
+        if (Integer.parseInt(dayInNumber) == 1) {
+            dayInText = generatePersianOrdinalNumber(Integer.parseInt(dayInNumber));
+        } else {
+            dayInText = dayInNumber;
+        }
         return dayInText.concat(" هر ماه");
     }
 }
