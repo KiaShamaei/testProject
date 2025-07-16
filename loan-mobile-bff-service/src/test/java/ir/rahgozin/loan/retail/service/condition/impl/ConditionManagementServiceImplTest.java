@@ -239,6 +239,8 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
             .thenReturn(conditionSectionMockHandler.getSectionsForWaitingForSign());
         when(imageAssetFactory.createImagePath(any(String.class), any(String.class)))
             .thenReturn(imageAssetFactoryMockHandler.mockImageAsset());
+        when(imageAssetFactory.createAnimatedImagePath(any(String.class), any(String.class)))
+            .thenReturn(imageAssetFactoryMockHandler.mockImageAsset());
         when(imageAssetFactory.createIconPath(anyString()))
             .thenReturn(imageAssetFactoryMockHandler.mockImageAsset());
         when(configFeignHandler.getInquiryCoolDownCuration())
@@ -711,7 +713,7 @@ class ConditionManagementServiceImplTest extends BaseUnitTest {
     }
 
     @AfterEach
-    public void afterEach() {
+    void afterEach() {
         securityUtilsMockedStatic.close();
     }
 }

@@ -110,7 +110,7 @@ public abstract class ConditionTemplateMapper {
 
     @SuppressWarnings({"UnusedDeclaration"})
     @Mapping(source = "applicationProcessDTO.explanation", target = "explanation")
-    @Mapping(target = "image", expression = "java(imageAssetFactory.createImagePath(globalAppInfo.getLoanApplicationProcessesImagePath().concat(applicationProcessDTO.getImage()), applicationProcessDTO.getImage()))")
+    @Mapping(target = "image", expression = "java(imageAssetFactory.createAnimatedImagePath(globalAppInfo.getLoanApplicationProcessesImagePath().concat(applicationProcessDTO.getImage()), applicationProcessDTO.getImage()))")
     @Mapping(target = "sectionImage", expression = "java(imageAssetFactory.createImagePath(globalAppInfo.getLoanApplicationProcessesImagePath().concat(applicationProcessDTO.getSectionImage()), applicationProcessDTO.getSectionImage()))")
     public abstract LoanApplicationProcess toLoanApplicationProcess(ApplicationProcessDTO applicationProcessDTO);
 
