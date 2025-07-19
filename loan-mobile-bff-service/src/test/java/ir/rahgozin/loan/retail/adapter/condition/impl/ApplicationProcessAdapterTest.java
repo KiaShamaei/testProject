@@ -15,7 +15,6 @@ import ir.rahgozin.loan.retail.infrastructure.utils.ProtoMathUtil;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtilImpl;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtilImpl;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
-import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.retail.model.mapper.ActionButtonMapperImpl;
 import ir.rahgozin.loan.retail.model.mapper.GuarantorMapperImpl;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionTemplate;
@@ -41,7 +40,6 @@ import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import solutions.saman.bluebank.LoanConditionSection;
 
 import java.util.EnumMap;
-import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -122,11 +120,9 @@ class ApplicationProcessAdapterTest extends BaseUnitTest {
 
     @Test
     void givenLoanConditionSectionAdapterDTO_whenConditionTemplateStateIsWaitingForInquiry_thenVerifyTheAdaptedSectionWithInputValues() {
-        List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoListForWhiteList();
         var loanApplicationDto = loanApplicationMockHandler.mockGetLoanApplicationDto(GetLoanApplicationDto.Status.WAITING_FOR_INQUIRY);
         Map<ConditionSectionBundle, Object> note = new EnumMap<>(ConditionSectionBundle.class);
         note.put(ConditionSectionBundle.TEMPLATE_STATE, ConditionTemplate.State.WAITING_FOR_INQUIRY);
-        note.put(ConditionSectionBundle.PRODUCT, productStatusDtos.get(0));
         note.put(ConditionSectionBundle.CONDITION_SECTION, ConditionSectionMockHandler.mockConditionSection());
         note.put(ConditionSectionBundle.LOAN_APPLICATION, loanApplicationDto);
 

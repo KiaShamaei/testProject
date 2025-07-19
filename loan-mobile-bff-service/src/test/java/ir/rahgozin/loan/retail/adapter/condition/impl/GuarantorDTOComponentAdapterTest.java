@@ -16,7 +16,6 @@ import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtilImpl;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtilImpl;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
 import ir.rahgozin.loan.retail.model.dto.GuarantorDTO;
-import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.retail.model.mapper.ActionButtonMapperImpl;
 import ir.rahgozin.loan.retail.model.mapper.GuarantorMapperImpl;
@@ -125,10 +124,8 @@ class GuarantorDTOComponentAdapterTest extends BaseUnitTest {
         bffConfiguration.setValue("action://toast/display?message=test toast");
         when(configurationService.get(BFFConfigurationEnum.DISABLED_REGISTER_GUARANTOR_BUTTON_TOAST))
                 .thenReturn(bffConfiguration);
-        List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoListForWhiteList();
         Map<ConditionSectionBundle, Object> note = new EnumMap<>(ConditionSectionBundle.class);
         note.put(ConditionSectionBundle.TEMPLATE_STATE, ConditionTemplate.State.WAITING_FOR_ADD_GUARANTOR);
-        note.put(ConditionSectionBundle.PRODUCT, productStatusDtos.get(0));
         note.put(ConditionSectionBundle.CONDITION_SECTION, ConditionSectionMockHandler.mockConditionSection());
         note.put(ConditionSectionBundle.LOAN_APPLICATION, loanApplicationDto);
         List<String> guarantorsCif = loanApplicationDto.getGuarantorDetail().getGuarantors().stream().map(GuarantorDTO::getCif).toList();
@@ -173,10 +170,8 @@ class GuarantorDTOComponentAdapterTest extends BaseUnitTest {
         when(configFeignHandler.getInquiryCoolDownCuration())
                 .thenReturn(configDto);
 
-        List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoListForWhiteList();
         Map<ConditionSectionBundle, Object> note = new EnumMap<>(ConditionSectionBundle.class);
         note.put(ConditionSectionBundle.TEMPLATE_STATE, ConditionTemplate.State.INQUIRY_REJECTED);
-        note.put(ConditionSectionBundle.PRODUCT, productStatusDtos.get(0));
         note.put(ConditionSectionBundle.CONDITION_SECTION, ConditionSectionMockHandler.mockConditionSection());
         note.put(ConditionSectionBundle.LOAN_APPLICATION, loanApplicationDto);
         List<String> guarantorsCif = loanApplicationDto.getGuarantorDetail().getGuarantors().stream().map(GuarantorDTO::getCif).toList();

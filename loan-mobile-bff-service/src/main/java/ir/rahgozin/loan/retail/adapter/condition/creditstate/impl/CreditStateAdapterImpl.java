@@ -6,7 +6,6 @@ import ir.rahgozin.loan.retail.adapter.condition.creditstate.strategy.CreditStat
 import ir.rahgozin.loan.retail.adapter.condition.model.LoanConditionSectionAdapterDTO;
 import ir.rahgozin.loan.retail.client.creditengine.model.CreditEngineResponseDto;
 import ir.rahgozin.loan.retail.infrastructure.exception.MobileExceptionErrorCodeEnum;
-import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.retail.repository.condition.entity.ConditionSection;
 import ir.rahgozin.loan.retail.service.condition.ConditionSectionBundle;
 import ir.rahgozin.loan.retail.service.condition.dto.CreditStateDTO;
@@ -47,8 +46,7 @@ public class CreditStateAdapterImpl implements LoanConditionSectionAdapter<LoanC
                 .adapt(dto);
             loanConditionSectionBuilder.setCreditState(creditStateAchievement);
         } else {
-            ProductStatusDto productStatusDto = (ProductStatusDto) dto.getBundle().get(ConditionSectionBundle.PRODUCT);
-            log.info("No credit state found for credit state component adaption, product code: {}, section ID: {}", productStatusDto.getCode(), dto.getSectionId());
+            log.info("No credit state found for credit state component adaption, product code: {}, section ID: {}", customerProductDetailDTO.getProductCode(), dto.getSectionId());
         }
 
         return loanConditionSectionBuilder.setId(dto.getSectionId())

@@ -18,7 +18,6 @@ import ir.rahgozin.loan.retail.infrastructure.utils.ProtoMathUtil;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtilImpl;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtilImpl;
 import ir.rahgozin.loan.retail.model.dto.GetLoanApplicationDto;
-import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.retail.model.enumuration.BFFConfigurationEnum;
 import ir.rahgozin.loan.retail.model.mapper.ActionButtonMapperImpl;
 import ir.rahgozin.loan.retail.model.mapper.GuarantorMapperImpl;
@@ -43,7 +42,6 @@ import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import solutions.saman.bluebank.LoanConditionTemplateFooter;
 
 import java.util.EnumMap;
-import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -128,11 +126,9 @@ class FooterActionButtonAdapterTest extends BaseUnitTest {
 
     @Test
     void givenLoanConditionSectionAdapterDTO_whenLoanApplicationIsWaitingForInquiry_thenVerifyTheAdaptedFooterWithInputValues() {
-        List<ProductStatusDto> productStatusDtos = productMockHandler.mockProductStatusDtoListForWhiteList();
         var loanApplicationDto = loanApplicationMockHandler.mockGetLoanApplicationDto(GetLoanApplicationDto.Status.WAITING_FOR_INQUIRY);
         Map<ConditionSectionBundle, Object> note = new EnumMap<>(ConditionSectionBundle.class);
         note.put(ConditionSectionBundle.TEMPLATE_STATE, ConditionTemplate.State.WAITING_FOR_INQUIRY);
-        note.put(ConditionSectionBundle.PRODUCT, productStatusDtos.get(0));
         note.put(ConditionSectionBundle.CONDITION_SECTION, "1");
         note.put(ConditionSectionBundle.LOAN_APPLICATION, loanApplicationDto);
 

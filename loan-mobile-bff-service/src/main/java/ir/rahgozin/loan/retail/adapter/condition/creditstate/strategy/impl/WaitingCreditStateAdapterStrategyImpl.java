@@ -21,6 +21,7 @@ import ir.rahgozin.loan.retail.service.condition.dto.CustomerProductDetailDTO;
 import ir.rahgozin.loan.retail.service.hint.HintManagementService;
 import ir.rahgozin.loan.retail.service.hint.HintProfileService;
 import ir.rahgozin.loan.retail.service.hint.dto.HintDto;
+import ir.rahgozin.loan.retail.service.hint.dto.HintProductFilterDto;
 import ir.rahgozin.loan.retail.service.hint.mapper.HintMapper;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -69,7 +70,7 @@ public class WaitingCreditStateAdapterStrategyImpl implements CreditStateAdapter
         creditStateBuilder.setTitle(creditStateDTO.getTitle().formatted(NumberUtil.convertNumberToText(creditState.getMaxLevelAmount(), LocaleContextHolder.getLocale()).concat(MessageUtil.getMessage(MessageKey.IRAN_CURRENCY_WITH_SPACE))));
 
         log.info("Setting hints in WaitingCreditStateAdapter for product {}", productStatusDto.getCode());
-        setHints(productStatusDto, creditState, creditStateBuilder);
+        setHints(productStatusDto, customerProductDetailDTO, creditState, creditStateBuilder);
 
         log.info("Setting action buttons in WaitingCreditStateAdapter for product {}", productStatusDto.getCode());
         setActionButtons(creditStateDTO, creditState, creditStateBuilder);
@@ -97,9 +98,10 @@ public class WaitingCreditStateAdapterStrategyImpl implements CreditStateAdapter
         );
     }
 
-    private void setHints(ProductStatusDto productStatusDto, CreditEngineResponseDto creditState, LoanProductCreditStateAchievement.Builder creditStateBuilder) {
+    private void setHints(ProductStatusDto productStatusDto, CustomerProductDetailDTO customerProductDetailDTO, CreditEngineResponseDto creditState, LoanProductCreditStateAchievement.Builder creditStateBuilder) {
         HintKey hintKey = hintMapper.mapToHintType(creditState.getState());
-        List<Hint> hints = hintManagementService.getHintsByProductStateCheckingAndKeysInAndPagesIn(productStatusDto, List.of(hintKey), List.of(Hint.Page.CONDITION_PAGE));
+        HintProductFilterDto hintProductFilterDto = hintMapper.toHintProductFilterDto(customerProductDetailDTO);
+        List<Hint> hints = hintManagementService.getHintsByProductFilterAndKeysInAndPagesIn(hintProductFilterDto, List.of(hintKey), List.of(Hint.Page.CONDITION_PAGE));
 
         hints.forEach(hint -> {
             List<HintPlaceHoldersEnum> hintPlaceHolders = hintProfileService.getHintParameters(hint);

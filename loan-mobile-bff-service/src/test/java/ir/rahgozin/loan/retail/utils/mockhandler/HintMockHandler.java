@@ -223,7 +223,7 @@ public class HintMockHandler {
         hint15.setPosition(HintPositionEnum.GENERAL);
         hint15.setPositionNumber(1);
         hint15.setPage(Hint.Page.CONDITION_PAGE);
-        hint15.setState(Hint.State.WHITE_LIST);
+        hint15.setState(Hint.State.GRAY_LIST);
         hintList.add(hint15);
 
         Hint hint16 = new Hint();

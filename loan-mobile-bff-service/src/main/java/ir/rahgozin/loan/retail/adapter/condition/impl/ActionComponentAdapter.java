@@ -65,7 +65,7 @@ public class ActionComponentAdapter implements LoanConditionSectionAdapter<LoanC
 
     private void setMinAndMaxInAbsoluteAddress(ConditionSection conditionSection, CustomerProductDetailDTO customerProductDetailDTO,
                                                Optional<CreditEngineResponseDto> creditEngineResponseDto, ActionComponentDTO componentDTO, ProductStatusDto productStatusDto) {
-        if (Objects.isNull(componentDTO.getButtonAction())) {
+        if (Objects.isNull(componentDTO.getButtonAction()) || Objects.isNull(productStatusDto)) {
             log.info("setting min and max absolute address is ignored because the action component not contains any action button, section id: {}", conditionSection.getId());
             return;
         }

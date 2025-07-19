@@ -9,7 +9,9 @@ import ir.rahgozin.loan.retail.infrastructure.utils.MessageUtil;
 import ir.rahgozin.loan.retail.model.dto.ProductStatusDto;
 import ir.rahgozin.loan.retail.model.enumuration.*;
 import ir.rahgozin.loan.retail.repository.hint.entity.Hint;
+import ir.rahgozin.loan.retail.service.condition.dto.CustomerProductDetailDTO;
 import ir.rahgozin.loan.retail.service.hint.dto.HintDto;
+import ir.rahgozin.loan.retail.service.hint.dto.HintProductFilterDto;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
@@ -29,6 +31,11 @@ public interface HintMapper {
     List<Hint.Page> toHintPages(List<HintPage> hintPages);
 
     Hint.Page toHintPage(HintPage hintPage);
+
+    @Mapping(target = "productCode", source = "productCode")
+    @Mapping(target = "isWhiteList", source = "whiteList")
+    @Mapping(target = "isGrayList", source = "grayList")
+    HintProductFilterDto toHintProductFilterDto(CustomerProductDetailDTO customerProductDetailDTO);
 
     @Mapping(target = "message", source = "message")
     @Mapping(target = "level", source = "level", qualifiedByName = "mapLoanAlertLevel")

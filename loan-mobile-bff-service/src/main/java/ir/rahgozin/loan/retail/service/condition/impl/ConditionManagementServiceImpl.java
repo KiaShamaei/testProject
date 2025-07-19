@@ -81,15 +81,15 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         Set<ConditionTemplate> templates = product.getConditionTemplates();
         log.info("For the Product Code {} there are these templates {}", product.getCode(), templates.stream().map(ConditionTemplate::getCode).toList());
 
-        ProductStatusDto productStatusDto = getLoanApplicationDto.isPresent() ?
-            getProductStatusDto(getLoanApplicationDto.get(), cif) : getEligableProductStatusDto(product.getCode(), cif);
-        log.info("Status of Product Code {} is {}", productStatusDto.getCode(), productStatusDto.getProductStatus().name());
+        Optional<ProductStatusDto> productStatusDto = getLoanApplicationDto.isPresent() ?
+            Optional.empty() : Optional.of(getEligableProductStatusDto(product.getCode(), cif));
+        log.info("Status of Product Code {} is present: {}", product.getCode(), productStatusDto.isPresent());
 
         Optional<CreditEngineResponseDto> creditState;
         boolean isExternalInquiryFailed = false;
 
         if (getLoanApplicationDto.isEmpty() && product.isCreditEngineInquiryRequired()) {
-            creditState = performCreditEngineInquiry(cif, productStatusDto.getCode());
+            creditState = performCreditEngineInquiry(cif, product.getCode());
             isExternalInquiryFailed = creditState.isEmpty();
         } else {
             creditState = Optional.empty();
@@ -100,7 +100,7 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
             product, cif, isExternalInquiryFailed, guarantorsInfo);
 
         ConditionTemplate.State templateState = conditionTemplateService.getTemplateState(getLoanApplicationDto,
-            productStatusDto, creditState, customerProductDetailDTO);
+            creditState, customerProductDetailDTO);
         log.info("The state of the template has been determined {}", templateState.name());
 
         Long sectionChildId = request.getConditionSectionChildId().isBlank() ? null : Long.valueOf(request.getConditionSectionChildId());
@@ -139,17 +139,25 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         AtomicReference<LoanConditionTemplateFooter> conditionTemplateFooter = new AtomicReference<>(LoanConditionTemplateFooter.newBuilder().build());
         setSectionAndFooter(adaptedResults, loanConditionSections, conditionTemplateFooter);
 
-        LoanConditionTemplateHeader loanConditionTemplateHeader = setConditionTemplateHeader(productStatusDto, template);
+        var productName = getLoanApplicationDto.isPresent() ? getLoanApplicationDto.get().getCreditProductName() : productStatusDto.get().getName();
+        LoanConditionTemplateHeader loanConditionTemplateHeader = setConditionTemplateHeader(productName, template);
         log.info("The header of template has been set...");
 
         return conditionTemplateAdapter.adaptLoanGetConditionTemplateResponse(loanConditionSections, conditionTemplateFooter.get(),
             loanConditionTemplateHeader, protoMapperUtil.buildResponseContext(ByteStringUtil.map((request.getRequestId()))));
     }
 
-    private CustomerProductDetailDTO setCustomerProductDetailDTO(ProductStatusDto productStatusDto, Product product, String cif, boolean isExternalInquiryFailed, Map<String, CustomerInfoDTO> guarantorsInfo) {
-        return CustomerProductDetailDTO.builder()
-            .isWhiteList(productStatusService.isWhiteList(productStatusDto))
-            .isGrayList(productGrayListManagementService.isGrayList(product, productStatusDto, cif))
+    private CustomerProductDetailDTO setCustomerProductDetailDTO(Optional<ProductStatusDto> productStatusDto, Product product, String cif, boolean isExternalInquiryFailed, Map<String, CustomerInfoDTO> guarantorsInfo) {
+        CustomerProductDetailDTO.CustomerProductDetailDTOBuilder builder = CustomerProductDetailDTO.builder();
+        if (productStatusDto.isEmpty()) {
+            builder.isWhiteList(true)
+                   .isGrayList(false);
+        } else {
+            builder.isWhiteList(productStatusService.isWhiteList(productStatusDto.get()))
+                   .isGrayList(productGrayListManagementService.isGrayList(product, productStatusDto.get(), cif));
+        }
+        return builder
+            .productCode(product.getCode())
             .isCreditEngineInquiryRequired(product.isCreditEngineInquiryRequired())
             .isExternalInquiryFailed(isExternalInquiryFailed)
             .cancelLoanDisabled(!product.getCancelable())
@@ -204,23 +212,17 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
             .build();
     }
 
-    private Map<ConditionSectionBundle, Object> generateConditionSectionBundle(ProductStatusDto productStatusDto,
+    private Map<ConditionSectionBundle, Object> generateConditionSectionBundle(Optional<ProductStatusDto> productStatusDto,
                                                                                ConditionTemplate template, Optional<GetLoanApplicationDto> loanApplicationDto,
                                                                                Optional<CreditEngineResponseDto> creditState, ConditionSection conditionSection, CustomerProductDetailDTO customerProductDetailDTO) {
         Map<ConditionSectionBundle, Object> bundle = new EnumMap<>(ConditionSectionBundle.class);
         bundle.put(ConditionSectionBundle.TEMPLATE_STATE, template.getState());
-        bundle.put(ConditionSectionBundle.PRODUCT, productStatusDto);
         bundle.put(ConditionSectionBundle.CONDITION_SECTION, conditionSection);
         bundle.put(ConditionSectionBundle.CUSTOMER_PRODUCT_DETAILS, customerProductDetailDTO);
         creditState.ifPresent(creditEngineResponseDto -> bundle.put(ConditionSectionBundle.CREDIT_STATE, creditEngineResponseDto));
+        productStatusDto.ifPresent(productStatusDto1 -> bundle.put(ConditionSectionBundle.PRODUCT, productStatusDto1));
         loanApplicationDto.ifPresent(dto -> bundle.put(ConditionSectionBundle.LOAN_APPLICATION, dto));
         return bundle;
-    }
-
-    private ProductStatusDto getProductStatusDto(GetLoanApplicationDto getLoanApplicationDto, String cif) {
-        return productOnboardingFeignHandler.getProductStatus(cif, List.of(getLoanApplicationDto.getCreditProductCode())).stream()
-            .findFirst()
-            .orElseThrow(() -> new LoanGeneralException(ExceptionsErrorCodeEnum.ERROR_ENTITY_NOT_FOUND));
     }
 
     private ProductStatusDto getEligableProductStatusDto(String productCode, String cif) {
@@ -280,9 +282,9 @@ public class ConditionManagementServiceImpl implements ConditionManagementServic
         return loanApplication;
     }
 
-    private LoanConditionTemplateHeader setConditionTemplateHeader(ProductStatusDto productStatusDto, ConditionTemplate template) {
+    private LoanConditionTemplateHeader setConditionTemplateHeader(String productName, ConditionTemplate template) {
         return switch (template.getType()) {
-            case MAIN -> conditionTemplateAdapter.adaptConditionTemplateHeader(productStatusDto.getName());
+            case MAIN -> conditionTemplateAdapter.adaptConditionTemplateHeader(productName);
             case BOTTOM_SHEET -> conditionTemplateAdapter.adaptConditionTemplateHeader(template.getTitle(), template.getDescription());
         };
     }
