@@ -77,6 +77,47 @@ public class ImageAssetFactory {
                             .xxxhdpi(getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_LIGHT_PATH, relativePath, fileName, pngFileType))
                             .build()
                     )
+                    .darkStyle(BImageAsset.builder(requestUtil.getAbsoluteDownloadURI().toString())
+                            .svgRelativePath(
+                                    getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_DARK_PATH, relativePath, fileName, svgFileType))
+                            .pdfRelativePath(
+                                    getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_DARK_PATH, relativePath, fileName, pdfFileType))
+                            .rasterRelativePath(BImageAssetRasterRelativePath.builder()
+                                    .hdpi(getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_DARK_PATH, relativePath, fileName, pngFileType))
+                                    .mdpi(getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_DARK_PATH, relativePath, fileName, pngFileType))
+                                    .xhdpi(getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_DARK_PATH, relativePath, fileName, pngFileType))
+                                    .xxhdpi(getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_DARK_PATH, relativePath, fileName, pngFileType))
+                                    .xxxhdpi(getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_DARK_PATH, relativePath, fileName, pngFileType))
+                                    .build()
+                            )
+                            .build().toProto())
+                    .build().toProto();
+        } catch (Exception e) {
+            return ImageAsset.getDefaultInstance();
+        }
+    }
+
+    /***
+     * Images do need darkStyle object
+     * @param relativePath relative image path inside PICTURE_LIGHT_PATH and PICTURE_DARK_PATH
+     * @param fileName file name sometimes can be same as relativePath
+     * @return minio imagePath for pdf, svg, png including both lightStyle and darkStyle
+     */
+    public ImageAsset createAnimatedImagePath(String relativePath, String fileName) {
+        try {
+            return BImageAsset.builder(requestUtil.getAbsoluteDownloadURI().toString())
+                    .svgRelativePath(
+                            getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_LIGHT_PATH, relativePath, fileName, svgFileType))
+                    .pdfRelativePath(
+                            getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_LIGHT_PATH, relativePath, fileName, pdfFileType))
+                    .rasterRelativePath(BImageAssetRasterRelativePath.builder()
+                            .hdpi(getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_LIGHT_PATH, relativePath, fileName, pngFileType))
+                            .mdpi(getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_LIGHT_PATH, relativePath, fileName, pngFileType))
+                            .xhdpi(getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_LIGHT_PATH, relativePath, fileName, pngFileType))
+                            .xxhdpi(getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_LIGHT_PATH, relativePath, fileName, pngFileType))
+                            .xxxhdpi(getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_LIGHT_PATH, relativePath, fileName, pngFileType))
+                            .build()
+                    )
                     .imageAssetAnimation(BImageAssetAnimation.builder()
                             .lottieJson(getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_LIGHT_PATH, relativePath, fileName, lottieJsonFileType))
                             .lottie(getNativeUrl(IMAGES_BUCKET_NAME, PICTURE_LIGHT_PATH, relativePath, fileName, lottieFileType))

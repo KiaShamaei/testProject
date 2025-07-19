@@ -116,6 +116,8 @@ class ApplicationProcessAdapterTest extends BaseUnitTest {
                 .thenReturn(productMockHandler.mockProductForCondition(ConditionTemplate.State.WAITING_FOR_SIGN, false));
         when(imageAssetFactory.createImagePath(anyString(), anyString()))
                 .thenReturn(imageAssetFactoryMockHandler.mockImageAsset());
+        when(imageAssetFactory.createAnimatedImagePath(any(String.class), any(String.class)))
+                .thenReturn(imageAssetFactoryMockHandler.mockImageAsset());
     }
 
     @Test
