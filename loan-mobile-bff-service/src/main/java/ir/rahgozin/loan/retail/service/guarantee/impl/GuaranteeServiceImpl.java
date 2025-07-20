@@ -311,7 +311,7 @@ public class GuaranteeServiceImpl implements GuaranteeService {
                 .setOverDueInstallmentCount(loanSummary.getNumberOfOverdueInstallments())
                 .setTotalInstallmentCount(loanSummary.getNumberOfInstallments())
                 .setPaidInstallmentCount(loanSummary.getNumberOfPaidInstallments())
-                .setAutoRepaymentIntervalText(StringMapperUtil.generatePersianOrdinalNumberWithTh(loanSummary.getDisburseDate()))
+                .setAutoRepaymentIntervalText(StringMapperUtil.generatePersianOrdinalNumberWithTh(loanSummary.getNextRepaymentDate()))
                 .setAmounts(amounts)
                 .setContractNumber(detailsDto.getLoanApplicationReference() + "/")
                 .setDates(dates);
