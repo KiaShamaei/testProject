@@ -24,6 +24,7 @@ public class InstallmentDto {
     Long arrears;
     long gracePeriod;
     long remainingGracePeriod;
+    boolean guarantorPaid;
 
     public BigDecimal getNotGracedPenaltyAmount() {
         return penaltyAmount.subtract(gracedPenaltyAmount);

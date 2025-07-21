@@ -35,7 +35,8 @@ public enum BFFConfigurationEnum {
     NOT_DOWNLOADABLE_CONTRACT_PRODUCT_CODE(Set.of(ConfigGroupType.GENERAL)),
     APP_MIN_VERSION_REQUIRED_FOR_GETTING_ACCOUNT_NUMBER(Set.of(ConfigGroupType.GENERAL)),
     GUARANTEE_TEMPLATE_PAGE_DEEP_LINK(Set.of(ConfigGroupType.GENERAL)),
-    LOAN_GUARANTEE_DETAILS_PAGE_DEEP_LINK(Set.of(ConfigGroupType.GENERAL));
+    LOAN_GUARANTEE_DETAILS_PAGE_DEEP_LINK(Set.of(ConfigGroupType.GENERAL)),
+    GUARANTOR_REPAYMENT_DETAILS_PAGE_DEEP_LINK(Set.of(ConfigGroupType.GENERAL));
 
     private final Set<ConfigGroupType> eligibleGroupTypes;
 
