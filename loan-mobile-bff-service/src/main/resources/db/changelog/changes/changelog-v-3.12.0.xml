@@ -46,4 +46,14 @@
         </sql>
     </changeSet>
 
+    <changeSet id="insert_loan_guarantor_repayment_detail_deeplink_into_LR_CONFIGURATION" author="n.rashedi">
+        <sql>
+            INSERT INTO LR_CONFIGURATION (ID, CREATED_BY, CREATED_DATE, LAST_MODIFIED_BY, LAST_MODIFIED_DATE, KEY,
+                                          VALUE, DESCRIPTION, VALUE_TYPE, GROUP_TYPE, GROUP_KEY)
+            VALUES (LR_CONFIGURATION_SEQUENCE.nextval, 1, sysdate, 1, sysdate,
+                    'GUARANTOR_REPAYMENT_DETAILS_PAGE_DEEP_LINK', 'loan/installment/repayment/details?amp;account_id={{accountNumber}}&amp;repayment_number={{repaymentNumber}}',
+                    'loan guarantor repayment details deeplink', 'GENERAL', 'GENERAL', null);
+        </sql>
+    </changeSet>
+
 </databaseChangeLog>

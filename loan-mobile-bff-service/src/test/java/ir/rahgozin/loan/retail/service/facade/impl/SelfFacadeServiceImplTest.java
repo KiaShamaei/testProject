@@ -14,10 +14,7 @@ import ir.rahgozin.loan.retail.client.loanestablishment.LoanEstablishmentFeignHa
 import ir.rahgozin.loan.retail.client.loanestablishment.LoanScheduleRepaymentFeignHandler;
 import ir.rahgozin.loan.retail.client.loanonboarding.ProductOnboardingFeignHandler;
 import ir.rahgozin.loan.retail.client.loanorigination.LoanOriginationFeignHandler;
-import ir.rahgozin.loan.retail.infrastructure.utils.BffSystemConfig;
-import ir.rahgozin.loan.retail.infrastructure.utils.GlobalAppInfo;
-import ir.rahgozin.loan.retail.infrastructure.utils.ImageAssetFactory;
-import ir.rahgozin.loan.retail.infrastructure.utils.ProtoMathUtil;
+import ir.rahgozin.loan.retail.infrastructure.utils.*;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtilImpl;
 import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtilImpl;
 import ir.rahgozin.loan.retail.model.dto.*;
@@ -31,6 +28,7 @@ import ir.rahgozin.loan.retail.service.blacklist.impl.LoyaltyCardBlackListServic
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.retail.service.facade.SelfFacadeService;
 import ir.rahgozin.loan.retail.service.facade.mapper.SelfFacadeServiceMapperImpl;
+import ir.rahgozin.loan.retail.service.hint.HintManagementService;
 import ir.rahgozin.loan.retail.service.hint.mapper.HintMapperImpl;
 import ir.rahgozin.loan.retail.service.loanapplication.impl.LoanApplicationValidationServiceImpl;
 import ir.rahgozin.loan.retail.service.loansummary.mapper.LoanSummaryServiceMapperImpl;
@@ -86,7 +84,8 @@ import static org.mockito.Mockito.when;
         ImageAssetFactoryMockHandler.class,
         HintMapperImpl.class,
         LoanSummaryServiceMapperImpl.class,
-        GuarantorMapperImpl.class
+        GuarantorMapperImpl.class,
+        PlaceHolderUtil.class
 })
 class SelfFacadeServiceImplTest extends BaseUnitTest {
     @Autowired
@@ -101,6 +100,8 @@ class SelfFacadeServiceImplTest extends BaseUnitTest {
     ImageAssetFactoryMockHandler imageAssetFactoryMockHandler;
     @Autowired
     ProtoMapperUtilImpl protoMapperUtilImpl;
+    @Autowired
+    PlaceHolderUtil placeHolderUtil;
     @MockBean
     ImageAssetFactory imageAssetFactory;
     @MockBean
@@ -132,6 +133,10 @@ class SelfFacadeServiceImplTest extends BaseUnitTest {
     @MockBean
     BffSystemConfig bffSystemConfig;
     MockedStatic<SecurityUtils> securityUtilsMockedStatic;
+    @MockBean
+    HintManagementService hintManagementService;
+
+
 
 
     @BeforeEach

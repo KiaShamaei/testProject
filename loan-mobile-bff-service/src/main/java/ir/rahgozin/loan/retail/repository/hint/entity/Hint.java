@@ -116,6 +116,7 @@ public class Hint implements Comparable {
         GUARANTEE_PAGE, //Guarantee Condition Page
         GUARANTEE_APPLICATION_DETAILS_PAGE,
         GUARANTEE_LOAN_DETAILS_PAGE,
+        INSTALLMENT_PAGE,
     }
 
     public enum MessageAlignment {

@@ -23,31 +23,35 @@ import ir.rahgozin.loan.retail.client.loanestablishment.LoanEstablishmentFeignHa
 import ir.rahgozin.loan.retail.client.loanestablishment.LoanScheduleRepaymentFeignHandler;
 import ir.rahgozin.loan.retail.client.loanonboarding.ProductOnboardingFeignHandler;
 import ir.rahgozin.loan.retail.client.loanorigination.LoanOriginationFeignHandler;
+import ir.rahgozin.loan.retail.infrastructure.constants.GlobalSystemConstant;
 import ir.rahgozin.loan.retail.infrastructure.exception.MobileExceptionErrorCodeEnum;
+import ir.rahgozin.loan.retail.infrastructure.utils.ImageAssetFactory;
+import ir.rahgozin.loan.retail.infrastructure.utils.MessageUtil;
+import ir.rahgozin.loan.retail.infrastructure.utils.PlaceHolderUtil;
+import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ByteStringUtil;
+import ir.rahgozin.loan.retail.infrastructure.utils.mapping.GeneralTypeUtils;
+import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtil;
+import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtil;
+import ir.rahgozin.loan.retail.model.BannerAlert;
 import ir.rahgozin.loan.retail.model.command.CreateContractDownloadLinkCommand;
 import ir.rahgozin.loan.retail.model.command.CreateContractDraftCommand;
 import ir.rahgozin.loan.retail.model.command.CreateLoanApplicationCommand;
 import ir.rahgozin.loan.retail.model.command.SignLoanApplicationCommand;
 import ir.rahgozin.loan.retail.model.dto.*;
-import ir.rahgozin.loan.retail.model.BannerAlert;
+import ir.rahgozin.loan.retail.model.enumuration.*;
 import ir.rahgozin.loan.retail.model.mapper.GuarantorMapper;
 import ir.rahgozin.loan.retail.repository.bffconfiguration.entity.BFFConfiguration;
+import ir.rahgozin.loan.retail.repository.hint.entity.Hint;
 import ir.rahgozin.loan.retail.repository.product.entity.Product;
-import ir.rahgozin.loan.retail.model.enumuration.*;
 import ir.rahgozin.loan.retail.service.blacklist.LoyaltyCardBlackListService;
 import ir.rahgozin.loan.retail.service.configuration.BFFConfigurationService;
 import ir.rahgozin.loan.retail.service.facade.SelfFacadeService;
 import ir.rahgozin.loan.retail.service.facade.mapper.SelfFacadeServiceMapper;
+import ir.rahgozin.loan.retail.service.hint.HintManagementService;
+import ir.rahgozin.loan.retail.service.hint.mapper.HintMapper;
 import ir.rahgozin.loan.retail.service.loanapplication.LoanApplicationValidationService;
 import ir.rahgozin.loan.retail.service.product.ProductService;
-import ir.rahgozin.loan.retail.infrastructure.utils.ImageAssetFactory;
-import ir.rahgozin.loan.retail.infrastructure.utils.MessageUtil;
-import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ByteStringUtil;
-import ir.rahgozin.loan.retail.infrastructure.utils.mapping.GeneralTypeUtils;
-import ir.rahgozin.loan.retail.infrastructure.utils.mapping.ProtoMapperUtil;
-import ir.rahgozin.loan.retail.infrastructure.utils.mapping.StringMapperUtil;
 import ir.rahgozin.loan.retail.service.product.ProductStatusService;
-import ir.rahgozin.loan.retail.service.productgraylist.ProductGrayListManagementService;
 import ir.rahgozin.loan.retail.service.productplan.ProductPlanService;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -61,6 +65,7 @@ import org.springframework.util.CollectionUtils;
 import solutions.saman.base.URI;
 import solutions.saman.bluebank.*;
 import solutions.saman.bluebank.services.*;
+import solutions.saman.presentation.ActionButton;
 
 import javax.annotation.Nullable;
 import java.math.BigDecimal;
@@ -90,10 +95,13 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
     ProductService productService;
     ImageAssetFactory imageAssetFactory;
     LoanApplicationValidationService loanApplicationValidationService;
-    ProductGrayListManagementService productGrayListManagementService;
     ProductStatusService productStatusService;
     CreditEngineFeignHandler creditEngineFeignHandler;
     final GuarantorMapper guarantorMapper;
+    final HintMapper hintMapper;
+    final HintManagementService hintManagementService;
+    final PlaceHolderUtil placeHolderUtil;
+    final BFFConfigurationService bffConfigurationService;
 
     @Override
     public LoanListAllResponse getCustomerLoans(LoanListAllRequest request) {
@@ -325,16 +333,26 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
 
         response.addAllLoanInstallments(repaymentDto.getRepayments().stream().map(installment -> {
             calculateAggregatedInstallmentPenaltyAmounts(installmentPenaltyDto, installment);
-            return LoanInstallment.newBuilder()
+            LoanInstallment.Builder builder = LoanInstallment.newBuilder()
                 .setAccountId(protoMapperUtil.mapAccountNumber(loanAccountNumber))
                 .setOrdinalNumber(installment.getRepaymentNumber())
                 .setStatus(resolveInstallmentStatus(installment))
                 .setAmounts(fillInstallmentAmounts(installmentPenaltyDto, installment))
-                .setDates(LoanInstallmentDates.newBuilder()
-                    .setDueDate(protoMapperUtil.mapDateTime(installment.getDueDate()))
-                    .build())
-                .build();
-        }).collect(Collectors.toList()));
+                    .setDates(LoanInstallmentDates.newBuilder()
+                            .setDueDate(protoMapperUtil.mapDateTime(installment.getDueDate()))
+                            .build());
+            if (installment.isGuarantorPaid()) {
+                Optional<Hint> paidHint = getGuarantorPaidHint();
+                ActionButton actionButton = ActionButton
+                        .newBuilder()
+                        .setActionUri(URI.newBuilder().setAbsoluteString(getDetailHintActionUri(loanAccountNumber,installment.getRepaymentNumber())).build())
+                        .setTitle(MessageUtil.getMessage(MessageKey.GUARANTOR_INSTALLMENT_DETAIL_BUTTON_TITLE))
+                        .build();
+                paidHint.ifPresent(hint -> builder.setLoanHint(hintMapper.mapLoanHint(hint).toBuilder()
+                        .setActionButton(actionButton)));
+            }
+            return builder.build();
+        }).toList());
 
         if (response.getLoanInstallmentsCount() > 0) {
             LoanInstallment.Builder lastInstallment = response.getLoanInstallments(response.getLoanInstallmentsCount() - 1).toBuilder();
@@ -1176,6 +1194,24 @@ public class SelfFacadeServiceImpl implements SelfFacadeService {
                 cif, productStatusDto.getCode(), actionIds, sumOfSelectedActions, principalAmount, selectedActions.size());
             throw new LoanGeneralException(MobileExceptionErrorCodeEnum.ERROR_REQUESTED_AMOUNT_IS_NOT_EQUAL_TO_SELECTED_ACTION_AMOUNTS);
         }
+    }
+
+    private Optional<Hint> getGuarantorPaidHint() {
+        log.info("Build guarantor installment hint");
+        return hintManagementService.getHintsByKeysInAndPagesIn(
+                List.of(HintKey.INSTALLMENT_REPAID_BY_GUARANTOR_DETAIL),
+                List.of(Hint.Page.INSTALLMENT_PAGE)).stream().findFirst();
+
+    }
+
+    private String getDetailHintActionUri(String accountNumber, Integer repaymentNumber) {
+        String repaymentDetailUri = bffConfigurationService.getGeneralConfig(BFFConfigurationEnum.GUARANTOR_REPAYMENT_DETAILS_PAGE_DEEP_LINK).getStringValue();
+        repaymentDetailUri = GlobalSystemConstant.BASE_ACTION_URI.concat(repaymentDetailUri);
+
+        return placeHolderUtil.render(repaymentDetailUri, Map.of(
+                "accountNumber", accountNumber,
+                "repaymentNumber", repaymentNumber
+        ));
     }
 
 }

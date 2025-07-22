@@ -138,6 +138,8 @@ public enum MessageKey {
     GUARANTOR_WAITING_FOR_APPROVE_STATUS("guarantor.status.waiting.for.approve"),
     GUARANTOR_NOT_APPROVED_STATUS("guarantor.status.not.approved"),
     GUARANTOR_APPROVED_STATUS("guarantor.status.approved"),
+    GUARANTOR_REPAYMENT_TITLE("guarantor.repayment.title"),
+    GUARANTOR_INSTALLMENT_DETAIL_BUTTON_TITLE("guarantor.installment.detail.button.title"),
     //Guarantor Inquiry Statuses
     GUARANTOR_WAITING_FOR_INQUIRY_STATUS("guarantor.waiting.for.inquiry.status"),
     GUARANTOR_INQUIRY_ACCEPTED_STATUS("guarantor.inquiry.accepted.status"),
@@ -147,6 +149,10 @@ public enum MessageKey {
     GUARANTOR_SIGNED("guarantor.signed"),
     GUARANTOR_WAITING_FOR_CUSTOMER_SIGN("guarantor.waiting.for.customer.sign"),
 
+    //guarantor index
+    FIRST_GUARANTOR("guarantors.index.persian.word.0"),
+    SECOND_GUARANTOR("guarantors.index.persian.word.1"),
+    THIRD_GUARANTOR("guarantors.index.persian.word.2"),
     // section
     LOAN_GUARANTEE_DESCRIPTION("loan.guarantor.description"),
 

@@ -3,6 +3,7 @@ package ir.rahgozin.loan.retail.infrastructure.utils.mapping;
 import com.blubank.commons.types.types.BDateTime;
 import com.ibm.icu.text.RuleBasedNumberFormat;
 import ir.rahgozin.common.dateutils.ZoneUtils;
+import ir.rahgozin.loan.retail.adapter.condition.template.GuarantorTemplate;
 import ir.rahgozin.loan.retail.infrastructure.utils.MessageUtil;
 import ir.rahgozin.loan.retail.model.enumuration.MessageKey;
 import org.mapstruct.Mapper;
@@ -57,5 +58,16 @@ public class StringMapperUtil {
             dayInText = dayInNumber;
         }
         return dayInText.concat(" هر ماه");
+    }
+
+    public static String getGuarantorPaymentTitleDescription(int index) {
+        return MessageUtil.getMessage(MessageKey.GUARANTOR_REPAYMENT_TITLE).concat(" ")
+                .concat(MessageUtil.getMessage(MessageKey.GUARANTOR_WORD).concat(" "))
+                .concat(MessageUtil.getMessage(GuarantorTemplate.builder().index(index).build()));
+    }
+
+    public static String getGuarantorTitleDescription(int index) {
+        return MessageUtil.getMessage(MessageKey.GUARANTOR_WORD).concat(" ")
+                .concat(MessageUtil.getMessage(GuarantorTemplate.builder().index(index).build()));
     }
 }

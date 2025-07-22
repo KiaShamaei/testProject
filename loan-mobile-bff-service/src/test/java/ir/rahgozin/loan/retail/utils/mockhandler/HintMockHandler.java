@@ -542,6 +542,22 @@ public class HintMockHandler {
         hint37.setHasIcon(true);
         hintList.add(hint37);
 
+        Hint hint38 = new Hint();
+        hint38.setId(6L);
+        hint38.setStatus(Hint.HintStatus.ACTIVE);
+        hint38.setKey(HintKey.INSTALLMENT_REPAID_BY_GUARANTOR_DETAIL);
+        hint38.setType(HintTypeEnum.UNSPECIFIED);
+        hint38.setMessage("hint message for guarantor payment");
+        hint38.setAlertLevel(AlertLevelEnum.INFO);
+        hint38.setMessageAlignment(Hint.MessageAlignment.LEADING);
+        hint38.setPosition(HintPositionEnum.UNSPECIFIED);
+        hint38.setPositionNumber(1);
+        hint38.setPage(Hint.Page.INSTALLMENT_PAGE);
+        hint38.setState(Hint.State.GENERAL);
+        hint38.setHasIcon(true);
+        hintList.add(hint38);
+
+
         return hintList;
     }
 }

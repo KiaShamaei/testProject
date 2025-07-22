@@ -66,4 +66,15 @@ public class BFFConfigurationMockHandler {
         return bffConfiguration;
     }
 
+    public BFFConfiguration mockBFFConfigurationForGUARANTOR_REPAYMENT_DETAILS_PAGE_DEEP_LINK() {
+        BFFConfiguration bffConfiguration = new BFFConfiguration();
+        bffConfiguration.setId(1L);
+        bffConfiguration.setDescription("test");
+        bffConfiguration.setKey(BFFConfigurationEnum.GUARANTOR_REPAYMENT_DETAILS_PAGE_DEEP_LINK);
+        bffConfiguration.setValue("loan/installment/repayment/details?amp;account_id={{accountNumber}}&amp;repayment_number={{repaymentNumber}}");
+        bffConfiguration.setGroupType(ConfigGroupType.GENERAL);
+        bffConfiguration.setGroupKey("GENERAL");
+        return bffConfiguration;
+    }
+
 }
