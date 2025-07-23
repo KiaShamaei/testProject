@@ -49,7 +49,7 @@ public class BFFConfigurationMockHandler {
         bffConfiguration.setId(1L);
         bffConfiguration.setDescription("test");
         bffConfiguration.setKey(BFFConfigurationEnum.LOAN_GUARANTEE_DETAILS_PAGE_DEEP_LINK);
-        bffConfiguration.setValue("loan/guarantee/details&guarantee_id={{loanGuaranteeRequest.guaranteeId}}");
+        bffConfiguration.setValue("loan/guarantee/details?guarantee_id={{loanGuaranteeRequest.guaranteeId}}");
         bffConfiguration.setGroupType(ConfigGroupType.GENERAL);
         bffConfiguration.setGroupKey("GENERAL");
         return bffConfiguration;
@@ -71,7 +71,7 @@ public class BFFConfigurationMockHandler {
         bffConfiguration.setId(1L);
         bffConfiguration.setDescription("test");
         bffConfiguration.setKey(BFFConfigurationEnum.GUARANTOR_REPAYMENT_DETAILS_PAGE_DEEP_LINK);
-        bffConfiguration.setValue("loan/installment/repayment/details?amp;account_id={{accountNumber}}&amp;repayment_number={{repaymentNumber}}");
+        bffConfiguration.setValue("loan/installment/repayment/details?account_id={{accountNumber}}&repayment_number={{repaymentNumber}}");
         bffConfiguration.setGroupType(ConfigGroupType.GENERAL);
         bffConfiguration.setGroupKey("GENERAL");
         return bffConfiguration;
