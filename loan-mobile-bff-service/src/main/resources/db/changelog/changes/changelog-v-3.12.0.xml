@@ -41,7 +41,8 @@
             INSERT INTO LR_CONFIGURATION (ID, CREATED_BY, CREATED_DATE, LAST_MODIFIED_BY, LAST_MODIFIED_DATE, KEY,
                                           VALUE, DESCRIPTION, VALUE_TYPE, GROUP_TYPE, GROUP_KEY)
             VALUES (LR_CONFIGURATION_SEQUENCE.nextval, 1, sysdate, 1, sysdate,
-                    'LOAN_GUARANTEE_DETAILS_PAGE_DEEP_LINK', 'loan/guarantee/details&amp;guarantee_id={{loanGuaranteeRequest.guaranteeId}}',
+                    'LOAN_GUARANTEE_DETAILS_PAGE_DEEP_LINK',
+                    'loan/guarantee/details?amp;guarantee_id={{loanGuaranteeRequest.guaranteeId}}',
                     'loan guarantee details deeplink', 'GENERAL', 'GENERAL', null);
         </sql>
     </changeSet>
@@ -51,7 +52,8 @@
             INSERT INTO LR_CONFIGURATION (ID, CREATED_BY, CREATED_DATE, LAST_MODIFIED_BY, LAST_MODIFIED_DATE, KEY,
                                           VALUE, DESCRIPTION, VALUE_TYPE, GROUP_TYPE, GROUP_KEY)
             VALUES (LR_CONFIGURATION_SEQUENCE.nextval, 1, sysdate, 1, sysdate,
-                    'GUARANTOR_REPAYMENT_DETAILS_PAGE_DEEP_LINK', 'loan/installment/repayment/details?amp;account_id={{accountNumber}}&amp;repayment_number={{repaymentNumber}}',
+                    'GUARANTOR_REPAYMENT_DETAILS_PAGE_DEEP_LINK',
+                    'loan/installment/repayment/details?account_id={{accountNumber}}&amp;repayment_number={{repaymentNumber}}',
                     'loan guarantor repayment details deeplink', 'GENERAL', 'GENERAL', null);
         </sql>
     </changeSet>
